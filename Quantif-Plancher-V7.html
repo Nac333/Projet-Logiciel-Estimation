@@ -3521,7 +3521,7 @@ async function detectionSource(pageNumber) {
   return {image:offscreen,info};
 }
 const LOCAL_ROOM_ENGINE_VERSION='local-rooms-35-oblique-walls';
-const ROOM_WORKER_PLAN=/* BEGIN GENERATED ROOM WORKER */{"offset":2451706,"ranges":[[2233331,2233529],[2233530,2233653],[2233654,2234006],[2234007,2234881],[2235618,2235762],[2235763,2236102],[2236103,2236321],[2236322,2236581],[2236582,2236791],[2236792,2237034],[2237035,2237323],[2237324,2237930],[2237931,2238062],[2238063,2238343],[2243193,2243985],[2243986,2244609],[2244610,2245006],[2245007,2245960],[2245961,2247864],[2247865,2248438],[2248439,2250170],[2250171,2252086],[2252532,2253049],[2253455,2254429],[2254430,2257237],[2260407,2260817],[2260818,2261190],[2261191,2264100],[2264101,2265064],[2265066,2269301],[2269302,2270751],[2270752,2279652],[2279653,2284248],[2294510,2295389],[2295390,2295445],[2295446,2298208],[2298510,2301799],[2302030,2304254],[2304255,2306221],[2308857,2313903],[2313905,2315661],[2315662,2316668],[2316669,2317627],[2317628,2318809],[2318810,2323881],[2324045,2324291],[2335325,2335361],[2335362,2336114],[2336115,2336386],[2336387,2336754],[2452699,2454535],[2626595,2633459],[2778619,2784472],[2784473,2832359],[2892568,2897085],[2969525,3003475],[3003476,3015915],[3015916,3073582],[3073583,3101978],[3101979,3111420],[3111421,3142321],[3142322,3175940],[3175941,3190555],[3199450,3227203],[3227204,3234496],[3257820,3267037],[3285774,3301595],[3301596,3319098],[3420440,3426008],[4002147,4002425],[4002455,4002874],[4003802,4003908],[4003909,4003962],[4003963,4004004],[4004005,4004295],[4265202,4265323],[4265418,4267340],[4269085,4269978],[4269979,4271777],[4271778,4271930],[4271931,4272021],[4272022,4273047],[4273048,4274047],[4274048,4274530],[4274723,4275976],[4275977,4276397],[4276398,4278931],[4278932,4279354],[4282812,4283645],[4283646,4284023],[4326130,4326229]],"handler":"self.onmessage = ({data:{context,input}}) => {\n      try {\n        S = {page:context.page,settings:input.settings,estimation:{materialLibrary:input.materialLibrary}};\n        if(input.wallInspection||input.wallSampling) {\n          const calculate = input.wallSampling ? calculateWallSampling : calculateWallInspection;\n          const result = calculate(input.image,input.info,input.scale,input.settings,input.dividers,input.bounds,context.page);\n          self.postMessage({result},input.wallSampling?[result.mask.buffer]:[]);\n          return;\n        }\n        const result = analyzeLocalRooms({context,input});\n        const model = result.diagnostics.model;\n        const buffers = [model.mask,model.wallMask,model.labels,model.structuralEnvelope?.mask,model.structuralEnvelope?.labels]\n          .filter(value => ArrayBuffer.isView(value)).map(value => value.buffer);\n        self.postMessage({result,sanitaryCache:input.info?.sanitaryCache},[...new Set(buffers)]);\n      } catch (error) {\n        self.postMessage({error:error.message});\n      } finally {input.image.close();}\n    };"}/* END GENERATED ROOM WORKER */;
+const ROOM_WORKER_PLAN=/* BEGIN GENERATED ROOM WORKER */{"offset":2451706,"ranges":[[2233331,2233529],[2233530,2233653],[2233654,2234006],[2234007,2234881],[2235618,2235762],[2235763,2236102],[2236103,2236321],[2236322,2236581],[2236582,2236791],[2236792,2237034],[2237035,2237323],[2237324,2237930],[2237931,2238062],[2238063,2238343],[2243193,2243985],[2243986,2244609],[2244610,2245006],[2245007,2245960],[2245961,2247864],[2247865,2248438],[2248439,2250170],[2250171,2252086],[2252532,2253049],[2253455,2254429],[2254430,2257237],[2260407,2260817],[2260818,2261190],[2261191,2264100],[2264101,2265064],[2265066,2269301],[2269302,2270751],[2270752,2279652],[2279653,2284248],[2294510,2295389],[2295390,2295445],[2295446,2298208],[2298510,2301799],[2302030,2304254],[2304255,2306221],[2308857,2313903],[2313905,2315661],[2315662,2316668],[2316669,2317627],[2317628,2318809],[2318810,2323881],[2324045,2324291],[2335325,2335361],[2335362,2336114],[2336115,2336386],[2336387,2336754],[2452699,2454535],[2626595,2633459],[2778619,2784472],[2784473,2832359],[2892568,2897085],[2969525,3003475],[3003476,3015915],[3015916,3073582],[3073583,3101978],[3101979,3111420],[3111421,3142321],[3142322,3175940],[3175941,3190555],[3199450,3227203],[3227204,3234496],[3257820,3267037],[3285774,3301595],[3301596,3319098],[3420440,3426008],[4005988,4006266],[4006296,4006715],[4007643,4007749],[4007750,4007803],[4007804,4007845],[4007846,4008136],[4269043,4269164],[4269259,4271181],[4272926,4273819],[4273820,4275618],[4275619,4275771],[4275772,4275862],[4275863,4276888],[4276889,4277888],[4277889,4278371],[4278564,4279817],[4279818,4280238],[4280239,4282772],[4282773,4283195],[4286653,4287486],[4287487,4287864],[4329971,4330070]],"handler":"self.onmessage = ({data:{context,input}}) => {\n      try {\n        S = {page:context.page,settings:input.settings,estimation:{materialLibrary:input.materialLibrary}};\n        if(input.wallInspection||input.wallSampling) {\n          const calculate = input.wallSampling ? calculateWallSampling : calculateWallInspection;\n          const result = calculate(input.image,input.info,input.scale,input.settings,input.dividers,input.bounds,context.page);\n          self.postMessage({result},input.wallSampling?[result.mask.buffer]:[]);\n          return;\n        }\n        const result = analyzeLocalRooms({context,input});\n        const model = result.diagnostics.model;\n        const buffers = [model.mask,model.wallMask,model.labels,model.structuralEnvelope?.mask,model.structuralEnvelope?.labels]\n          .filter(value => ArrayBuffer.isView(value)).map(value => value.buffer);\n        self.postMessage({result,sanitaryCache:input.info?.sanitaryCache},[...new Set(buffers)]);\n      } catch (error) {\n        self.postMessage({error:error.message});\n      } finally {input.image.close();}\n    };"}/* END GENERATED ROOM WORKER */;
 let localRoomEngine=null;
 function localDetectionContext({page,image,info,requestId,generation,settings=S.settings,material=S.material,bounds=S.detectBounds[page]||null,dividers=S.dividers[page]||[],point=null}) {
   const meta=S.scaleMeta[page]||{},sheet=S.pageInfo[page]||info;
@@ -18423,6 +18423,11 @@ const workspaceAppearanceFactory = (function createWorkspaceAppearance({document
   function positionNavigation(){
     const canvas=find('planCanvas'),nav=find('floatingPlanNavigation');if(!canvas||!nav)return;
     const r=canvas.getBoundingClientRect();
+    if(window.innerWidth<=1100){
+      const workspace=canvas.closest('.workspace'),bounds=workspace.getBoundingClientRect();
+      workspace.style.setProperty('--aite-panel-top',Math.max(0,r.top-bounds.top)+'px');
+      workspace.style.setProperty('--aite-panel-bottom',Math.max(0,bounds.bottom-r.bottom)+'px');
+    }
     if(!nav.hidden){
       nav.setAttribute('aria-orientation','vertical');
       nav.style.maxWidth='44px';nav.style.maxHeight=Math.max(44,r.height-74)+'px';
@@ -18472,6 +18477,7 @@ const workspaceAppearanceFactory = (function createWorkspaceAppearance({document
       app.classList.add('pages-folded','aite-focus');inspector.hidden=true;setRibbon(true,false);
     }
     for(const button of document.querySelectorAll('[data-focus-only]'))button.hidden=!focusSnapshot;
+    (focusSnapshot?document.querySelector('.stagebar'):find('planPanelsRight')).append(find('showProperties'));
     const focus=find('workspaceFocus');focus.setAttribute('aria-pressed',String(!!focusSnapshot));focus.querySelector('span').textContent=focusSnapshot?'Quitter Focus':'Focus';
     syncPanels();onRefresh();focus.focus({preventScroll:true});
   }
@@ -18569,6 +18575,9 @@ const workspaceAppearanceFactory = (function createWorkspaceAppearance({document
     floatingToggle.setAttribute('aria-label','Ruban flottant');floatingToggle.setAttribute('aria-controls','floatingPlanNavigation');
     floatingToggle.innerHTML='<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M10 7h4m-4 5h4m-4 5h4"/></svg>';
     floatingToggle.onclick=()=>{onFloatingChange?.();preferences.floatingVisible=!preferences.floatingVisible;setRibbon(preferences.collapsed);};appearance.after(floatingToggle);
+    const expand=find('expandPlanView'),detach=find('detachPlanView');
+    expand.innerHTML='<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6m0-6-7 7M10 20H4v-6m0 6 7-7"/></svg>';
+    find('workspaceFocus').after(expand,detach);
     document.querySelector('.topbar').append(viewControls);heading.remove();
     find('toggleAiteRibbon').setAttribute('aria-label','Afficher ou replier le ruban');
     find('toggleAiteRibbon').title='Afficher ou replier le ruban';
@@ -18608,12 +18617,21 @@ const workspaceAppearanceFactory = (function createWorkspaceAppearance({document
     nav.addEventListener('keydown',event=>{const vertical=nav.getAttribute('aria-orientation')==='vertical',previous=vertical?'ArrowUp':'ArrowLeft',following=vertical?'ArrowDown':'ArrowRight';if(![previous,following,'Home','End'].includes(event.key)||!event.target.closest('button'))return;event.preventDefault();event.stopPropagation();const buttons=[...nav.querySelectorAll('button')].filter(b=>!b.disabled&&b.getClientRects().length),at=buttons.indexOf(document.activeElement),next=event.key==='Home'?0:event.key==='End'?buttons.length-1:(at+(event.key===following?1:-1)+buttons.length)%buttons.length;buttons[next]?.focus();});
     document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!drawer.hidden&&!document.querySelector('#overlay [role=dialog]')&&(drawer.contains(event.target)||event.target===measures)){event.preventDefault();closeMeasures();}});
     find('toggleAiteRibbon').onclick=()=>setRibbon(!preferences.collapsed);find('workspaceFocus').onclick=toggleFocus;
-    const right=document.createElement('button');right.type='button';right.id='workspaceRightToggle';right.className='v4-small-button';right.innerHTML=panelIcon;right.setAttribute('aria-controls','inspector');find('togglePages').insertAdjacentElement('afterend',right);
+    const right=document.createElement('button');right.type='button';right.id='workspaceRightToggle';right.className='v4-small-button';right.innerHTML=panelIcon;right.setAttribute('aria-controls','inspector');
     right.onclick=()=>{
       if(!rightVisible()){if(!focusSnapshot&&app.classList.contains('layout-wide-plan'))find('expandPlanView').click();onOpenRight();}
       else find('closeInspector').click();
       syncPanels();right.focus({preventScroll:true});
     };
+    const display=find('surfaceLegend'),left=find('togglePages'),propertiesShortcut=find('showProperties');
+    display.insertAdjacentHTML('beforebegin','<div class="plan-display-bar"><div class="plan-panel-controls" id="planPanelsLeft" role="group" aria-label="Panneaux de gauche"></div><div class="plan-panel-controls" id="planPanelsRight" role="group" aria-label="Panneau de droite"></div></div>');
+    find('planPanelsLeft').after(display);find('planPanelsLeft').append(left);
+    left.innerHTML=panelIcon;propertiesShortcut.setAttribute('aria-controls','inspector');
+    find('planPanelsRight').append(right,propertiesShortcut);
+    const summary=find('takeoffSummary'),quantities=find('toggleQuantityTable');
+    summary.insertAdjacentHTML('beforebegin','<div class="plan-quantity-dock"></div>');
+    summary.previousElementSibling.append(summary,quantities);
+    quantities.insertAdjacentHTML('afterbegin','<span>Tableau des quantités</span>');
     const tools=find('measureFolderTools'),switcher=document.createElement('div');switcher.className='measure-view-switch';switcher.setAttribute('role','group');switcher.setAttribute('aria-label','Présentation des mesures');switcher.innerHTML='<button type="button" data-measure-view="finishes">Par fini</button><button type="button" data-measure-view="folders">Dossiers</button>';tools.before(switcher);
     const tree=find('measureTree');
     for(const button of switcher.querySelectorAll('button'))button.onclick=()=>setView(button.dataset.measureView);
@@ -18720,6 +18738,16 @@ const workspaceAppearanceFactory = (function createWorkspaceAppearance({document
     .aite-workspace #manualRibbon .floating-plan-navigation .manual-button[aria-pressed=true]{border-color:var(--aite-blue);background:var(--aite-selection);color:var(--aite-blue)}.aite-workspace #manualRibbon .floating-plan-navigation .manual-button:focus-visible{outline:2px solid var(--aite-focus);outline-offset:-2px}
     .aite-workspace .workspace{gap:0;background:var(--aite-sky);min-width:0}.aite-workspace .stage{background:var(--aite-sky);min-width:0}.aite-workspace.layout-compact .stagebar{height:36px;min-height:36px;flex-basis:36px;background:var(--aite-field);border-bottom:1px solid var(--aite-line);gap:4px;padding-inline:8px}.aite-workspace .stagebar .document{min-width:0;flex:1}.aite-workspace.layout-compact .stagebar .document strong{font-size:12px;max-width:370px}.aite-workspace .stagebar button{flex-shrink:0}.aite-workspace .stagebar .scale{font-size:10px}
     .aite-workspace .colorbar{background:var(--aite-surface);border-color:var(--aite-line);font-size:10px}.aite-workspace .canvas-wrap{background:var(--aite-sky)}
+    .aite-workspace .plan-display-bar{display:flex;align-items:center;gap:6px;min-width:0;flex:none;padding-inline:8px;background:var(--aite-field);border-bottom:1px solid var(--aite-line)}
+    .aite-workspace .plan-display-bar #surfaceLegend{flex:1;min-width:0;padding-inline:0;border:0;background:transparent}
+    .aite-workspace .plan-panel-controls{display:flex;align-items:center;gap:3px;flex:none;padding-block:2px}
+    .aite-workspace #planPanelsRight{margin-inline-start:auto}
+    .aite-workspace #togglePages svg{transform:scaleX(-1)}
+    .aite-workspace .plan-quantity-dock{display:flex;align-items:center;gap:6px;min-width:0;flex:none;background:var(--aite-chrome);box-shadow:inset 0 1px var(--aite-line)}
+    .aite-workspace .plan-quantity-dock #takeoffSummary{flex:1 1 0;min-width:0}
+    .aite-workspace .plan-quantity-dock #toggleQuantityTable{display:inline-flex;gap:6px;flex:none;margin:2px 8px 2px auto;padding-inline:7px;white-space:nowrap}
+    .aite-workspace :is(.plan-panel-controls,.plan-quantity-dock) button.v4-small-button{display:inline-flex;align-items:center;justify-content:center;min-width:30px;min-height:28px;background:var(--aite-field);border-color:var(--aite-border);color:var(--aite-ink)}
+    .aite-workspace :is(.plan-panel-controls,.plan-quantity-dock) button.v4-small-button:is(:hover,[aria-expanded=true]){background:var(--aite-selection);color:var(--aite-blue)}
     .aite-workspace .sidebar.layout-sidebar{background:var(--aite-surface);border-color:var(--aite-line)}.aite-workspace .layout-panel{background:var(--aite-surface);color:var(--aite-ink)}.aite-workspace .layout-panel .pane-title{min-height:40px;padding:8px 10px;font-size:13px;letter-spacing:0;background:var(--aite-chrome);color:var(--aite-ink);border-bottom:1px solid var(--aite-line)}
     .aite-workspace .layout-panel-actions button{border-color:transparent;background:transparent;color:var(--aite-muted)}.aite-workspace .layout-panel-actions button:hover{background:var(--aite-selection);border-color:var(--aite-border)}.aite-workspace .layout-height-divider,.aite-workspace .layout-width-divider{background:var(--aite-line);flex-basis:4px}.aite-workspace .layout-height-divider{min-height:4px}.aite-workspace .layout-width-divider{width:4px}.aite-workspace .layout-floating{border-color:var(--aite-border);border-radius:7px}
     .aite-workspace .side-search input{border-color:var(--aite-border);border-radius:7px;background:var(--aite-field);height:29px}.aite-workspace .sheet-row{border-radius:4px;margin:1px 4px}.aite-workspace .sheet-row[aria-current=page],.aite-workspace .source-document.active{background:var(--aite-selection);border-left-color:var(--aite-blue);color:var(--aite-blue)}.aite-workspace .source-folder{border-color:var(--aite-line)}.aite-workspace .source-folder summary{font-size:12px;font-weight:500;min-height:32px;padding:6px 8px}.aite-workspace .source-document{font-size:12px;font-weight:400;min-height:30px;padding:6px 10px}
@@ -18795,7 +18823,8 @@ const workspaceAppearanceFactory = (function createWorkspaceAppearance({document
     .aite-workspace.layout-compact #manualRibbon .manual-button[aria-pressed=true] svg{color:var(--aite-blue)}
     .aite-workspace .inspector-section-body>label{display:grid;grid-template-columns:84px minmax(0,1fr);align-items:center;gap:8px;margin:8px 0}.aite-workspace .inspector-section-body>label input,.aite-workspace .inspector-section-body>label select{min-width:0;max-width:100%;width:100%}.aite-workspace .inspector-section-body .folder-inspector{display:grid;grid-template-columns:84px minmax(0,1fr) 28px;align-items:center;gap:6px;margin-top:6px}.aite-workspace .inspector-section-body .folder-inspector label{margin:0}.aite-workspace .inspector-section-body .folder-inspector select{width:100%;min-width:0}.aite-workspace .inspector-section-body #newFolderForSelection{display:grid;place-items:center;gap:0;width:28px;min-height:29px;padding:4px;font-size:0}.aite-workspace #newFolderForSelection svg{width:16px;height:16px}.aite-workspace .inspector-section-body .input-unit{min-width:0;margin:0}.aite-workspace .inspector-section-body .status-note{margin-block:8px}
     .aite-workspace [data-focus-only][hidden],.aite-workspace .focus-measure-drawer[hidden]{display:none!important}
-    .aite-workspace.aite-focus .project-command-bar,.aite-workspace.aite-focus .top-actions,.aite-workspace.aite-focus .surface-legend{display:none!important}
+    .aite-workspace.aite-focus .project-command-bar,.aite-workspace.aite-focus .top-actions,.aite-workspace.aite-focus .plan-display-bar{display:none!important}
+    .aite-workspace.aite-focus .plan-quantity-dock{box-shadow:none}
     .aite-workspace.aite-focus .sidebar,.aite-workspace.aite-focus #sidebarWidthDivider{display:none!important}
     .aite-workspace.aite-focus #togglePages,.aite-workspace.aite-focus #workspaceRightToggle,.aite-workspace.aite-focus #expandPlanView,.aite-workspace.aite-focus #toggleQuantityTable,.aite-workspace.aite-focus .quantity-grid{display:none!important}.aite-workspace.aite-focus #inspector.specification-inspector:not([hidden]){display:flex!important}
     .aite-workspace .floating-plan-navigation[aria-orientation=vertical]{width:44px;flex-direction:column;align-items:center;gap:0;padding:3px;overflow-x:hidden;overflow-y:auto;box-shadow:none;scrollbar-width:thin;overscroll-behavior:contain;box-shadow:0 3px 10px #1f344322}
@@ -18835,6 +18864,7 @@ const workspaceAppearanceFactory = (function createWorkspaceAppearance({document
     .aite-workspace .atelier-view-controls button{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:32px;padding:5px 7px;background:transparent;border:1px solid transparent;border-radius:5px;color:var(--aite-muted);font-size:12px;white-space:nowrap}
     .aite-workspace .atelier-view-controls button:hover{background:var(--aite-hover)}.aite-workspace .atelier-view-controls button[aria-pressed=true]{background:var(--aite-selection);color:var(--aite-blue)}
     .aite-workspace .atelier-view-controls svg{flex:none}.aite-workspace #devisToolBtn{display:inline-flex;align-items:center;justify-content:center;gap:6px;font-weight:500;white-space:nowrap}
+    .aite-workspace .atelier-view-controls :is(#expandPlanView,#detachPlanView){min-width:30px;flex:none}
     .aite-workspace .project-command-bar{margin-left:auto}.aite-workspace .manual-overflow-holder{flex-basis:auto;padding-inline:4px}
     .aite-workspace .manual-ribbon-scroll{align-items:center}.aite-workspace .manual-group-buttons{align-items:center}.aite-workspace .top-actions{gap:3px}
     .aite-workspace .layout-panel-actions button:hover,.aite-workspace .plan-library-toolbar>button:hover{background:var(--aite-hover)}.aite-workspace .finish-measure-group>summary:hover,.aite-workspace .finish-measure-level>summary:hover{background:var(--aite-hover)}
@@ -18878,6 +18908,13 @@ const workspaceAppearanceFactory = (function createWorkspaceAppearance({document
     body[data-aite-theme="nuit"] .aite-workspace .finish-measure-group [data-takeoff-icon="baseboard"]{color:var(--aite-blue);background:var(--aite-selection)}
     @media(max-width:1279px){.aite-workspace .aite-theme-control>span{display:none}.aite-workspace #aiteTheme{width:88px}}
     @media(max-width:779px){.aite-workspace #aiteTheme{width:82px;height:30px;min-height:30px;padding:3px 4px;font-size:11px}}
+    @media(max-width:1100px){.aite-workspace:not(.aite-focus) #inspector.specification-inspector{inset-block:var(--aite-panel-top,0) var(--aite-panel-bottom,0);height:auto}}
+    @media(max-width:779px){
+      .aite-workspace:not(.aite-focus) .layout-sidebar{inset-block:var(--aite-panel-top,0) var(--aite-panel-bottom,0)}
+      .aite-workspace .plan-display-bar{padding-inline:4px;gap:3px}
+      .aite-workspace .plan-quantity-dock #toggleQuantityTable>span{display:none}
+    }
+    @media(max-width:520px){.aite-workspace.layout-compact .stagebar>.document{flex:1 1 100%}}
     @media(max-width:779px){.app.aite-workspace{--aite-icon-button:30px}}
     .aite-workspace :is(.atelier-command-rail,.layout-panel .pane-title,.specification-tabs-header,#inspector.specification-inspector,.floating-plan-navigation){
       background-image:var(--aite-theme-grain,none)
@@ -26174,7 +26211,12 @@ $('#prevPage').onclick=()=>goAdjacentSheet(-1);$('#nextPage').onclick=()=>goAdja
 $('#undo').onclick=undoChange;$('#redo').onclick=redoChange;$('#deleteSelection').onclick=deleteSelection;
 $('#scaleStatus').onclick=()=>calibrationModal();
 $('#scaleStatus').onkeydown=event=>{if(['Enter',' '].includes(event.key)){event.preventDefault();event.stopPropagation();calibrationModal();}};
-$('#reopen').onclick=$('#showProperties').onclick=()=>{if(S.reviewOpen)closeReview();specificationUI.open('properties');};
+$('#reopen').onclick=$('#showProperties').onclick=()=>{
+  const app=$('.app');
+  if(app.classList.contains('layout-wide-plan')&&!app.classList.contains('aite-focus'))$('#expandPlanView').click();
+  if(S.reviewOpen)closeReview();
+  specificationUI.open('properties');
+};
 $('#togglePages').onclick=()=>$('.app').classList.toggle('pages-folded');
 $('.sidebar .pane-title button').onclick=()=>$('.app').classList.add('pages-folded');
 $('#collapseGrid').onclick=()=>{const grid=$('.quantity-grid');grid.classList.toggle('collapsed');const h=grid.classList.contains('collapsed')?'32px':'176px';grid.style.height=h;grid.style.flexBasis=h;};
