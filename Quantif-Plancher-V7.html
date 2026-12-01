@@ -217,7 +217,6 @@ button:focus-visible,input:focus-visible,select:focus-visible,[tabindex]:focus-v
 .space-legend-keys i{display:block;width:10px;height:10px;flex-shrink:0;border:1px solid var(--space-color);background:var(--space-fill)}
 .surface-labels input{width:15px;height:15px;accent-color:var(--v7-accent);margin:0}
 .surface-legend-note{font-size:10px;margin-left:auto}
-.wall-legend{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;width:100%;padding-top:4px;border-top:1px solid var(--v7-line)}.wall-legend[hidden]{display:none}.wall-legend span{font-size:10px}.wall-legend b{display:flex;align-items:center;gap:4px;font-size:10px;font-weight:500;color:var(--v7-ink)}.wall-legend b::before{content:'';display:block;width:18px;height:3px;background:var(--wall-color)}
 .wall-mode-field{display:block;font:12px/1.45 Arial,sans-serif;margin-top:12px;color:var(--v7-ink)}.wall-mode-field select{display:block;width:100%;margin-top:4px;padding:8px;border:1px solid #7b8b81;border-radius:4px;background:#fff;color:var(--v7-ink)}
 @media(max-width:950px){.surface-legend{gap:5px 8px;padding:5px 8px}.space-legend-keys{gap:4px 8px}.surface-legend-note{width:100%;margin:0}}
 @media(max-width:520px){.surface-legend{font-size:10px}.space-legend-keys{order:3;width:100%}.surface-labels{margin-left:auto}.surface-legend-note{width:auto;order:4}}
@@ -2395,11 +2394,10 @@ function initSurfaceLegend() {
   $('#surfaceLabels').onchange=event=>{S.settings.surfaceLabels=event.target.checked;save();refresh();};
   $('.surface-legend-note').insertAdjacentHTML('beforebegin','<button type="button" id="tileLossShortcut" class="tile-loss-shortcut" hidden>Calcul des dalles</button>');
   $('#tileLossShortcut').onclick=()=>tileModal(true);
-  $('#surfaceLegend').insertAdjacentHTML('beforeend',`<div id="wallLegend" class="wall-legend" hidden aria-label="Types de murs proposés"><span id="wallLegendSource">Faces de murs proposées · à vérifier</span>${wallTypeDefinitions.map(([kind,label,color])=>`<b data-wall-kind="${kind}" style="--wall-color:${color}">${label}</b>`).join('')}</div>`);
 }
 function finishOpacity(){return Number.isFinite(S.settings.finishOpacity)?Math.min(85,Math.max(0,S.settings.finishOpacity)):50;}
 function carpetTexture(){return S.settings.carpetTexture==='b'?'b':'a';}
-const wallTypeDefinitions=[['exterior','Extérieurs','#bf562b'],['separating','Séparateurs de logements','#7054bd'],['circulation','Murs de corridor','#a9348c'],['interior','Partitions du logement','#245a9c'],['unknown','À déterminer','#687482']];
+const wallLayerColors={exterior:'#bf562b',separating:'#7054bd',circulation:'#a9348c',interior:'#245a9c',unknown:'#687482'};
 const wallInspections=new WeakMap();
 function wallInspection(model,info,scale,settings) {
   const previous=wallInspections.get(model);if(previous)return previous;
@@ -2422,11 +2420,6 @@ function calculateWallSampling(image,info,scale,settings,dividers,bounds,page) {
   const model=makeWallModel(image,info,pageSettings,scale,dividers,bounds);
   const {factor,width,height,mask}=model,wallLayers=wallInspection(model,info,scale,pageSettings).layers;
   return {factor,width,height,mask,wallLayers};
-}
-function refreshWallLegend(inspection) {
-  const legend=$('#wallLegend');if(!legend||legend.wallModel===inspection)return;
-  $('#wallLegendSource').textContent=inspection.lengthsFeet?'Faces du PDF · à vérifier':'Faces relevées sur l’image · à vérifier';
-  legend.wallModel=inspection;
 }
 function toggleWallInspection() {
   if(!S.plan)return toast('Ouvrez un plan pour examiner les murs.');
@@ -2469,7 +2462,7 @@ async function prepareWallInspection(input,job) {
     wallInspectionJob=null;
     draw();
   } catch {
-    if(current())$('#wallLegendSource').textContent='Le calcul des murs en arrière-plan est indisponible.';
+    if(current())toast('Le calcul des murs en arrière-plan est indisponible.');
   }
 }
 function drawWallInspection(context) {
@@ -2479,18 +2472,15 @@ function drawWallInspection(context) {
   const cached=visibleWallInspections.get(source);
   if(cached?.key!==key) {
     if(!wallInspectionJob){
-      const legend=$('#wallLegend');
-      legend.wallModel=null;
-      $('#wallLegendSource').textContent='Préparation des murs de la feuille…';
       wallInspectionJob={source,key,controller:new AbortController()};
       void prepareWallInspection(input,wallInspectionJob);
     }
     return;
   }
-  const inspection=cached.result,layers=inspection.layers;
-  if(!layers)return;refreshWallLegend(inspection);
+  const { layers }=cached.result;
+  if(!layers)return;
   context.save();context.lineWidth=2.5/S.zoom;context.setLineDash([]);
-  for(const [name,,color]of wallTypeDefinitions) {
+  for(const [name,color]of Object.entries(wallLayerColors)) {
     context.beginPath();
     for(const segment of layers[name]||[]){context.moveTo(segment.a.x,segment.a.y);context.lineTo(segment.b.x,segment.b.y);}
     context.strokeStyle=color;context.stroke();
@@ -3032,7 +3022,6 @@ function refreshWorkflow() {
   $('#reviewCount').textContent=String(items.filter(item=>!isConfirmed(item)).length+unadded);
   if (S.reviewOpen) renderDetectionPanel();
   refreshSurfaceLegend();
-  $('#wallLegend').hidden=!S.settings.showWalls;
 }
 function previewCandidate(index) {
   const pack=S.reviewByPage[S.page],item=pack?.items[index];if(!item)return;
@@ -3532,7 +3521,7 @@ async function detectionSource(pageNumber) {
   return {image:offscreen,info};
 }
 const LOCAL_ROOM_ENGINE_VERSION='local-rooms-35-oblique-walls';
-const ROOM_WORKER_PLAN=/* BEGIN GENERATED ROOM WORKER */{"offset":2452733,"ranges":[[2233331,2233529],[2233530,2233653],[2233654,2234006],[2234007,2234881],[2235618,2235762],[2235763,2236102],[2236103,2236321],[2236322,2236581],[2236582,2236791],[2236792,2237034],[2237035,2237323],[2237324,2237930],[2237931,2238062],[2238063,2238343],[2243193,2243985],[2243986,2244609],[2244610,2245006],[2245007,2245960],[2245961,2247864],[2247865,2248438],[2248439,2250170],[2250171,2252086],[2252532,2253049],[2253455,2254429],[2254430,2257237],[2260407,2260817],[2260818,2261190],[2261191,2264100],[2264101,2265064],[2265066,2269301],[2269302,2270751],[2270752,2279652],[2279653,2284248],[2294510,2295389],[2295390,2295445],[2295446,2298208],[2298510,2301799],[2302030,2304254],[2304255,2306221],[2308857,2313903],[2313905,2315661],[2315662,2316668],[2316669,2317627],[2317628,2318809],[2318810,2323881],[2324045,2324291],[2335798,2335834],[2335835,2336587],[2336588,2336859],[2336860,2337227],[2453726,2455562],[2627622,2634486],[2779646,2785499],[2785500,2833386],[2893595,2898112],[2970552,3004502],[3004503,3016942],[3016943,3074609],[3074610,3103005],[3103006,3112447],[3112448,3143348],[3143349,3176967],[3176968,3191582],[3200477,3228230],[3228231,3235523],[3258847,3268064],[3286801,3302622],[3302623,3320125],[3421467,3427035],[4003174,4003452],[4003482,4003901],[4004829,4004935],[4004936,4004989],[4004990,4005031],[4005032,4005322],[4266229,4266350],[4266445,4268367],[4270112,4271005],[4271006,4272804],[4272805,4272957],[4272958,4273048],[4273049,4274074],[4274075,4275074],[4275075,4275557],[4275750,4277003],[4277004,4277424],[4277425,4279958],[4279959,4280381],[4283839,4284672],[4284673,4285050],[4327157,4327256]],"handler":"self.onmessage = ({data:{context,input}}) => {\n      try {\n        S = {page:context.page,settings:input.settings,estimation:{materialLibrary:input.materialLibrary}};\n        if(input.wallInspection||input.wallSampling) {\n          const calculate = input.wallSampling ? calculateWallSampling : calculateWallInspection;\n          const result = calculate(input.image,input.info,input.scale,input.settings,input.dividers,input.bounds,context.page);\n          self.postMessage({result},input.wallSampling?[result.mask.buffer]:[]);\n          return;\n        }\n        const result = analyzeLocalRooms({context,input});\n        const model = result.diagnostics.model;\n        const buffers = [model.mask,model.wallMask,model.labels,model.structuralEnvelope?.mask,model.structuralEnvelope?.labels]\n          .filter(value => ArrayBuffer.isView(value)).map(value => value.buffer);\n        self.postMessage({result,sanitaryCache:input.info?.sanitaryCache},[...new Set(buffers)]);\n      } catch (error) {\n        self.postMessage({error:error.message});\n      } finally {input.image.close();}\n    };"}/* END GENERATED ROOM WORKER */;
+const ROOM_WORKER_PLAN=/* BEGIN GENERATED ROOM WORKER */{"offset":2451706,"ranges":[[2233331,2233529],[2233530,2233653],[2233654,2234006],[2234007,2234881],[2235618,2235762],[2235763,2236102],[2236103,2236321],[2236322,2236581],[2236582,2236791],[2236792,2237034],[2237035,2237323],[2237324,2237930],[2237931,2238062],[2238063,2238343],[2243193,2243985],[2243986,2244609],[2244610,2245006],[2245007,2245960],[2245961,2247864],[2247865,2248438],[2248439,2250170],[2250171,2252086],[2252532,2253049],[2253455,2254429],[2254430,2257237],[2260407,2260817],[2260818,2261190],[2261191,2264100],[2264101,2265064],[2265066,2269301],[2269302,2270751],[2270752,2279652],[2279653,2284248],[2294510,2295389],[2295390,2295445],[2295446,2298208],[2298510,2301799],[2302030,2304254],[2304255,2306221],[2308857,2313903],[2313905,2315661],[2315662,2316668],[2316669,2317627],[2317628,2318809],[2318810,2323881],[2324045,2324291],[2335325,2335361],[2335362,2336114],[2336115,2336386],[2336387,2336754],[2452699,2454535],[2626595,2633459],[2778619,2784472],[2784473,2832359],[2892568,2897085],[2969525,3003475],[3003476,3015915],[3015916,3073582],[3073583,3101978],[3101979,3111420],[3111421,3142321],[3142322,3175940],[3175941,3190555],[3199450,3227203],[3227204,3234496],[3257820,3267037],[3285774,3301595],[3301596,3319098],[3420440,3426008],[4002147,4002425],[4002455,4002874],[4003802,4003908],[4003909,4003962],[4003963,4004004],[4004005,4004295],[4265202,4265323],[4265418,4267340],[4269085,4269978],[4269979,4271777],[4271778,4271930],[4271931,4272021],[4272022,4273047],[4273048,4274047],[4274048,4274530],[4274723,4275976],[4275977,4276397],[4276398,4278931],[4278932,4279354],[4282812,4283645],[4283646,4284023],[4326130,4326229]],"handler":"self.onmessage = ({data:{context,input}}) => {\n      try {\n        S = {page:context.page,settings:input.settings,estimation:{materialLibrary:input.materialLibrary}};\n        if(input.wallInspection||input.wallSampling) {\n          const calculate = input.wallSampling ? calculateWallSampling : calculateWallInspection;\n          const result = calculate(input.image,input.info,input.scale,input.settings,input.dividers,input.bounds,context.page);\n          self.postMessage({result},input.wallSampling?[result.mask.buffer]:[]);\n          return;\n        }\n        const result = analyzeLocalRooms({context,input});\n        const model = result.diagnostics.model;\n        const buffers = [model.mask,model.wallMask,model.labels,model.structuralEnvelope?.mask,model.structuralEnvelope?.labels]\n          .filter(value => ArrayBuffer.isView(value)).map(value => value.buffer);\n        self.postMessage({result,sanitaryCache:input.info?.sanitaryCache},[...new Set(buffers)]);\n      } catch (error) {\n        self.postMessage({error:error.message});\n      } finally {input.image.close();}\n    };"}/* END GENERATED ROOM WORKER */;
 let localRoomEngine=null;
 function localDetectionContext({page,image,info,requestId,generation,settings=S.settings,material=S.material,bounds=S.detectBounds[page]||null,dividers=S.dividers[page]||[],point=null}) {
   const meta=S.scaleMeta[page]||{},sheet=S.pageInfo[page]||info;
