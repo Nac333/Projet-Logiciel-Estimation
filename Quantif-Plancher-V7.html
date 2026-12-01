@@ -3521,7 +3521,7 @@ async function detectionSource(pageNumber) {
   return {image:offscreen,info};
 }
 const LOCAL_ROOM_ENGINE_VERSION='local-rooms-35-oblique-walls';
-const ROOM_WORKER_PLAN=/* BEGIN GENERATED ROOM WORKER */{"offset":2451706,"ranges":[[2233331,2233529],[2233530,2233653],[2233654,2234006],[2234007,2234881],[2235618,2235762],[2235763,2236102],[2236103,2236321],[2236322,2236581],[2236582,2236791],[2236792,2237034],[2237035,2237323],[2237324,2237930],[2237931,2238062],[2238063,2238343],[2243193,2243985],[2243986,2244609],[2244610,2245006],[2245007,2245960],[2245961,2247864],[2247865,2248438],[2248439,2250170],[2250171,2252086],[2252532,2253049],[2253455,2254429],[2254430,2257237],[2260407,2260817],[2260818,2261190],[2261191,2264100],[2264101,2265064],[2265066,2269301],[2269302,2270751],[2270752,2279652],[2279653,2284248],[2294510,2295389],[2295390,2295445],[2295446,2298208],[2298510,2301799],[2302030,2304254],[2304255,2306221],[2308857,2313903],[2313905,2315661],[2315662,2316668],[2316669,2317627],[2317628,2318809],[2318810,2323881],[2324045,2324291],[2335325,2335361],[2335362,2336114],[2336115,2336386],[2336387,2336754],[2452699,2454535],[2626725,2633589],[2778749,2784602],[2784603,2832489],[2892698,2897215],[2969655,3003605],[3003606,3016045],[3016046,3073712],[3073713,3102108],[3102109,3111550],[3111551,3142451],[3142452,3176070],[3176071,3190685],[3199580,3227333],[3227334,3234626],[3257950,3267167],[3285904,3301725],[3301726,3319228],[3420570,3426138],[4006464,4006742],[4006772,4007191],[4008119,4008225],[4008226,4008279],[4008280,4008321],[4008322,4008612],[4269519,4269640],[4269735,4271657],[4273402,4274295],[4274296,4276094],[4276095,4276247],[4276248,4276338],[4276339,4277364],[4277365,4278364],[4278365,4278847],[4279040,4280293],[4280294,4280714],[4280715,4283248],[4283249,4283671],[4287129,4287962],[4287963,4288340],[4330447,4330546]],"handler":"self.onmessage = ({data:{context,input}}) => {\n      try {\n        S = {page:context.page,settings:input.settings,estimation:{materialLibrary:input.materialLibrary}};\n        if(input.wallInspection||input.wallSampling) {\n          const calculate = input.wallSampling ? calculateWallSampling : calculateWallInspection;\n          const result = calculate(input.image,input.info,input.scale,input.settings,input.dividers,input.bounds,context.page);\n          self.postMessage({result},input.wallSampling?[result.mask.buffer]:[]);\n          return;\n        }\n        const result = analyzeLocalRooms({context,input});\n        const model = result.diagnostics.model;\n        const buffers = [model.mask,model.wallMask,model.labels,model.structuralEnvelope?.mask,model.structuralEnvelope?.labels]\n          .filter(value => ArrayBuffer.isView(value)).map(value => value.buffer);\n        self.postMessage({result,sanitaryCache:input.info?.sanitaryCache},[...new Set(buffers)]);\n      } catch (error) {\n        self.postMessage({error:error.message});\n      } finally {input.image.close();}\n    };"}/* END GENERATED ROOM WORKER */;
+const ROOM_WORKER_PLAN=/* BEGIN GENERATED ROOM WORKER */{"offset":2451706,"ranges":[[2233331,2233529],[2233530,2233653],[2233654,2234006],[2234007,2234881],[2235618,2235762],[2235763,2236102],[2236103,2236321],[2236322,2236581],[2236582,2236791],[2236792,2237034],[2237035,2237323],[2237324,2237930],[2237931,2238062],[2238063,2238343],[2243193,2243985],[2243986,2244609],[2244610,2245006],[2245007,2245960],[2245961,2247864],[2247865,2248438],[2248439,2250170],[2250171,2252086],[2252532,2253049],[2253455,2254429],[2254430,2257237],[2260407,2260817],[2260818,2261190],[2261191,2264100],[2264101,2265064],[2265066,2269301],[2269302,2270751],[2270752,2279652],[2279653,2284248],[2294510,2295389],[2295390,2295445],[2295446,2298208],[2298510,2301799],[2302030,2304254],[2304255,2306221],[2308857,2313903],[2313905,2315661],[2315662,2316668],[2316669,2317627],[2317628,2318809],[2318810,2323881],[2324045,2324291],[2335325,2335361],[2335362,2336114],[2336115,2336386],[2336387,2336754],[2452699,2454535],[2626725,2633589],[2778749,2784602],[2784603,2832489],[2892698,2897215],[2969655,3003605],[3003606,3016045],[3016046,3073712],[3073713,3102497],[3102498,3111939],[3111940,3142840],[3142841,3176459],[3176460,3191074],[3199969,3228169],[3228170,3235462],[3258786,3268003],[3286740,3302561],[3302562,3320064],[3421406,3426974],[4007300,4007578],[4007608,4008027],[4008955,4009061],[4009062,4009115],[4009116,4009157],[4009158,4009448],[4270355,4270476],[4270571,4272493],[4274238,4275131],[4275132,4276930],[4276931,4277083],[4277084,4277174],[4277175,4278200],[4278201,4279200],[4279201,4279683],[4279876,4281129],[4281130,4281550],[4281551,4284084],[4284085,4284507],[4287965,4288798],[4288799,4289176],[4331283,4331382]],"handler":"self.onmessage = ({data:{context,input}}) => {\n      try {\n        S = {page:context.page,settings:input.settings,estimation:{materialLibrary:input.materialLibrary}};\n        if(input.wallInspection||input.wallSampling) {\n          const calculate = input.wallSampling ? calculateWallSampling : calculateWallInspection;\n          const result = calculate(input.image,input.info,input.scale,input.settings,input.dividers,input.bounds,context.page);\n          self.postMessage({result},input.wallSampling?[result.mask.buffer]:[]);\n          return;\n        }\n        const result = analyzeLocalRooms({context,input});\n        const model = result.diagnostics.model;\n        const buffers = [model.mask,model.wallMask,model.labels,model.structuralEnvelope?.mask,model.structuralEnvelope?.labels]\n          .filter(value => ArrayBuffer.isView(value)).map(value => value.buffer);\n        self.postMessage({result,sanitaryCache:input.info?.sanitaryCache},[...new Set(buffers)]);\n      } catch (error) {\n        self.postMessage({error:error.message});\n      } finally {input.image.close();}\n    };"}/* END GENERATED ROOM WORKER */;
 let localRoomEngine=null;
 function localDetectionContext({page,image,info,requestId,generation,settings=S.settings,material=S.material,bounds=S.detectBounds[page]||null,dividers=S.dividers[page]||[],point=null}) {
   const meta=S.scaleMeta[page]||{},sheet=S.pageInfo[page]||info;
@@ -11197,21 +11197,23 @@ const roomWallFaces = (function createRoomWallFaces() {
     }
     function continuousObliqueSupport(faces) {
       // A PDF may encode one continuous face as several short segments.
-      // Only a shared endpoint can connect them, so a small real gap survives.
+      // Join endpoints within coordinate roundoff only. The raster and the
+      // printed scale never give permission to span a real opening.
       const ends = new Map(), seen = new Set(), combined = [];
-      const key = p => p.x + ',' + p.y;
+      const bucket = p => [Math.floor(p.x / epsilon), Math.floor(p.y / epsilon)];
+      const oblique = face => Math.min(Math.abs(face.a.x - face.b.x), Math.abs(face.a.y - face.b.y)) > epsilon;
       for (const face of faces) {
         spend();
-        if (Math.min(Math.abs(face.a.x - face.b.x), Math.abs(face.a.y - face.b.y)) <= epsilon) continue;
+        if (!oblique(face)) continue;
         for (const [tip, far] of [[face.a, face.b], [face.b, face.a]]) {
-          const id = key(tip), entries = ends.get(id) || [];
-          entries.push({ face, far });
+          const id = bucket(tip).join(','), entries = ends.get(id) || [];
+          entries.push({ face, tip, far });
           ends.set(id, entries);
         }
       }
       for (const face of faces) {
         spend();
-        if (seen.has(face) || !ends.has(key(face.a)) || !ends.has(key(face.b))) continue;
+        if (seen.has(face) || !oblique(face)) continue;
         seen.add(face);
         const length = distance(face.a, face.b);
         if (length <= epsilon) continue;
@@ -11219,14 +11221,19 @@ const roomWallFaces = (function createRoomWallFaces() {
           const ux = (end.x - start.x) / length, uy = (end.y - start.y) / length;
           let tip = end;
           for (;;) {
+            const [x, y] = bucket(tip);
             let next = null;
-            for (const entry of ends.get(key(tip)) || []) {
+            for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) {
               spend();
-              if (seen.has(entry.face) || !!entry.face.strongWallFace !== !!face.strongWallFace ||
-                Math.abs(cross(face.a, face.b, entry.far)) > epsilon * length ||
-                (entry.far.x - tip.x) * ux + (entry.far.y - tip.y) * uy <= epsilon) continue;
-              if (next && key(next.far) !== key(entry.far)) return tip;
-              next = entry;
+              for (const entry of ends.get((x + dx) + ',' + (y + dy)) || []) {
+                spend();
+                if (seen.has(entry.face) || distance(entry.tip, tip) > epsilon ||
+                  !!entry.face.strongWallFace !== !!face.strongWallFace ||
+                  Math.abs(cross(face.a, face.b, entry.far)) > epsilon * length ||
+                  (entry.far.x - tip.x) * ux + (entry.far.y - tip.y) * uy <= epsilon) continue;
+                if (next && distance(next.far, entry.far) > epsilon) return tip;
+                next = entry;
+              }
             }
             if (!next) return tip;
             seen.add(next.face);
@@ -13417,11 +13424,19 @@ const wallTopology = (function createWallTopology() {
           if (Math.abs(dot) < parallel) continue;
           const x = face.a.x - a.x, y = face.a.y - a.y;
           const origin = x * ux + y * uy, limit = origin + face.length * dot;
-          const start = Math.max(0, Math.min(origin, limit)), end = Math.min(length, Math.max(origin, limit));
+          let start = Math.max(0, Math.min(origin, limit)), end = Math.min(length, Math.max(origin, limit));
           if (end - start <= epsilon) continue;
           const normal = y * ux - x * uy, slope = (face.uy * ux - face.ux * uy) / dot;
           const offset = position => normal + (position - origin) * slope;
-          if (Math.max(Math.abs(offset(start)), Math.abs(offset(end))) > tolerance + epsilon) continue;
+          if (Math.max(Math.abs(offset(start)), Math.abs(offset(end))) > tolerance + epsilon) {
+            if (!slope) continue;
+            // The projected spans may overlap beyond the allowed normal
+            // distance. Keep only the portion inside that distance.
+            const one = origin + (-tolerance - normal) / slope, two = origin + (tolerance - normal) / slope;
+            start = Math.max(start, Math.min(one, two));
+            end = Math.min(end, Math.max(one, two));
+            if (end - start <= epsilon) continue;
+          }
           candidates.push({face, faceIndex, order: faceIndex, start, end, origin, dot, offset});
         }
         const sourceOrder = order++;
