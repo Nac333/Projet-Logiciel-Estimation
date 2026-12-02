@@ -3520,7 +3520,7 @@ async function detectionSource(pageNumber) {
   return {image:offscreen,info};
 }
 const LOCAL_ROOM_ENGINE_VERSION='local-rooms-35-oblique-walls';
-const ROOM_WORKER_PLAN=/* BEGIN GENERATED ROOM WORKER */{"offset":2451693,"ranges":[[2233331,2233529],[2233530,2233653],[2233654,2234006],[2234007,2234881],[2235618,2235762],[2235763,2236102],[2236103,2236321],[2236322,2236581],[2236582,2236791],[2236792,2237034],[2237035,2237323],[2237324,2237930],[2237931,2238062],[2238063,2238343],[2243427,2244219],[2244220,2244843],[2244844,2245240],[2245241,2246194],[2246195,2248098],[2248099,2248672],[2248673,2250404],[2250405,2252320],[2252766,2253283],[2253689,2254663],[2254664,2257471],[2260641,2261186],[2261187,2261559],[2261560,2264469],[2264470,2265433],[2265435,2269670],[2269671,2271120],[2271121,2280021],[2280022,2284617],[2294879,2295758],[2295759,2295814],[2295815,2298101],[2298403,2301692],[2301923,2304147],[2304148,2306114],[2308750,2313796],[2313798,2315554],[2315555,2316561],[2316562,2317520],[2317521,2318702],[2318703,2323768],[2323932,2324178],[2335212,2335248],[2335249,2336001],[2336002,2336323],[2336324,2336741],[2452686,2454522],[2628753,2635617],[2780777,2786630],[2786631,2838843],[2899052,2903569],[2976009,3009959],[3009960,3022399],[3022400,3080066],[3080067,3108851],[3108852,3118293],[3118294,3149194],[3149195,3182813],[3182814,3197428],[3206323,3234523],[3234524,3241816],[3265140,3274357],[3293094,3308915],[3308916,3326418],[3427760,3433328],[4013654,4013932],[4013962,4014381],[4015333,4015439],[4015440,4015493],[4015494,4015535],[4015536,4015826],[4287941,4288062],[4288157,4290079],[4291824,4292717],[4292718,4294516],[4294517,4294669],[4294670,4294760],[4294761,4295786],[4295787,4296786],[4296787,4297269],[4297462,4298715],[4298716,4299136],[4299137,4301670],[4301671,4302093],[4305551,4306384],[4306385,4306762],[4348966,4349065]],"handler":"self.onmessage = ({data:{context,input}}) => {\n      try {\n        S = {page:context.page,settings:input.settings,estimation:{materialLibrary:input.materialLibrary}};\n        if(input.wallInspection||input.wallSampling) {\n          const calculate = input.wallSampling ? calculateWallSampling : calculateWallInspection;\n          const result = calculate(input.image,input.info,input.scale,input.settings,input.dividers,input.bounds,context.page);\n          self.postMessage({result},input.wallSampling?[result.mask.buffer]:[]);\n          return;\n        }\n        const result = analyzeLocalRooms({context,input});\n        const model = result.diagnostics.model;\n        const buffers = [model.mask,model.wallMask,model.labels,model.structuralEnvelope?.mask,model.structuralEnvelope?.labels]\n          .filter(value => ArrayBuffer.isView(value)).map(value => value.buffer);\n        self.postMessage({result,sanitaryCache:input.info?.sanitaryCache},[...new Set(buffers)]);\n      } catch (error) {\n        self.postMessage({error:error.message});\n      } finally {input.image.close();}\n    };"}/* END GENERATED ROOM WORKER */;
+const ROOM_WORKER_PLAN=/* BEGIN GENERATED ROOM WORKER */{"offset":2451693,"ranges":[[2233331,2233529],[2233530,2233653],[2233654,2234006],[2234007,2234881],[2235618,2235762],[2235763,2236102],[2236103,2236321],[2236322,2236581],[2236582,2236791],[2236792,2237034],[2237035,2237323],[2237324,2237930],[2237931,2238062],[2238063,2238343],[2243427,2244219],[2244220,2244843],[2244844,2245240],[2245241,2246194],[2246195,2248098],[2248099,2248672],[2248673,2250404],[2250405,2252320],[2252766,2253283],[2253689,2254663],[2254664,2257471],[2260641,2261186],[2261187,2261559],[2261560,2264469],[2264470,2265433],[2265435,2269670],[2269671,2271120],[2271121,2280021],[2280022,2284617],[2294879,2295758],[2295759,2295814],[2295815,2298101],[2298403,2301692],[2301923,2304147],[2304148,2306114],[2308750,2313796],[2313798,2315554],[2315555,2316561],[2316562,2317520],[2317521,2318702],[2318703,2323768],[2323932,2324178],[2335212,2335248],[2335249,2336001],[2336002,2336323],[2336324,2336741],[2452686,2454522],[2628753,2635617],[2780777,2786630],[2786631,2838843],[2899052,2903569],[2976009,3009959],[3009960,3022399],[3022400,3080066],[3080067,3108851],[3108852,3118293],[3118294,3149194],[3149195,3182813],[3182814,3197428],[3206323,3234523],[3234524,3241816],[3265140,3274357],[3293094,3308915],[3308916,3326418],[3427760,3433328],[4013654,4013932],[4013962,4014381],[4015333,4015439],[4015440,4015493],[4015494,4015535],[4015536,4015826],[4299219,4299340],[4299435,4301357],[4303102,4303995],[4303996,4305794],[4305795,4305947],[4305948,4306038],[4306039,4307064],[4307065,4308064],[4308065,4308547],[4308740,4309993],[4309994,4310414],[4310415,4312948],[4312949,4313371],[4316829,4317662],[4317663,4318040],[4360244,4360343]],"handler":"self.onmessage = ({data:{context,input}}) => {\n      try {\n        S = {page:context.page,settings:input.settings,estimation:{materialLibrary:input.materialLibrary}};\n        if(input.wallInspection||input.wallSampling) {\n          const calculate = input.wallSampling ? calculateWallSampling : calculateWallInspection;\n          const result = calculate(input.image,input.info,input.scale,input.settings,input.dividers,input.bounds,context.page);\n          self.postMessage({result},input.wallSampling?[result.mask.buffer]:[]);\n          return;\n        }\n        const result = analyzeLocalRooms({context,input});\n        const model = result.diagnostics.model;\n        const buffers = [model.mask,model.wallMask,model.labels,model.structuralEnvelope?.mask,model.structuralEnvelope?.labels]\n          .filter(value => ArrayBuffer.isView(value)).map(value => value.buffer);\n        self.postMessage({result,sanitaryCache:input.info?.sanitaryCache},[...new Set(buffers)]);\n      } catch (error) {\n        self.postMessage({error:error.message});\n      } finally {input.image.close();}\n    };"}/* END GENERATED ROOM WORKER */;
 let localRoomEngine=null;
 function localDetectionContext({page,image,info,requestId,generation,settings=S.settings,material=S.material,bounds=S.detectBounds[page]||null,dividers=S.dividers[page]||[],point=null}) {
   const meta=S.scaleMeta[page]||{},sheet=S.pageInfo[page]||info;
@@ -22584,17 +22584,23 @@ function surfaceActionsByClick(point,barWidth,barHeight,maxLeft,maxTop,rail) {
 function renderSurfaceQuickActions(finishCopy) {
   const actions=$('#surfaceQuickActions');
   if(!actions)return;
-  const target=!surfaceActionsHiddenByZoom&&S.plan&&!S.loading&&!S.detectJob&&!S.dragging&&!S.panning&&!S.selectionBox?.moved&&!planOverlayUI?.aligning()&&
+  const target=S.plan&&!S.loading&&!S.detectJob&&!S.dragging&&!S.panning&&!S.selectionBox?.moved&&!planOverlayUI?.aligning()&&
     ['select','edit'].includes(S.tool)&&actionableSurface();
-  if(!target){actions.hidden=true;return;}
+  const copyButton=$('#surfaceCopyFinishBtn'),propertiesButton=$('#surfaceCopyPropertiesBtn');
+  const canCopy=!!target&&!target.preview&&canCopyFloorFinish(target.item);
+  const applied=canCopy&&!!finishCopy?.applied&&finishCopy.sourceId===target.item.id;
+  copyButton.toggleAttribute('disabled',!canCopy);
+  propertiesButton.toggleAttribute('disabled',!canCopy);
+  copyButton.classList.toggle('is-applied',applied);
+  const label=applied?'Fini appliqué':'Copier le fini';
+  if(copyButton.getAttribute('aria-label')!==label){
+    copyButton.setAttribute('aria-label',label);
+    copyButton.title=label;
+  }
+  if(!target||surfaceActionsHiddenByZoom){actions.hidden=true;return;}
   $('#surfaceOriginBtn').hidden=target.preview||!canSetTileOrigin(target.item);
   $('#surfaceRotateBtn').hidden=target.preview||!canOrientFinish(target.item);
   $('#surfaceInteriorBtn').hidden=target.preview||!canTraceInterior(target.item);
-  const copyButton=$('#surfaceCopyFinishBtn'),applied=!!finishCopy?.applied&&finishCopy.sourceId===target.item.id;
-  copyButton.hidden=target.preview||!canCopyFloorFinish(target.item);
-  copyButton.classList.toggle('is-applied',applied);
-  copyButton.setAttribute('aria-label',applied?'Fini appliqué':'Copier le fini');
-  copyButton.title=copyButton.getAttribute('aria-label');
   const transform={width:S.plan.width,height:S.plan.height,rotation:viewRotation(),zoom:S.zoom,pan:S.pan};
   const bounds=boundsOf(allAreaPoints(target.item).map(point=>view.planToScreen(point,transform)));
   const width=canvas.clientWidth,height=canvas.clientHeight;
@@ -22937,10 +22943,14 @@ function restoreSnapshot(state) {
 }
 function undoChange() {
   if (!S.history.length) return;
+  if(S.propertyPasteFeedback?.history===S.history.at(-1)){
+    S.propertyPasteFeedback={...S.propertyPasteFeedback,history:null,undone:true};
+  }else S.propertyPasteFeedback=null;
   S.redo.push(snapshot()); restoreSnapshot(S.history.pop());
 }
 function redoChange() {
   if (!S.redo.length) return;
+  S.propertyPasteFeedback=null;
   S.history.push(snapshot()); restoreSnapshot(S.redo.pop());
 }
 function pushItems(items) { remember();const oldIds=new Set(S.items.map(item=>item.id));applyActiveSpecification(items.filter(item=>!oldIds.has(item.id))); S.items = items; save(); refresh(); }
@@ -22948,7 +22958,9 @@ function setSelection(ids) {
   if(S.tool==='finishAlign'){S.tool='select';S.draft=[];}
   surfaceActionsHiddenByZoom=false;
   surfaceActionAnchor=null;
+  const previous=S.selected;
   S.selection = new Set(ids); S.selected = [...S.selection].at(-1) || null;
+  if(S.selection.size!==1||previous!==S.selected)S.propertyPasteDismissed=null;
 }
 function rememberSurfaceActionAnchor(point) {
   const target=actionableSurface();
@@ -22977,6 +22989,7 @@ function selectItem(id, event = {}, resumeDrawing = false, surfacePoint = null) 
   } else { setSelection([id]); S.anchorId = id; }
   if(surfacePoint)rememberSurfaceActionAnchor(surfacePoint);
   refresh();
+  if(S.propertyClipboard&&propertyPasteTarget()&&S.propertyPasteDismissed!==propertyPasteKey(item))revealTakeoffProperties();
 }
 function applyScale(scale, meta, allPages = false) {
   if (!Number.isFinite(scale) || scale <= 0) throw new Error('Échelle invalide.');
@@ -23691,13 +23704,16 @@ function activateOrigin() {
   if(!item)return toast('Sélectionnez une zone de céramique ou de tapis en dalles.');
   S.tool='tileOrigin';S.tileGrid=true;refresh();canvas.focus();
 }
+function rotatedFinishLayout(item,step,frames=finishFrames(item,floorFinishKind(item))) {
+  const frame=frames.sections[0]?.frame||tileLayout(item);
+  const layout={origin:frame.origin,joint:tileLayout(item).joint,angle:normalizeFinishAngle(frame.angle+step),...(item.layout?.manualOrigin?{manualOrigin:true}:{})};
+  if(frames.followsCorridor)layout.autoRotation=normalizeFinishAngle((item.layout?.autoRotation||0)+step);
+  return layout;
+}
 function rotateTile(step=90,id=S.selected) {
   const item=S.items.find(i=>i.id===id),kind=floorFinishKind(item);
   if(!item||!kind&&!item.tiling)return toast('Sélectionnez un fini de plancher.');
-  const frames=finishFrames(item,kind),frame=frames.sections[0]?.frame||tileLayout(item);
-  const layout={origin:frame.origin,joint:tileLayout(item).joint,angle:normalizeFinishAngle(frame.angle+step),...(item.layout?.manualOrigin?{manualOrigin:true}:{})};
-  if(frames.followsCorridor)layout.autoRotation=normalizeFinishAngle((item.layout?.autoRotation||0)+step);
-  return updateItem(item.id,{layout});
+  return updateItem(item.id,{layout:rotatedFinishLayout(item,step,finishFrames(item,kind))});
 }
 function canOrientFinish(item) {return !!floorFinishKind(item)||canSetTileOrigin(item);}
 function openFinishDirection() {
@@ -24207,6 +24223,19 @@ function sameFloorFinish(item,finish) {
     (finish.entry?finish.entry.aliases.includes(work.specificationId)&&work.specificationSignature===specificationSignature(finish.entry):!work.specificationId)&&
     format?.width===finish.format?.width&&format?.height===finish.format?.height;
 }
+function withCopiedFloorFinish(item,finish) {
+  const updated={...item,material:finish.material,materialSource:'choix estimateur',materialNeedsReview:false,status:'à valider',
+    work:{...workOf(item),productId:'',productSignature:'',specificationId:'',specificationUsage:'',specificationOrigin:'',specificationSignature:''}};
+  if(finish.entry){applySpecification(updated,finish.entry);updated.material=finish.material;}
+  if(finish.product){
+    updated.work.productId=finish.product.id;updated.work.productSignature=measurementProductSignature(finish.product);
+    updated.waste=finish.product.wastePercent??0;updated.wasteConfirmed=finish.product.wastePercent!==null;
+  }
+  delete updated.tiling;
+  if(finish.customFormat)updated.tiling=tileTakeoff.validate({version:1,...finish.format,reuse:item.tiling?.reuse||'zone',
+    rotateCuts:!!item.tiling?.rotateCuts,source:updated.layout?.manualOrigin?'manual':'proposed',reviewedSignature:''});
+  return updated;
+}
 function beginFinishCopy() {
   const target=actionableSurface();
   if(!target||target.preview||!canCopyFloorFinish(target.item))return;
@@ -24233,20 +24262,7 @@ function applyCopiedFloorFinish() {
   let finish,updates;
   try {
     finish=floorFinishToCopy(source);
-    updates=new Map(targets.filter(item=>!sameFloorFinish(item,finish)).map(item=>{
-      const updated={...item,material:finish.material,materialSource:'choix estimateur',materialNeedsReview:false,status:'à valider',
-        work:{...workOf(item),productId:'',productSignature:'',specificationId:'',specificationUsage:'',specificationOrigin:'',specificationSignature:''}};
-      if(finish.entry){applySpecification(updated,finish.entry);updated.material=finish.material;}
-      if(finish.product){
-        updated.work.productId=finish.product.id;updated.work.productSignature=measurementProductSignature(finish.product);
-        updated.waste=finish.product.wastePercent??0;updated.wasteConfirmed=finish.product.wastePercent!==null;
-      }
-      const prior=updated.tiling;
-      delete updated.tiling;
-      if(finish.customFormat)updated.tiling=tileTakeoff.validate({version:1,...finish.format,reuse:prior?.reuse||'zone',
-        rotateCuts:!!prior?.rotateCuts,source:updated.layout?.manualOrigin?'manual':'proposed',reviewedSignature:''});
-      return [item.id,updated];
-    }));
+    updates=new Map(targets.filter(item=>!sameFloorFinish(item,finish)).map(item=>[item.id,withCopiedFloorFinish(item,finish)]));
   }catch(error){return toast(error.message);}
   if(!updates.size){activateTool('select');return toast('Les surfaces sélectionnées ont déjà ce fini.');}
   remember();S.items=S.items.map(item=>updates.get(item.id)||item);
@@ -24255,6 +24271,183 @@ function applyCopiedFloorFinish() {
   const saved=save();refresh();canvas.focus({preventScroll:true});
   setTimeout(()=>{if(S.finishCopy===copy){S.finishCopy=null;draw();}},2400);
   if(!saved)toast('Fini appliqué au relevé ouvert. Exportez le relevé pour le conserver.');
+}
+function surfacePropertyScope() {
+  const projectId=S.estimation?.workspace?.project.id;
+  return projectId?'project:'+projectId:'document:'+S.documentKey;
+}
+function clearPropertyClipboard() {
+  S.propertyClipboard=null;S.propertyPasteFeedback=null;S.propertyPasteDismissed=null;
+}
+function propertyPasteKey(item) {
+  return JSON.stringify([S.documentKey,item.page,item.id]);
+}
+function surfacePropertyAngle(item) {
+  if(!canOrientFinish(item))return null;
+  const frame=finishFrames(item,floorFinishKind(item)).sections[0]?.frame;
+  return frame?finishDirectionAngle(frame):null;
+}
+function surfacePropertyWaste(item) {
+  return !usesTileCalculation(item)&&item.wasteConfirmed!==false&&finiteRange(item.waste,0,1000)?item.waste:null;
+}
+function copySurfaceProperties() {
+  const target=actionableSurface(),item=target?.item;
+  if(!item||target.preview||!canCopyFloorFinish(item))return;
+  if(S.reviewOpen)closeReview();
+  const work=item.work||{},baseboard=workOf(item).baseboard;
+  clearPropertyClipboard();
+  S.propertyClipboard={scope:surfacePropertyScope(),sourceKey:propertyPasteKey(item),name:item.name,
+    sheet:pageName(item.page),documentKey:S.documentKey,fileName:S.fileName,finishLabel:displayCodeForItem(item),
+    finishSource:{material:item.material,work:{productId:work.productId,specificationId:work.specificationId},tiling:item.tiling&&{...item.tiling}},
+    baseboard:{enabled:baseboard.enabled,code:baseboard.code},angle:surfacePropertyAngle(item),
+    waste:surfacePropertyWaste(item),calculatedWaste:usesTileCalculation(item)};
+  renderSurfacePropertyPaste();
+  canvas.focus({preventScroll:true});
+}
+function propertyPasteTarget() {
+  if(!S.propertyClipboard||S.propertyClipboard.scope!==surfacePropertyScope()||!S.plan||S.loading||S.detectJob||
+      S.reviewOpen||S.selection.size!==1||!['select','edit'].includes(S.tool))return null;
+  const item=S.items.find(candidate=>candidate.id===S.selected);
+  if(!canCopyFloorFinish(item)||propertyPasteKey(item)===S.propertyClipboard.sourceKey)return null;
+  return item;
+}
+function surfacePropertyOptions(item,clipboard) {
+  const baseboard=workOf(item).baseboard,angle=surfacePropertyAngle(item),waste=surfacePropertyWaste(item);
+  const degrees=value=>value===null?'Non défini':fmt(value,Number.isInteger(value)?0:2)+'°';
+  const loss=(value,calculated)=>calculated?'Calepinage':value===null?'Non saisie':fmt(value,Number.isInteger(value)?0:2)+' %';
+  const calculatedWaste=usesTileCalculation(item);
+  const board=value=>value.enabled?value.code:'Sans plinthe';
+  return [
+    {id:'finish',label:'Fini',source:clipboard.finishLabel,target:displayCodeForItem(item)},
+    {id:'baseboard',label:'Plinthe associée',source:board(clipboard.baseboard),target:board(baseboard)},
+    {id:'angle',label:'Sens de pose',source:degrees(clipboard.angle),target:degrees(angle),disabled:clipboard.angle===null||angle===null},
+    {id:'waste',label:'Perte saisie',source:loss(clipboard.waste,clipboard.calculatedWaste),target:loss(waste,calculatedWaste),disabled:clipboard.waste===null||calculatedWaste}
+  ];
+}
+function applySurfacePropertyPaste(panel) {
+  const item=propertyPasteTarget(),clipboard=S.propertyClipboard;
+  if(!item||panel.dataset.target!==propertyPasteKey(item)||panel.hidden)return;
+  const fields=surfacePropertyOptions(item,clipboard).filter(field=>{
+    const input=$('#pasteProperty-'+field.id,panel);
+    return input?.checked&&!input.disabled;
+  });
+  if(!fields.length)return;
+  const chosen=new Set(fields.map(field=>field.id)),changed=new Set();
+  const error=$('#pastePropertiesError',panel);
+  error.textContent='';
+  let updated={...item};
+  try{
+    if(chosen.has('finish')){
+      const finish=floorFinishToCopy(clipboard.finishSource);
+      if(!sameFloorFinish(item,finish)){
+        updated={...withCopiedFloorFinish(item,finish),waste:item.waste,wasteConfirmed:item.wasteConfirmed};
+        changed.add('finish');
+      }
+    }
+    if(chosen.has('baseboard')){
+      const work=workOf(updated),prior=work.baseboard,source=clipboard.baseboard;
+      if(prior.enabled!==source.enabled||(source.enabled&&prior.code!==source.code)){
+        const board={...prior,...(source.enabled?source:{enabled:false})};
+        work.baseboard=board;
+        if(board.enabled){
+          validateWork(work,item.kind);
+          if(board.deductions>outerPerimeter(item)*S.scales[item.page]+1e-7)throw new Error('Les exclusions de plinthe dépassent le périmètre de la surface cible.');
+        }
+        updated.work={...updated.work,...work};
+        changed.add('baseboard');
+      }
+    }
+    if(chosen.has('angle')){
+      const frames=finishFrames(updated,floorFinishKind(updated)),frame=frames.sections[0]?.frame;
+      if(!frame||!canOrientFinish(updated))throw new Error('Le sens de pose est indisponible pour ce fini.');
+      const step=clipboard.angle-finishDirectionAngle(frame);
+      if(Math.abs(step)>1e-9){
+        updated.layout=rotatedFinishLayout(updated,step,frames);
+        changed.add('angle');
+      }
+    }
+    if(chosen.has('waste')){
+      if(usesTileCalculation(updated))throw new Error('La perte de cette surface est calculée par le calepinage. Décochez Perte saisie.');
+      if(clipboard.waste!==updated.waste||updated.wasteConfirmed===false){
+        updated.waste=clipboard.waste;updated.wasteConfirmed=true;
+        changed.add('waste');
+      }
+    }
+  }catch(errorValue){error.textContent=errorValue.message;return;}
+  if(!changed.size){error.textContent='La surface cible possède déjà les valeurs cochées.';return;}
+  updated.status='à valider';
+  remember();
+  S.items=S.items.map(candidate=>candidate===item?updated:candidate);
+  if(changed.has('finish'))applyAutomaticFiling([item.id]);
+  S.propertyPasteDismissed=propertyPasteKey(item);
+  S.propertyPasteFeedback={target:S.propertyPasteDismissed,history:S.history.at(-1),name:item.name,
+    fields:fields.filter(field=>changed.has(field.id)),
+    keptFinish:changed.has('finish')?'':displayCodeForItem(updated)};
+  const saved=save();refresh();
+  $('#pastePropertiesStatus').focus({preventScroll:true});
+  if(!saved)toast('Propriétés appliquées au relevé ouvert. Exportez le relevé pour le conserver.');
+}
+function renderSurfacePropertyPaste() {
+  const panel=$('#pastePropertiesPanel'),feedback=$('#pastePropertiesFeedback'),sourceStatus=$('#surfacePropertiesSource');
+  if(!panel||!feedback||!sourceStatus)return;
+  if(S.propertyClipboard&&S.propertyClipboard.scope!==surfacePropertyScope())clearPropertyClipboard();
+  const clipboard=S.propertyClipboard,item=propertyPasteTarget(),key=item&&propertyPasteKey(item);
+  const sourceVisible=!!clipboard&&!!S.plan&&!S.loading&&!S.detectJob&&['select','edit'].includes(S.tool);
+  sourceStatus.hidden=!sourceVisible;
+  if(sourceVisible){
+    const label=(clipboard.documentKey===S.documentKey?'':clipboard.fileName+' · ')+clipboard.sheet+' · '+clipboard.name;
+    const detail=$('#surfacePropertiesSourceDetail');
+    if(detail.textContent!==label)detail.textContent=label;
+  }
+  const currentFeedback=key&&S.propertyPasteFeedback?.target===key?S.propertyPasteFeedback:null;
+  feedback.hidden=!currentFeedback;
+  if(currentFeedback){
+    const {fields,keptFinish,name,undone,history}=currentFeedback,count=fields.length;
+    feedback.classList.toggle('is-undone',!!undone);
+    const status=$('#pastePropertiesStatus');
+    const message=undone?`<strong>Collage annulé · ${esc(name)}</strong><span>Valeurs précédentes rétablies.</span>`:
+      `<strong>${count} propriété${count===1?' collée':'s collées'} · ${esc(name)}</strong><span>${fields.map(field=>esc(field.label+' '+field.source)).join(' · ')}</span>${keptFinish?`<span>Fini ${esc(keptFinish)} conservé</span>`:''}`;
+    if(status.innerHTML!==message)status.innerHTML=message;
+    $('#undoPastedProperties').hidden=!!undone||history!==S.history.at(-1);
+  }
+  panel.hidden=!key||key===S.propertyPasteDismissed||!!currentFeedback;
+  if(panel.hidden){
+    if(!key){panel.dataset.target='';panel.replaceChildren();}
+    return;
+  }
+  const fields=surfacePropertyOptions(item,clipboard);
+  const signature=JSON.stringify([key,clipboard.name,clipboard.sheet,item.name,pageName(item.page),fields]);
+  if(panel.dataset.signature===signature&&panel.dataset.target===key)return;
+  panel.dataset.signature=signature;panel.dataset.target=key;
+  panel.innerHTML=`<h2>Coller les propriétés</h2>
+    <p class="surface-property-sheets"><b>Source</b> · ${esc(clipboard.sheet)} / ${esc(clipboard.name)}<br><b>Cible</b> · ${esc(pageName(item.page))} / ${esc(item.name)}</p>
+    ${fields.map(field=>`<label class="surface-property-option"><input id="pasteProperty-${field.id}" type="checkbox"
+      aria-labelledby="pasteLabel-${field.id}" aria-describedby="pasteValues-${field.id}" ${field.disabled?'disabled':''}>
+      <span><b id="pasteLabel-${field.id}">${field.label}</b><small id="pasteValues-${field.id}">Source ${esc(field.source)} · Cible ${esc(field.target)}</small></span></label>`).join('')}
+    <p id="pastePropertiesError" role="alert"></p>
+    <div class="surface-property-actions"><button id="cancelPastedProperties" type="button">Annuler</button><button id="applyPastedProperties" type="button" class="primary" disabled>Coller</button></div>`;
+  const apply=$('#applyPastedProperties',panel);
+  panel.onchange=()=>{
+    const loss=$('#pasteProperty-waste',panel);
+    let calculatedLoss=usesTileCalculation(item);
+    if(clipboard.waste!==null&&$('#pasteProperty-finish',panel).checked){
+      try{
+        const finish=floorFinishToCopy(clipboard.finishSource);
+        if(!sameFloorFinish(item,finish))calculatedLoss=usesTileCalculation(withCopiedFloorFinish(item,finish));
+      }catch{
+        // La validation du collage affichera la référence de fini à corriger.
+      }
+    }
+    loss.disabled=clipboard.waste===null||calculatedLoss;
+    if(loss.disabled)loss.checked=false;
+    const count=$$('input:checked',panel).length;
+    apply.disabled=!count;apply.textContent=count?`Coller ${count} propriété${count===1?'':'s'}`:'Coller';
+    $('#pastePropertiesError',panel).textContent='';
+  };
+  apply.onclick=()=>applySurfacePropertyPaste(panel);
+  $('#cancelPastedProperties',panel).onclick=()=>{
+    S.propertyPasteDismissed=key;panel.dataset.target='';panel.replaceChildren();renderSurfacePropertyPaste();canvas.focus({preventScroll:true});
+  };
 }
 function renderFinishCopy(copy) {
   const bar=$('#copyFinishBar');if(!bar)return;
@@ -25030,6 +25223,7 @@ function refresh() {
   $('#toggleTileGrid').setAttribute('aria-pressed',String(S.tileGrid));
   $('#hint').hidden=true;
   refreshWorkflow();refreshManualUI();renderTakeoffSummary();pdfIntelligenceUI?.render();planOverlayUI?.render();
+  renderSurfacePropertyPaste();
 }
 function downloadBlob(blob,name) {
   const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);
@@ -25086,7 +25280,7 @@ function validateProject(data,documentKey=S.documentKey,pages=S.pages) {
     validateAutomaticMetadata(item,documentKey);if(item.work)validateWork(item.work,item.kind,data.estimation?.specifications||null,data.estimation||null);if(item.work?.specificationId&&!specificationCatalog.getEntry(data.estimation?.specifications,item.work.specificationId))throw new Error('Référence de fini du devis absente.');validateFixtureData(item);if(item.sanitaryEvidence!==undefined)validateSanitaryData(item);if(item.floorEvidence!==undefined||item.detectedUnit!==undefined||item.unitGrouping!==undefined||item.bathroomGrouping!==undefined||item.laundry!==undefined)validateFloorEvidence(item);validateWallTakeoffData(item);ids.add(item.id);
     if((item.holes&&!Array.isArray(item.holes))||!getHoles(item).every(ring=>points(ring,3)))throw new Error('Une exclusion est invalide.');
     if(item.tiling!==undefined)tileTakeoff.validate(item.tiling);
-    if(item.layout&&(!points([item.layout.origin,item.layout.origin])||!Number.isFinite(item.layout.angle)||!Number.isFinite(item.layout.joint)||item.layout.joint<0||item.layout.joint>1||item.layout.autoRotation!==undefined&&![0,90,180,270].includes(item.layout.autoRotation)||item.layout.manualOrigin!==undefined&&typeof item.layout.manualOrigin!=='boolean'))throw new Error('Un départ de calepinage est invalide.');
+    if(item.layout&&(!points([item.layout.origin,item.layout.origin])||!Number.isFinite(item.layout.angle)||!Number.isFinite(item.layout.joint)||item.layout.joint<0||item.layout.joint>1||item.layout.autoRotation!==undefined&&(!Number.isFinite(item.layout.autoRotation)||item.layout.autoRotation<0||item.layout.autoRotation>=360)||item.layout.manualOrigin!==undefined&&typeof item.layout.manualOrigin!=='boolean'))throw new Error('Un départ de calepinage est invalide.');
   }
   for(const [page,scale]of Object.entries(data.scales||{}))if(!/^\d+$/.test(page)||+page<1||+page>pages||!Number.isFinite(scale)||scale<=0)throw new Error('Une échelle est invalide.');
   for(const item of data.items)if(item.kind!=='count'&&!isMouldingPoint(item)&&!data.scales?.[item.page])throw new Error('L’échelle d’une mesure manque.');
@@ -25101,6 +25295,7 @@ async function importProject(file) {
     if(!S.plan)throw new Error('Ouvrez d’abord le PDF ou l’image d’origine.');
     if(file.size>20000000)throw new Error('Le relevé dépasse 20 Mo.');
     const data=validateProject(JSON.parse(await file.text()));remember();
+    if(S.propertyClipboard)clearPropertyClipboard();
     if(S.tool==='linear'||S.tool==='mouldingPoint'||activeAreaTrace()){S.tool='select';S.draft=[];S.linearTraceId=null;S.areaTraceId=null;S.unitBaseboardTrace=null;}
     S.items=data.items;S.folders=data.folders||[];S.scales=data.scales;S.scaleMeta=data.scaleMeta||{};S.sheetNames=data.sheetNames||{};
     S.dividers=data.dividers||{};S.detectBounds=data.detectBounds||{};S.estimation=data.version>=5?data.estimation:{catalog:{},group:'project'};
@@ -26364,13 +26559,15 @@ canvas.insertAdjacentHTML('afterend',`<div id="surfaceQuickActions" role="group"
   </div>
   <button type="button" id="surfaceOriginBtn" data-surface-action="origin" aria-label="Point de départ du calepinage" title="Point de départ du calepinage · T" hidden><i data-lucide="locate-fixed"></i></button>
   <button type="button" id="surfaceRotateBtn" data-surface-action="rotate" aria-label="Tourner le sens de pose de 90°" aria-description="Double-cliquez ou appuyez sur Maj et Entrée pour aligner sur deux points." aria-keyshortcuts="Shift+Enter" title="Clic pour tourner de 90° · Double-clic pour aligner sur deux points" hidden>${surfaceToolIcon('direction')}</button>
-  <button type="button" id="surfaceCopyFinishBtn" aria-label="Copier le fini" title="Copier le fini" hidden>${finishCopyIcon}</button>
+  <button type="button" class="manual-button" id="surfaceCopyFinishBtn" aria-label="Copier le fini" title="Copier le fini" disabled>${finishCopyIcon}</button>
+  <button type="button" class="manual-button" id="surfaceCopyPropertiesBtn" aria-label="Copier les propriétés" title="Copier les propriétés" disabled><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="3" width="8" height="4" rx="1"/><path d="M8 5H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2M8 11h8m-8 5h8"/></svg></button>
 </div><div id="finishAlignHint" role="status" hidden></div><div id="traceMeasurementPreview" aria-live="off" hidden><small data-trace-preview="label"></small><strong data-trace-preview="value"></strong></div>
 <div id="copyFinishBar" role="group" aria-label="Copier le fini" hidden>
   <span class="copy-finish-symbol">${finishCopyIcon}</span>
   <div class="copy-finish-summary" role="status"><strong id="copyFinishTitle"></strong><span id="copyFinishSource"></span><small id="copyFinishHint">Cliquez sur les surfaces cibles.</small></div>
   <div id="copyFinishActions"><button type="button" id="cancelCopiedFinish">Annuler</button><button type="button" id="applyCopiedFinish" class="primary">Appliquer</button></div>
-</div>`);
+</div><div id="surfacePropertiesSource" hidden><div role="status"><strong>Source mémorisée</strong><span id="surfacePropertiesSourceDetail"></span></div>
+  <button type="button" id="clearCopiedProperties" aria-label="Effacer les propriétés copiées" title="Effacer les propriétés copiées">×</button></div>`);
 document.head.insertAdjacentHTML('beforeend',`<style>
 #surfaceQuickActions:not([hidden]){position:absolute;z-index:3;left:0;top:0;display:flex;gap:3px;padding:3px;background:var(--aite-paper,#fff);border:1px solid var(--aite-border,#7d8999);border-radius:9px;box-shadow:0 3px 12px #1f344326}
 #surfaceQuickActions .surface-shape-actions{display:flex;gap:3px;padding-left:3px;border-left:1px solid var(--aite-border,#7d8999)}
@@ -26379,8 +26576,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 #surfaceQuickActions svg{width:21px;height:21px}
 #surfaceRotateBtn{touch-action:manipulation}
 @media(max-width:430px){#surfaceQuickActions{gap:2px}#surfaceQuickActions .surface-shape-actions{gap:2px}#surfaceQuickActions button{width:26px}}
-#surfaceQuickActions #surfaceCopyFinishBtn{background:var(--aite-selection,#e3edf8)}
-#surfaceCopyFinishBtn.is-applied,#copyFinishBar.is-applied .copy-finish-symbol{color:var(--aite-success,#27704e)}
+#manualRibbon #surfaceCopyFinishBtn.is-applied,#copyFinishBar.is-applied .copy-finish-symbol{color:var(--aite-success,#27704e)}
 .copy-finish-glyph,.copy-finish-check{transform-box:fill-box;transform-origin:center;transition:opacity .17s ease,transform .2s ease}
 .copy-finish-check{opacity:0;transform:scale(.62)}.is-applied .copy-finish-check{opacity:1;transform:scale(1)}
 .is-applied .copy-finish-glyph{opacity:0;transform:scale(.55)}
@@ -26395,6 +26591,32 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 #copyFinishActions button.primary{background:#285986;color:#fff;border-color:#285986}
 #copyFinishActions button:disabled{opacity:.55;cursor:default}
 #copyFinishBar button:focus-visible{outline:2px solid var(--aite-blue,#285986);outline-offset:2px}
+#surfacePropertiesSource:not([hidden]){position:absolute;z-index:4;top:13px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:9px;max-width:calc(100% - 95px);width:max-content;padding:6px 8px 6px 11px;border:1px solid var(--aite-border,#a9bdd0);border-radius:7px;background:var(--aite-paper,#fff);color:var(--aite-ink,#243341);box-shadow:0 2px 8px #20324623;font:12px/1.4 "Segoe UI",Arial,sans-serif;overflow-wrap:anywhere}
+#copyFinishBar:not([hidden])+#surfacePropertiesSource{display:none}
+#surfacePropertiesSource strong,#surfacePropertiesSource span{display:block}
+#surfacePropertiesSource button{min-width:25px;min-height:25px;border:1px solid var(--aite-border,#a9bdd0);border-radius:4px;background:var(--aite-paper,#fff);color:inherit;cursor:pointer}
+#inspector:has(#inspectorProperties[hidden]) #surfacePropertyPaste{display:none}
+#surfacePropertyPaste{flex:0 0 auto;max-height:75%;overflow:auto;padding-inline:9px;color:var(--aite-ink,#233745);overflow-wrap:anywhere;overscroll-behavior:contain}
+#surfacePropertyPaste section:not([hidden]){margin:7px 0 10px;padding:11px;border:1px solid var(--aite-border,#a9bdd0);border-radius:7px;background:color-mix(in srgb,var(--aite-paper,#fff) 72%,var(--aite-selection,#e5eff8));font-size:12px;line-height:1.4}
+#surfacePropertyPaste h2{margin:0 0 6px;color:inherit;font-size:14px;font-weight:700}
+.surface-property-sheets{margin:0 0 7px;color:var(--aite-muted,#3d5670)}
+#surfacePropertyPaste .surface-property-option{display:grid;grid-template-columns:17px minmax(0,1fr);gap:7px;align-items:start;margin:0;padding:7px 1px;border-top:1px solid var(--aite-line,#d5e0e8);cursor:pointer}
+#surfacePropertyPaste .surface-property-option:has(input:disabled){cursor:default}
+#surfacePropertyPaste .surface-property-option input{margin:2px 0 0;width:16px;height:16px;accent-color:var(--aite-blue,#285986)}
+#surfacePropertyPaste .surface-property-option small{display:block;color:var(--aite-muted,#3d5670);font-size:11px}
+.surface-property-actions{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:6px;margin-top:8px}
+#surfacePropertyPaste button{min-height:30px;padding:4px 8px;border:1px solid var(--aite-border,#9aafc3);border-radius:5px;background:var(--aite-paper,#fff);color:var(--aite-ink,#243341);font:600 12px/1.25 "Segoe UI",Arial,sans-serif;cursor:pointer}
+#surfacePropertyPaste button.primary{border-color:#285986;background:#285986;color:#fff}
+#surfacePropertyPaste button:disabled{opacity:.55;cursor:default}
+:is(#surfacePropertiesSource,#surfacePropertyPaste) :is(input,button):focus-visible{outline:2px solid var(--aite-blue,#285986);outline-offset:2px}
+#pastePropertiesError{margin:6px 0 0;color:var(--aite-danger,#a42125)}
+#pastePropertiesError:empty{display:none}
+#surfacePropertyPaste #pastePropertiesFeedback:not([hidden],[class~="is-undone"]){background:color-mix(in srgb,var(--aite-paper,#fff) 91%,var(--aite-success,#27704e));border-color:color-mix(in srgb,var(--aite-border,#a9bdd0) 50%,var(--aite-success,#27704e))}
+.surface-property-message{display:grid;grid-template-columns:16px minmax(0,1fr);gap:7px}
+.surface-property-message svg{width:16px;height:16px;color:var(--aite-success,#27704e)}
+#pastePropertiesFeedback.is-undone svg{color:var(--aite-blue,#285986)}
+#pastePropertiesStatus span{display:block}
+#pastePropertiesStatus:focus{outline:none}
 @media(prefers-reduced-motion:reduce){.copy-finish-glyph,.copy-finish-check{transition:none}}
 #surfaceQuickActions:not([hidden]){background-image:var(--aite-theme-grain,none)}
 #finishAlignHint{position:absolute;z-index:4;inset:12px auto auto 50%;transform:translateX(-50%);max-width:calc(100% - 24px);width:max-content;pointer-events:none;padding:8px 12px;border:1px solid var(--aite-border,#7d8999);border-radius:9px;background:color-mix(in srgb,var(--aite-paper,#fff) 86%,transparent);color:var(--aite-ink,#24282f);font-size:12px;text-align:center}
@@ -26410,6 +26632,8 @@ $('#surfaceSplitBtn').onclick=()=>activateTool('split');
 $('#surfaceMergeBtn').onclick=()=>activateTool('mergeSurface');
 $('#surfaceInteriorBtn').onclick=()=>activateTool('interiorArea');
 $('#surfaceCopyFinishBtn').onclick=beginFinishCopy;
+$('#surfaceCopyPropertiesBtn').onclick=copySurfaceProperties;
+$('#clearCopiedProperties').onclick=()=>{clearPropertyClipboard();renderSurfacePropertyPaste();canvas.focus({preventScroll:true});};
 $('#applyCopiedFinish').onclick=applyCopiedFloorFinish;
 $('#cancelCopiedFinish').onclick=()=>activateTool('select');
 $('#surfaceOriginBtn').onclick=activateOrigin;
@@ -26577,6 +26801,20 @@ $('#helpBtn').onclick=helpDialog;$('#saveProjectBtn').onclick=exportProject;
 $('#projectInput').onchange=event=>{importProject(event.target.files[0]);event.target.value='';};
 specificationUI=specificationPanelFactory({host:$('#inspector'),getState:()=>S,onLayoutChange:()=>draw(),getView:specificationView,getQuantityView:specificationQuantities,onApply:assignSpecificationSelection,onActivate:chooseSpecification,onEdit:editSpecification,onIgnore:ignoreSpecification,onSource:showSpecificationSource,onRescan:rescanSpecifications,onImport:type=>$(type==='design'?'#designPlanInput':'#architecturePlanInput')?.click(),onSelectItems:ids=>{setSelection(ids);refresh();}});
 specificationUI.install();
+$('#inspector .specification-tabs-header').insertAdjacentHTML('afterend',`<div id="surfacePropertyPaste">
+  <section id="pastePropertiesPanel" aria-label="Coller les propriétés" hidden></section>
+  <section id="pastePropertiesFeedback" aria-label="Résultat du collage" hidden>
+    <div class="surface-property-message"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">${finishCopyCheck}</svg><div id="pastePropertiesStatus" role="status" tabindex="-1"></div></div>
+    <div class="surface-property-actions"><button type="button" id="undoPastedProperties">Annuler le collage</button><button type="button" id="dismissPastePropertiesFeedback">Fermer</button></div>
+  </section></div>`);
+$('#undoPastedProperties').onclick=()=>{
+  const target=propertyPasteTarget();
+  if(!target||S.propertyPasteFeedback?.target!==propertyPasteKey(target)||S.propertyPasteFeedback?.history!==S.history.at(-1))return;
+  undoChange();$('#pastePropertiesStatus').focus({preventScroll:true});
+};
+$('#dismissPastePropertiesFeedback').onclick=()=>{
+  S.propertyPasteFeedback=null;renderSurfacePropertyPaste();canvas.focus({preventScroll:true});
+};
 $('.canvas-wrap').after($('#takeoffSummary'));
 initEstimationUI();initV7();initManualUI();initFoldersUI();
 const workspaceUI=workspaceUIFactory({getState:()=>S,remember,save,refresh,openDialog,closeDialog,toast,esc,uid,
@@ -26714,6 +26952,7 @@ workspaceAppearance=workspaceAppearanceFactory({document,window,onThemeChange:up
     $('#workspaceProjectBtn').after(...commands.map(id=>$('#'+id)));
     const corrections=ribbonOverflowState.entries.filter(entry=>['manualExclude','deleteSelection'].includes(entry.button.id)||['edit','split'].includes(entry.button.dataset.tool));
     for(const entry of corrections)floatingPlanToolGroup(host,'correction','Corriger').append(entry.button);
+    $('#deleteSelection').before($('#surfaceCopyFinishBtn'),$('#surfaceCopyPropertiesBtn'));
     const parked=new Set(corrections.map(entry=>entry.button));
     ribbonOverflowState.entries=ribbonOverflowState.entries.filter(entry=>!ids.has(entry.button.id)&&!parked.has(entry.button));
     ribbonOverflowState.order=ribbonOverflowState.order.filter(entry=>!ids.has(entry.button.id)&&!parked.has(entry.button));
