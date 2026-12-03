@@ -1644,7 +1644,7 @@ function makeWallModel(image,info,settings,scale,dividers=[],roi=null) {
       r.x>width*.027&&r.y>height*.027&&r.right<width*.973&&r.bottom<height*.973));
   const sanitaryFloorHints=(info.sanitaryFloorHints||[]).filter(hint=>darkWallLayout||hint.source==='shower-room-pattern');
   const base={...model,factor,mask,wallMask,wallFaceSegments,physicalWallSegments,wallCoreNativeShortFaces,wallFaceBands,structuralEnvelope:envelope,source:vectorCount?'vector':'raster',wallDiagnostics},splittingInfo=sanitarySplittingInfo(base,{...info,sanitaryFloorHints},sanitary.baths,scale);
-  const result=splitNarrowPassages(base,splittingInfo,scale,settings.doorInches,{splitSingleDwelling:settings.splitSingleDwelling===true,sanitaryRoomIds:base.sanitaryRoomIds});
+  let result=splitNarrowPassages(base,splittingInfo,scale,settings.doorInches,{splitSingleDwelling:settings.splitSingleDwelling===true,sanitaryRoomIds:base.sanitaryRoomIds});
   // Un passage encore ouvert dans le premier masque peut être séparé par le
   // découpage géométrique. Replier le filtre seulement si le conflit persiste.
   if(darkWallLayout){
@@ -1659,6 +1659,23 @@ function makeWallModel(image,info,settings,scale,dividers=[],roi=null) {
     }
   }
   result.exactSharedBoundaries=result.rooms.length>model.rooms.length;
+  if(vectorCount&&settings.doorInches>0&&settings.wallMode!=='all'){
+    const labels=distinctRoomLabels(info.labels||[]),unitLabels=labels.filter(label=>label.physicalUnit&&isDwellingName(label.text));
+    const thresholds=wallDiagnostics.thresholds?.thresholds||[];
+    const strips=corridorWalls.detect({faces:physicalWallSegments,thresholds,labels:unitLabels,scale});
+    const protectedPoints=labels.filter(label=>spaceTypeFromName(label.text)!=='circulation').map(label=>({x:label.cx,y:label.cy}));
+    const completeCorridorIds=new Set();
+    for(const label of labels)if(spaceTypeFromName(label.text)==='circulation'){
+      const corridor=componentAt(result,{x:label.cx,y:label.cy},factor,0);
+      if(corridor)completeCorridorIds.add(corridor.id);
+    }
+    for(const point of protectedPoints)completeCorridorIds.delete(componentAt(result,point,factor,3)?.id);
+    const provedWholeRooms=corridorRooms.detect({faces:physicalWallSegments,thresholds,unitLabels,protectedPoints,scale,
+      roomAt:point=>componentAt(result,point,factor,0),ringsFor:room=>componentRings(result,room,factor)});
+    for(const id of provedWholeRooms)completeCorridorIds.add(id);
+    result=corridorComponents.split(result,strips,protectedPoints,completeCorridorIds);
+    if(provedWholeRooms.size)result.provenCorridorIds=new Set([...(result.provenCorridorIds||[]),...provedWholeRooms]);
+  }
   applyInteriorEnvelope(result,info,scale,settings);
   result.wallLayers=classifyWallBoundaries(result,info,scale,settings);
   result.exteriorRoomIds=exteriorRooms(result,info.exteriorCallouts,scale);
@@ -1675,7 +1692,7 @@ function makeWallModel(image,info,settings,scale,dividers=[],roi=null) {
   return result;
 }
 function roomCandidate(model,room,info,material,settings,scale,page=S.page) {
-  const rawRings=componentRings(model,room,model.factor),rings=model.exactSharedBoundaries?rawRings:simplifyRoomRings(rawRings,model.factor),outer=rings[0];if(!outer)return null;
+  const rawRings=componentRings(model,room,model.factor),rings=model.exactSharedBoundaries||model.corridorPartitionedIds?.has(room.id)?rawRings:simplifyRoomRings(rawRings,model.factor),outer=rings[0];if(!outer)return null;
   const labels=(info?.labels||[]).filter(label=>componentAt(model,{x:label.cx,y:label.cy},model.factor,3)?.id===room.id);
   // PDF exports can overprint the same label. Separate occurrences of a
   // repeated dwelling name still describe multiple units, even if the text
@@ -1698,13 +1715,15 @@ function roomCandidate(model,room,info,material,settings,scale,page=S.page) {
   const bathroom=!!baths.length&&!mixed||!!pairedBathroom,needsSeparation=mixed||dwellingLabels>1||spaceNames.length>1&&!openLiving&&!allCirculation;
   let spaceType=bathroom?'bathroom':dwellingLabels===1&&openLiving?'dwelling':types.length===1?types[0]:'room';
   const externalCallout=!names.length&&!bathroom&&!model.unitEvidence?.has(room.id)&&model.exteriorRoomIds?.has(room.id);
-  const automaticFloorReviewReason=!names.length?(externalCallout?'named-exterior-callout':model.wallClassification?.roomKinds[room.id]?.automaticFloorReviewReason):null;
-  if(!bathroom&&!names.length&&model.wallClassification?.roomKinds[room.id]?.kind==='circulation')spaceType='circulation';
+  const wallKind=model.wallClassification?.roomKinds[room.id],provenCorridor=!bathroom&&model.provenCorridorIds?.has(room.id);
+  const unprovedCorridor=!provenCorridor&&!bathroom&&!names.length&&wallKind?.provenance==='geometry-adjacency'&&model.source==='vector'&&settings.wallMode!=='all';
+  const automaticFloorReviewReason=!names.length?(externalCallout?'named-exterior-callout':wallKind?.automaticFloorReviewReason||(unprovedCorridor?'corridor-walls-unproven':null)):null;
+  if(provenCorridor||(!bathroom&&!names.length&&!unprovedCorridor&&wallKind?.kind==='circulation'))spaceType='circulation';
   const holes=rings.slice(1).filter(r=>area(r)*scale*scale>=.01);
   const finishCodes=[...new Set((info?.texts||[]).filter(text=>componentAt(model,{x:text.cx,y:text.cy},model.factor,0)?.id===room.id).flatMap(text=>MATERIALS.filter(finish=>normalizeName(text.text)===normalizeName(finish.code)).map(finish=>finish.code)))];
-  const item={kind:'area',points:outer,holes,name:names.join(' / ')||(pairedBathroom?(patternBathroom?'Salle de bains proposée':'Salle d’eau proposée'):'Pièce détectée'),material:finishCodes.length===1?finishCodes[0]:material,bathroom,spaceType,...(laundry?{laundry:true,laundryInBathroom:bathroom}:{}),
+  const item={kind:'area',points:outer,holes,name:names.join(' / ')||(provenCorridor?'Corridor commun proposé':pairedBathroom?(patternBathroom?'Salle de bains proposée':'Salle d’eau proposée'):'Pièce détectée'),material:finishCodes.length===1?finishCodes[0]:material,bathroom,spaceType,...(laundry?{laundry:true,laundryInBathroom:bathroom}:{}),
     ...detectionFinishes.propose({finishCodes,activeMaterial:material,bathroom,mixedBathroom:mixed,needsSeparation,spaceType,name:names.join(' / '),page,...(laundry?{laundry:true,laundryInBathroom:bathroom}:{})},materialsFor().map(entry=>entry.code),settings.detectionFinishes),
-    status:'à valider',method:'Contours intérieurs',...(finishCodes.length?{detectedFinishCodes:finishCodes}:{}),...(automaticFloorReviewReason?{automaticFloorReviewReason}:{}),mixedBathroom:mixed,needsSeparation,selected:!needsSeparation&&!automaticFloorReviewReason,unnamed:!names.length,sourceRoomId:room.id,...(model.floorEvidence?.has(room.id)?{floorEvidence:{...model.floorEvidence.get(room.id)}}:{}),...(model.unitEvidence?.has(room.id)?{detectedUnit:{...model.unitEvidence.get(room.id)}}:{})};
+    status:'à valider',method:provenCorridor?'Deux parements de corridor et jambages':'Contours intérieurs',...(finishCodes.length?{detectedFinishCodes:finishCodes}:{}),...(automaticFloorReviewReason?{automaticFloorReviewReason}:{}),mixedBathroom:mixed,needsSeparation,selected:!needsSeparation&&!automaticFloorReviewReason,unnamed:!names.length&&!provenCorridor,sourceRoomId:room.id,...(model.floorEvidence?.has(room.id)?{floorEvidence:{...model.floorEvidence.get(room.id)}}:{}),...(spaceType!=='circulation'&&model.unitEvidence?.has(room.id)?{detectedUnit:{...model.unitEvidence.get(room.id)}}:{})};
   const locationOnly=patternBathroom&&model.roomOnlySanitaryRoomIds?.has(room.id);
   if(locationOnly)item.bathroomLocationEvidence={source:'native-rounded-basin-and-slopes',purpose:'room-only',status:'proposed'};
   if(item.bathroom&&!locationOnly)applyRecognizedFixtures(item,info||{},scale);
@@ -1716,7 +1735,8 @@ function applyCandidateWallFaces(candidate,model,scale,peers=[],faces=model.wall
   if((!candidate.bathroom&&candidate.spaceType!=='dwelling'&&!ordinary)||!faces?.length)return candidate;
   const rings=[candidate.points,...candidate.holes||[]],options={faces,factor:model.factor,scale};
   const oblique=roomWallFaces.adjust(rings,{...options,obliqueOnly:true});
-  let adjusted=oblique.adjusted||!candidate.bathroom?oblique:roomWallFaces.adjust(rings,options);
+  const provedCorridor=model.provenCorridorIds?.has(candidate.sourceRoomId);
+  let adjusted=oblique.adjusted||!candidate.bathroom&&!provedCorridor?oblique:roomWallFaces.adjust(rings,options);
   if(model.wallDiagnostics)model.wallDiagnostics.faceWarnings=[...new Set([...(model.wallDiagnostics.faceWarnings||[]),...adjusted.warnings])];
   if(!adjusted.adjusted)return candidate;
   const region=boundsOf(candidate.points),margin=3/model.factor;
@@ -2058,10 +2078,11 @@ function classifyWallBoundaries(model,info,scale,settings={},nativeFacesNear=nul
   for(const room of model.rooms) {
     const labels=distinctRoomLabels(roomLabels.get(room.id)||[]),units=labels.filter(label=>isDwellingName(label.text)),circulation=labels.some(label=>spaceTypeFromName(label.text)==='circulation');
     const descriptor={id:room.id,area:room.pixels/(model.factor*model.factor),perimeter:0};
-    if(labels.length)descriptor.spaceType=circulation?'circulation':units.length===1?'dwelling':'room';
-    if(units.length===1)descriptor.unitId=model.unitEvidence?.get(room.id)?.id||
+    if(model.provenCorridorIds?.has(room.id))descriptor.spaceType='circulation';
+    else if(labels.length)descriptor.spaceType=circulation?'circulation':units.length===1?'dwelling':'room';
+    if(descriptor.spaceType!=='circulation'&&units.length===1)descriptor.unitId=model.unitEvidence?.get(room.id)?.id||
       (nativeFacesNear&&units[0].physicalUnit?physicalUnits.identity(units[0]).id:'unit-region:'+room.id);
-    else if(!circulation&&model.unitEvidence?.has(room.id))descriptor.unitId=model.unitEvidence.get(room.id).id;
+    else if(descriptor.spaceType!=='circulation'&&model.unitEvidence?.has(room.id))descriptor.unitId=model.unitEvidence.get(room.id).id;
     const parent=ownersByParent.get(room.parentRoomId),evidence=model.floorEvidence?.get(room.id);
     // A real doorway may split a dwelling into several connected-room regions.
     // Carry its identity only from a uniquely identified, enclosed parent.
@@ -2095,7 +2116,7 @@ function classifyWallBoundaries(model,info,scale,settings={},nativeFacesNear=nul
     }
     rooms.push(descriptor);
   }
-  let classified=wallTopology.classify({rooms,boundaries,exteriorIds:[...outside]});
+  let classified=wallTopology.classify({rooms,boundaries,exteriorIds:[...outside],requireCorridorEvidence:model.source==='vector'&&settings.wallMode!=='all'});
   model.wallLayers=classified.layers;classified=applyWallExamples(model,info,scale,classified,settings);
   model.wallClassification=classified;
   return classified.layers;
@@ -2235,6 +2256,12 @@ function drawWallPaths(context,paths,factor,threshold,scale,texts=[],doorInches=
   for(const bridge of bridges){context.beginPath();context.moveTo(bridge.a.x*factor,bridge.a.y*factor);context.lineTo(bridge.b.x*factor,bridge.b.y*factor);context.stroke();}
   // Fermetures auxiliaires seulement : aucun battant ni arc reconnu n'est un mur physique.
   for(const opening of doors.openings)for(const bridge of opening.closures){context.beginPath();context.moveTo(bridge.a.x*factor,bridge.a.y*factor);context.lineTo(bridge.b.x*factor,bridge.b.y*factor);context.stroke();}
+  if(doorInches>0)for(const threshold of diagnostics?.thresholds?.thresholds||[]){
+    const [a,b]=threshold.points;
+    // Les deux jambages et leurs appuis sont déjà prouvés. Cette fermeture
+    // du sol reste distincte du masque physique capturé plus haut.
+    context.beginPath();context.moveTo(a.x*factor,a.y*factor);context.lineTo(b.x*factor,b.y*factor);context.stroke();
+  }
   return filled+segments.length;
 }
 
@@ -3519,8 +3546,8 @@ async function detectionSource(pageNumber) {
   const [,info]=await Promise.all([page.render({canvasContext:offscreen.getContext('2d'),viewport}).promise,inspectPdfScale(page,true)]);
   return {image:offscreen,info};
 }
-const LOCAL_ROOM_ENGINE_VERSION='local-rooms-35-oblique-walls';
-const ROOM_WORKER_PLAN=/* BEGIN GENERATED ROOM WORKER */{"offset":2451693,"ranges":[[2233331,2233529],[2233530,2233653],[2233654,2234006],[2234007,2234881],[2235618,2235762],[2235763,2236102],[2236103,2236321],[2236322,2236581],[2236582,2236791],[2236792,2237034],[2237035,2237323],[2237324,2237930],[2237931,2238062],[2238063,2238343],[2243427,2244219],[2244220,2244843],[2244844,2245240],[2245241,2246194],[2246195,2248098],[2248099,2248672],[2248673,2250404],[2250405,2252320],[2252766,2253283],[2253689,2254663],[2254664,2257471],[2260641,2261186],[2261187,2261559],[2261560,2264469],[2264470,2265433],[2265435,2269670],[2269671,2271120],[2271121,2280021],[2280022,2284617],[2294879,2295758],[2295759,2295814],[2295815,2298101],[2298403,2301692],[2301923,2304147],[2304148,2306114],[2308750,2313796],[2313798,2315554],[2315555,2316561],[2316562,2317520],[2317521,2318702],[2318703,2323768],[2323932,2324178],[2335212,2335248],[2335249,2336001],[2336002,2336323],[2336324,2336741],[2452686,2454522],[2628753,2635617],[2780777,2786630],[2786631,2847424],[2907633,2912150],[2984590,3018540],[3018541,3030980],[3030981,3088647],[3088648,3118286],[3118287,3127728],[3127729,3158629],[3158630,3192248],[3192249,3206863],[3215758,3243958],[3243959,3251251],[3274575,3283792],[3302529,3318350],[3318351,3335853],[3437195,3442763],[4023089,4023367],[4023397,4023816],[4024768,4024874],[4024875,4024928],[4024929,4024970],[4024971,4025261],[4308654,4308775],[4308870,4310792],[4312537,4313430],[4313431,4315229],[4315230,4315382],[4315383,4315473],[4315474,4316499],[4316500,4317499],[4317500,4317982],[4318175,4319428],[4319429,4319849],[4319850,4322383],[4322384,4322806],[4326264,4327097],[4327098,4327475],[4369679,4369778]],"handler":"self.onmessage = ({data:{context,input}}) => {\n      try {\n        S = {page:context.page,settings:input.settings,estimation:{materialLibrary:input.materialLibrary}};\n        if(input.wallInspection||input.wallSampling) {\n          const calculate = input.wallSampling ? calculateWallSampling : calculateWallInspection;\n          const result = calculate(input.image,input.info,input.scale,input.settings,input.dividers,input.bounds,context.page);\n          self.postMessage({result},input.wallSampling?[result.mask.buffer]:[]);\n          return;\n        }\n        const result = analyzeLocalRooms({context,input});\n        const model = result.diagnostics.model;\n        const buffers = [model.mask,model.wallMask,model.labels,model.structuralEnvelope?.mask,model.structuralEnvelope?.labels]\n          .filter(value => ArrayBuffer.isView(value)).map(value => value.buffer);\n        self.postMessage({result,sanitaryCache:input.info?.sanitaryCache},[...new Set(buffers)]);\n      } catch (error) {\n        self.postMessage({error:error.message});\n      } finally {input.image.close();}\n    };"}/* END GENERATED ROOM WORKER */;
+const LOCAL_ROOM_ENGINE_VERSION='local-rooms-37-corridor-walls';
+const ROOM_WORKER_PLAN=/* BEGIN GENERATED ROOM WORKER */{"offset":2454263,"ranges":[[2233331,2233529],[2233530,2233653],[2233654,2234006],[2234007,2234881],[2235618,2235762],[2235763,2236102],[2236103,2236321],[2236322,2236581],[2236582,2236791],[2236792,2237034],[2237035,2237323],[2237324,2237930],[2237931,2238062],[2238063,2238343],[2243427,2244219],[2244220,2244843],[2244844,2245240],[2245241,2246194],[2246195,2248098],[2248099,2248672],[2248673,2250404],[2250405,2252320],[2252766,2253283],[2253689,2254663],[2254664,2257471],[2260641,2261186],[2261187,2261559],[2261560,2264469],[2264470,2265433],[2265435,2269670],[2269671,2271120],[2271121,2281397],[2281398,2286486],[2296842,2297721],[2297722,2297777],[2297778,2300064],[2300366,2303655],[2303886,2306110],[2306111,2308077],[2310713,2315982],[2315984,2317740],[2317741,2318747],[2318748,2319706],[2319707,2320888],[2320889,2326337],[2326501,2326747],[2337781,2337817],[2337818,2338570],[2338571,2338892],[2338893,2339310],[2455256,2457345],[2631576,2638440],[2638441,2653229],[2653230,2657943],[2657944,2661921],[2807081,2812934],[2812935,2873728],[2933937,2938454],[3010894,3044844],[3044845,3058532],[3058533,3116199],[3116200,3145838],[3145839,3155280],[3155281,3186181],[3186182,3219800],[3219801,3234415],[3243310,3271695],[3271696,3278988],[3302312,3311529],[3330468,3346289],[3346290,3363792],[3479376,3484944],[4065270,4065548],[4065578,4065997],[4066949,4067055],[4067056,4067109],[4067110,4067151],[4067152,4067442],[4350835,4350956],[4351051,4352973],[4354718,4355611],[4355612,4357410],[4357411,4357563],[4357564,4357654],[4357655,4358680],[4358681,4359680],[4359681,4360163],[4360356,4361609],[4361610,4362030],[4362031,4364564],[4364565,4364987],[4368445,4369278],[4369279,4369656],[4411860,4411959]],"handler":"self.onmessage = ({data:{context,input}}) => {\n      try {\n        S = {page:context.page,settings:input.settings,estimation:{materialLibrary:input.materialLibrary}};\n        if(input.wallInspection||input.wallSampling) {\n          const calculate = input.wallSampling ? calculateWallSampling : calculateWallInspection;\n          const result = calculate(input.image,input.info,input.scale,input.settings,input.dividers,input.bounds,context.page);\n          self.postMessage({result},input.wallSampling?[result.mask.buffer]:[]);\n          return;\n        }\n        const result = analyzeLocalRooms({context,input});\n        const model = result.diagnostics.model;\n        const buffers = [model.mask,model.wallMask,model.labels,model.structuralEnvelope?.mask,model.structuralEnvelope?.labels]\n          .filter(value => ArrayBuffer.isView(value)).map(value => value.buffer);\n        self.postMessage({result,sanitaryCache:input.info?.sanitaryCache},[...new Set(buffers)]);\n      } catch (error) {\n        self.postMessage({error:error.message});\n      } finally {input.image.close();}\n    };"}/* END GENERATED ROOM WORKER */;
 let localRoomEngine=null;
 function localDetectionContext({page,image,info,requestId,generation,settings=S.settings,material=S.material,bounds=S.detectBounds[page]||null,dividers=S.dividers[page]||[],point=null}) {
   const meta=S.scaleMeta[page]||{},sheet=S.pageInfo[page]||info;
@@ -3542,8 +3569,9 @@ function analyzeLocalRooms({context,input}) {
     }
     if(model.wallDiagnostics)delete model.wallDiagnostics.doorVectorPaths;
     const candidates=rooms.map(room=>roomCandidate(model,room,info,material,settings,scale,context.page)).filter(Boolean).map(item=>({...item,page:context.page}));
-    const enclosing=candidates.filter(item=>item.automaticFloorReviewReason).length;
-    const warnings=[...(model.wallDiagnostics?.doorWarnings||[]),...(model.wallDiagnostics?.furnitureWarnings||[]),...(enclosing?[enclosing+' zone(s) sans libellé entourant plusieurs logements : non sélectionnée(s), contour et usage à vérifier.']:[]),...(model.rooms.length>3000?['Limite de 3000 propositions atteinte : analyser les zones séparément.']:[])];
+    const enclosing=candidates.filter(item=>item.automaticFloorReviewReason==='unlabelled-surrounds-dwellings').length;
+    const unsupported=candidates.filter(item=>item.automaticFloorReviewReason==='corridor-walls-unproven').length;
+    const warnings=[...(model.wallDiagnostics?.doorWarnings||[]),...(model.wallDiagnostics?.furnitureWarnings||[]),...(enclosing?[enclosing+' zone(s) sans libellé entourant plusieurs logements : non sélectionnée(s), contour et usage à vérifier.']:[]),...(unsupported?[unsupported+' circulation(s) possible(s) dont les deux murs restent à vérifier.']:[]),...(model.rooms.length>3000?['Limite de 3000 propositions atteinte : analyser les zones séparément.']:[])];
     return {requestId:context.requestId,documentKey:context.documentKey,page:context.page,proposals:candidates.slice(0,3000),source:model.source,warnings,diagnostics:{model}};
 }
 let roomWorkerBlob;
@@ -5219,6 +5247,364 @@ const geometry = (function createGeometry() {
 
   return { dist, area, perimeter, inside, boundsOf, segmentBounds, boxIndex, getHoles, areaContours, allAreaPoints, grossArea, outerPerimeter, netArea, excludedArea, intersectNet, distanceToSegment, onRing, cross, segmentsCross, validPolygon, lineSections, lineLength };
 })();
+const corridorWalls = (function createCorridorWalls() {
+  const SNAP = .025, MIN_WALL = .4, MAX_WALL = 1.25, MIN_WIDTH = 3, MAX_WIDTH = 8;
+  const MAX_WORK = 6000000, MAX_LOCAL = 256, EPS = 1e-8;
+  const point = p => p && Number.isFinite(p.x) && Number.isFinite(p.y) && Math.abs(p.x) < 1e8 && Math.abs(p.y) < 1e8;
+  const physical = face => face?.nativeWallFace === true || face?.strongWallFace === true;
+  const integers = (values, minimum) => Array.isArray(values) && values.length >= minimum && values.length <= 64 &&
+    values.every(n => Number.isSafeInteger(n) && n >= 0) && new Set(values).size === values.length;
+  const code = value => typeof value === 'string' && /^\d{1,2}-\d{2}$/.test(value);
+
+  function detect(input = {}) {
+    const { faces, thresholds, labels, scale } = input || {};
+    if (!Array.isArray(faces) || faces.length > 50000 || !Array.isArray(thresholds) || thresholds.length > 500 ||
+        !Array.isArray(labels) || labels.length > 5000 || !Number.isFinite(scale) || scale <= 0 || scale > 1000) return [];
+    const walls = [], seen = new Set(), units = new Map(), ambiguous = new Set();
+    let work = 0;
+    const exhausted = {}, spend = () => { if (++work > MAX_WORK) throw exhausted; };
+    for (const label of labels) {
+      const unitCode = label?.physicalUnit?.code;
+      if (!code(unitCode) || !point({ x: label.cx, y: label.cy })) continue;
+      const prior = units.get(unitCode);
+      if (prior && Math.hypot(prior.x - label.cx, prior.y - label.cy) * scale > SNAP) ambiguous.add(unitCode);
+      else units.set(unitCode, { x: label.cx, y: label.cy });
+    }
+    for (let index = 0; index < faces.length; index++) {
+      const face = faces[index];
+      if (!physical(face)) continue;
+      if (!point(face.a) || !point(face.b)) return [];
+      const a = [face.a.x, face.a.y], b = [face.b.x, face.b.y];
+      const endpoints = [a, b].sort((p, q) => p[0] - q[0] || p[1] - q[1]);
+      const key = endpoints.flat().map(value => Math.round(value * scale * 1e7)).join(',');
+      if (seen.has(key)) continue;
+      seen.add(key); walls.push({ ...face, index });
+    }
+    const output = [], byGeometry = new Map();
+    try {
+      for (let thresholdIndex = 0; thresholdIndex < thresholds.length; thresholdIndex++) {
+        spend(); const threshold = thresholds[thresholdIndex], unit = units.get(threshold?.unitCode);
+        if (!unit || ambiguous.has(threshold.unitCode) || threshold.source !== 'native-door-jambs' || threshold.status !== 'proposed' ||
+            threshold.doorCode !== 'P' + threshold.unitCode || !Array.isArray(threshold.points) || threshold.points.length !== 2 ||
+            !threshold.points.every(point) || !point(threshold.midpoint) || !integers(threshold.evidence?.jambPathIndices, 2) ||
+            threshold.evidence.jambPathIndices.length !== 2 || !integers(threshold.evidence?.wallPathIndices, 2)) continue;
+        const [a, b] = threshold.points, size = Math.hypot(b.x - a.x, b.y - a.y), width = size * scale;
+        if (!(width >= 2 && width <= 4.5) || !Number.isFinite(threshold.widthFeet) || Math.abs(width - threshold.widthFeet) > SNAP) continue;
+        const origin = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+        if (Math.hypot(origin.x - threshold.midpoint.x, origin.y - threshold.midpoint.y) * scale > SNAP) continue;
+        let ux = (b.x - a.x) / size, uy = (b.y - a.y) / size;
+        if (ux < -EPS || Math.abs(ux) <= EPS && uy < 0) { ux = -ux; uy = -uy; }
+        let nx = -uy, ny = ux;
+        const unitSide = ((unit.x - origin.x) * nx + (unit.y - origin.y) * ny) * scale;
+        if (Math.abs(unitSide) < .5) continue;
+        if (unitSide > 0) { nx = -nx; ny = -ny; }
+        const project = p => ({ u: ((p.x - origin.x) * ux + (p.y - origin.y) * uy) * scale,
+          v: ((p.x - origin.x) * nx + (p.y - origin.y) * ny) * scale });
+        const native = (u, v) => ({ x: origin.x + (ux * u + nx * v) / scale, y: origin.y + (uy * u + ny * v) / scale });
+        const all = walls.map(face => {
+          spend(); const p = project(face.a), q = project(face.b), du = q.u - p.u, dv = q.v - p.v;
+          return { index: face.index, strong: face.strongWallFace === true, p, q, lo: Math.min(p.u, q.u), hi: Math.max(p.u, q.u),
+            slope: Math.abs(du) > EPS ? dv / du : Infinity, offset: Math.abs(du) > EPS ? p.v - dv / du * p.u : Infinity,
+            parallel: Math.abs(du) >= 4 && Math.abs(dv) <= .0125 && Math.abs(dv / du) <= .001 };
+        });
+        const bins = new Map(), large = [], counterCache = new Map();
+        for (const face of all) {
+          const left = Math.floor(face.lo / 4), right = Math.floor(face.hi / 4),
+            top = Math.floor(Math.min(face.p.v, face.q.v) / 4), bottom = Math.floor(Math.max(face.p.v, face.q.v) / 4);
+          if ((right - left + 1) * (bottom - top + 1) > 128) { large.push(face); continue; }
+          for (let x = left; x <= right; x++) for (let y = top; y <= bottom; y++) {
+            spend(); const key = x + ',' + y;
+            if (!bins.has(key)) bins.set(key, []);
+            bins.get(key).push(face);
+          }
+        }
+        const counters = face => {
+          if (counterCache.has(face.index)) return counterCache.get(face.index);
+          const left = face.lo - MAX_WALL, right = face.hi + MAX_WALL,
+            top = Math.min(face.p.v, face.q.v) - MAX_WALL, bottom = Math.max(face.p.v, face.q.v) + MAX_WALL;
+          const selected = new Set(large);
+          if ((Math.floor(right / 4) - Math.floor(left / 4) + 1) * (Math.floor(bottom / 4) - Math.floor(top / 4) + 1) > 256) return null;
+          for (let x = Math.floor(left / 4); x <= Math.floor(right / 4); x++) for (let y = Math.floor(top / 4); y <= Math.floor(bottom / 4); y++) {
+            for (const other of bins.get(x + ',' + y) || []) { spend(); selected.add(other); }
+          }
+          const result = [...selected].filter(other => other.lo <= right && other.hi >= left &&
+            Math.min(other.p.v, other.q.v) <= bottom && Math.max(other.p.v, other.q.v) >= top);
+          counterCache.set(face.index, result.length > 1024 ? null : result);
+          return counterCache.get(face.index);
+        };
+        const at = (face, u) => face.offset + face.slope * u;
+        const parallel = all.filter(face => face.parallel && face.hi >= -width / 2 - 80 && face.lo <= width / 2 + 80 &&
+          face.offset >= -MAX_WALL && face.offset <= MAX_WIDTH + MAX_WALL * 2);
+        if (parallel.length > MAX_LOCAL) continue;
+        const inner = parallel.filter(face => face.offset >= MIN_WALL / 2 - SNAP && face.offset <= MAX_WALL / 2 + SNAP);
+        for (const near of inner) for (const back of parallel) {
+          spend();
+          const thickness = near.offset - back.offset;
+          if (back.offset >= 0 || thickness < MIN_WALL - EPS || thickness > MAX_WALL + EPS || Math.abs((near.offset + back.offset) / 2) > .015) continue;
+          // Both native faces reach the same proven jamb. The doorway itself
+          // is never supplied as wall support or filled by the returned band.
+          const anchored = Math.abs(near.hi + width / 2) <= SNAP && Math.abs(back.hi + width / 2) <= SNAP ||
+            Math.abs(near.lo - width / 2) <= SNAP && Math.abs(back.lo - width / 2) <= SNAP;
+          if (!anchored) continue;
+          for (const far of parallel) {
+            spend(); const gap = far.offset - near.offset;
+            if (gap < MIN_WIDTH - EPS || gap > MAX_WIDTH + EPS) continue;
+            for (const outer of parallel) {
+              spend(); const farThickness = outer.offset - far.offset;
+              if (farThickness < MIN_WALL - EPS || farThickness > MAX_WALL + EPS) continue;
+              const lo = Math.max(near.lo, back.lo, far.lo, outer.lo), hi = Math.min(near.hi, back.hi, far.hi, outer.hi);
+              if (hi - lo < Math.max(4, gap * 1.25)) continue;
+              if ([lo, hi].some(u => at(near, u) - at(back, u) < MIN_WALL - EPS || at(near, u) - at(back, u) > MAX_WALL + EPS ||
+                  at(outer, u) - at(far, u) < MIN_WALL - EPS || at(outer, u) - at(far, u) > MAX_WALL + EPS ||
+                  at(far, u) - at(near, u) < MIN_WIDTH - EPS || at(far, u) - at(near, u) > MAX_WIDTH + EPS)) continue;
+              // Strict interior clipping preserves physical crossing walls,
+              // intermediate rails and columns. A coincident boundary is not
+              // an obstacle; a tiny numerical endpoint contact adds no wall.
+              const inequalities = p => [p.u - lo - .01, hi - p.u - .01,
+                p.v - at(near, p.u) - .01, at(far, p.u) - p.v - .01];
+              const crosses = face => {
+                spend(); let low = 0, high = 1;
+                const first = inequalities(face.p), last = inequalities(face.q);
+                for (let index = 0; index < first.length; index++) {
+                  const delta = last[index] - first[index];
+                  if (Math.abs(delta) <= EPS) { if (first[index] < 0) return false; }
+                  else if (delta > 0) low = Math.max(low, -first[index] / delta);
+                  else high = Math.min(high, -first[index] / delta);
+                  if (low > high) return false;
+                }
+                return low <= high;
+              };
+              if ([...units.values()].some(p => { spend(); return inequalities(project(p)).every(value => value >= 0); })) continue;
+              const clip = ring => {
+                for (let side = 0; side < 4 && ring.length; side++) {
+                  const result = [];
+                  for (let index = 0; index < ring.length; index++) {
+                    const p = ring[index], q = ring[(index + 1) % ring.length], a = inequalities(p)[side], b = inequalities(q)[side];
+                    if (a >= 0) result.push(p);
+                    if ((a >= 0) !== (b >= 0)) { const t = a / (a - b); result.push({ u: p.u + (q.u - p.u) * t, v: p.v + (q.v - p.v) * t }); }
+                  }
+                  ring = result;
+                }
+                return ring;
+              };
+              const blocked = [], obstacleIndices = new Set(); let uncertainStrongWall = false;
+              for (const face of all.filter(crosses)) {
+                const dx = face.q.u - face.p.u, dy = face.q.v - face.p.v, length = Math.hypot(dx, dy);
+                if (!(length > EPS)) continue;
+                const ex = dx / length, ey = dy / length; let proved = false;
+                const neighbors = counters(face);
+                if (!neighbors) { uncertainStrongWall = true; break; }
+                for (const other of neighbors) {
+                  spend(); if (face.index === other.index || other.hi < face.lo - MAX_WALL || other.lo > face.hi + MAX_WALL) continue;
+                  const ox = other.q.u - other.p.u, oy = other.q.v - other.p.v, otherLength = Math.hypot(ox, oy);
+                  if (!(otherLength > EPS) || Math.abs(ex * oy - ey * ox) / otherLength > .001) continue;
+                  const du = other.p.u - face.p.u, dv = other.p.v - face.p.v, separation = Math.abs(ex * dv - ey * du);
+                  if (separation < MIN_WALL - EPS || separation > MAX_WALL + EPS) continue;
+                  const start = ex * du + ey * dv, advance = ex * ox + ey * oy;
+                  const low = Math.max(0, Math.min(start, start + advance)), high = Math.min(length, Math.max(start, start + advance));
+                  if (high - low < .1 || Math.abs(advance) < EPS) continue;
+                  const first = t => ({ u: face.p.u + ex * t, v: face.p.v + ey * t });
+                  const second = t => ({ u: other.p.u + ox * (t - start) / advance, v: other.p.v + oy * (t - start) / advance });
+                  const ring = clip([first(low), first(high), second(high), second(low)]);
+                  if (ring.length < 3) continue;
+                  const area = Math.abs(ring.reduce((sum, p, index) => { const q = ring[(index + 1) % ring.length]; return sum + p.u * q.v - q.u * p.v; }, 0));
+                  if (area <= EPS) continue;
+                  blocked.push([Math.min(...ring.map(p => p.u)), Math.max(...ring.map(p => p.u))]);
+                  obstacleIndices.add(face.index); obstacleIndices.add(other.index); proved = true;
+                }
+                // A native line without a plausible back face may still be
+                // annotation ink. A strong physical wall without a usable
+                // interval remains a veto instead of disappearing.
+                if (!proved && face.strong) uncertainStrongWall = true;
+              }
+              if (uncertainStrongWall) continue;
+              let intervals = [[lo, hi]];
+              for (const [left, right] of blocked) intervals = intervals.flatMap(([start, end]) => right <= start + EPS || left >= end - EPS ? [[start, end]] :
+                [[start, Math.max(start, left)], [Math.min(end, right), end]].filter(([a, b]) => b - a > EPS));
+              for (const [start, end] of intervals) {
+              if (end - start < Math.max(4, gap * 1.25)) continue;
+              const points = [native(start, at(near, start)), native(end, at(near, end)), native(end, at(far, end)), native(start, at(far, start))];
+              const key = points.map(p => [Math.round(p.x * scale * 1e6), Math.round(p.y * scale * 1e6)])
+                .sort((p, q) => p[0] - q[0] || p[1] - q[1]).flat().join(',');
+              const prior = byGeometry.get(key);
+              if (prior) {
+                if (!prior.doorCodes.includes(threshold.doorCode)) prior.doorCodes.push(threshold.doorCode);
+                if (!prior.evidence.thresholdIndices.includes(thresholdIndex)) prior.evidence.thresholdIndices.push(thresholdIndex);
+                prior.doorCodes.sort(); continue;
+              }
+              const axis = (Math.atan2(uy, ux) * 180 / Math.PI + 180) % 180;
+              const row = { points, axis: axis < EPS || 180 - axis < EPS ? 0 : axis, direction: { x: ux, y: uy },
+                widthFeet: (at(far, (start + end) / 2) - at(near, (start + end) / 2)), lengthFeet: end - start,
+                doorCodes: [threshold.doorCode], source: 'opposed-native-walls', status: 'proposed', ends: 'support-overlap',
+                evidence: { faceIndices: [near.index, back.index, far.index, outer.index], thresholdIndices: [thresholdIndex],
+                  wallThicknessFeet: [thickness, farThickness], obstacleFaceIndices: [...obstacleIndices].sort((a, b) => a - b) } };
+              output.push(row); byGeometry.set(key, row);
+              if (output.length > 256) return [];
+              }
+            }
+          }
+        }
+      }
+    } catch (error) { if (error !== exhausted) throw error; return []; }
+    return output.sort((a, b) => a.axis - b.axis || a.points[0].x - b.points[0].x || a.points[0].y - b.points[0].y);
+  }
+  return { detect };
+})();
+const corridorRooms = (function createCorridorRooms() {
+  function detect({ faces, thresholds, unitLabels, protectedPoints, roomAt, ringsFor, scale }) {
+    const owners = new Map(), ambiguous = new Set(), entries = new Map(), corridors = new Set();
+    if (!Number.isFinite(scale) || scale <= 0 || faces.length > 50000 || thresholds.length > 500) return corridors;
+    const dot = (x, y, u, v) => x * u + y * v;
+    for (const label of unitLabels) {
+      const code = label.physicalUnit.code;
+      if (owners.has(code)) ambiguous.add(code);
+      owners.set(code, { x: label.cx, y: label.cy });
+    }
+    const protectedIds = new Set(protectedPoints.map(point => roomAt(point)?.id));
+    for (const threshold of thresholds) {
+      const { source, status, doorCode, unitCode, midpoint, points } = threshold;
+      const owner = owners.get(unitCode);
+      if (!owner || ambiguous.has(unitCode) || source !== 'native-door-jambs' || status !== 'proposed' || doorCode !== 'P' + unitCode ||
+          threshold.evidence?.jambPathIndices?.length !== 2 || !(threshold.evidence?.wallPathIndices?.length >= 2)) continue;
+      const [a, b] = points, length = Math.hypot(b.x - a.x, b.y - a.y);
+      if (length * scale < 2 || length * scale > 4.5) continue;
+      const ux = (b.x - a.x) / length, uy = (b.y - a.y) / length;
+      const side = dot(owner.x - midpoint.x, owner.y - midpoint.y, -uy, ux) * scale;
+      if (Math.abs(side) <= .5) continue;
+      const nx = uy * Math.sign(side), ny = -ux * Math.sign(side);
+      const at = feet => roomAt({ x: midpoint.x + nx * feet / scale, y: midpoint.y + ny * feet / scale });
+      const room = at(.75);
+      if (!room || protectedIds.has(room.id) || at(1.5)?.id !== room.id) continue;
+      if (!entries.has(room.id)) entries.set(room.id, { room, doors: [] });
+      entries.get(room.id).doors.push({ unitCode, midpoint, ux, uy, nx, ny });
+    }
+    let work = 0;
+    for (const { room, doors } of entries.values()) {
+      if (doors.length < 2) continue;
+      const facesDoor = (a, b) => a.unitCode !== b.unitCode && dot(a.nx, a.ny, b.nx, b.ny) <= -.999;
+      const first = doors.find(door => doors.some(other => facesDoor(door, other)));
+      if (!first) continue;
+      const opposed = doors.filter(door => facesDoor(first, door));
+      const { midpoint: origin, ux, uy, nx, ny } = first;
+      const orient = p => ({ u: dot(p.x - origin.x, p.y - origin.y, ux, uy) * scale,
+        v: dot(p.x - origin.x, p.y - origin.y, nx, ny) * scale });
+      const polygon = ringsFor(room)[0];
+      if (!polygon || polygon.length > 4096) continue;
+      const projected = polygon.map(orient);
+      const from = Math.min(...projected.map(p => p.u)), to = Math.max(...projected.map(p => p.u));
+      const near = Math.min(...projected.map(p => p.v)), far = Math.max(...projected.map(p => p.v));
+      const span = to - from, width = far - near;
+      if (!(width >= 3 && width <= 8 && span >= 3 * width) || Math.abs(near) > .8 ||
+          !opposed.some(door => Math.abs(orient(door.midpoint).v - far) <= .8)) continue;
+      work += faces.length;
+      if (work > 750000) return new Set();
+      const rails = [];
+      for (const face of faces) {
+        if (!face.nativeWallFace && !face.strongWallFace) continue;
+        const a = orient(face.a), b = orient(face.b), length = Math.abs(b.u - a.u), offset = (a.v + b.v) / 2;
+        const lo = Math.min(a.u, b.u), hi = Math.max(a.u, b.u);
+        if (length < 1.25 || Math.abs(a.v - b.v) > length * .002 || hi < from || lo > to ||
+            offset < near - 1.6 || offset > far + 1.6) continue;
+        rails.push({ lo, hi, a, slope: (b.v - a.v) / (b.u - a.u) });
+      }
+      if (rails.length > 1024) continue;
+      const hasWall = (positions, boundary, outward) => positions.some(inner => Math.abs(inner - boundary) <= .42 &&
+        positions.some(outer => (outer - inner) * outward >= .4 && (outer - inner) * outward <= 1.25));
+      const sampleCount = Math.max(8, Math.min(64, Math.ceil(span / 2)));
+      const supported = [];
+      for (let i = 0; i < sampleCount; i++) {
+        const u = from + (i + .5) * span / sampleCount;
+        const positions = rails.filter(rail => u >= rail.lo && u <= rail.hi).map(rail => rail.a.v + rail.slope * (u - rail.a.u));
+        if (hasWall(positions, near, -1) && hasWall(positions, far, 1)) supported.push(i);
+      }
+      // The bounded component remains intact. Repeated independent checks
+      // along its length prevent a short wall return from proving the room.
+      if (supported.length >= Math.ceil(sampleCount / 2) && supported.at(-1) - supported[0] >= (sampleCount - 1) / 2) corridors.add(room.id);
+    }
+    return corridors;
+  }
+
+  return { detect };
+})();
+const corridorComponents = (function createCorridorComponents(geometry) {
+  // The proof supplies wall-bounded strips in plan pixels. This operation can
+  // move only existing free-floor cells, keeping walls and unanalysed space intact.
+  function split(model, strips, protectedPoints = [], completeCorridorIds = new Set()) {
+    if (!strips.length || strips.length > 512) return model;
+    const { labels, mask, width, height, factor, rooms } = model;
+    const known = new Map(rooms.map(room => [room.id, room]));
+    const claimed = new Uint8Array(labels.length), affected = new Set();
+    const proposed = [];
+    let work = 0;
+    for (const strip of strips) {
+      const points = strip.points.map(p => ({ x: p.x * factor, y: p.y * factor }));
+      if (points.length !== 4 || protectedPoints.some(p => geometry.inside({ x: p.x * factor, y: p.y * factor }, points))) continue;
+      const box = geometry.boundsOf(points), cells = [];
+      const left = Math.max(1, Math.floor(box.x)), right = Math.min(width - 1, Math.ceil(box.right));
+      const top = Math.max(1, Math.floor(box.y)), bottom = Math.min(height - 1, Math.ceil(box.bottom));
+      work += Math.max(0, right - left) * Math.max(0, bottom - top);
+      if (work > Math.min(labels.length * 3, 1_000_000)) return model;
+      let total = 0, blocked = 0;
+      for (let y = top; y < bottom; y++) for (let x = left; x < right; x++) {
+        if (!geometry.inside({ x: x + .5, y: y + .5 }, points)) continue;
+        total++;
+        const pos = y * width + x;
+        if (mask[pos] || !known.has(labels[pos]) || completeCorridorIds.has(labels[pos])) { blocked++; continue; }
+        cells.push(pos);
+      }
+      if (cells.length < 16 || blocked * 4 > total) continue;
+      for (const pos of cells) { claimed[pos] = 1; affected.add(labels[pos]); }
+      proposed.push(cells);
+    }
+    if (!proposed.length) return model;
+
+    const result = labels.slice(), corridorIds = new Set(), partitionedIds = new Set();
+    const output = rooms.filter(room => !affected.has(room.id)), seen = new Uint8Array(labels.length);
+    let next = labels.reduce((maximum, id) => Math.max(maximum, id), 0) + 1;
+    function flood(start, accepts, id, source = {}) {
+      const startX = start % width, startY = (start - startX) / width;
+      const room = { ...source, id, start, pixels: 0, x: startX, y: startY, right: startX + 1, bottom: startY + 1 };
+      const queue = [start];
+      seen[start] = 1;
+      for (let cursor = 0; cursor < queue.length; cursor++) {
+        const pos = queue[cursor], x = pos % width, y = (pos - x) / width;
+        result[pos] = id;
+        room.x = Math.min(room.x, x);
+        room.y = Math.min(room.y, y);
+        room.right = Math.max(room.right, x + 1);
+        room.bottom = Math.max(room.bottom, y + 1);
+        const neighbors = [x > 0 ? pos - 1 : -1, x + 1 < width ? pos + 1 : -1, pos - width, pos + width];
+        for (const other of neighbors) if (other >= 0 && other < labels.length && !seen[other] && accepts(other)) {
+          seen[other] = 1;
+          queue.push(other);
+        }
+      }
+      room.pixels = queue.length;
+      output.push(room);
+      partitionedIds.add(id);
+    }
+    for (const cells of proposed) for (const pos of cells) {
+      if (!seen[pos]) {
+        const id = next++;
+        flood(pos, neighbor => claimed[neighbor], id);
+        corridorIds.add(id);
+      }
+    }
+    for (const id of affected) {
+      const part = known.get(id);
+      let first = true;
+      for (let y = part.y; y < part.bottom; y++) for (let x = part.x; x < part.right; x++) {
+        const pos = y * width + x;
+        if (seen[pos] || labels[pos] !== id) continue;
+        flood(pos, neighbor => labels[neighbor] === id && !claimed[neighbor], first ? id : next++, part);
+        first = false;
+      }
+    }
+    return { ...model, labels: result, rooms: output, provenCorridorIds: corridorIds, corridorPartitionedIds: partitionedIds };
+  }
+
+  return { split };
+})(geometry);
 const surfaceEditing = (function createSurfaceEditing(geometry, clipping) {
   const {validPolygon, inside, onRing, getHoles, areaContours, netArea, dist, area, cross, boundsOf, distanceToSegment}=geometry;
   const ringToClip=ring=>[...ring,ring[0]].map(({x,y})=>[x,y]);
@@ -10466,11 +10852,27 @@ const doorThresholds = (function createDoorThresholds() {
         };
       }
       const nearRaw=index(raw),nearWall=index(walls),proposals=[];
+      const coordinate=(point,tag,x,y)=>((point.x-tag.center.x)*x+(point.y-tag.center.y)*y)*scale;
       const project=(s,tag,axis)=>{
-        const cross=1-axis,at=(p,i)=>([p.x,p.y][i]-[tag.center.x,tag.center.y][i])*scale;
-        return{s,lo:Math.min(at(s.a,axis),at(s.b,axis)),hi:Math.max(at(s.a,axis),at(s.b,axis)),
-          low:Math.min(at(s.a,cross),at(s.b,cross)),high:Math.max(at(s.a,cross),at(s.b,cross))};
+        const u=p=>coordinate(p,tag,axis.ux,axis.uy),v=p=>coordinate(p,tag,axis.vx,axis.vy);
+        return{s,lo:Math.min(u(s.a),u(s.b)),hi:Math.max(u(s.a),u(s.b)),low:Math.min(v(s.a),v(s.b)),high:Math.max(v(s.a),v(s.b))};
       };
+      function obliqueAxes(local,tag) {
+        if(tag.textIndex===undefined||local.length>512)return [];
+        const groups=[];
+        for(const line of local){
+          const dx=line.b.x-line.a.x,dy=line.b.y-line.a.y,length=Math.hypot(dx,dy)*scale;
+          if(length<.23||length>1.35||Math.min(Math.abs(dx),Math.abs(dy))*scale<.02*length)continue;
+          const sign=dy>0?1:-1,ux=sign*dy*scale/length,uy=-sign*dx*scale/length;
+          const axis={ux,uy,vx:-uy,vy:ux},cap=project(line,tag,axis);
+          if(Math.abs(cap.lo)>2.77||cap.low>.092||cap.high<-.092)continue;
+          let group=groups.find(row=>Math.abs(row.axis.ux*uy-row.axis.uy*ux)<.002);
+          if(!group){group={axis,lo:Infinity,hi:-Infinity};groups.push(group);}
+          group.lo=Math.min(group.lo,cap.lo);group.hi=Math.max(group.hi,cap.lo);
+        }
+        const plausible=groups.filter(row=>row.lo<0&&row.hi>0&&row.hi-row.lo>=2&&row.hi-row.lo<=4.02);
+        return plausible.length<=8?plausible.map(row=>row.axis):[];
+      }
       function supported(local,physical,cap,side){
         const ids=new Set();
         for(const face of [cap.low,cap.high]){
@@ -10500,8 +10902,8 @@ const doorThresholds = (function createDoorThresholds() {
           spend();const axes=[[w.lo,w.hi,lo,hi],[w.low,w.high,low,high]];
           if(axes.some(([x,y,l,h])=>y<l||x>h))continue;
           // Exact clipping in the oriented band, including diagonal walls.
-          const axis=w.axis,origin=w.tag.center,p=(q,i)=>([q.x,q.y][i]-[origin.x,origin.y][i])*scale;
-          const aa=[p(w.s.a,axis),p(w.s.a,1-axis)],bb=[p(w.s.b,axis),p(w.s.b,1-axis)];let t0=0,t1=1,hit=true;
+          const axis=w.axis,coords=p=>[coordinate(p,w.tag,axis.ux,axis.uy),coordinate(p,w.tag,axis.vx,axis.vy)];
+          const aa=coords(w.s.a),bb=coords(w.s.b);let t0=0,t1=1,hit=true;
           for(const [i,l,h]of [[0,lo,hi],[1,low,high]]){
             const d=bb[i]-aa[i];if(Math.abs(d)<1e-12){if(aa[i]<l||aa[i]>h)hit=false;}
             else{const x=(l-aa[i])/d,y=(h-aa[i])/d;t0=Math.max(t0,Math.min(x,y));t1=Math.min(t1,Math.max(x,y));if(t0>t1)hit=false;}
@@ -10513,8 +10915,9 @@ const doorThresholds = (function createDoorThresholds() {
       function matchJambs(tag) {
         const local=nearRaw(tag.center),physical=nearWall(tag.center);
         if(!local||!physical)return {reason:'local-limit'};
-        const matches=[];
-        for(const axis of [0,1]){
+        const matches=[],axes=[{ux:1,uy:0,vx:0,vy:1},{ux:0,uy:1,vx:1,vy:0}];
+        for(let orientation=0;orientation<axes.length;orientation++){
+          const axis=axes[orientation];
           const ls=local.map(s=>project(s,tag,axis)),ws=physical.map(s=>({...project(s,tag,axis),axis,tag}));
           const caps=ls.filter(l=>l.hi-l.lo<=CAP_SKEW&&l.high-l.low>=.23&&l.high-l.low<=1.35&&Math.abs(l.lo)<=2.77&&l.low<=.092&&l.high>=-.092);
           if(caps.length>128)return {reason:'local-limit'};
@@ -10522,13 +10925,14 @@ const doorThresholds = (function createDoorThresholds() {
             spend();const width=b.lo-a.lo;
             if(a.lo>=0||b.lo<=0||width<2||width>4||Math.abs(a.low-b.low)>SNAP||Math.abs(a.high-b.high)>SNAP||!samePen(a.s,b.s))continue;
             const first=supported(ls,ws,a,-1),last=supported(ls,ws,b,1);if(!first||!last||blocked(ws,a,b))continue;
-            const cross=(a.low+a.high+b.low+b.high)/4,at=(u,v=cross)=>axis===0?{x:tag.center.x+u/scale,y:tag.center.y+v/scale}:{x:tag.center.x+v/scale,y:tag.center.y+u/scale};
+            const cross=(a.low+a.high+b.low+b.high)/4,at=(u,v=cross)=>({x:tag.center.x+(u*axis.ux+v*axis.vx)/scale,y:tag.center.y+(u*axis.uy+v*axis.vy)/scale});
             const points=[at(a.lo),at(b.lo)];
             if(matches.some(m=>m.points.every((p,i)=>distance(p,points[i])*scale<=SNAP)))continue;
             matches.push({points,midpoint:{x:(points[0].x+points[1].x)/2,y:(points[0].y+points[1].y)/2},widthFeet:width,
               faces:[{a:at(a.lo,a.low),b:at(b.lo,b.low)},{a:at(a.lo,a.high),b:at(b.lo,b.high)}],
               evidence:{jambPathIndices:[a.s.pathIndex,b.s.pathIndex],wallPathIndices:[...new Set([...first,...last])].sort((a,b)=>a-b)}});
           }
+          if(orientation===1&&!matches.length&&physical.length<=512)axes.push(...obliqueAxes(local,tag));
         }
         return matches.length===1?{match:matches[0]}:{reason:matches.length?'ambiguous-jamb-pairs':'no-supported-jamb-pair'};
       }
@@ -13428,7 +13832,8 @@ const wallTopology = (function createWallTopology() {
 
   function classify(input) {
     object(input, 'La topologie');
-    const { rooms, boundaries, exteriorIds = [] } = input;
+    const { rooms, boundaries, exteriorIds = [], requireCorridorEvidence = false } = input;
+    if (typeof requireCorridorEvidence !== 'boolean') throw new Error('Le contrôle des corridors est invalide.');
     list(rooms, 'La liste des pièces', maxRooms);
     list(boundaries, 'La liste des frontières', maxBoundaries);
     list(exteriorIds, 'La liste des identifiants extérieurs', maxRooms);
@@ -13500,7 +13905,7 @@ const wallTopology = (function createWallTopology() {
       const adjacentUnitCount = adjacentUnits.get(room.id)?.size || 0;
       if (Number.isFinite(elongation) && elongation >= 2 && adjacentUnitCount >= 3) {
         roomKinds[room.id] = {
-          kind: 'circulation', provenance: 'geometry-adjacency', proposed: true, unitId: room.unitId,
+          kind: requireCorridorEvidence ? 'unknown' : 'circulation', provenance: 'geometry-adjacency', proposed: true, unitId: room.unitId,
           features: { area: room.area, perimeter: room.perimeter, elongation, adjacentUnitCount },
         };
       }
@@ -14477,6 +14882,7 @@ const detectionReviewUI = (function createDetectionReviewUI() {
     let controls = mode === 'baseboard' ? `<label class="sr-only" for="candidateBaseboard${index}">Plinthe de ${esc(item.name)}</label><select id="candidateBaseboard${index}" data-candidate-baseboard="${index}" ${item.duplicate ? 'disabled' : ''}><option value="" ${!input.baseboardChoices?.[index] ? 'selected' : ''}>Sans plinthe</option>${(input.baseboardProducts || []).map(product => `<option value="${esc(product.code)}" ${input.baseboardChoices?.[index] === product.code ? 'selected' : ''}>${esc(product.name)} · ${esc(product.code)}</option>`).join('')}</select><small>Brut · déductions à vérifier</small>` : materialSelect(item, index, input.materials || []) + materialReview;
     if(item.automaticFloorReviewReason==='unlabelled-surrounds-dwellings')controls+='<small class="review-warning">Zone entourant plusieurs logements : vérifiez son contour et son usage.</small>';
     if(item.automaticFloorReviewReason==='named-exterior-callout')controls+='<small class="review-warning">Saut-de-loup repéré sur le plan. Hors du relevé intérieur.</small>';
+    if(item.automaticFloorReviewReason==='corridor-walls-unproven')controls+='<small class="review-warning">Circulation possible. Vérifiez les deux murs et la limite extérieure avant l’ajout.</small>';
     if(item.automaticFloorReviewReason==='small-unnamed-fragment')controls+='<small class="review-warning">Petit contour sans repère · vérifiez qu’il s’agit d’un sol avant de l’ajouter.</small>';
     if(mode==='area'&&input.learnedNotes?.[index])controls+=`<small class="review-warning" data-takeoff-lesson>${esc(input.learnedNotes[index])}</small>`;
     if(mode==='area'&&item.materialSource==='note de fini du plan')controls+=`<small>${esc(item.reason)}</small>`;
@@ -16119,7 +16525,7 @@ const corridorFinishLayout = (function createCorridorFinishLayout(geometry) {
     return valid[0] || null;
   }
 
-  function layout(points, { allowTraceVariation = false } = {}) {
+  function exactLayout(points, { allowTraceVariation = false } = {}) {
     if (!Array.isArray(points) || points.length < 4 || points.length > 2048 ||
         !points.every(p => p && typeof p === 'object' && Number.isFinite(p.x) && Number.isFinite(p.y))) return null;
     const ring = points.map(copy).filter((p, i, list) => !i || !equalPoint(p, list[i - 1]));
@@ -16184,6 +16590,235 @@ const corridorFinishLayout = (function createCorridorFinishLayout(geometry) {
     const sections = regions.map((region, i) => ({ points: region, angle: angle(i ? sides[3] : sides[0]), origin: copy(origin) }))
       .sort((a, b) => a.angle - b.angle);
     return { sections, seams: [[copy(inside.point), copy(outside.point)]] };
+  }
+  // Raster/vector face adjustments retain small returns along both wall faces.
+  // A reduced guide is used for recognition only: sections below are rebuilt
+  // from the original boundary arcs, never from the reduced polygon.
+  function tracedLayout(points) {
+    if (!Array.isArray(points) || points.length < 4 || points.length > 512 ||
+        !points.every(p => p && Number.isFinite(p.x) && Number.isFinite(p.y))) return null;
+    const ring = points.map(copy).filter((p, i, list) => !i || !equalPoint(p, list[i - 1]));
+    if (ring.length > 1 && equalPoint(ring[0], ring[ring.length - 1])) ring.pop();
+    if (ring.length < 4) return null;
+    const edges = ring.map((p, i) => vector(p, ring[(i + 1) % ring.length]));
+    const perimeter = edges.reduce((sum, edge) => sum + length(edge), 0), total = stableArea(ring);
+    const width = 2 * total / perimeter, epsilon = perimeter * 1e-9;
+    if (!(width > epsilon) || !simple(ring, epsilon)) return null;
+    const winding = Math.sign(signedArea(ring)), sourceOrigin = ring[0];
+    const localOutline = { points: shifted(ring, sourceOrigin) }, areaTolerance = total * 1e-7;
+    let work = 0;
+    const spend = () => ++work <= 1000000;
+    const arc = (from, to) => {
+      const result = [from];
+      while (from !== to) { from = (from + 1) % ring.length; result.push(from); }
+      return result;
+    };
+    const segmentDistance = (p, a, b) => {
+      const edge = vector(a, b), size = dot(edge, edge);
+      const t = size ? Math.max(0, Math.min(1, dot(vector(a, p), edge) / size)) : 0;
+      return Math.hypot(p.x - a.x - edge.x * t, p.y - a.y - edge.y * t);
+    };
+    // Canonical start and opposite point keep guide selection independent of
+    // the array's first vertex and traversal direction.
+    let first = 0;
+    for (let i = 1; i < ring.length; i++)
+      if (ring[i].x < ring[first].x || ring[i].x === ring[first].x && ring[i].y < ring[first].y) first = i;
+    let farthest = first, separation = 0;
+    for (let i = 0; i < ring.length; i++) {
+      const distance = length(vector(ring[first], ring[i]));
+      if (distance > separation) { separation = distance; farthest = i; }
+    }
+    const simplify = (indices, tolerance) => {
+      const kept = new Set([0, indices.length - 1]), pending = [[0, indices.length - 1]];
+      while (pending.length) {
+        const [a, b] = pending.pop(); let selected = -1, maximum = tolerance;
+        for (let i = a + 1; i < b; i++) {
+          if (!spend()) return null;
+          const distance = segmentDistance(ring[indices[i]], ring[indices[a]], ring[indices[b]]);
+          if (distance > maximum) { selected = i; maximum = distance; }
+        }
+        if (selected >= 0) { kept.add(selected); pending.push([a, selected], [selected, b]); }
+      }
+      return [...kept].sort((a, b) => a - b).map(i => indices[i]);
+    };
+    const coherent = (indices, a, b, bandWidth) => {
+      const direction = vector(a, b), size = length(direction);
+      let high = -Infinity;
+      for (const index of indices) {
+        if (!spend()) return false;
+        const point = vector(a, ring[index]), along = dot(point, direction) / size;
+        if (Math.abs(cross(direction, point)) / size > bandWidth * .4 || high - along > bandWidth * .4) return false;
+        high = Math.max(high, along);
+      }
+      return true;
+    };
+    const longEdges = indices => indices.slice(1).map((index, k) => {
+      const a = ring[indices[k]], b = ring[index], direction = vector(a, b);
+      return { a, b, direction, size: length(direction) };
+    }).filter(edge => edge.size >= width * .5);
+    const matchedAxis = (firstArc, secondArc) => {
+      const sides = [longEdges(firstArc), longEdges(secondArc)], matches = [];
+      for (const reference of sides[0]) {
+        const selected = sides.map((edges, side) => edges.filter(edge => {
+          if (!spend()) return false;
+          return dot(reference.direction, edge.direction) * (side ? -1 : 1) > 0 &&
+            Math.abs(cross(reference.direction, edge.direction)) <= TRACE_ANGULAR_EPS * reference.size * edge.size;
+        }));
+        if (work > 1000000) return null;
+        const sums = selected.map(edges => edges.reduce((sum, edge) => sum + edge.size, 0));
+        if (!sums.every((sum, k) => sum >= Math.max(width, length(vector(ring[[firstArc, secondArc][k][0]], ring[[firstArc, secondArc][k].at(-1)])) * .4))) continue;
+        const overlaps = selected[0].some(a => selected[1].some(b => {
+          if (!spend()) return false;
+          const x = dot(vector(a.a, b.a), a.direction) / a.size;
+          const y = dot(vector(a.a, b.b), a.direction) / a.size;
+          return Math.min(a.size, Math.max(x, y)) - Math.max(0, Math.min(x, y)) >= Math.min(width, a.size * .5, b.size * .5);
+        }));
+        if (work > 1000000) return null;
+        if (!overlaps) continue;
+        const axis = selected[0].concat(selected[1]).reduce((sum, edge) => {
+          const sign = dot(reference.direction, edge.direction) > 0 ? 1 : -1;
+          return { x: sum.x + edge.direction.x * sign, y: sum.y + edge.direction.y * sign };
+        }, { x: 0, y: 0 });
+        matches.push({ axis, score: sums[0] + sums[1] });
+      }
+      matches.sort((a, b) => b.score - a.score);
+      const best = matches[0];
+      if (!best || matches.some(match => match.score >= best.score * .75 &&
+          Math.abs(cross(match.axis, best.axis)) > TRACE_ANGULAR_EPS * length(match.axis) * length(best.axis))) return null;
+      return best.axis;
+    };
+    const coherentAxis = (indices, axis, bandWidth) => {
+      const origin = ring[indices[0]], size = length(axis);
+      let minimum = Infinity, maximum = -Infinity, high = -Infinity;
+      const sign = dot(vector(origin, ring[indices.at(-1)]), axis) > 0 ? 1 : -1;
+      for (const index of indices) {
+        if (!spend()) return false;
+        const point = vector(origin, ring[index]), across = cross(axis, point) / size;
+        const along = dot(axis, point) / size * sign;
+        minimum = Math.min(minimum, across); maximum = Math.max(maximum, across);
+        if (maximum - minimum > bandWidth || high - along > bandWidth * .4) return false;
+        high = Math.max(high, along);
+      }
+      return true;
+    };
+    for (const fraction of [.1, .2, .3, .4]) {
+      const a = simplify(arc(first, farthest), width * fraction);
+      const b = simplify(arc(farthest, first), width * fraction);
+      if (!a || !b) return null;
+      const guide = [...a.slice(0, -1), ...b.slice(0, -1)];
+      // A short transverse return between two long, parallel pieces is a
+      // width change, not an additional corridor arm. Only the guide loses
+      // these anchors; every original return stays in the final sections.
+      if (guide.length <= 32) for (let pass = 0; pass < 32; pass++) {
+        let removed = false;
+        for (let k = 0; k < guide.length && guide.length > 4; k++) {
+          const n = guide.length, [ai, bi, ci, di] = [0, 1, 2, 3].map(offset => guide[(k + offset) % n]);
+          const first = vector(ring[ai], ring[bi]), next = vector(ring[bi], ring[ci]);
+          if (dot(first, next) > 0 && Math.abs(cross(first, next)) <= Math.sin(10 * Math.PI / 180) * length(first) * length(next) &&
+              segmentDistance(ring[bi], ring[ai], ring[ci]) <= width * fraction) {
+            guide.splice((k + 1) % n, 1); removed = true; break;
+          }
+          if (n <= 6 || length(first) < width * 1.25 || length(next) > width * 1.25 || length(vector(ring[ci], ring[di])) < width * 1.25) continue;
+          const left = longEdges(arc(ai, bi)).sort((a, b) => b.size - a.size)[0];
+          const right = longEdges(arc(ci, di)).sort((a, b) => b.size - a.size)[0];
+          if (!left || !right || dot(left.direction, right.direction) <= 0 ||
+              Math.abs(cross(left.direction, right.direction)) > TRACE_ANGULAR_EPS * left.size * right.size) continue;
+          const dropped = new Set([bi, ci]);
+          for (let i = guide.length - 1; i >= 0; i--) if (dropped.has(guide[i])) guide.splice(i, 1);
+          removed = true; break;
+        }
+        if (!removed) break;
+      }
+      const count = guide.length;
+      if (count < 4 || count > 18 || count % 2) continue;
+      const arms = (count - 2) / 2, candidates = [];
+      for (let cap = 0; cap < count / 2; cap++) {
+        const firstSide = Array.from({ length: arms + 1 }, (_, i) => guide[(cap + 1 + i) % count]);
+        const secondSide = Array.from({ length: arms + 1 }, (_, i) => guide[(cap - i + count) % count]);
+        const sections = [], seams = [], widths = []; let accepted = true;
+        for (let i = 0; i < arms; i++) {
+          const [ai, bi, ci, di] = [firstSide[i], firstSide[i + 1], secondSide[i + 1], secondSide[i]];
+          const [a, b, c, d] = [ai, bi, ci, di].map(index => ring[index]);
+          const forward = vector(a, b), backward = vector(c, d), size = length(forward), reverseSize = length(backward);
+          if (!convex([a, b, c, d], winding)) { accepted = false; break; }
+          const firstArc = arc(ai, bi), secondArc = arc(ci, di);
+          const chordWidths = [cross(forward, vector(a, d)) * winding / size, cross(forward, vector(b, c)) * winding / size];
+          const needsFaces = !parallelOpposite(forward, backward, TRACE_ANGULAR_EPS) ||
+            Math.max(...chordWidths) > Math.min(...chordWidths) * TRACE_WIDTH_RATIO;
+          const provenAxis = needsFaces ? matchedAxis(firstArc, secondArc) : null;
+          if (needsFaces && !provenAxis) { accepted = false; break; }
+          const reference = provenAxis || forward, referenceSize = length(reference);
+          const wa = cross(reference, vector(a, d)) * winding / referenceSize;
+          const wb = cross(reference, vector(b, c)) * winding / referenceSize;
+          const bandWidth = (wa + wb) / 2;
+          if (!(Math.min(wa, wb) > epsilon) || !provenAxis && Math.max(wa, wb) > Math.min(wa, wb) * TRACE_WIDTH_RATIO ||
+              Math.min(size, reverseSize) < bandWidth * 1.75) { accepted = false; break; }
+          const aligned = provenAxis ? coherentAxis(firstArc, provenAxis, bandWidth) && coherentAxis(secondArc, provenAxis, bandWidth) :
+            coherent(firstArc, a, b, bandWidth) && coherent(secondArc, c, d, bandWidth);
+          if (!aligned) { accepted = false; break; }
+          const indices = [...firstArc,
+            ...(i === arms - 1 ? arc(bi, ci).slice(1, -1) : []), ...secondArc,
+            ...(i === 0 ? arc(di, ai).slice(1, -1) : [])];
+          // Each branch needs two opposed long chains. A cap can be skewed,
+          // but must not hide another longitudinal arm at either end.
+          if (i === 0 && Math.abs(dot(vector(d, a), forward)) / size > bandWidth ||
+              i === arms - 1 && Math.abs(dot(vector(b, c), forward)) / size > bandWidth) { accepted = false; break; }
+          let axis = provenAxis || { x: forward.x / size - backward.x / reverseSize, y: forward.y / size - backward.y / reverseSize };
+          // Prefer the long original faces over guide endpoints near a door
+          // return. Both opposed chains must independently support that axis.
+          const supports = [firstArc, secondArc].map(indices => {
+            const sum = { x: 0, y: 0, length: 0 };
+            for (let k = 1; k < indices.length; k++) {
+              if (!spend()) return null;
+              const edge = vector(ring[indices[k - 1]], ring[indices[k]]), distance = length(edge);
+              if (distance < bandWidth * .3 || Math.abs(cross(axis, edge)) > TRACE_ANGULAR_EPS * length(axis) * distance) continue;
+              const sign = dot(axis, edge) >= 0 ? 1 : -1;
+              sum.x += edge.x * sign; sum.y += edge.y * sign; sum.length += distance;
+            }
+            return sum;
+          });
+          if (supports.some(support => !support)) { accepted = false; break; }
+          if (supports.every((support, k) => support.length >= Math.max(bandWidth, (k ? reverseSize : size) * .4)))
+            axis = { x: supports[0].x + supports[1].x, y: supports[0].y + supports[1].y };
+          const direction = angle(axis), radians = direction * Math.PI / 180;
+          const u = { x: Math.cos(radians), y: Math.sin(radians) }, v = { x: -u.y, y: u.x };
+          const region = indices.map(index => copy(ring[index]));
+          const origin = [...region].sort((p, q) => {
+            const along = dot(vector(q, p), u);
+            return Math.abs(along) > epsilon ? along : dot(vector(q, p), v);
+          })[0];
+          sections.push({ points: region, angle: direction, origin: copy(origin) }); widths.push(bandWidth);
+          if (i < arms - 1) seams.push([copy(b), copy(c)]);
+        }
+        if (!accepted || Math.max(...widths) > Math.min(...widths) * TRACE_WIDTH_RATIO) continue;
+        const local = sections.map(section => ({ points: shifted(section.points, sourceOrigin) }));
+        const areas = local.map(section => geometry.area(section.points));
+        if (areas.some(area => !(area > epsilon * epsilon)) ||
+            Math.abs(areas.reduce((sum, area) => sum + area, 0) - total) > areaTolerance) continue;
+        for (let i = 0; accepted && i < sections.length; i++) {
+          const within = geometry.intersectNet(local[i], localOutline);
+          if (!Number.isFinite(within) || Math.abs(within - areas[i]) > areaTolerance) { accepted = false; break; }
+          for (let j = 0; j < i; j++) {
+            const overlap = geometry.intersectNet(local[i], local[j]);
+            if (!Number.isFinite(overlap) || overlap > areaTolerance) { accepted = false; break; }
+          }
+        }
+        if (accepted) candidates.push({ sections, seams });
+      }
+      // Several matched cap pairs are ambiguous: do not pick an arbitrary axis.
+      if (candidates.length === 1) {
+        const result = candidates[0];
+        result.sections.sort((a, b) => a.angle - b.angle || a.origin.x - b.origin.x || a.origin.y - b.origin.y);
+        result.seams.sort((a, b) => a[0].x - b[0].x || a[0].y - b[0].y);
+        return result;
+      }
+      if (candidates.length > 1) return null;
+    }
+    return null;
+  }
+
+  function layout(points, options = {}) {
+    return exactLayout(points, options) || (options.allowTraceVariation === true ? tracedLayout(points) : null);
   }
   return { layout };
 })(geometry);
