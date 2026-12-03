@@ -3520,7 +3520,7 @@ async function detectionSource(pageNumber) {
   return {image:offscreen,info};
 }
 const LOCAL_ROOM_ENGINE_VERSION='local-rooms-35-oblique-walls';
-const ROOM_WORKER_PLAN=/* BEGIN GENERATED ROOM WORKER */{"offset":2451693,"ranges":[[2233331,2233529],[2233530,2233653],[2233654,2234006],[2234007,2234881],[2235618,2235762],[2235763,2236102],[2236103,2236321],[2236322,2236581],[2236582,2236791],[2236792,2237034],[2237035,2237323],[2237324,2237930],[2237931,2238062],[2238063,2238343],[2243427,2244219],[2244220,2244843],[2244844,2245240],[2245241,2246194],[2246195,2248098],[2248099,2248672],[2248673,2250404],[2250405,2252320],[2252766,2253283],[2253689,2254663],[2254664,2257471],[2260641,2261186],[2261187,2261559],[2261560,2264469],[2264470,2265433],[2265435,2269670],[2269671,2271120],[2271121,2280021],[2280022,2284617],[2294879,2295758],[2295759,2295814],[2295815,2298101],[2298403,2301692],[2301923,2304147],[2304148,2306114],[2308750,2313796],[2313798,2315554],[2315555,2316561],[2316562,2317520],[2317521,2318702],[2318703,2323768],[2323932,2324178],[2335212,2335248],[2335249,2336001],[2336002,2336323],[2336324,2336741],[2452686,2454522],[2628753,2635617],[2780777,2786630],[2786631,2838843],[2899052,2903569],[2976009,3009959],[3009960,3022399],[3022400,3080066],[3080067,3108851],[3108852,3118293],[3118294,3149194],[3149195,3182813],[3182814,3197428],[3206323,3234523],[3234524,3241816],[3265140,3274357],[3293094,3308915],[3308916,3326418],[3427760,3433328],[4013654,4013932],[4013962,4014381],[4015333,4015439],[4015440,4015493],[4015494,4015535],[4015536,4015826],[4299219,4299340],[4299435,4301357],[4303102,4303995],[4303996,4305794],[4305795,4305947],[4305948,4306038],[4306039,4307064],[4307065,4308064],[4308065,4308547],[4308740,4309993],[4309994,4310414],[4310415,4312948],[4312949,4313371],[4316829,4317662],[4317663,4318040],[4360244,4360343]],"handler":"self.onmessage = ({data:{context,input}}) => {\n      try {\n        S = {page:context.page,settings:input.settings,estimation:{materialLibrary:input.materialLibrary}};\n        if(input.wallInspection||input.wallSampling) {\n          const calculate = input.wallSampling ? calculateWallSampling : calculateWallInspection;\n          const result = calculate(input.image,input.info,input.scale,input.settings,input.dividers,input.bounds,context.page);\n          self.postMessage({result},input.wallSampling?[result.mask.buffer]:[]);\n          return;\n        }\n        const result = analyzeLocalRooms({context,input});\n        const model = result.diagnostics.model;\n        const buffers = [model.mask,model.wallMask,model.labels,model.structuralEnvelope?.mask,model.structuralEnvelope?.labels]\n          .filter(value => ArrayBuffer.isView(value)).map(value => value.buffer);\n        self.postMessage({result,sanitaryCache:input.info?.sanitaryCache},[...new Set(buffers)]);\n      } catch (error) {\n        self.postMessage({error:error.message});\n      } finally {input.image.close();}\n    };"}/* END GENERATED ROOM WORKER */;
+const ROOM_WORKER_PLAN=/* BEGIN GENERATED ROOM WORKER */{"offset":2451693,"ranges":[[2233331,2233529],[2233530,2233653],[2233654,2234006],[2234007,2234881],[2235618,2235762],[2235763,2236102],[2236103,2236321],[2236322,2236581],[2236582,2236791],[2236792,2237034],[2237035,2237323],[2237324,2237930],[2237931,2238062],[2238063,2238343],[2243427,2244219],[2244220,2244843],[2244844,2245240],[2245241,2246194],[2246195,2248098],[2248099,2248672],[2248673,2250404],[2250405,2252320],[2252766,2253283],[2253689,2254663],[2254664,2257471],[2260641,2261186],[2261187,2261559],[2261560,2264469],[2264470,2265433],[2265435,2269670],[2269671,2271120],[2271121,2280021],[2280022,2284617],[2294879,2295758],[2295759,2295814],[2295815,2298101],[2298403,2301692],[2301923,2304147],[2304148,2306114],[2308750,2313796],[2313798,2315554],[2315555,2316561],[2316562,2317520],[2317521,2318702],[2318703,2323768],[2323932,2324178],[2335212,2335248],[2335249,2336001],[2336002,2336323],[2336324,2336741],[2452686,2454522],[2628753,2635617],[2780777,2786630],[2786631,2847424],[2907633,2912150],[2984590,3018540],[3018541,3030980],[3030981,3088647],[3088648,3118286],[3118287,3127728],[3127729,3158629],[3158630,3192248],[3192249,3206863],[3215758,3243958],[3243959,3251251],[3274575,3283792],[3302529,3318350],[3318351,3335853],[3437195,3442763],[4023089,4023367],[4023397,4023816],[4024768,4024874],[4024875,4024928],[4024929,4024970],[4024971,4025261],[4308654,4308775],[4308870,4310792],[4312537,4313430],[4313431,4315229],[4315230,4315382],[4315383,4315473],[4315474,4316499],[4316500,4317499],[4317500,4317982],[4318175,4319428],[4319429,4319849],[4319850,4322383],[4322384,4322806],[4326264,4327097],[4327098,4327475],[4369679,4369778]],"handler":"self.onmessage = ({data:{context,input}}) => {\n      try {\n        S = {page:context.page,settings:input.settings,estimation:{materialLibrary:input.materialLibrary}};\n        if(input.wallInspection||input.wallSampling) {\n          const calculate = input.wallSampling ? calculateWallSampling : calculateWallInspection;\n          const result = calculate(input.image,input.info,input.scale,input.settings,input.dividers,input.bounds,context.page);\n          self.postMessage({result},input.wallSampling?[result.mask.buffer]:[]);\n          return;\n        }\n        const result = analyzeLocalRooms({context,input});\n        const model = result.diagnostics.model;\n        const buffers = [model.mask,model.wallMask,model.labels,model.structuralEnvelope?.mask,model.structuralEnvelope?.labels]\n          .filter(value => ArrayBuffer.isView(value)).map(value => value.buffer);\n        self.postMessage({result,sanitaryCache:input.info?.sanitaryCache},[...new Set(buffers)]);\n      } catch (error) {\n        self.postMessage({error:error.message});\n      } finally {input.image.close();}\n    };"}/* END GENERATED ROOM WORKER */;
 let localRoomEngine=null;
 function localDetectionContext({page,image,info,requestId,generation,settings=S.settings,material=S.material,bounds=S.detectBounds[page]||null,dividers=S.dividers[page]||[],point=null}) {
   const meta=S.scaleMeta[page]||{},sheet=S.pageInfo[page]||info;
@@ -7639,13 +7639,18 @@ const planAnnotations = (function createPlanAnnotations() {
     }
     // A section leader needs a stacked detail number/sheet reference AND its
     // triangle and dividing bar. Width or proximity alone never identifies it.
-    for (const ref of words.filter(t => /^[A-Z]{1,3}[-.]\d{2,4}[A-Z]?$/.test(norm(t.text))).slice(0, 128)) {
-      if (!reserve(words.length + lines.length * 3)) break;
+    const sectionReferences = words.filter(t => /^[A-Z]{1,3}[-.]\d{2,4}[A-Z]?$/.test(norm(t.text))).slice(0, 128);
+    const sectionNumber = ref => {
       const h = ref.height, candidates = words.filter(t => /^\d{1,2}$/.test(norm(t.text)) &&
         Math.abs(t.cx - ref.cx) < h * .2 && ref.cy - t.cy > h * .7 && ref.cy - t.cy < h * 2.2 &&
         t.height / h > .8 && t.height / h < 1.2);
-      if (candidates.length !== 1) continue;
-      const number = candidates[0], center = { x: (ref.cx + number.cx) / 2, y: (ref.cy + number.cy) / 2 }, eps = h * .04;
+      return candidates.length === 1 ? candidates[0] : null;
+    };
+    for (const ref of sectionReferences) {
+      if (!reserve(words.length + lines.length * 3)) break;
+      const number = sectionNumber(ref), h = ref.height, eps = h * .04;
+      if (!number) continue;
+      const center = { x: (ref.cx + number.cx) / 2, y: (ref.cy + number.cy) / 2 };
       // A circular section reference can be drawn over an unrelated room.
       // Require its two semicircles, divider, complete triangular pointer and
       // matching filled sectors. Never erase a wall merely inside its box.
@@ -7777,6 +7782,145 @@ const planAnnotations = (function createPlanAnnotations() {
         (Math.abs(l.minX - triangle.rightX) < h * .45 || Math.abs(l.maxX - triangle.leftX) < h * .45) &&
         (l.minX > center.x + h || l.maxX < center.x - h));
       if (leaders.length === 1) mark('section-leader', leaders, number.text + '/' + ref.text);
+    }
+
+    // Some CAD exports encode the section as two Bézier callouts and two
+    // dashed runs. Prove the paired reference and the graphic at both ends;
+    // remove each drawn run only, even when there is a large gap between them.
+    let sectionWork = 0;
+    const sectionReserve = amount => (sectionWork += amount) <= 1_000_000;
+    function bezierHalf(path, approximate, h) {
+      const p = path.path, eps = h * .045;
+      if (p.length < 17 || p.length > 23 || path.width > h * .065) return null;
+      let start = { x: p[1], y: p[2] };
+      const curves = [];
+      for (let i = 3; i < p.length;) {
+        const op = p[i++];
+        const point = () => ({ x: p[i++], y: p[i++] });
+        if (op === 1 && distance(start, point()) <= eps) continue;
+        if (op !== 2 || i + 6 > p.length) return null;
+        const q = point(), s = point(), end = point();
+        if (![start, q, s, end].every(finite)) return null;
+        curves.push({ start, q, s, end });
+        start = end;
+      }
+      if (curves.length !== 2) return null;
+      const [one, two] = curves, a = one.start, b = two.end;
+      const center = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }, radius = distance(a, b) / 2;
+      const axis = Math.abs(a.x - b.x) <= eps ? 'y' : Math.abs(a.y - b.y) <= eps ? 'x' : null;
+      if (!axis || radius < 1.2 * h || radius > 2.5 * h || distance(center, approximate) > h * .2) return null;
+      const cross = axis === 'x' ? 'y' : 'x';
+      if (Math.abs(one.end[axis] - center[axis]) > eps || Math.abs(distance(one.end, center) - radius) > eps) return null;
+      const tangent = (end, control) => {
+        const x = control.x - end.x, y = control.y - end.y;
+        return Math.abs(x * (end.x - center.x) + y * (end.y - center.y)) <= eps * radius &&
+          Math.abs(Math.hypot(x, y) - radius * .5523) <= eps;
+      };
+      if (!curves.every(curve => tangent(curve.start, curve.q) && tangent(curve.end, curve.s))) return null;
+      return { center, radius, axis, side: Math.sign(one.end[cross] - center[cross]), path };
+    }
+    function cadSectionAnchor(ref, number) {
+      const h = ref.height, approximate = { x: ref.cx, y: (number.cy + ref.cy) / 2 }, eps = h * .045;
+      const queryLocal = (index, reach) => query(index, approximate.x - reach, approximate.y - reach,
+        approximate.x + reach, approximate.y + reach, sectionReserve);
+      const local = queryLocal(lineEndpoints, 4 * h), origins = queryLocal(pathOrigins, 3 * h);
+      if (!local || !origins) return null;
+      const strokesNearText = local.filter(line => [line.a, line.b].every(point => distance(point, approximate) <= 4 * h));
+      const nearbyOrigins = origins.filter(id => distance({x: paths[id].path[1], y: paths[id].path[2]}, approximate) <= 3 * h);
+      if (strokesNearText.length > 256 || nearbyOrigins.length > 128 ||
+          !sectionReserve(strokesNearText.length ** 2 + nearbyOrigins.length)) return null;
+      const halves = nearbyOrigins.map(id => bezierHalf(paths[id], approximate, h)).filter(Boolean);
+      if (halves.length !== 2) return null;
+      const [one, two] = halves, { center, radius, axis } = one, cross = axis === 'x' ? 'y' : 'x';
+      if (one.axis !== two.axis || one.side === two.side || distance(center, two.center) > eps ||
+          Math.abs(radius - two.radius) > eps || !sameStyle(one.path, two.path)) return null;
+      const strokes = strokesNearText.filter(line => sameStyle(one.path, line));
+      if (!strokes.some(line => line.orientation === 'h' && Math.abs(line.minY - center.y) <= eps &&
+          Math.abs(line.minX - center.x + radius) <= eps && Math.abs(line.maxX - center.x - radius) <= eps)) return null;
+      const tails = [], deltas = [-1, 1], tipDistance = Math.SQRT2 * radius;
+      const sides = deltas.map(direction => {
+        const tip = { ...center, [axis]: center[axis] + direction * tipDistance };
+        const start = { ...center, [axis]: center[axis] + direction * radius };
+        const sides = new Set();
+        for (const line of strokes) {
+          const near = distance(line.a, tip) <= eps ? line.a : distance(line.b, tip) <= eps ? line.b : null;
+          if (!near) continue;
+          const far = near === line.a ? line.b : line.a;
+          const offset = far[cross] - center[cross], inward = (tip[axis] - far[axis]) * direction;
+          if (Math.abs(offset) < radius * .5 || Math.abs(offset) > radius * .85 ||
+              Math.abs(inward - Math.abs(offset)) > eps * 2) continue;
+          // The actual slanted stroke proves the graphic tip. A first cut
+          // dash can terminate just before it and must not become a tail.
+          const exactTip = h * .015;
+          const matching = strokes.filter(({a, b}) => distance(a, near) <= exactTip && distance(b, start) <= eps ||
+            distance(b, near) <= exactTip && distance(a, start) <= eps);
+          if (!matching.length) continue;
+          sides.add(Math.sign(offset));
+          tails.push(...matching.map(line => line.id));
+        }
+        return sides.size === 1 ? [...sides][0] : null;
+      });
+      if (!sides[0] || sides[0] !== sides[1]) return null;
+      return { center, radius, axis, style: one.path, side: sides[0], tails, eps };
+    }
+    function sectionDashRun(lines, anchor, direction) {
+      const { axis, center, radius, eps } = anchor;
+      const ranges = new Map(lines.map(line => {
+        const a = direction * (line.a[axis] - center[axis]) - radius;
+        const b = direction * (line.b[axis] - center[axis]) - radius;
+        return [line.id, { line, start: Math.min(a, b), end: Math.max(a, b) }];
+      }));
+      const starters = [...ranges.values()].filter(row => Math.abs(row.start) <= eps &&
+        row.end - row.start >= .3 * radius && row.end - row.start <= .57 * radius);
+      if (starters.length !== 1) return null;
+      const runs = [];
+      for (const order of [-1, 1]) {
+        let row = starters[0];
+        const run = [row.line];
+        while (run.length < 512) {
+          const next = ranges.get(row.line.id + order);
+          if (!next) break;
+          const gap = next.start - row.end, length = next.end - next.start;
+          if (gap < .18 * radius || gap > .33 * radius || length < .3 * radius || length > .57 * radius) break;
+          if (length < .43 * radius) {
+            if (run.length >= 6) run.push(next.line);
+            break;
+          }
+          run.push(next.line);
+          row = next;
+        }
+        if (run.length >= 6 && run.length < 512) runs.push(run);
+      }
+      return runs.length === 1 ? runs[0] : null;
+    }
+    const sections = new Map();
+    for (const ref of sectionReferences) {
+      if (!sectionReserve(words.length)) break;
+      const number = sectionNumber(ref);
+      if (!number) continue;
+      const key = norm(number.text) + '/' + norm(ref.text);
+      if (!sections.has(key)) sections.set(key, []);
+      sections.get(key).push({ ref, number });
+    }
+    for (const [key, refs] of sections) {
+      if (refs.length !== 2) continue;
+      const [a, b] = refs.map(({ref, number}) => cadSectionAnchor(ref, number));
+      if (!a || !b || a.axis !== b.axis || a.side !== b.side || !sameStyle(a.style, b.style)) continue;
+      const { axis, eps } = a, cross = axis === 'x' ? 'y' : 'x';
+      if (Math.abs(a.center[cross] - b.center[cross]) > eps || Math.abs(a.radius - b.radius) > eps ||
+          Math.abs(a.center[axis] - b.center[axis]) < 14 * a.radius) continue;
+      const [first, last] = a.center[axis] < b.center[axis] ? [a, b] : [b, a];
+      const low = first.center[axis] + first.radius, high = last.center[axis] - last.radius;
+      const bounds = { [axis]: low - eps, [cross]: first.center[cross] - eps };
+      const end = { [axis]: high + eps, [cross]: first.center[cross] + eps };
+      const local = query(lineEndpoints, bounds.x, bounds.y, end.x, end.y, sectionReserve);
+      if (!local || local.length > 4096) continue;
+      const tails = new Set([...first.tails, ...last.tails]);
+      const dashes = local.filter(line => !tails.has(line.id) && sameStyle(line, a.style) &&
+        [line.a, line.b].every(point => point[axis] >= low - eps && point[axis] <= high + eps &&
+          Math.abs(point[cross] - first.center[cross]) <= eps));
+      const startRun = sectionDashRun(dashes, first, 1), endRun = sectionDashRun(dashes, last, -1);
+      if (startRun && endRun) mark('section-dashes', [...startRun, ...endRun], key);
     }
 
     // Axes have matching labels at both ends and a long, regular dash sequence.
@@ -11370,7 +11514,9 @@ const roomWallFaces = (function createRoomWallFaces() {
           return onFace(ts[i]);
         }
         function runAt(start, edges, direction, low, high) {
-          if (edges < 3) return null;
+          const singleEdge = edges === 1 && directions[(start + count - 1) % count] !== direction &&
+            directions[(start + 1) % count] !== direction;
+          if (edges < 3 && !singleEdge) return null;
           const end = (start + edges) % count, span = Math.abs(ts[end] - ts[start]);
           if (span < minLength) return null;
           spend(edges);
@@ -11380,14 +11526,23 @@ const roomWallFaces = (function createRoomWallFaces() {
             weightedOffset += (offsets[i] + offsets[j]) / 2 * Math.abs(ts[j] - ts[i]);
             deviation = Math.max(deviation, Math.abs(offsets[i] - offsets[j]));
           }
-          // The room must be on the inner side on average. At least one
-          // raster step must depart from the direction of the vector face.
-          if (weightedOffset * orientation * direction < -epsilon || deviation < .2 * step) return null;
+          if (singleEdge) {
+            // An isolated straight edge has no raster stair to justify its
+            // direction. Require a genuine diagonal, nearly equal offsets at
+            // both ends, and actual room-side erosion. Support and obstacle
+            // checks below are the same as for a stair run.
+            if (Math.min(Math.abs(ux), Math.abs(uy)) < .1 || deviation > .01 * step ||
+              Math.min(offsets[start] * orientation * direction, offsets[end] * orientation * direction) <= epsilon) return null;
+          } else {
+            // The room must be on the inner side on average. At least one
+            // raster step must depart from the direction of the vector face.
+            if (weightedOffset * orientation * direction < -epsilon || deviation < .2 * step) return null;
+          }
           const first = join(start, (start + count - 1) % count, low, high);
           const last = join(end, (end + 1) % count, low, high);
           if ((along(last) - along(first)) * direction < minLength - epsilon) return null;
           const support = low === undefined ? face : { a: onFace(low), b: onFace(high) };
-          return { start, end, edges, first, last, support, bounded: support !== face, length: distance(source[start], source[end]),
+          return { start, end, edges, singleEdge, first, last, support, bounded: support !== face, length: distance(source[start], source[end]),
             offset: Math.abs(weightedOffset) / span };
         }
         for (let start = 0; start < count; start++) {
@@ -11476,7 +11631,8 @@ const roomWallFaces = (function createRoomWallFaces() {
         const trial = outline(), previous = (run.start + count - 1) % count, next = (run.end + 1) % count;
         const strip = [...indices.map(i => source[i]), first, last, previousFirst, previousLast, replacements.get(previous) || source[previous], replacements.get(next) || source[next]].filter(Boolean);
         const localBounds = boxOf(strip);
-        if (crossesRetainedFace(current, trial, localBounds, retain, { first, last }) ||
+        if ((run.singleEdge && !containsBoundary(clean(trial, true), clean(current, true))) ||
+          crossesRetainedFace(current, trial, localBounds, retain, { first, last }) ||
           (acceptOblique && !acceptOblique(clean(trial, true), localBounds))) {
           for (const i of indices) replacements.delete(i);
           if (previousFirst) replacements.set(start, previousFirst);
