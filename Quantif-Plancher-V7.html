@@ -1492,6 +1492,7 @@ function floorWallPaths(info) {
   if(info.floorWallSource!==info.vectorWalls||info.floorWallRoomMask!==roomMask){
     const result=planAnnotations.analyze(info.vectorWalls,info.texts||[],info.labels||[],{roomMask});
     info.floorWallSource=info.vectorWalls;info.floorWallRoomMask=roomMask;info.floorWallPaths=result.paths;info.annotationEvidence=result.removed;
+    info.floorDoorCapsules=(result.doorCapsules||[]).map(({source,pathIndices})=>({source,paths:pathIndices.map(index=>info.vectorWalls[index])}));
     info.exteriorCallouts=result.exteriorCallouts||[];
   }
   return info.floorWallPaths;
@@ -1648,7 +1649,7 @@ function makeWallModel(image,info,settings,scale,dividers=[],roi=null) {
   // supply wall evidence for each other or for nearby detail strokes.
   const darkWallLayout=!!envelope?.darkWallLayout&&wallDiagnostics.mode==='structure'&&settings.threshold===180&&!settings.preserveWallFaces;
   wallDiagnostics.darkWallLayout=darkWallLayout;
-  const vectorCount=wallPaths.length?drawWallPaths(context,wallPaths,factor,settings.threshold,scale,info.texts,settings.doorInches,info.labels,wallDiagnostics.mode,wallDiagnostics,sanitary.baths,darkWallLayout?135:settings.threshold):0;
+  const vectorCount=wallPaths.length?drawWallPaths(context,wallPaths,factor,settings.threshold,scale,info.texts,settings.doorInches,info.labels,wallDiagnostics.mode,wallDiagnostics,sanitary.baths,darkWallLayout?135:settings.threshold,info.floorDoorCapsules):0;
   const wallFaceSegments=wallDiagnostics.faceSegments||[],physicalWallSegments=wallDiagnostics.physicalFaceSegments||[],wallFaceBands=wallDiagnostics.bandPolygons||[],wallCoreNativeShortFaces=wallDiagnostics.wallCoreNativeShortFaces||[];delete wallDiagnostics.wallCoreNativeShortFaces;delete wallDiagnostics.faceSegments;delete wallDiagnostics.physicalFaceSegments;delete wallDiagnostics.bandPolygons;delete wallDiagnostics.sanitaryDoorTargets;
   if(!vectorCount)context.drawImage(image,0,0,width,height);
   // Suppress readable PDF labels so letters cannot masquerade as wall fragments.
@@ -1713,7 +1714,7 @@ function makeWallModel(image,info,settings,scale,dividers=[],roi=null) {
       if(corridor)completeCorridorIds.add(corridor.id);
     }
     for(const point of protectedPoints)completeCorridorIds.delete(componentAt(result,point,factor,3)?.id);
-    const provedWholeRooms=corridorRooms.detect({faces:physicalWallSegments,thresholds,unitLabels,protectedPoints,scale,
+    const provedWholeRooms=corridorRooms.detect({faces:physicalWallSegments,thresholds:thresholds.filter(row=>!row.evidence.profile?.length),unitLabels,protectedPoints,scale,
       roomAt:point=>componentAt(result,point,factor,0),ringsFor:room=>componentRings(result,room,factor)});
     for(const id of provedWholeRooms)completeCorridorIds.add(id);
     result=corridorComponents.split(result,strips,protectedPoints,completeCorridorIds);
@@ -1759,11 +1760,14 @@ function roomCandidate(model,room,info,material,settings,scale,page=S.page) {
   let spaceType=bathroom?'bathroom':dwellingLabels===1&&openLiving?'dwelling':types.length===1?types[0]:'room';
   const externalCallout=!names.length&&!bathroom&&!model.unitEvidence?.has(room.id)&&model.exteriorRoomIds?.has(room.id);
   const wallKind=model.wallClassification?.roomKinds[room.id],provenCorridor=!bathroom&&model.provenCorridorIds?.has(room.id);
-  const unprovedCorridor=!provenCorridor&&!bathroom&&!names.length&&wallKind?.provenance==='geometry-adjacency'&&model.source==='vector'&&settings.wallMode!=='all';
+  const finishCodes=[...new Set((info?.texts||[]).filter(text=>componentAt(model,{x:text.cx,y:text.cy},model.factor,0)?.id===room.id).flatMap(text=>MATERIALS.filter(finish=>normalizeName(text.text)===normalizeName(finish.code)).map(finish=>finish.code)))];
+  const unresolvedRemainder=!finishCodes.length&&(model.corridorSiblingReviewIds?.has(room.id)||
+    model.corridorReviewIds?.has(room.id)&&!model.unitEvidence?.has(room.id));
+  const unprovedCorridor=!provenCorridor&&!bathroom&&!names.length&&model.source==='vector'&&settings.wallMode!=='all'&&
+    (wallKind?.provenance==='geometry-adjacency'||unresolvedRemainder);
   const automaticFloorReviewReason=!names.length?(externalCallout?'named-exterior-callout':wallKind?.automaticFloorReviewReason||(unprovedCorridor?'corridor-walls-unproven':null)):null;
   if(provenCorridor||(!bathroom&&!names.length&&!unprovedCorridor&&wallKind?.kind==='circulation'))spaceType='circulation';
   const holes=rings.slice(1).filter(r=>area(r)*scale*scale>=.01);
-  const finishCodes=[...new Set((info?.texts||[]).filter(text=>componentAt(model,{x:text.cx,y:text.cy},model.factor,0)?.id===room.id).flatMap(text=>MATERIALS.filter(finish=>normalizeName(text.text)===normalizeName(finish.code)).map(finish=>finish.code)))];
   const item={kind:'area',points:outer,holes,name:names.join(' / ')||(provenCorridor?'Corridor commun proposé':pairedBathroom?(patternBathroom?'Salle de bains proposée':'Salle d’eau proposée'):'Pièce détectée'),material:finishCodes.length===1?finishCodes[0]:material,bathroom,spaceType,...(laundry?{laundry:true,laundryInBathroom:bathroom}:{}),
     ...detectionFinishes.propose({finishCodes,activeMaterial:material,bathroom,mixedBathroom:mixed,needsSeparation,spaceType,name:names.join(' / '),page,...(laundry?{laundry:true,laundryInBathroom:bathroom}:{})},materialsFor().map(entry=>entry.code),settings.detectionFinishes),
     status:'à valider',method:provenCorridor?'Deux parements de corridor et jambages':'Contours intérieurs',...(finishCodes.length?{detectedFinishCodes:finishCodes}:{}),...(automaticFloorReviewReason?{automaticFloorReviewReason}:{}),mixedBathroom:mixed,needsSeparation,selected:!needsSeparation&&!automaticFloorReviewReason,unnamed:!names.length&&!provenCorridor,sourceRoomId:room.id,...(model.floorEvidence?.has(room.id)?{floorEvidence:{...model.floorEvidence.get(room.id)}}:{}),...(spaceType!=='circulation'&&model.unitEvidence?.has(room.id)?{detectedUnit:{...model.unitEvidence.get(room.id)}}:{})};
@@ -1916,13 +1920,13 @@ function extractWallPaths(list,viewport,collector=null) {
   }
   return paths.length?paths:null;
 }
-function lineSegments(paths,minimum,maximumBrightness) {
+function lineSegments(paths,minimum,maximumBrightness,minimumLength=1) {
   const segments=[];
   for(const [pathIndex,{path,width,brightness,stroke=true}]of paths.entries()) {
     if(!stroke)continue;
     if(width<minimum||brightness>maximumBrightness||width<.55&&brightness>60)continue;
     let prior=null,start=null;
-    const add=point=>{if(prior){const length=dist(prior,point);if(length>1)segments.push({a:prior,b:point,width,length,ux:(point.x-prior.x)/length,uy:(point.y-prior.y)/length,pathIndex});}prior=point;};
+    const add=point=>{if(prior){const length=dist(prior,point);if(length>minimumLength)segments.push({a:prior,b:point,width,length,ux:(point.x-prior.x)/length,uy:(point.y-prior.y)/length,pathIndex});}prior=point;};
     for(let i=0;i<path.length;) {
       const code=path[i++];
       if(code===0){prior=start={x:path[i++],y:path[i++]};}
@@ -2197,7 +2201,7 @@ function physicalWallGeometry(segments,scale,paths=[]) {
   for(const segment of segments) {
     const {a,b,width}=segment;
     const brightness=paths[segment.pathIndex]?.brightness;
-    const support=Number.isFinite(brightness)&&brightness<=60?{nativeWallFace:true,...(width*scale>=.07?{strongWallFace:true}:{})}:{};
+    const support=Number.isFinite(brightness)&&brightness<=60?{nativeWallFace:true,pathIndex:segment.pathIndex,...(width*scale>=.07?{strongWallFace:true}:{})}:{};
     // The admission rule treats this physical width as a solid stroke wall.
     // Its axis is not an inside face. Match the square caps used to draw it.
     if(width*scale<2.5/12){faces.push({a,b,...support});continue;}
@@ -2249,7 +2253,7 @@ function doorSymbolsInSanitarySectors(paths,centers,scale) {
   }
   return [...ignored];
 }
-function drawWallPaths(context,paths,factor,threshold,scale,texts=[],doorInches=36,labels=null,wallMode='structure',diagnostics=null,sanitaryBasins=[],maximumBrightness=threshold) {
+function drawWallPaths(context,paths,factor,threshold,scale,texts=[],doorInches=36,labels=null,wallMode='structure',diagnostics=null,sanitaryBasins=[],maximumBrightness=threshold,capsulePaths=[]) {
   context.strokeStyle='#000000';context.lineCap='square';context.lineJoin='miter';
   const admitted=pairedWallSegments(paths,threshold,scale,maximumBrightness),
     fills=paths.filter(entry=>entry.fill&&entry.fillBrightness<maximumBrightness),
@@ -2265,7 +2269,8 @@ function drawWallPaths(context,paths,factor,threshold,scale,texts=[],doorInches=
       (opening.clearWidthFeet??Math.max(...opening.closures.map(edge=>dist(edge.a,edge.b)*scale)))<=Math.min(120,doorInches)/12+.01&&
       (!opening.clearWidthFeet||shortJambReachesSanitary(opening,sanitaryBasins,segments,scale)))};
   const passageCenters=[],targets=diagnostics&&wallMode==='structure'?[...(diagnostics.sanitaryDoorTargets||[]),...sanitaryBasins.map(entry=>entry.center)]:[],
-    bridges=wallDoorBridges(segments,scale,doorInches,targets,passageCenters),nativeLines=diagnostics?lineSegments(paths,0,60):[];
+    bridges=wallDoorBridges(segments,scale,doorInches,targets,passageCenters),
+    detailedLines=diagnostics?lineSegments(paths,0,60,capsulePaths.length ? .001/scale : 1):[],nativeLines=detailedLines.filter(line=>line.length>1);
   if(diagnostics){const walls=physicalWallGeometry(segments,scale,paths);Object.assign(diagnostics,{admittedSegments:admitted.length,wallSegments:segments.length,ignoredSegments:admitted.length-segments.length,doorOpenings:doors.openings.length,doorSymbols:(doors.symbols||[]).length,doorWarnings:doors.warnings,
     doorVectorPaths:[...doorPaths].map(index=>paths[index]),
     faceSegments:[...walls.faces,...doors.openings.flatMap(opening=>opening.closures)],physicalFaceSegments:walls.faces,bandPolygons:walls.bands,wallCoreNativeShortFaces:wallTopology.nativeShortWallJunctions(nativeLines,segments,paths,scale,doorPaths)});}
@@ -2273,7 +2278,10 @@ function drawWallPaths(context,paths,factor,threshold,scale,texts=[],doorInches=
     const unitCodes=[...new Set((labels||[]).map(label=>label.physicalUnit?.code).filter(code=>/^\d{1,2}-\d{2}$/.test(code||'')))];
     if(unitCodes.length||passageCenters.length){
       const styled=segments=>segments.map(segment=>({...segment,brightness:paths[segment.pathIndex]?.brightness,stroke:paths[segment.pathIndex]?.stroke,fill:paths[segment.pathIndex]?.fill}));
-      const {passages,...thresholds}=doorThresholds.detect({segments:styled(nativeLines),wallSegments:styled(segments),texts,unitCodes,openings:doors.openings,passageCenters},{scale});
+      const capsuleIndices=capsulePaths.length?new Map(paths.map((entry,index)=>[entry,index])):null;
+      const doorCapsules=capsulePaths.map(({source,paths})=>({source,pathIndices:paths.map(path=>capsuleIndices.get(path)).filter(Number.isSafeInteger)}));
+      const {passages,...thresholds}=doorThresholds.detect({segments:styled(nativeLines),wallSegments:styled(segments),texts,unitCodes,
+        shortSegments:styled(detailedLines.filter(line=>line.length<=1)),doorCapsules,openings:doors.openings,passageCenters},{scale});
       diagnostics.finishPassages=passages.filter(passage=>passage.widthFeet<=doorInches/12+.01);diagnostics.thresholds=thresholds;
     }
   }
@@ -2300,6 +2308,9 @@ function drawWallPaths(context,paths,factor,threshold,scale,texts=[],doorInches=
   // Fermetures auxiliaires seulement : aucun battant ni arc reconnu n'est un mur physique.
   for(const opening of doors.openings)for(const bridge of opening.closures){context.beginPath();context.moveTo(bridge.a.x*factor,bridge.a.y*factor);context.lineTo(bridge.b.x*factor,bridge.b.y*factor);context.stroke();}
   if(doorInches>0)for(const threshold of diagnostics?.thresholds?.thresholds||[]){
+    // A fragmented approach proves a local corridor strip. Keep the original
+    // room mask and its established closures as the basis of that partition.
+    if(threshold.evidence.profile?.length)continue;
     const [a,b]=threshold.points;
     // Les deux jambages et leurs appuis sont déjà prouvés. Cette fermeture
     // du sol reste distincte du masque physique capturé plus haut.
@@ -3597,8 +3608,8 @@ async function detectionSource(pageNumber) {
   const [,info]=await Promise.all([page.render({canvasContext:offscreen.getContext('2d'),viewport}).promise,inspectPdfScale(page,true)]);
   return {image:offscreen,info};
 }
-const LOCAL_ROOM_ENGINE_VERSION='local-rooms-37-corridor-walls';
-const ROOM_WORKER_PLAN=/* BEGIN GENERATED ROOM WORKER */{"offset":2454863,"ranges":[[2233331,2233529],[2233530,2233653],[2233654,2234006],[2234007,2234881],[2235618,2235762],[2235763,2236102],[2236103,2236321],[2236322,2236581],[2236582,2236791],[2236792,2237034],[2237035,2237323],[2237324,2237930],[2237931,2238062],[2238063,2238343],[2243427,2244219],[2244220,2244843],[2244844,2245240],[2245241,2246194],[2246195,2248098],[2248099,2248672],[2248673,2250404],[2250405,2252320],[2252766,2253283],[2253689,2254663],[2254664,2257471],[2260641,2261186],[2261187,2261559],[2261560,2264469],[2264470,2265433],[2265435,2269670],[2269671,2271120],[2271121,2281397],[2281398,2286486],[2296842,2297721],[2297722,2297777],[2297778,2300064],[2300366,2303655],[2303886,2306110],[2306111,2308077],[2310713,2315982],[2315984,2317740],[2317741,2318747],[2318748,2319706],[2319707,2320888],[2320889,2326337],[2326501,2326747],[2337781,2337817],[2337818,2338570],[2338571,2338892],[2338893,2339310],[2455856,2457945],[2632797,2639661],[2639662,2654450],[2654451,2659164],[2659165,2663142],[2808302,2814155],[2814156,2874949],[2935158,2939675],[3012115,3046065],[3046066,3059753],[3059754,3117420],[3117421,3147059],[3147060,3156501],[3156502,3187402],[3187403,3221021],[3221022,3235636],[3244531,3272916],[3272917,3280209],[3303533,3312750],[3335978,3351799],[3351800,3369302],[3484886,3490454],[4070780,4071058],[4071088,4071507],[4072459,4072565],[4072566,4072619],[4072620,4072661],[4072662,4072952],[4359216,4359337],[4359432,4361354],[4363099,4363992],[4363993,4365791],[4365792,4365944],[4365945,4366035],[4366036,4367061],[4367062,4368061],[4368062,4368544],[4368737,4369990],[4369991,4370411],[4370412,4372945],[4372946,4373368],[4376826,4377659],[4377660,4378037],[4420241,4420340]],"handler":"self.onmessage = ({data:{context,input}}) => {\n      try {\n        S = {page:context.page,settings:input.settings,estimation:{materialLibrary:input.materialLibrary}};\n        if(input.wallInspection||input.wallSampling) {\n          const calculate = input.wallSampling ? calculateWallSampling : calculateWallInspection;\n          const result = calculate(input.image,input.info,input.scale,input.settings,input.dividers,input.bounds,context.page);\n          self.postMessage({result},input.wallSampling?[result.mask.buffer]:[]);\n          return;\n        }\n        const result = analyzeLocalRooms({context,input});\n        const model = result.diagnostics.model;\n        const buffers = [model.mask,model.wallMask,model.labels,model.structuralEnvelope?.mask,model.structuralEnvelope?.labels]\n          .filter(value => ArrayBuffer.isView(value)).map(value => value.buffer);\n        self.postMessage({result,sanitaryCache:input.info?.sanitaryCache},[...new Set(buffers)]);\n      } catch (error) {\n        self.postMessage({error:error.message});\n      } finally {input.image.close();}\n    };"}/* END GENERATED ROOM WORKER */;
+const LOCAL_ROOM_ENGINE_VERSION='local-rooms-38-jamb-profiles';
+const ROOM_WORKER_PLAN=/* BEGIN GENERATED ROOM WORKER */{"offset":2456014,"ranges":[[2233331,2233529],[2233530,2233653],[2233654,2234006],[2234007,2234881],[2235618,2235762],[2235763,2236102],[2236103,2236321],[2236322,2236581],[2236582,2236791],[2236792,2237034],[2237035,2237323],[2237324,2237930],[2237931,2238062],[2238063,2238343],[2243427,2244219],[2244220,2244843],[2244844,2245240],[2245241,2246194],[2246195,2248098],[2248099,2248672],[2248673,2250404],[2250405,2252320],[2252766,2253283],[2253689,2254663],[2254664,2257471],[2260641,2261334],[2261335,2261707],[2261708,2264617],[2264618,2265581],[2265583,2269818],[2269819,2271268],[2271269,2281622],[2281623,2286915],[2297271,2298178],[2298179,2298234],[2298235,2300521],[2300823,2304112],[2304343,2306567],[2306568,2308534],[2311170,2316439],[2316441,2318197],[2318198,2319232],[2319233,2320191],[2320192,2321373],[2321374,2327489],[2327653,2327899],[2338933,2338969],[2338970,2339722],[2339723,2340044],[2340045,2340462],[2457007,2459096],[2633948,2640812],[2640813,2660372],[2660373,2665086],[2665087,2671124],[2816284,2822137],[2822138,2883293],[2943502,2948019],[3020459,3054409],[3054410,3075143],[3075144,3132810],[3132811,3162449],[3162450,3171891],[3171892,3202792],[3202793,3236411],[3236412,3251026],[3259921,3288306],[3288307,3295599],[3318923,3328140],[3351368,3367189],[3367190,3384692],[3500276,3505844],[4086170,4086448],[4086478,4086897],[4087849,4087955],[4087956,4088009],[4088010,4088051],[4088052,4088342],[4374606,4374727],[4374822,4376744],[4378489,4379382],[4379383,4381181],[4381182,4381334],[4381335,4381425],[4381426,4382451],[4382452,4383451],[4383452,4383934],[4384127,4385380],[4385381,4385801],[4385802,4388335],[4388336,4388758],[4392216,4393049],[4393050,4393427],[4435631,4435730]],"handler":"self.onmessage = ({data:{context,input}}) => {\n      try {\n        S = {page:context.page,settings:input.settings,estimation:{materialLibrary:input.materialLibrary}};\n        if(input.wallInspection||input.wallSampling) {\n          const calculate = input.wallSampling ? calculateWallSampling : calculateWallInspection;\n          const result = calculate(input.image,input.info,input.scale,input.settings,input.dividers,input.bounds,context.page);\n          self.postMessage({result},input.wallSampling?[result.mask.buffer]:[]);\n          return;\n        }\n        const result = analyzeLocalRooms({context,input});\n        const model = result.diagnostics.model;\n        const buffers = [model.mask,model.wallMask,model.labels,model.structuralEnvelope?.mask,model.structuralEnvelope?.labels]\n          .filter(value => ArrayBuffer.isView(value)).map(value => value.buffer);\n        self.postMessage({result,sanitaryCache:input.info?.sanitaryCache},[...new Set(buffers)]);\n      } catch (error) {\n        self.postMessage({error:error.message});\n      } finally {input.image.close();}\n    };"}/* END GENERATED ROOM WORKER */;
 let localRoomEngine=null;
 function localDetectionContext({page,image,info,requestId,generation,settings=S.settings,material=S.material,bounds=S.detectBounds[page]||null,dividers=S.dividers[page]||[],point=null}) {
   const meta=S.scaleMeta[page]||{},sheet=S.pageInfo[page]||info;
@@ -5327,7 +5338,9 @@ const corridorWalls = (function createCorridorWalls() {
     const { faces, thresholds, labels, scale } = input || {};
     if (!Array.isArray(faces) || faces.length > 50000 || !Array.isArray(thresholds) || thresholds.length > 500 ||
         !Array.isArray(labels) || labels.length > 5000 || !Number.isFinite(scale) || scale <= 0 || scale > 1000) return [];
-    const walls = [], seen = new Set(), units = new Map(), ambiguous = new Set();
+    const walls = [], seen = new Map(), units = new Map(), ambiguous = new Set();
+    const faceKey = ({ a, b }) => [[a.x, a.y], [b.x, b.y]].sort((p, q) => p[0] - q[0] || p[1] - q[1])
+      .flat().map(value => Math.round(value * scale * 1e7)).join(',');
     let work = 0;
     const exhausted = {}, spend = () => { if (++work > MAX_WORK) throw exhausted; };
     for (const label of labels) {
@@ -5341,11 +5354,14 @@ const corridorWalls = (function createCorridorWalls() {
       const face = faces[index];
       if (!physical(face)) continue;
       if (!point(face.a) || !point(face.b)) return [];
-      const a = [face.a.x, face.a.y], b = [face.b.x, face.b.y];
-      const endpoints = [a, b].sort((p, q) => p[0] - q[0] || p[1] - q[1]);
-      const key = endpoints.flat().map(value => Math.round(value * scale * 1e7)).join(',');
-      if (seen.has(key)) continue;
-      seen.add(key); walls.push({ ...face, index });
+      const key = faceKey(face);
+      const known = seen.get(key);
+      if (known) {
+        if (Number.isSafeInteger(face.pathIndex) && !known.pathIndices.includes(face.pathIndex)) known.pathIndices.push(face.pathIndex);
+        continue;
+      }
+      const row = { ...face, index, pathIndices: Number.isSafeInteger(face.pathIndex) ? [face.pathIndex] : [] };
+      seen.set(key, row); walls.push(row);
     }
     const output = [], byGeometry = new Map();
     try {
@@ -5361,6 +5377,16 @@ const corridorWalls = (function createCorridorWalls() {
         if (Math.hypot(origin.x - threshold.midpoint.x, origin.y - threshold.midpoint.y) * scale > SNAP) continue;
         let ux = (b.x - a.x) / size, uy = (b.y - a.y) / size;
         if (ux < -EPS || Math.abs(ux) <= EPS && uy < 0) { ux = -ux; uy = -uy; }
+        const { wallAxis, profileAnchors, profile } = threshold.evidence;
+        const profileProved = Array.isArray(profile) && profile.length > 0 && profile.length <= 48 && profile.every(link => {
+          if (!point(link?.a) || !point(link?.b)) return false;
+          const distance = Math.hypot(link.b.x - link.a.x, link.b.y - link.a.y) * scale;
+          return distance >= .001 - EPS && distance <= .45 + EPS;
+        }) && point(wallAxis) &&
+          Math.abs(Math.hypot(wallAxis.x, wallAxis.y) - 1) <= 1e-6 && Math.abs(ux * wallAxis.y - uy * wallAxis.x) <= .01 &&
+          Array.isArray(profileAnchors) && profileAnchors.length === 2 && profileAnchors.every(pair => Array.isArray(pair) && pair.length === 2 &&
+            pair.every(anchor => anchor === null || Number.isSafeInteger(anchor?.pathIndex) && anchor.pathIndex >= 0 && point(anchor.a) && point(anchor.b)));
+        if (profileProved) { ux = wallAxis.x; uy = wallAxis.y; }
         let nx = -uy, ny = ux;
         const unitSide = ((unit.x - origin.x) * nx + (unit.y - origin.y) * ny) * scale;
         if (Math.abs(unitSide) < .5) continue;
@@ -5370,9 +5396,9 @@ const corridorWalls = (function createCorridorWalls() {
         const native = (u, v) => ({ x: origin.x + (ux * u + nx * v) / scale, y: origin.y + (uy * u + ny * v) / scale });
         const all = walls.map(face => {
           spend(); const p = project(face.a), q = project(face.b), du = q.u - p.u, dv = q.v - p.v;
-          return { index: face.index, strong: face.strongWallFace === true, p, q, lo: Math.min(p.u, q.u), hi: Math.max(p.u, q.u),
+          return { index: face.index, pathIndices: face.pathIndices, strong: face.strongWallFace === true, p, q, lo: Math.min(p.u, q.u), hi: Math.max(p.u, q.u),
             slope: Math.abs(du) > EPS ? dv / du : Infinity, offset: Math.abs(du) > EPS ? p.v - dv / du * p.u : Infinity,
-            parallel: Math.abs(du) >= 4 && Math.abs(dv) <= .0125 && Math.abs(dv / du) <= .001 };
+            parallel: Math.abs(du) >= 4 && Math.abs(dv) <= (profileProved ? .035 : .0125) && Math.abs(dv / du) <= .001 };
         });
         const bins = new Map(), large = [], counterCache = new Map();
         for (const face of all) {
@@ -5400,27 +5426,70 @@ const corridorWalls = (function createCorridorWalls() {
           return counterCache.get(face.index);
         };
         const at = (face, u) => face.offset + face.slope * u;
-        const parallel = all.filter(face => face.parallel && face.hi >= -width / 2 - 80 && face.lo <= width / 2 + 80 &&
+        const atSamePoint = (a, b) => Math.hypot(a.u - b.u, a.v - b.v) <= .0005;
+        const matchesAnchor = (face, anchor) => anchor !== null && face.pathIndices.includes(anchor.pathIndex) &&
+          (atSamePoint(face.p, anchor.p) && atSamePoint(face.q, anchor.q) || atSamePoint(face.p, anchor.q) && atSamePoint(face.q, anchor.p));
+        const anchors = profileProved ? profileAnchors.map(pair => pair.map(anchor =>
+          anchor && seen.get(faceKey(anchor))?.pathIndices.includes(anchor.pathIndex) ?
+            { pathIndex: anchor.pathIndex, p: project(anchor.a), q: project(anchor.b) } : null)) : [];
+        const nearby = all.filter(face => face.hi >= -width / 2 - 80 && face.lo <= width / 2 + 80 &&
           face.offset >= -MAX_WALL && face.offset <= MAX_WIDTH + MAX_WALL * 2);
+        const parallel = nearby.filter(face => face.parallel);
         if (parallel.length > MAX_LOCAL) continue;
+        const facing = [...parallel];
+        if (profileProved) {
+          // Some genuine long faces are split at a CAD vertex. Combine only
+          // two drawn strokes with the same endpoint and a line that follows
+          // both strokes within 1.2 mm.
+          const fragments = nearby.filter(face => face.hi - face.lo >= .5 && Math.abs(face.slope) <= .0015);
+          if (fragments.length <= MAX_LOCAL) for (const first of fragments) for (const second of fragments) {
+            spend();
+            if (Math.abs(first.hi - second.lo) > .0005 || first.index === second.index ||
+                Math.abs(at(first, first.hi) - at(second, second.lo)) > .0005) continue;
+            const lo = first.lo, hi = second.hi;
+            if (hi - lo < 4) continue;
+            const start = at(first, lo), slope = (at(second, hi) - start) / (hi - lo), offset = start - slope * lo;
+            const straight = [first, second].every(face => [face.p, face.q].every(point => Math.abs(point.v - offset - slope * point.u) <= .004));
+            if (straight) facing.push({ index: first.index, joinedIndex: second.index, lo, hi, slope, offset });
+          }
+        }
+        if (facing.length > MAX_LOCAL) continue;
         const inner = parallel.filter(face => face.offset >= MIN_WALL / 2 - SNAP && face.offset <= MAX_WALL / 2 + SNAP);
         for (const near of inner) for (const back of parallel) {
           spend();
           const thickness = near.offset - back.offset;
-          if (back.offset >= 0 || thickness < MIN_WALL - EPS || thickness > MAX_WALL + EPS || Math.abs((near.offset + back.offset) / 2) > .015) continue;
+          if (back.offset >= 0 || thickness < MIN_WALL - EPS || thickness > MAX_WALL + EPS || Math.abs((near.offset + back.offset) / 2) > (profileProved ? .04 : .015)) continue;
           // Both native faces reach the same proven jamb. The doorway itself
           // is never supplied as wall support or filled by the returned band.
-          const anchored = Math.abs(near.hi + width / 2) <= SNAP && Math.abs(back.hi + width / 2) <= SNAP ||
+          const direct = Math.abs(near.hi + width / 2) <= SNAP && Math.abs(back.hi + width / 2) <= SNAP ||
             Math.abs(near.lo - width / 2) <= SNAP && Math.abs(back.lo - width / 2) <= SNAP;
-          if (!anchored) continue;
-          for (const far of parallel) {
+          let traced = false, interruptedBack = false;
+          for (let index = 0; index < anchors.length; index++) {
+            const pair = anchors[index], innerIndex = pair.findIndex(anchor => matchesAnchor(near, anchor));
+            if (innerIndex < 0) continue;
+            const counterpart = pair[1 - innerIndex];
+            if (matchesAnchor(back, counterpart)) { traced = true; break; }
+            // The inside face meets the proved jamb. A later piece of its
+            // counter-face may corroborate just the common overlap, never
+            // the gap between that piece and the jamb.
+            if (!counterpart || Math.abs(counterpart.p.u - counterpart.q.u) < EPS) continue;
+            const jamb = project(index ? b : a).u;
+            const frontEnd = index ? near.lo : near.hi, backEnd = index ? back.lo : back.hi;
+            const gap = (index ? 1 : -1) * (backEnd - jamb);
+            const drift = [back.p, back.q].map(p => Math.abs(p.v - (counterpart.p.v + (p.u - counterpart.p.u) *
+              (counterpart.q.v - counterpart.p.v) / (counterpart.q.u - counterpart.p.u))));
+            if (Math.abs(frontEnd - jamb) <= SNAP && gap > SNAP && gap <= 5 && Math.max(...drift) <= SNAP) interruptedBack = true;
+          }
+          if (!direct && !traced && !interruptedBack) continue;
+          for (const far of facing) {
             spend(); const gap = far.offset - near.offset;
             if (gap < MIN_WIDTH - EPS || gap > MAX_WIDTH + EPS) continue;
-            for (const outer of parallel) {
+            for (const outer of facing) {
               spend(); const farThickness = outer.offset - far.offset;
               if (farThickness < MIN_WALL - EPS || farThickness > MAX_WALL + EPS) continue;
               const lo = Math.max(near.lo, back.lo, far.lo, outer.lo), hi = Math.min(near.hi, back.hi, far.hi, outer.hi);
-              if (hi - lo < Math.max(4, gap * 1.25)) continue;
+              const minimumLength = traced ? 4 : Math.max(4, gap * 1.25);
+              if (hi - lo < minimumLength) continue;
               if ([lo, hi].some(u => at(near, u) - at(back, u) < MIN_WALL - EPS || at(near, u) - at(back, u) > MAX_WALL + EPS ||
                   at(outer, u) - at(far, u) < MIN_WALL - EPS || at(outer, u) - at(far, u) > MAX_WALL + EPS ||
                   at(far, u) - at(near, u) < MIN_WIDTH - EPS || at(far, u) - at(near, u) > MAX_WIDTH + EPS)) continue;
@@ -5489,7 +5558,7 @@ const corridorWalls = (function createCorridorWalls() {
               for (const [left, right] of blocked) intervals = intervals.flatMap(([start, end]) => right <= start + EPS || left >= end - EPS ? [[start, end]] :
                 [[start, Math.max(start, left)], [Math.min(end, right), end]].filter(([a, b]) => b - a > EPS));
               for (const [start, end] of intervals) {
-              if (end - start < Math.max(4, gap * 1.25)) continue;
+              if (end - start < minimumLength) continue;
               const points = [native(start, at(near, start)), native(end, at(near, end)), native(end, at(far, end)), native(start, at(far, start))];
               const key = points.map(p => [Math.round(p.x * scale * 1e6), Math.round(p.y * scale * 1e6)])
                 .sort((p, q) => p[0] - q[0] || p[1] - q[1]).flat().join(',');
@@ -5504,6 +5573,9 @@ const corridorWalls = (function createCorridorWalls() {
                 widthFeet: (at(far, (start + end) / 2) - at(near, (start + end) / 2)), lengthFeet: end - start,
                 doorCodes: [threshold.doorCode], source: 'opposed-native-walls', status: 'proposed', ends: 'support-overlap',
                 evidence: { faceIndices: [near.index, back.index, far.index, outer.index], thresholdIndices: [thresholdIndex],
+                  ...(profileProved ? { nativeJambProfile: true } : {}),
+                  ...(far.joinedIndex !== undefined || outer.joinedIndex !== undefined ?
+                    { continuedFaceIndices: [far.joinedIndex, outer.joinedIndex].filter(Number.isSafeInteger) } : {}),
                   wallThicknessFeet: [thickness, farThickness], obstacleFaceIndices: [...obstacleIndices].sort((a, b) => a - b) } };
               output.push(row); byGeometry.set(key, row);
               if (output.length > 256) return [];
@@ -5600,7 +5672,7 @@ const corridorComponents = (function createCorridorComponents(geometry) {
     if (!strips.length || strips.length > 512) return model;
     const { labels, mask, width, height, factor, rooms } = model;
     const known = new Map(rooms.map(room => [room.id, room]));
-    const claimed = new Uint8Array(labels.length), affected = new Set();
+    const claimed = new Uint8Array(labels.length), affected = new Set(), profileAffected = new Set(), lanesByParent = new Map();
     const proposed = [];
     let work = 0;
     for (const strip of strips) {
@@ -5620,12 +5692,49 @@ const corridorComponents = (function createCorridorComponents(geometry) {
         cells.push(pos);
       }
       if (cells.length < 16 || blocked * 4 > total) continue;
-      for (const pos of cells) { claimed[pos] = 1; affected.add(labels[pos]); }
+      const parents = new Set();
+      for (const pos of cells) {
+        claimed[pos] = 1;
+        const id = labels[pos];
+        affected.add(id);
+        if (strip.evidence?.nativeJambProfile === true) {
+          profileAffected.add(id);
+          const parent = known.get(id).parentRoomId;
+          if (Number.isSafeInteger(parent)) parents.add(parent);
+        }
+      }
+      if (parents.size) {
+        const [a, b, , d] = points, length = Math.hypot(b.x - a.x, b.y - a.y);
+        if (length > 0) {
+          const ux = (b.x - a.x) / length, uy = (b.y - a.y) / length;
+          const across = (d.y - a.y) * ux - (d.x - a.x) * uy;
+          if (across !== 0) for (const parent of parents) {
+            if (!lanesByParent.has(parent)) lanesByParent.set(parent, []);
+            lanesByParent.get(parent).push({ a, ux, uy, length, across });
+          }
+        }
+      }
       proposed.push(cells);
     }
     if (!proposed.length) return model;
 
-    const result = labels.slice(), corridorIds = new Set(), partitionedIds = new Set();
+    const result = labels.slice(), corridorIds = new Set(), partitionedIds = new Set(), corridorReviewIds = new Set();
+    const namedRooms = new Set();
+    for (const point of protectedPoints) {
+      const x = Math.floor(point.x * factor), y = Math.floor(point.y * factor);
+      if (x >= 0 && y >= 0 && x < width && y < height) namedRooms.add(labels[y * width + x]);
+    }
+    // A neighboring fragment on the same alignment may be circulation.
+    // Use this alignment for review only. It grants no new floor area.
+    const corridorSiblingReviewIds = new Set(rooms.filter(room => {
+      if (affected.has(room.id) || completeCorridorIds.has(room.id) || namedRooms.has(room.id)) return false;
+      return lanesByParent.get(room.parentRoomId)?.some(({ a, ux, uy, length, across }) => {
+        const x = (room.x + room.right) / 2 - a.x, y = (room.y + room.bottom) / 2 - a.y;
+        const along = x * ux + y * uy, lateral = (y * ux - x * uy) / across;
+        const reach = 2.5 * Math.abs(across);
+        return lateral >= 0 && lateral <= 1 && along >= -reach && along <= length + reach;
+      });
+    }).map(room => room.id));
     const output = rooms.filter(room => !affected.has(room.id)), seen = new Uint8Array(labels.length);
     let next = labels.reduce((maximum, id) => Math.max(maximum, id), 0) + 1;
     function flood(start, accepts, id, source = {}) {
@@ -5663,11 +5772,14 @@ const corridorComponents = (function createCorridorComponents(geometry) {
       for (let y = part.y; y < part.bottom; y++) for (let x = part.x; x < part.right; x++) {
         const pos = y * width + x;
         if (seen[pos] || labels[pos] !== id) continue;
-        flood(pos, neighbor => labels[neighbor] === id && !claimed[neighbor], first ? id : next++, part);
+        const residual = first ? id : next++;
+        flood(pos, neighbor => labels[neighbor] === id && !claimed[neighbor], residual, part);
+        if (profileAffected.has(id)) corridorReviewIds.add(residual);
         first = false;
       }
     }
-    return { ...model, labels: result, rooms: output, provenCorridorIds: corridorIds, corridorPartitionedIds: partitionedIds };
+    return { ...model, labels: result, rooms: output, provenCorridorIds: corridorIds, corridorPartitionedIds: partitionedIds,
+      corridorReviewIds, corridorSiblingReviewIds };
   }
 
   return { split };
@@ -7697,7 +7809,7 @@ const planAnnotations = (function createPlanAnnotations() {
   function analyze(paths, texts = [], labels = [], { roomMask = false } = {}) {
     if (!Array.isArray(paths)) return { paths: [], removed: [], exteriorCallouts: [] };
     if (paths.length > 250000 || !Array.isArray(texts) || !Array.isArray(labels)) return { paths, removed: [], exteriorCallouts: [] };
-    const lines = [], removed = [], ids = new Set();
+    const lines = [], removed = [], ids = new Set(), doorCapsules = [];
     let work = paths.length;
     const reserve = amount => (work += amount) <= 8000000;
     // Query only path origins / line endpoints that could satisfy the existing
@@ -7818,14 +7930,14 @@ const planAnnotations = (function createPlanAnnotations() {
     // the box (including genuine walls) keep their own identity.
     const typedFrameKind=value=>/^P(?:\d{1,3}\.[A-Z]\d?|[A-Z0-9]+(?:-[A-Z0-9]+)+)$/.test(norm(value))?'door-reference-frame':
       /^(?:NOTE\s+\d{1,3}[A-Z]?|N-\d{1,3}[A-Z]?)$/.test(norm(value))?'note-reference-frame':null;
-    function doorCapsule(t) {
+    function doorCapsule(t, spend = reserve) {
       const h = t.height, eps = h * .03, radiusTolerance = h * .06;
-      const nearby = query(lineEndpoints, t.x - 2 * h, t.y - h, t.x + t.width + 2 * h, t.y + 2 * h);
+      const nearby = query(lineEndpoints, t.x - 2 * h, t.y - h, t.x + t.width + 2 * h, t.y + 2 * h, spend);
       if (!nearby) return null;
       const segments = nearby.filter(line => line.width <= h * .065 && line.brightness <= 60 &&
         line.minX >= t.x - 2 * h && line.maxX <= t.x + t.width + 2 * h &&
         line.minY >= t.y - h && line.maxY <= t.y + 2 * h);
-      if (segments.length > 128 || !reserve(segments.length ** 2)) return null;
+      if (segments.length > 128 || !spend(segments.length ** 2)) return null;
       const rails = segments.filter(line => line.orientation === 'h' && line.maxX - line.minX >= t.width * .55 &&
         line.maxX - line.minX <= t.width + h * 1.25 && Math.abs((line.minX + line.maxX) / 2 - t.cx) <= h * .2);
       const matches = [];
@@ -7840,7 +7952,7 @@ const planAnnotations = (function createPlanAnnotations() {
             const onArc = p => (p.x - x) * side >= -eps && Math.abs(distance(p, center) - radius) <= radiusTolerance;
             const edges = segments.filter(line => line !== top && line !== bottom && sameStyle(top, line) &&
               distance(line.a, line.b) <= radius * .75 && onArc(line.a) && onArc(line.b));
-            if (!reserve(edges.length ** 2) || edges.length < 4 || edges.length > 32) return null;
+            if (!spend(edges.length ** 2) || edges.length < 4 || edges.length > 32) return null;
             const trail = new Set();
             let at = start;
             while (distance(at, end) > eps) {
@@ -7861,6 +7973,8 @@ const planAnnotations = (function createPlanAnnotations() {
       return matches[0] || null;
     }
     const typedFrames=[];
+    let capsuleWork=0;
+    const reserveCapsule=amount=>(capsuleWork+=amount)<=500000;
     for(const t of words.filter(t=>typedFrameKind(t.text)).slice(0,256)){
       const h=t.height,eps=h*.025,box=[t.x-h,t.y-h,t.x+t.width+h,t.y+2*h],nearby=query(lineEndpoints,...box),closed=query(rectangleEndpoints,...box);
       if(!nearby||!closed)continue;
@@ -7890,7 +8004,12 @@ const planAnnotations = (function createPlanAnnotations() {
       }
       // Some room masks still need a doorway closure at an overprinted tag.
       // The wall inspection can exclude the complete graphic.
-      const kind=typedFrameKind(t.text),rounded=!roomMask&&matches.length===0&&kind==='door-reference-frame'&&doorCapsule(t);
+      const kind=typedFrameKind(t.text),rounded=matches.length===0&&kind==='door-reference-frame'&&
+        (!roomMask||/^P\d{1,2}-\d{2}$/.test(norm(t.text)))&&doorCapsule(t,roomMask?reserveCapsule:reserve);
+      if(rounded){
+        doorCapsules.push({source:t.text,pathIndices:rounded.map(line=>line.id)});
+        if(roomMask)continue;
+      }
       const group=matches.length===1?matches[0]:rounded;
       if(group){
         const x=Math.min(...group.map(l=>l.minX)),right=Math.max(...group.map(l=>l.maxX)),
@@ -8500,7 +8619,7 @@ const planAnnotations = (function createPlanAnnotations() {
     // A shared stem/head or two candidate leaders cannot establish ownership.
     const owners=new Map();for(const p of proposals)for(const id of p.pathIndices)owners.set(id,(owners.get(id)||0)+1);
     for(const p of proposals)if(p.pathIndices.every(id=>owners.get(id)===1))exteriorCallouts.push(p);
-    return { paths: ids.size ? paths.filter((_, i) => !ids.has(i)) : paths, removed, exteriorCallouts };
+    return { paths: ids.size ? paths.filter((_, i) => !ids.has(i)) : paths, removed, exteriorCallouts, doorCapsules };
   }
   function equipmentMarkers(paths,{scale,regions=[]}={}) {
     const excluded=new Set(),evidence=[],warnings=[],result=()=>({excludePathIndices:[...excluded].sort((a,b)=>a-b),evidence,warnings});
@@ -10860,15 +10979,17 @@ const doorThresholds = (function createDoorThresholds() {
     if(!input||typeof input!=='object'||!options||typeof options!=='object'){
       warn('Entrées de repérage des seuils invalides.');return result();
     }
-    const {segments,wallSegments,texts,unitCodes,openings=[],passageCenters=[]}=input,scale=options.scale;
+    const {segments,wallSegments,texts,unitCodes,openings=[],passageCenters=[],shortSegments=[],doorCapsules=[]}=input,scale=options.scale;
     if(!Number.isFinite(scale)||scale<=0||!Number.isFinite(4/scale)||!Number.isFinite(scale*1e9)){
       warn('Échelle invalide : seuils non proposés.');return result();
     }
-    if(![segments,wallSegments,texts,unitCodes,openings,passageCenters].every(Array.isArray)||segments.length>MAX_SEGMENTS||
+    if(![segments,wallSegments,texts,unitCodes,openings,passageCenters,shortSegments,doorCapsules].every(Array.isArray)||segments.length>MAX_SEGMENTS||
       wallSegments.length>MAX_SEGMENTS||texts.length>MAX_TEXTS||unitCodes.length>MAX_UNITS||openings.length>2000){
       warn('Limite ou format des entrées : seuils non proposés.');return result();
     }
-    const exhausted={},spend=()=>{if(++work>MAX_WORK)throw exhausted;};let work=0;
+    const exhausted={},profileExhausted={};let work=0,profileWork=0;
+    const spend=()=>{if(++work>MAX_WORK)throw exhausted;};
+    const spendProfile=()=>{if(++profileWork>1000000)throw profileExhausted;};
     const physicalPoint=p=>point(p)&&Math.abs(p.x*scale)<=1e12&&Math.abs(p.y*scale)<=1e12;
     const valid=s=>s&&physicalPoint(s.a)&&physicalPoint(s.b)&&Number.isFinite(s.width)&&s.width>0&&Number.isFinite(s.width*scale)&&
       Number.isFinite(s.brightness)&&s.brightness>=0&&s.brightness<=255&&Number.isInteger(s.pathIndex)&&s.pathIndex>=0&&s.pathIndex<=300000&&
@@ -10896,14 +11017,14 @@ const doorThresholds = (function createDoorThresholds() {
     try {
       for(const s of [...segments,...wallSegments]){spend();if(!valid(s)){warn('Trait vectoriel invalide : seuils non proposés.');return result();}}
       const raw=segments.filter(dark),walls=wallSegments.filter(s=>s.stroke!==false);
-      function index(items){
+      function index(items,charge=spend,capacityError=exhausted){
         const bins=new Map(),large=[];
         for(const s of items){
-          spend();const x0=Math.floor(Math.min(s.a.x,s.b.x)*scale/4),x1=Math.floor(Math.max(s.a.x,s.b.x)*scale/4),
+          charge();const x0=Math.floor(Math.min(s.a.x,s.b.x)*scale/4),x1=Math.floor(Math.max(s.a.x,s.b.x)*scale/4),
             y0=Math.floor(Math.min(s.a.y,s.b.y)*scale/4),y1=Math.floor(Math.max(s.a.y,s.b.y)*scale/4);
-          if((x1-x0+1)*(y1-y0+1)>64){large.push(s);if(large.length>256)throw exhausted;continue;}
+          if((x1-x0+1)*(y1-y0+1)>64){large.push(s);if(large.length>256)throw capacityError;continue;}
           for(let x=x0;x<=x1;x++)for(let y=y0;y<=y1;y++){
-            spend();const key=x+','+y;if(!bins.has(key))bins.set(key,[]);const bucket=bins.get(key);
+            charge();const key=x+','+y;if(!bins.has(key))bins.set(key,[]);const bucket=bins.get(key);
             if(bucket&&bucket.length<512)bucket.push(s);else bins.set(key,null);
           }
         }
@@ -10911,14 +11032,21 @@ const doorThresholds = (function createDoorThresholds() {
           const selected=new Set(large),r=3.93,left=Math.floor((p.x*scale-r)/4),right=Math.floor((p.x*scale+r)/4),
             top=Math.floor((p.y*scale-r)/4),bottom=Math.floor((p.y*scale+r)/4);
           for(let x=left;x<=right;x++)for(let y=top;y<=bottom;y++){
-            spend();const cell=bins.get(x+','+y);if(cell===null)return null;
-            for(const s of cell||[]){spend();selected.add(s);if(selected.size>MAX_LOCAL)return null;}
+            charge();const cell=bins.get(x+','+y);if(cell===null)return null;
+            for(const s of cell||[]){charge();selected.add(s);if(selected.size>MAX_LOCAL)return null;}
           }
           return [...selected].filter(s=>Math.min(s.a.x,s.b.x)*scale<=p.x*scale+r&&Math.max(s.a.x,s.b.x)*scale>=p.x*scale-r&&
             Math.min(s.a.y,s.b.y)*scale<=p.y*scale+r&&Math.max(s.a.y,s.b.y)*scale>=p.y*scale-r);
         };
       }
       const nearRaw=index(raw),nearWall=index(walls),proposals=[];
+      const capsuleByCode=new Map();
+      for(const row of doorCapsules.slice(0,256))if(typeof row?.source==='string'&&Array.isArray(row.pathIndices)&&
+        row.pathIndices.length>=10&&row.pathIndices.length<=66&&row.pathIndices.every(Number.isSafeInteger)){
+        if(capsuleByCode.has(row.source))capsuleByCode.set(row.source,null);
+        else capsuleByCode.set(row.source,new Set(row.pathIndices));
+      }
+      let nearShort;
       const coordinate=(point,tag,x,y)=>((point.x-tag.center.x)*x+(point.y-tag.center.y)*y)*scale;
       const project=(s,tag,axis)=>{
         const u=p=>coordinate(p,tag,axis.ux,axis.uy),v=p=>coordinate(p,tag,axis.vx,axis.vy);
@@ -10962,11 +11090,11 @@ const doorThresholds = (function createDoorThresholds() {
         }
         return [...ids].sort((a,b)=>a-b);
       }
-      function blocked(physical,a,b){
+      function blocked(physical,a,b,charge=spend){
         const lo=a.lo+.04,hi=b.lo-.04,low=Math.max(a.low,b.low)+.03,high=Math.min(a.high,b.high)-.03;
         if(hi<=lo||high<=low)return true;
         for(const w of physical){
-          spend();const axes=[[w.lo,w.hi,lo,hi],[w.low,w.high,low,high]];
+          charge();const axes=[[w.lo,w.hi,lo,hi],[w.low,w.high,low,high]];
           if(axes.some(([x,y,l,h])=>y<l||x>h))continue;
           // Exact clipping in the oriented band, including diagonal walls.
           const axis=w.axis,coords=p=>[coordinate(p,w.tag,axis.ux,axis.uy),coordinate(p,w.tag,axis.vx,axis.vy)];
@@ -10978,6 +11106,101 @@ const doorThresholds = (function createDoorThresholds() {
           if(hit)return true;
         }
         return false;
+      }
+      // A stepped jamb profile can reach an admitted wall through several
+      // short native strokes. Follow connected endpoints, never a blank gap.
+      function profileSupport(start,cap,side,tag,axis,local,physical,allowCorner){
+        const join=.0003,reach=1.25,excursion=.15;
+        const u=p=>coordinate(p,tag,axis.ux,axis.uy),v=p=>coordinate(p,tag,axis.vx,axis.vy);
+        const forward=p=>side*(u(p)-u(start));
+        const nearby=p=>forward(p)>=-.008&&distance(p,start)*scale<=reach&&Math.abs(v(p)-v(start))<=excursion;
+        const rails=physical.filter(w=>w.hi-w.lo>=MIN_WALL&&w.high-w.low<=.004*(w.hi-w.lo)&&
+          (side<0?w.lo<=u(start)-MIN_WALL:w.hi>=u(start)+MIN_WALL)&&
+          Math.abs((w.low+w.high)/2-v(start))<=excursion&&samePen(w.s,cap.s));
+        const outside=Math.sign(v(start)-(cap.low+cap.high)/2);
+        const returns=allowCorner?physical.filter(w=>w.high-w.low>=.65&&w.hi-w.lo<=.004*(w.high-w.low)&&samePen(w.s,cap.s)):[];
+        if(!rails.length&&!returns.length)return null;
+        const edges=[];
+        for(const edge of local){
+          spendProfile();
+          const length=distance(edge.a,edge.b)*scale,pen=edge.width/cap.s.width;
+          if(length>=.001&&length<=.45&&pen>=.6&&pen<=1.15&&nearby(edge.a)&&nearby(edge.b))edges.push({edge,length});
+        }
+        if(edges.length>128)return null;
+        const queue=[{point:start,length:0,links:[]}],seen=[];
+        let corner;
+        for(let cursor=0;cursor<queue.length;cursor++){
+          spendProfile();
+          const row=queue[cursor];
+          if(seen.some(p=>distance(p,row.point)*scale<=join))continue;
+          seen.push(row.point);
+          for(const w of rails){
+            spendProfile();
+            const p=w.s.a,q=w.s.b,span=u(q)-u(p),t=(u(row.point)-u(p))/span;
+            if(t>=-join/Math.abs(span)&&t<=1+join/Math.abs(span)&&Math.abs(v(row.point)-(v(p)+t*(v(q)-v(p))))<=join)
+              return {rail:w.s,links:row.links};
+          }
+          if(!corner&&row.links.length)for(const wall of returns){
+            spendProfile();
+            const {a,b}=wall.s;
+            const end=distance(row.point,a)*scale<=join?b:distance(row.point,b)*scale<=join?a:null;
+            if(end&&(v(end)-v(row.point))*outside>=.65){corner={rail:wall.s,links:row.links,corner:true};break;}
+          }
+          if(row.links.length===12)continue;
+          for(const {edge,length}of edges){
+            spendProfile();
+            if(row.length+length>reach)continue;
+            const next=distance(edge.a,row.point)*scale<=join?edge.b:distance(edge.b,row.point)*scale<=join?edge.a:null;
+            if(next&&forward(next)>=forward(row.point)-.02)queue.push({point:next,length:row.length+length,links:[...row.links,edge]});
+          }
+        }
+        return corner||null;
+      }
+      function matchProfiles(local,physical,tag){
+        const capsule=capsuleByCode.get(tag.doorCode);
+        if(capsule){
+          local=local.filter(s=>!capsule.has(s.pathIndex));
+          physical=physical.filter(s=>!capsule.has(s.pathIndex));
+        }
+        if(local.length>512||physical.length>512)return [];
+        if(!nearShort)nearShort=shortSegments.length<=MAX_SEGMENTS?index(shortSegments.filter(s=>valid(s)&&dark(s)),spendProfile,profileExhausted):()=>null;
+        const short=nearShort(tag.center);if(!short)return [];
+        const linked=[...local,...short.filter(s=>!capsule?.has(s.pathIndex))],directions=[],matches=[];
+        for(const face of physical){
+          spendProfile();
+          const dx=face.b.x-face.a.x,dy=face.b.y-face.a.y,span=Math.hypot(dx,dy);
+          if(span*scale<1.25||Math.min(distance(face.a,tag.center),distance(face.b,tag.center))*scale>4)continue;
+          const sign=dx<0||dx===0&&dy<0?-1:1,ux=dx/span*sign,uy=dy/span*sign;
+          if(directions.some(axis=>Math.abs(axis.ux*uy-axis.uy*ux)<=.001))continue;
+          directions.push({ux,uy,vx:-uy,vy:ux});
+        }
+        if(directions.length>32)return [];
+        for(const axis of directions){
+          const ws=physical.map(s=>({...project(s,tag,axis),axis,tag}));
+          const capCenter=cap=>(cap.lo+cap.hi)/2;
+          const caps=local.map(s=>project(s,tag,axis)).filter(cap=>cap.hi-cap.lo<=.012&&cap.high-cap.low>=.35&&cap.high-cap.low<=1.25&&
+            Math.abs(capCenter(cap))<=2.77&&cap.low<=.092&&cap.high>=-.092);
+          if(caps.length>64)continue;
+          for(const a of caps)for(const b of caps){
+            spendProfile();
+            const width=capCenter(b)-capCenter(a);
+            if(capCenter(a)>=0||capCenter(b)<=0||width<2||width>4||Math.abs(a.low-b.low)>SNAP||Math.abs(a.high-b.high)>SNAP||!samePen(a.s,b.s))continue;
+            const jambs=[a,b].map(cap=>[cap.s.a,cap.s.b].sort((p,q)=>coordinate(p,tag,axis.vx,axis.vy)-coordinate(q,tag,axis.vx,axis.vy)));
+            const points=jambs.map(([p,q])=>({x:(p.x+q.x)/2,y:(p.y+q.y)/2}));
+            if(matches.some(m=>m.points.every((p,i)=>distance(p,points[i])*scale<=SNAP))||blocked(ws,a,b,spendProfile))continue;
+            const routes=jambs.flatMap((ends,i)=>ends.map(start=>profileSupport(start,i?b:a,i?1:-1,tag,axis,linked,ws,!!capsule)));
+            if(routes.some(route=>!route)||routes.every(route=>!route.links.length))continue;
+            if(routes[0].corner&&routes[1].corner||routes[2].corner&&routes[3].corner)continue;
+            const profile=routes.flatMap(route=>route.links).map(({a,b,pathIndex})=>({a:copy(a),b:copy(b),pathIndex}));
+            matches.push({points,midpoint:{x:(points[0].x+points[1].x)/2,y:(points[0].y+points[1].y)/2},widthFeet:distance(...points)*scale,
+              faces:[{a:jambs[0][0],b:jambs[1][0]},{a:jambs[0][1],b:jambs[1][1]}],
+              evidence:{jambPathIndices:[a.s.pathIndex,b.s.pathIndex],wallPathIndices:[...new Set(routes.map(route=>route.rail.pathIndex))].sort((a,b)=>a-b),
+                profile,wallAxis:{x:axis.ux,y:axis.uy},
+                profileAnchors:[routes.slice(0,2),routes.slice(2)].map(pair=>pair.map(({rail,corner})=>
+                  corner?null:{pathIndex:rail.pathIndex,a:copy(rail.a),b:copy(rail.b)}))}});
+          }
+        }
+        return matches;
       }
       function matchJambs(tag) {
         const local=nearRaw(tag.center),physical=nearWall(tag.center);
@@ -11001,6 +11224,9 @@ const doorThresholds = (function createDoorThresholds() {
           }
           if(orientation===1&&!matches.length&&physical.length<=512)axes.push(...obliqueAxes(local,tag));
         }
+        if(!matches.length&&tag.textIndex!==undefined&&profileWork<=1000000)try{
+          matches.push(...matchProfiles(local,physical,tag));
+        }catch(error){if(error!==profileExhausted)throw error;}
         return matches.length===1?{match:matches[0]}:{reason:matches.length?'ambiguous-jamb-pairs':'no-supported-jamb-pair'};
       }
       for(const [code,group]of tags){
