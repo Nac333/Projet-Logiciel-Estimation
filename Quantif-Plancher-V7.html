@@ -2506,6 +2506,25 @@ function initSurfaceLegend() {
 function finishOpacity(){return Number.isFinite(S.settings.finishOpacity)?Math.min(85,Math.max(0,S.settings.finishOpacity)):50;}
 function carpetTexture(){return S.settings.carpetTexture==='b'?'b':'a';}
 const wallLayerColors={exterior:'#bf562b',separating:'#7054bd',circulation:'#a9348c',interior:'#245a9c',unknown:'#687482'};
+const wallLayerTitles={exterior:'Mur extérieur',separating:'Séparateur de logements',circulation:'Mur de corridor',interior:'Partition du logement',unknown:'Mur à vérifier'};
+const wallInspectionReasons={
+  'known-exterior':'Cette face borde un espace extérieur repéré sur le plan.',
+  'labelled-circulation':'Cette face borde un corridor identifié sur le plan.',
+  'proposed-circulation':'Les espaces voisins suggèrent un corridor. Vérifiez cette limite.',
+  'different-units':'Cette face sépare deux logements identifiés.',
+  'same-unit':'Cette face sépare deux pièces du même logement.',
+  'manual-hint':'Le type de mur provient d’un classement manuel.',
+  'sample-point':'Le type de mur provient d’un repère du guide de classement.',
+  'sample-style':'Le style de cette face correspond à un repère du guide de classement.',
+  'both-exterior':'Les deux côtés sont classés comme extérieurs.',
+  'same-room':'La même pièce est repérée des deux côtés.',
+  'missing-neighbor':'Le tracé adjacent reste à identifier.',
+  'unknown-room':'Une pièce adjacente reste à identifier.',
+  'missing-unit':'Le rattachement des pièces adjacentes à leur logement reste à vérifier.'
+};
+const wallInspectionView={filter:'all',result:null,selection:null,axis:true};
+const inspectedThresholdColor='#17634e';
+let wallInspectionUI=null;
 const wallInspections=new WeakMap();
 function wallInspection(model,info,scale,settings) {
   const previous=wallInspections.get(model);if(previous)return previous;
@@ -2522,7 +2541,11 @@ function calculateWallInspection(image,info,scale,settings,dividers,bounds,page)
   const pageSettings={...settings,detectionPage:page};
   info={...info,wallAnnotationMode:'inspection'};
   const model=makeWallModel(image,info,pageSettings,scale,dividers,bounds);
-  return wallInspection(model,info,scale,pageSettings);
+  const result=wallInspection(model,info,scale,pageSettings);
+  const thresholds=(model.wallDiagnostics?.thresholds?.thresholds||[]).filter(row=>
+    row.source==='native-door-jambs'&&row.evidence?.jambPathIndices?.length===2&&
+    (!bounds||row.points.every(point=>point.x>=bounds.x&&point.x<=bounds.right&&point.y>=bounds.y&&point.y<=bounds.bottom)));
+  return {...result,source:model.source,thresholds};
 }
 function calculateWallSampling(image,info,scale,settings,dividers,bounds,page) {
   const pageSettings={...settings,detectionPage:page};
@@ -2535,6 +2558,7 @@ function toggleWallInspection() {
   if(!S.plan)return toast('Ouvrez un plan pour examiner les murs.');
   if(!S.scale)return calibrationModal();
   S.settings.showWalls=!S.settings.showWalls;
+  if(!S.settings.showWalls)renderWallInspectionUI(null);
   if(S.settings.showWalls){
     const {source}=wallInspectionInput();
     if(visibleWallInspections.get(source)?.failed)visibleWallInspections.delete(source);
@@ -2566,6 +2590,105 @@ function cacheWallInspection(source,key,result) {
 function canPrepareWallInspection() {
   return S.plan&&S.scale&&!S.loading&&!S.detectJob&&!pageVisionJob&&(S.pdf||S.settings.showWalls);
 }
+function setWallInspectionFilter(filter) {
+  wallInspectionView.filter=filter;
+  const kind=wallInspectionView.selection?.detail.kind;
+  if(kind&&kind!=='door'&&filter!=='all'&&kind!==filter)wallInspectionView.selection=null;
+  draw();
+}
+function closeWallInspectionDetail() {
+  wallInspectionView.selection=null;
+  renderWallInspectionUI(wallInspectionView.result);
+  draw();
+}
+function toggleWallInspectionAxis() {
+  wallInspectionView.axis=!wallInspectionView.axis;
+  draw();
+}
+function renderWallInspectionUI(result) {
+  if(result!==wallInspectionView.result||S.tool!=='select')wallInspectionView.selection=null;
+  wallInspectionView.result=result;
+  const selection=wallInspectionView.selection;
+  const anchor=selection&&view.planToScreen(selection.point,{width:S.plan.width,height:S.plan.height,
+    rotation:viewRotation(),zoom:S.zoom,pan:S.pan});
+  wallInspectionUI?.render({visible:!!result,filter:wallInspectionView.filter,selection:selection?.detail,anchor,axis:wallInspectionView.axis});
+}
+function wallInspectionHit(point) {
+  if(!wallInspectionView.result||!S.settings.showWalls||!S.plan||!S.scale||S.loading||S.detectJob||
+    S.reviewOpen||planOverlayUI?.aligning()||$('#overlay').innerHTML.trim())return null;
+  const {source,key}=wallInspectionInput(),cached=visibleWallInspections.get(source);
+  if(cached?.key!==key||cached.result!==wallInspectionView.result)return null;
+  const result=cached.result;
+  let threshold=null,nearestThreshold=8/S.zoom;
+  for(const row of result.thresholds) {
+    const distance=dist(point,row.midpoint);
+    if(distance<nearestThreshold){threshold=row;nearestThreshold=distance;}
+  }
+  if(threshold)return {point:threshold.midpoint,threshold,detail:{
+    kind:'door',title:threshold.doorCode?'Seuil '+threshold.doorCode:'Seuil de porte',
+    status:threshold.status==='proposed'?'À vérifier':'Détecté',
+    reason:'Deux jambages et les faces du mur délimitent cette ouverture.',
+    reference:threshold.unitCode?'Logement '+threshold.unitCode:'Plan PDF'
+  }};
+  let hit=null,nearest=Math.min(4.5/S.zoom,.7/S.scale);
+  for(const kind of Object.keys(wallLayerColors)) {
+    if(wallInspectionView.filter!=='all'&&wallInspectionView.filter!==kind)continue;
+    for(const segment of result.layers[kind]||[]) {
+      const distance=distanceToSegment(point,segment.a,segment.b);
+      if(distance<nearest){hit={kind,segment};nearest=distance;}
+    }
+  }
+  if(!hit)return null;
+  const {kind,segment}=hit;
+  return {point:projectionOnWallInspectionFace(point,segment),segment,detail:{
+    kind,title:wallLayerTitles[kind],status:kind==='unknown'||segment.proposed?'À vérifier':'Détecté',
+    reason:wallInspectionReasons[segment.reason]||'Vérifiez le classement de cette face sur le plan.',
+    reference:result.source==='vector'?'Face du plan PDF':'Tracé issu de l’image'
+  }};
+}
+function projectionOnWallInspectionFace(point,{a,b}) {
+  const dx=b.x-a.x,dy=b.y-a.y,size=dx*dx+dy*dy;
+  if(!size)return a;
+  const t=Math.max(0,Math.min(1,((point.x-a.x)*dx+(point.y-a.y)*dy)/size));
+  return {x:a.x+t*dx,y:a.y+t*dy};
+}
+function inspectWallAt(point) {
+  const hit=wallInspectionHit(point);
+  if(!hit){
+    if(wallInspectionView.selection)closeWallInspectionDetail();
+    return false;
+  }
+  if(wallInspectionView.selection?.threshold!==hit.threshold)wallInspectionView.axis=true;
+  wallInspectionView.selection=hit;
+  renderWallInspectionUI(wallInspectionView.result);
+  draw();
+  return true;
+}
+function paintWallInspectionSelection(context,thresholds) {
+  const selection=wallInspectionView.selection,unit=1/S.zoom;
+  if(selection?.segment) {
+    const {a,b}=selection.segment;
+    context.beginPath();context.moveTo(a.x,a.y);context.lineTo(b.x,b.y);
+    context.lineWidth=5*unit;context.strokeStyle='#fff';context.stroke();
+    context.lineWidth=3*unit;context.strokeStyle=wallLayerColors[selection.detail.kind];context.stroke();
+  }
+  context.strokeStyle=inspectedThresholdColor;context.lineWidth=1.5*unit;
+  if(selection?.threshold&&wallInspectionView.axis) {
+    const [a,b]=selection.threshold.points;
+    context.setLineDash([4*unit,3*unit]);
+    context.beginPath();context.moveTo(a.x,a.y);context.lineTo(b.x,b.y);context.stroke();
+    context.setLineDash([]);context.fillStyle=inspectedThresholdColor;
+    for(const point of [a,b]){
+      context.beginPath();context.arc(point.x,point.y,3*unit,0,Math.PI*2);context.fill();
+    }
+  }
+  for(const {midpoint:{x,y}} of thresholds) {
+    context.beginPath();context.arc(x,y,6*unit,0,Math.PI*2);
+    context.fillStyle='#fff';context.fill();context.stroke();
+    context.beginPath();context.moveTo(x-2*unit,y+2.5*unit);context.lineTo(x-2*unit,y-2.5*unit);
+    context.lineTo(x+2*unit,y-2.5*unit);context.lineTo(x+2*unit,y+2.5*unit);context.stroke();
+  }
+}
 async function prepareWallInspection(input,job) {
   const {page,image,info,scale,settings,dividers,bounds,source,key}=input;
   const {signal}=job.controller;
@@ -2592,12 +2715,13 @@ async function prepareWallInspection(input,job) {
   }
 }
 function drawWallInspection(context) {
-  if(!S.plan||!S.scale||S.loading){cancelWallInspection();return;}
+  if(!S.plan||!S.scale||S.loading){cancelWallInspection();renderWallInspectionUI(null);return;}
   const input=wallInspectionInput(),{source,key}=input;
   const canPrepare=canPrepareWallInspection();
   if(wallInspectionJob&&(!canPrepare||wallInspectionJob.source!==source||wallInspectionJob.key!==key))cancelWallInspection();
   const cached=visibleWallInspections.get(source);
   if(cached?.key!==key) {
+    renderWallInspectionUI(null);
     if(canPrepare&&!wallInspectionJob){
       wallInspectionJob={source,key,controller:new AbortController()};
       $('#wallLayersToggle')?.setAttribute('aria-busy','true');
@@ -2605,14 +2729,17 @@ function drawWallInspection(context) {
     }
     return;
   }
-  const layers=cached.result?.layers;
-  if(!S.settings.showWalls||!layers)return;
+  const result=S.settings.showWalls&&cached.result?.layers?cached.result:null;
+  renderWallInspectionUI(result);
+  if(!result)return;
   context.save();context.lineWidth=2.5/S.zoom;context.setLineDash([]);
   for(const [name,color]of Object.entries(wallLayerColors)) {
+    if(wallInspectionView.filter!=='all'&&wallInspectionView.filter!==name)continue;
     context.beginPath();
-    for(const segment of layers[name]||[]){context.moveTo(segment.a.x,segment.a.y);context.lineTo(segment.b.x,segment.b.y);}
+    for(const segment of result.layers[name]||[]){context.moveTo(segment.a.x,segment.a.y);context.lineTo(segment.b.x,segment.b.y);}
     context.strokeStyle=color;context.stroke();
   }
+  paintWallInspectionSelection(context,result.thresholds);
   context.restore();
 }
 const surfaceLabelAnchors=new WeakMap();
@@ -3657,7 +3784,7 @@ async function detectionSource(pageNumber) {
   return {image:offscreen,info};
 }
 const LOCAL_ROOM_ENGINE_VERSION='local-rooms-39-corridor-continuation';
-const ROOM_WORKER_PLAN=/* BEGIN GENERATED ROOM WORKER */{"offset":2458177,"ranges":[[2233331,2233529],[2233530,2233653],[2233654,2234006],[2234007,2234881],[2235618,2235762],[2235763,2236102],[2236103,2236321],[2236322,2236581],[2236582,2236791],[2236792,2237034],[2237035,2237323],[2237324,2237930],[2237931,2238062],[2238063,2238343],[2243427,2244219],[2244220,2244843],[2244844,2245240],[2245241,2246194],[2246195,2248098],[2248099,2248672],[2248673,2250404],[2250405,2252320],[2252766,2253283],[2253689,2254663],[2254664,2257471],[2260641,2261334],[2261335,2261707],[2261708,2264617],[2264618,2265581],[2265583,2269818],[2269819,2271268],[2271269,2282108],[2282109,2287499],[2297855,2298762],[2298763,2298818],[2298819,2301105],[2301407,2304696],[2304927,2307151],[2307152,2309118],[2312481,2317750],[2317752,2319508],[2319509,2320543],[2320544,2321502],[2321503,2322684],[2322685,2328800],[2328964,2329210],[2340244,2340280],[2340281,2341033],[2341034,2341355],[2341356,2341773],[2459170,2461259],[2633683,2640547],[2640548,2660107],[2660108,2672178],[2672179,2678216],[2823441,2829294],[2829295,2890450],[2950886,2955403],[3027843,3061793],[3061794,3082527],[3082528,3140194],[3140195,3169833],[3169834,3179275],[3179276,3210176],[3210177,3243795],[3243796,3258410],[3267305,3295690],[3295691,3302983],[3326307,3335524],[3358752,3374573],[3374574,3392076],[3507660,3513228],[4095343,4095621],[4095651,4096070],[4098518,4098624],[4098625,4098678],[4098679,4098720],[4098721,4099011],[4388598,4388719],[4388814,4390736],[4392481,4393374],[4393375,4395173],[4395174,4395326],[4395327,4395417],[4395418,4396443],[4396444,4397443],[4397444,4397926],[4398119,4399372],[4399373,4399793],[4399794,4402327],[4402328,4402750],[4406208,4407041],[4407042,4407419],[4449623,4449722]],"handler":"self.onmessage = ({data:{context,input}}) => {\n      try {\n        S = {page:context.page,settings:input.settings,estimation:{materialLibrary:input.materialLibrary}};\n        if(input.wallInspection||input.wallSampling) {\n          const calculate = input.wallSampling ? calculateWallSampling : calculateWallInspection;\n          const result = calculate(input.image,input.info,input.scale,input.settings,input.dividers,input.bounds,context.page);\n          self.postMessage({result},input.wallSampling?[result.mask.buffer]:[]);\n          return;\n        }\n        const result = analyzeLocalRooms({context,input});\n        const model = result.diagnostics.model;\n        const buffers = [model.mask,model.wallMask,model.labels,model.structuralEnvelope?.mask,model.structuralEnvelope?.labels]\n          .filter(value => ArrayBuffer.isView(value)).map(value => value.buffer);\n        self.postMessage({result,sanitaryCache:input.info?.sanitaryCache},[...new Set(buffers)]);\n      } catch (error) {\n        self.postMessage({error:error.message});\n      } finally {input.image.close();}\n    };"}/* END GENERATED ROOM WORKER */;
+const ROOM_WORKER_PLAN=/* BEGIN GENERATED ROOM WORKER */{"offset":2464917,"ranges":[[2233331,2233529],[2233530,2233653],[2233654,2234006],[2234007,2234881],[2235618,2235762],[2235763,2236102],[2236103,2236321],[2236322,2236581],[2236582,2236791],[2236792,2237034],[2237035,2237323],[2237324,2237930],[2237931,2238062],[2238063,2238343],[2243427,2244219],[2244220,2244843],[2244844,2245240],[2245241,2246194],[2246195,2248098],[2248099,2248672],[2248673,2250404],[2250405,2252320],[2252766,2253283],[2253689,2254663],[2254664,2257471],[2260641,2261334],[2261335,2261707],[2261708,2264617],[2264618,2265581],[2265583,2269818],[2269819,2271268],[2271269,2282108],[2282109,2287499],[2297855,2298762],[2298763,2298818],[2298819,2301105],[2301407,2304696],[2304927,2307151],[2307152,2309118],[2312481,2317750],[2317752,2319508],[2319509,2320543],[2320544,2321502],[2321503,2322684],[2322685,2328800],[2328964,2329210],[2341560,2341596],[2341597,2342349],[2342350,2343022],[2343023,2343440],[2465910,2467999],[2640423,2647287],[2647288,2666847],[2666848,2678918],[2678919,2684956],[2830181,2836034],[2836035,2897190],[2957626,2962143],[3034583,3068533],[3068534,3089267],[3089268,3146934],[3146935,3176573],[3176574,3186015],[3186016,3216916],[3216917,3250535],[3250536,3265150],[3274045,3302430],[3302431,3309723],[3333047,3342264],[3365492,3381313],[3381314,3398816],[3514400,3519968],[4122016,4122294],[4122324,4122743],[4125191,4125297],[4125298,4125351],[4125352,4125393],[4125394,4125684],[4415620,4415741],[4415836,4417758],[4419503,4420396],[4420397,4422195],[4422196,4422348],[4422349,4422439],[4422440,4423465],[4423466,4424465],[4424466,4424948],[4425141,4426394],[4426395,4426815],[4426816,4429349],[4429350,4429772],[4433230,4434063],[4434064,4434441],[4476645,4476744]],"handler":"self.onmessage = ({data:{context,input}}) => {\n      try {\n        S = {page:context.page,settings:input.settings,estimation:{materialLibrary:input.materialLibrary}};\n        if(input.wallInspection||input.wallSampling) {\n          const calculate = input.wallSampling ? calculateWallSampling : calculateWallInspection;\n          const result = calculate(input.image,input.info,input.scale,input.settings,input.dividers,input.bounds,context.page);\n          self.postMessage({result},input.wallSampling?[result.mask.buffer]:[]);\n          return;\n        }\n        const result = analyzeLocalRooms({context,input});\n        const model = result.diagnostics.model;\n        const buffers = [model.mask,model.wallMask,model.labels,model.structuralEnvelope?.mask,model.structuralEnvelope?.labels]\n          .filter(value => ArrayBuffer.isView(value)).map(value => value.buffer);\n        self.postMessage({result,sanitaryCache:input.info?.sanitaryCache},[...new Set(buffers)]);\n      } catch (error) {\n        self.postMessage({error:error.message});\n      } finally {input.image.close();}\n    };"}/* END GENERATED ROOM WORKER */;
 let localRoomEngine=null;
 function localDetectionContext({page,image,info,requestId,generation,settings=S.settings,material=S.material,bounds=S.detectBounds[page]||null,dividers=S.dividers[page]||[],point=null}) {
   const meta=S.scaleMeta[page]||{},sheet=S.pageInfo[page]||info;
@@ -20355,6 +20482,325 @@ const workspaceAppearanceFactory = (function createWorkspaceAppearance({document
   `;}
   return {install,render,setView,organizeInspector,isMeasureVisible,visibilityButton};
 });
+const wallInspectionUIFactory = (function createWallInspectionUI(options) {
+  const doc = options.document, win = options.window || doc.defaultView;
+  const { canvas, legend, colors = {}, onFilter, onClose, onAxis } = options;
+  const wrapper = canvas.parentElement;
+  const kinds = [
+    ['all', 'Tous'], ['exterior', 'Extérieurs'], ['circulation', 'Corridor'],
+    ['separating', 'Séparateurs'], ['interior', 'Partitions'], ['unknown', 'À vérifier'],
+  ];
+  let state = { visible: false, filter: 'all', selection: null, anchor: null, axis: false };
+  let pending = null;
+  const make = (tag, id, className, text) => {
+    const node = doc.createElement(tag);
+    if (id) node.id = id;
+    if (className) node.className = className;
+    if (text !== undefined) node.textContent = text;
+    return node;
+  };
+  const color = kind => colors[kind]?.color || colors[kind] || 'var(--aite-blue,#2d5780)';
+  function marker(kind) {
+    const svg = doc.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('viewBox', '0 0 20 20');
+    svg.setAttribute('aria-hidden', 'true');
+    svg.setAttribute('focusable', 'false');
+    const path = doc.createElementNS(svg.namespaceURI, 'path');
+    path.setAttribute('d', kind === 'door' ? 'M3 15V5m14 10V5M3 10h14M3 7h7V3' : 'M3 6h14M3 10h14M3 14h14');
+    path.setAttribute('fill', 'none');
+    path.setAttribute('stroke', 'currentColor');
+    path.setAttribute('stroke-width', '1.7');
+    path.setAttribute('stroke-linecap', 'round');
+    svg.append(path);
+    svg.style.color = color(kind);
+    return svg;
+  }
+
+  const controls = make('div', 'wallInspectionControls');
+  controls.hidden = true;
+  const filters = make('div', 'wallInspectionFilters');
+  filters.setAttribute('role', 'group');
+  filters.setAttribute('aria-label', 'Filtrer les murs affichés');
+  const select = make('select', 'wallInspectionFilter');
+  select.setAttribute('aria-label', 'Type de mur affiché');
+  select.hidden = true;
+  for (const [kind, label] of kinds) {
+    const button = make('button', null, null);
+    button.type = 'button';
+    button.dataset.wallFilter = kind;
+    button.setAttribute('aria-pressed', String(kind === 'all'));
+    button.append(marker(kind), make('span', null, null, label));
+    button.addEventListener('click', () => onFilter?.(kind));
+    filters.append(button);
+    const option = make('option', null, null, label);
+    option.value = kind;
+    select.append(option);
+  }
+  select.addEventListener('change', () => onFilter?.(select.value));
+  controls.append(filters, select);
+  legend.append(controls);
+
+  const detail = make('section', 'wallInspectionDetail');
+  detail.hidden = true;
+  detail.tabIndex = -1;
+  detail.setAttribute('role', 'region');
+  detail.setAttribute('aria-labelledby', 'wallInspectionTitle');
+  detail.setAttribute('aria-describedby', 'wallInspectionStatus wallInspectionReason');
+  const head = make('div', null, 'wall-inspection-head');
+  const detailMarker = make('span', null, 'wall-inspection-marker');
+  const title = make('h3', 'wallInspectionTitle');
+  const close = make('button', 'wallInspectionClose');
+  close.type = 'button';
+  close.setAttribute('aria-label', 'Fermer le détail du mur ou du seuil');
+  const closeIcon = marker('all');
+  closeIcon.querySelector('path').setAttribute('d', 'm5 5 10 10M15 5 5 15');
+  closeIcon.style.color = 'currentColor';
+  close.append(closeIcon);
+  head.append(detailMarker, title, close);
+  const status = make('span', 'wallInspectionStatus');
+  const reason = make('p', 'wallInspectionReason');
+  const reference = make('p', 'wallInspectionReference', 'wall-inspection-reference');
+  const axis = make('button', 'wallInspectionAxis');
+  axis.type = 'button';
+  axis.setAttribute('aria-pressed', 'false');
+  axis.append(marker('door'), make('span', null, null, 'Afficher l’axe'));
+  detail.append(head, status, reason, reference, axis);
+  wrapper.append(detail);
+  const closeDetail = () => {
+    const hadFocus = detail.contains(doc.activeElement);
+    onClose?.();
+    if (hadFocus && canvas.isConnected) canvas.focus({ preventScroll: true });
+  };
+  close.addEventListener('click', closeDetail);
+  axis.addEventListener('click', () => onAxis?.());
+  // Do not intercept Escape on the document: the host owns the plan shortcut.
+  detail.addEventListener('keydown', event => {
+    if (event.defaultPrevented || !detail.contains(doc.activeElement)) return;
+    if (event.key === 'Delete' || event.key === 'Backspace') {
+      event.preventDefault();
+      event.stopPropagation();
+      return;
+    }
+    if (event.key !== 'Escape') return;
+    event.preventDefault();
+    event.stopPropagation();
+    closeDetail();
+  }, true);
+
+  const styleId = 'wallInspectionUIStyle';
+  if (!doc.getElementById(styleId)) {
+    const style = make('style', styleId);
+    style.textContent = `
+      #wallInspectionControls[hidden],#wallInspectionFilters[hidden],#wallInspectionFilter[hidden],#wallInspectionDetail[hidden],#wallInspectionAxis[hidden],#wallInspectionReference[hidden]{display:none!important}
+      #wallInspectionControls{display:flex;align-items:center;flex:0 0 auto;min-width:0;max-width:100%;padding-inline-start:8px;border-inline-start:1px solid var(--aite-line,#d9e0e6);font:11px/1.35 'Segoe UI',Arial,sans-serif;box-sizing:border-box}
+      #wallInspectionFilters{display:inline-flex;align-items:stretch;flex:none;white-space:nowrap;border:1px solid var(--aite-border,#a6b9ca);border-radius:5px;background:var(--aite-field,#fff);box-sizing:border-box}
+      #wallInspectionFilters button{display:inline-flex;align-items:center;justify-content:center;gap:4px;height:18px;min-height:18px;padding:1px 6px;border:0;border-inline-end:1px solid var(--aite-line,#d9e0e6);border-radius:0;background:transparent;color:var(--aite-ink,#233749);font:inherit;white-space:nowrap;cursor:pointer;box-sizing:border-box}
+      #wallInspectionFilters button:first-child{border-radius:4px 0 0 4px}#wallInspectionFilters button:last-child{border-inline-end:0;border-radius:0 4px 4px 0}
+      #wallInspectionFilters button:hover{background:var(--aite-hover,#edf3f8)}
+      #wallInspectionFilters button[aria-pressed=true]{background:var(--aite-selection,#e0ebf6);color:var(--aite-blue,#2d5780);box-shadow:inset 0 -2px var(--aite-blue,#2d5780)}
+      #wallInspectionFilters svg,#wallInspectionDetail svg{display:block;width:14px;height:14px;flex:none}
+      #wallInspectionFilter{height:20px;min-height:0;min-width:0;width:100%;max-width:146px;margin:0;padding:0 4px;border:1px solid var(--aite-border,#a6b9ca);border-radius:4px;background:var(--aite-field,#fff);color:var(--aite-ink,#233749);font:inherit;box-sizing:border-box}
+      #wallInspectionFilters button:focus-visible,#wallInspectionFilter:focus-visible,#wallInspectionDetail button:focus-visible{outline:2px solid var(--aite-focus,#2d5780);outline-offset:1px}
+      #wallInspectionFilters button:focus-visible{outline-offset:-2px}
+      #surfaceLegend.wall-inspection-scroll{flex-wrap:nowrap!important;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;min-height:var(--wall-inspection-row-height,0px)}
+      #surfaceLegend.wall-inspection-scroll::-webkit-scrollbar{display:none}
+      #surfaceLegend.wall-inspection-scroll>*,#surfaceLegend.wall-inspection-scroll #wallInspectionControls{flex-shrink:0}
+      #wallInspectionDetail{position:absolute;z-index:6;left:8px;top:8px;width:260px;max-width:calc(100% - 16px);padding:10px 11px 9px;border:1px solid var(--aite-border,#a6b9ca);border-radius:7px;background:var(--aite-field,#fff);color:var(--aite-ink,#233749);box-shadow:0 4px 16px #162a3b26;box-sizing:border-box;font:12px/1.45 'Segoe UI',Arial,sans-serif;overflow-wrap:anywhere;isolation:isolate}
+      #wallInspectionDetail .wall-inspection-head{display:flex;align-items:center;gap:7px;min-width:0;margin-bottom:6px}
+      #wallInspectionTitle{flex:1;min-width:0;margin:0;color:inherit;font:600 13px/1.35 'Segoe UI',Arial,sans-serif}
+      #wallInspectionClose{display:grid;place-items:center;flex:none;width:24px;height:24px;min-height:0;margin:0;padding:3px;border:0;border-radius:4px;background:transparent;color:var(--aite-muted,#52687b);cursor:pointer}
+      #wallInspectionClose:hover{background:var(--aite-hover,#edf3f8);color:var(--aite-ink,#233749)}
+      #wallInspectionStatus{display:inline-block;padding:1px 6px;border-radius:3px;background:var(--aite-theme-info-bg,#e8f1fa);color:var(--aite-theme-info,#285986);font-size:11px}
+      #wallInspectionStatus.is-review{background:var(--aite-theme-warning-bg,#fff0d0);color:var(--aite-theme-warning,#805400)}
+      #wallInspectionReason{margin:7px 0 5px}
+      #wallInspectionReference{margin:5px 0 7px;font-size:11px;color:var(--aite-muted,#52687b)}
+      #wallInspectionAxis{display:inline-flex;align-items:center;gap:5px;min-height:26px;margin:3px 0 0;padding:3px 7px;border:1px solid var(--aite-border,#a6b9ca);border-radius:4px;background:var(--aite-paper,#f8fafc);color:var(--aite-blue,#2d5780);font:inherit;cursor:pointer}
+      #wallInspectionAxis[aria-pressed=true]{background:var(--aite-selection,#e0ebf6);box-shadow:inset 0 -2px var(--aite-blue,#2d5780)}
+      #wallInspectionDetail[data-placement]:after{content:'';position:absolute;width:9px;height:9px;background:var(--aite-field,#fff);transform:rotate(45deg);pointer-events:none;z-index:-1}
+      #wallInspectionDetail[data-placement=above]:after{left:var(--wall-pointer);bottom:-5px;border-right:1px solid var(--aite-border,#a6b9ca);border-bottom:1px solid var(--aite-border,#a6b9ca)}
+      #wallInspectionDetail[data-placement=below]:after{left:var(--wall-pointer);top:-5px;border-left:1px solid var(--aite-border,#a6b9ca);border-top:1px solid var(--aite-border,#a6b9ca)}
+      #wallInspectionDetail[data-placement=right]:after{top:var(--wall-pointer);left:-5px;border-left:1px solid var(--aite-border,#a6b9ca);border-bottom:1px solid var(--aite-border,#a6b9ca)}
+      #wallInspectionDetail[data-placement=left]:after{top:var(--wall-pointer);right:-5px;border-right:1px solid var(--aite-border,#a6b9ca);border-top:1px solid var(--aite-border,#a6b9ca)}
+    `;
+    doc.head.append(style);
+  }
+
+  const setText = (node, value) => {
+    const text = value == null ? '' : String(value);
+    if (node.textContent !== text) node.textContent = text;
+  };
+  function fitControls() {
+    if (controls.hidden || !legend.getClientRects().length) return;
+    const focused = doc.activeElement;
+    // Measure the native legend without introducing an extra wrapped row.
+    controls.hidden = true;
+    legend.classList.remove('wall-inspection-scroll');
+    legend.style.removeProperty('--wall-inspection-row-height');
+    const computed = win.getComputedStyle(legend);
+    const baselineHeight = computed.height;
+    const gap = parseFloat(computed.columnGap) || 0;
+    const siblings = [...legend.children].filter(node => node !== controls && node.getClientRects().length && win.getComputedStyle(node).display !== 'none');
+    const occupied = siblings.reduce((sum, node) => {
+      const s = win.getComputedStyle(node);
+      // The native note uses margin-left:auto; that spare space is available to
+      // the filters, rather than part of the note's minimum content width.
+      return sum + node.offsetWidth + (node.classList.contains('surface-legend-note') ? 0 : (parseFloat(s.marginLeft) || 0) + (parseFloat(s.marginRight) || 0));
+    }, 0);
+    const free = legend.clientWidth - (parseFloat(computed.paddingLeft) || 0) - (parseFloat(computed.paddingRight) || 0) - occupied - gap * siblings.length;
+    controls.hidden = false;
+    filters.hidden = false;
+    select.hidden = true;
+    const needed = filters.offsetWidth + 9;
+    const compact = free < needed;
+    filters.hidden = compact;
+    select.hidden = !compact;
+    controls.style.width = compact ? '155px' : needed + 'px';
+    if (compact && free < 155) {
+      legend.style.setProperty('--wall-inspection-row-height', baselineHeight);
+      legend.classList.add('wall-inspection-scroll');
+      const display = doc.getElementById('surfaceDisplay')?.closest('label');
+      const space = legend.clientWidth - (parseFloat(computed.paddingLeft) || 0) - (parseFloat(computed.paddingRight) || 0);
+      if (display?.parentElement === legend && space - display.offsetWidth - gap >= 90) {
+        if (display.nextElementSibling !== controls) display.after(controls);
+        controls.style.width = Math.min(155, space - display.offsetWidth - gap) + 'px';
+      } else {
+        // On the smallest plan widths the filter leads the scrollable row,
+        // directly beside Affichage, rather than becoming a hidden last item.
+        if (legend.firstElementChild !== controls) legend.prepend(controls);
+        controls.style.width = Math.min(155, Math.max(0, space)) + 'px';
+      }
+    } else if (legend.lastElementChild !== controls) {
+      legend.append(controls);
+    }
+    if (compact && filters.contains(focused)) select.focus({ preventScroll: true });
+    else if (!compact && focused === select) filters.querySelector('[aria-pressed=true]')?.focus({ preventScroll: true });
+    else if (controls.contains(focused) && focused.isConnected && !focused.closest('[hidden]') && focused.getClientRects().length) focused.focus({ preventScroll: true });
+  }
+
+  function positionDetail() {
+    if (detail.hidden || !canvas.getClientRects().length || !wrapper.offsetWidth || !wrapper.offsetHeight) return;
+    // getBoundingClientRect is in painted pixels; absolute positioning and the
+    // supplied canvas anchor use logical CSS pixels, including at CSS zoom 80%.
+    const wrapBox = wrapper.getBoundingClientRect(), canvasBox = canvas.getBoundingClientRect();
+    const sx = wrapBox.width / wrapper.offsetWidth || 1, sy = wrapBox.height / wrapper.offsetHeight || 1;
+    const x = (canvasBox.left - wrapBox.left) / sx - wrapper.clientLeft + wrapper.scrollLeft;
+    const y = (canvasBox.top - wrapBox.top) / sy - wrapper.clientTop + wrapper.scrollTop;
+    const width = canvasBox.width / sx, height = canvasBox.height / sy;
+    detail.style.maxWidth = Math.max(0, width - 16) + 'px';
+    detail.style.maxHeight = Math.max(0, height - 16) + 'px';
+    detail.style.overflowY = detail.scrollHeight > height - 16 ? 'auto' : 'visible';
+    const w = detail.offsetWidth, h = detail.offsetHeight;
+    const clamp = (n, low, high) => Math.max(low, Math.min(Math.max(low, high), n));
+    const limits = { left: x + 8, top: y + 8, right: x + width - w - 8, bottom: y + height - h - 8 };
+    const anchor = state.anchor;
+    delete detail.dataset.placement;
+    if (!anchor) {
+      detail.style.left = clamp(x + width - w - 12, limits.left, limits.right) + 'px';
+      detail.style.top = limits.top + 'px';
+      return;
+    }
+    const px = x + anchor.x, py = y + anchor.y, gap = 18;
+    const obstacles = [...new Set([
+      ...wrapper.querySelectorAll('#floatingPlanNavigation,#surfaceQuickActions'),
+      ...doc.querySelectorAll('.atelier-progress:not(.inline-progress)'),
+    ])].filter(node => !node.hidden && node.getClientRects().length && win.getComputedStyle(node).visibility !== 'hidden').map(node => {
+      const r = node.getBoundingClientRect();
+      return {
+        left: (r.left - wrapBox.left) / sx - wrapper.clientLeft + wrapper.scrollLeft,
+        top: (r.top - wrapBox.top) / sy - wrapper.clientTop + wrapper.scrollTop,
+        right: (r.right - wrapBox.left) / sx - wrapper.clientLeft + wrapper.scrollLeft,
+        bottom: (r.bottom - wrapBox.top) / sy - wrapper.clientTop + wrapper.scrollTop,
+      };
+    });
+    const candidates = [[px - w / 2, py - gap - h], [px - w / 2, py + gap], [px + gap, py - h / 2], [px - gap - w, py - h / 2]];
+    for (const obstacle of obstacles) candidates.push(
+      [px - w / 2, obstacle.top - gap - h], [px - w / 2, obstacle.bottom + gap],
+      [obstacle.left - gap - w, py - h / 2], [obstacle.right + gap, py - h / 2],
+    );
+    let best = null;
+    for (const [left, top] of candidates) {
+      const p = { left: clamp(left, limits.left, limits.right), top: clamp(top, limits.top, limits.bottom) };
+      const overlap = obstacles.some(r => p.left < r.right + 5 && p.left + w > r.left - 5 && p.top < r.bottom + 5 && p.top + h > r.top - 5);
+      const distance = Math.hypot(Math.max(0, p.left - px, px - p.left - w), Math.max(0, p.top - py, py - p.top - h));
+      const score = (overlap ? 10000 : 0) + (distance < 12 ? 1000 : 0) + distance;
+      if (!best || score < best.score) best = { ...p, score };
+    }
+    detail.style.left = best.left + 'px';
+    detail.style.top = best.top + 'px';
+    if (py >= best.top + h + 8 || py <= best.top - 8) {
+      detail.dataset.placement = py > best.top ? 'above' : 'below';
+      detail.style.setProperty('--wall-pointer', clamp(px - best.left - 5, 12, w - 22) + 'px');
+    } else if (px >= best.left + w + 8 || px <= best.left - 8) {
+      detail.dataset.placement = px > best.left ? 'left' : 'right';
+      detail.style.setProperty('--wall-pointer', clamp(py - best.top - 5, 12, h - 22) + 'px');
+    }
+  }
+
+  function layout() {
+    pending = null;
+    fitControls();
+    positionDetail();
+  }
+  function schedule() {
+    if (pending === null) pending = win.requestAnimationFrame(layout);
+  }
+  if (win.ResizeObserver) {
+    const observer = new win.ResizeObserver(schedule);
+    observer.observe(wrapper);
+    observer.observe(legend.parentElement);
+  }
+  if (win.MutationObserver) {
+    const observer = new win.MutationObserver(records => {
+      if (records.some(record => record.type === 'childList'
+        ? [...record.addedNodes, ...record.removedNodes].some(node => node !== controls && !controls.contains(node))
+        : record.target !== legend && !controls.contains(record.target))) schedule();
+    });
+    observer.observe(legend, { subtree: true, childList: true, attributes: true, attributeFilter: ['hidden', 'class', 'style'] });
+  }
+  win.addEventListener('resize', schedule);
+
+  function render({ visible = false, filter = 'all', selection = null, anchor = null, axis: showAxis = false } = {}) {
+    const previous = state;
+    state = {
+      visible: !!visible, filter: kinds.some(([kind]) => kind === filter) ? filter : 'all', selection,
+      anchor: Number.isFinite(anchor?.x) && Number.isFinite(anchor?.y) ? { x: anchor.x, y: anchor.y } : null,
+      axis: !!showAxis,
+    };
+    controls.hidden = !state.visible;
+    if (!state.visible) {
+      legend.classList.remove('wall-inspection-scroll');
+      legend.style.removeProperty('--wall-inspection-row-height');
+    }
+    for (const button of filters.children) button.setAttribute('aria-pressed', String(button.dataset.wallFilter === state.filter));
+    select.value = state.filter;
+    const show = state.visible && !!selection;
+    if (!show && detail.contains(doc.activeElement)) canvas.focus({ preventScroll: true });
+    detail.hidden = !show;
+    if (show) {
+      setText(title, selection.title);
+      setText(status, selection.status);
+      status.classList.toggle('is-review', selection.status === 'À vérifier');
+      setText(reason, selection.reason);
+      setText(reference, selection.reference);
+      reference.hidden = !reference.textContent;
+      const kind = selection.kind || 'unknown';
+      if (detail.dataset.wallKind !== kind) {
+        detail.dataset.wallKind = kind;
+        detailMarker.replaceChildren(marker(kind));
+      }
+      axis.hidden = kind !== 'door';
+      axis.setAttribute('aria-pressed', String(state.axis));
+      setText(axis.lastElementChild, state.axis ? 'Masquer l’axe' : 'Afficher l’axe');
+    }
+    const controlsChanged = previous.visible !== state.visible;
+    if (controlsChanged) fitControls();
+    positionDetail();
+    const identity = value => value && [value.kind, value.title, value.reference].join('\n');
+    if (show && (!previous.visible || !previous.selection || identity(previous.selection) !== identity(selection)) && doc.activeElement === canvas) detail.focus({ preventScroll: true });
+  }
+
+  return { render };
+});
 const workspaceTooltipsFactory = (function createWorkspaceTooltips(options={}) {
   const doc=options.document||document,win=options.window||doc.defaultView;
   const geometry=options.interfaceGeometry;
@@ -23966,7 +24412,7 @@ function renderPlanScene() {
   const tileMarks=drawTileGrids(ctx);
   if(forcedSurfaceLabel)drawSurfaceLabel(ctx,forcedSurfaceLabel,true,[],tileMarks);
   drawWallInspection(ctx);drawGuides(ctx,pointer);drawSurfaceLabels(ctx,tileMarks);drawFixtureGuides(ctx);drawTakeoffReview(ctx);drawManualGuides(ctx,pointer);drawWallTakeoffGuides(ctx);drawReference(ctx);for(const item of S.items.filter(item=>visibleOnPlan(item)&&item.kind==='count'&&item.sanitarySource))drawCountItem(ctx,item,S.selection.has(item.id));
-  }
+  }else renderWallInspectionUI(null);
   if(cursor?.guide)drawSurfaceTraceGuide(ctx,cursor.guide);
   drawWallSampleFeedback(ctx);
   ctx.restore();
@@ -26192,6 +26638,7 @@ function keyboard(event) {
     }
     return;
   }
+  if(key!=='escape'&&event.target.closest?.('#wallInspectionFilters,#wallInspectionDetail'))return;
   if(event.target.closest?.('input,select,textarea,[contenteditable="true"],[contenteditable=""]'))return;
   if(event.target.closest?.('button,summary')&&(key==='enter'||key===' '))return;
   if(S.detectJob&&!['tab',' '].includes(key))return;
@@ -26240,6 +26687,11 @@ function keyboard(event) {
     event.preventDefault();if(S.draft.length){S.draft.pop();refresh();}else if(S.tool!=='linear'&&!activeAreaTrace())deleteSelection();return;
   }
   if(key==='escape'&&pageVisionJob){event.preventDefault();cancelPageVision(true);return;}
+  if(key==='escape'&&wallInspectionView.selection){
+    event.preventDefault();
+    if(event.target.closest?.('#wallInspectionDetail'))canvas.focus({preventScroll:true});
+    closeWallInspectionDetail();return;
+  }
   if(key==='escape'){event.preventDefault();S.roomRepairJob?.abort();S.sanitaryDraft=null;S.unitBaseboardTrace=null;S.mouldingTrace=null;if(S.reviewOpen)closeReview();S.previewFocus=null;S.previewSelection=new Set();S.fixtureDrawing=null;S.fixtureEditing=null;S.fixturePreview=null;S.draft=[];S.preview=null;setSelection([]);S.tool='select';refresh();if(document.activeElement===canvas)canvas.blur();return;}
   if(key==='enter') {
     if(finishManualTool()){event.preventDefault();return;}
@@ -27944,6 +28396,7 @@ canvas.onclick=event=>{
   else if(S.tool==='select'){
     const selected=S.selection.size===1&&S.items.find(item=>item.id===S.selected);
     if(selected&&!event.shiftKey&&!event.ctrlKey&&!event.metaKey&&finishArrowHit(selected,canvasPoint(event)))return rotateTile();
+    if(!event.shiftKey&&!event.ctrlKey&&!event.metaKey&&!event.altKey&&inspectWallAt(canvasPoint(event)))return;
     selectSurfaceAt(point,event);
   }
   else if(S.tool==='tileOrigin'){
@@ -27962,6 +28415,7 @@ canvas.onclick=event=>{
 canvas.ondblclick=event=>{
   event.preventDefault();if(S.loading||S.detectJob||planOverlayUI?.aligning())return;
   if(S.tool==='copyFinish')return;
+  if(S.tool==='select'&&wallInspectionView.selection&&wallInspectionHit(canvasPoint(event)))return;
   if(S.tool==='exclude'){
     const point=snapPoint(canvasPoint(event),event),last=S.draft.at(-1),first=S.draft[0];
     if(last&&dist(last,point)>.5&&(!first||dist(first,point)>.5))S.draft.push(point);
@@ -28425,6 +28879,8 @@ workspaceAppearance=workspaceAppearanceFactory({document,window,interfaceGeometr
     layoutRibbonOverflow();
   }
 });workspaceAppearance.install();
+wallInspectionUI=wallInspectionUIFactory({document,window,canvas,legend:$('#surfaceLegend'),colors:wallLayerColors,
+  onFilter:setWallInspectionFilter,onClose:closeWallInspectionDetail,onAxis:toggleWallInspectionAxis});
 workspaceTooltipsFactory({document,window,interfaceGeometry}).install();
 
 
