@@ -158,11 +158,11 @@ button:focus-visible,input:focus-visible,select:focus-visible,[tabindex]:focus-v
 .atelier-progress-icon svg{width:18px;height:18px}
 .atelier-progress-metric{justify-content:space-between;margin:12px 0 6px;color:#435d72}
 .atelier-progress-metric strong{color:#1b4e72;white-space:nowrap;font-variant-numeric:tabular-nums}
-.atelier-progress progress{appearance:none;display:block;width:100%;height:6px;border:0;border-radius:4px;overflow:hidden;background:#deebf4;color:#2c6f98}
-.atelier-progress progress::-webkit-progress-bar{background:#deebf4}
-.atelier-progress progress::-webkit-progress-value{background:#2c6f98;transition:width .2s ease}
-.atelier-progress progress::-moz-progress-bar{background:#2c6f98}
-.atelier-progress progress:indeterminate{background:#deebf4 linear-gradient(#2c6f98,#2c6f98) no-repeat 0 0 / 28% 100%;animation:atelier-progress-wait 1.4s ease-in-out infinite alternate}
+.atelier-progress progress{appearance:none;display:block;width:100%;height:6px;border:0;border-radius:4px;overflow:hidden;background:var(--progress-line);color:var(--progress-accent)}
+.atelier-progress progress::-webkit-progress-bar{background:var(--progress-line)}
+.atelier-progress progress::-webkit-progress-value{background:var(--progress-accent);transition:width .2s ease}
+.atelier-progress progress::-moz-progress-bar{background:var(--progress-accent)}
+.atelier-progress progress:indeterminate{background:var(--progress-line) linear-gradient(var(--progress-accent),var(--progress-accent)) no-repeat 0 0 / 28% 100%;animation:atelier-progress-wait 1.4s ease-in-out infinite alternate}
 .atelier-progress progress:indeterminate::-webkit-progress-bar{background:transparent}
 .atelier-progress ol{list-style:none;padding:10px 0;display:flex;flex-wrap:wrap;gap:4px 12px}
 .atelier-progress li[aria-current="step"]{color:#174e75;font-weight:700}
@@ -176,41 +176,49 @@ button:focus-visible,input:focus-visible,select:focus-visible,[tabindex]:focus-v
 .atelier-progress button[aria-disabled="true"]{color:#435d72;cursor:default}
 .atelier-progress [data-task-results]{background:#245f87;border-color:#245f87;color:#fff}
 .atelier-progress [data-task-results]:hover{background:#1d5075}
-.atelier-progress[data-task-kind="analysis"]{--analysis-paper:var(--aite-paper,#fbfbfa);--analysis-ink:var(--aite-ink,#24282f);--analysis-muted:var(--aite-muted,#515b65);--analysis-line:var(--aite-line,#ccd5dd);--analysis-accent:var(--aite-blue,#2d5780);background:var(--analysis-paper);color:var(--analysis-ink);border-color:var(--analysis-line);animation:none}
-.atelier-progress[data-task-kind="analysis"] :is(p,.atelier-progress-metric,.atelier-progress-metric strong){color:var(--analysis-muted)}
-.atelier-progress[data-task-kind="analysis"] .atelier-progress-icon{color:var(--analysis-accent);background:var(--aite-selection,#e0e9f1)}
-.atelier-progress[data-task-kind="analysis"] progress,.atelier-progress[data-task-kind="analysis"] progress::-webkit-progress-bar{background:var(--analysis-line)}
-.atelier-progress[data-task-kind="analysis"] progress::-webkit-progress-value{background:var(--analysis-accent)}
-.atelier-progress[data-task-kind="analysis"] progress::-moz-progress-bar{background:var(--analysis-accent)}
-.atelier-progress[data-task-kind="analysis"] footer{border-color:var(--analysis-line)}
-.atelier-progress[data-task-kind="analysis"] button{background:var(--aite-field,#fff);border-color:var(--aite-border,#7d8999);color:var(--analysis-accent)}
-.atelier-progress[data-task-kind="analysis"] button:hover{background:var(--aite-hover,#edf1f3)}
-.atelier-progress[data-task-kind="analysis"] [data-task-results]{background:var(--analysis-accent);border-color:var(--analysis-accent);color:var(--aite-on-accent,#fff)}
-.atelier-progress[data-task-kind="analysis"] [data-task-results]:hover{background:var(--aite-accent-hover,#244969)}
+.atelier-progress{--progress-paper:var(--aite-paper,#fbfbfa);--progress-ink:var(--aite-ink,#24282f);--progress-muted:var(--aite-muted,#515b65);--progress-line:var(--aite-line,#ccd5dd);--progress-accent:var(--aite-blue,#2d5780);background:var(--progress-paper);color:var(--progress-ink);border-color:var(--progress-line)}
+.atelier-progress[data-task-kind="analysis"],.atelier-progress.inline-progress{animation:none}
+.atelier-progress[data-analysis-active="true"]{background:color-mix(in srgb,var(--progress-paper) 93%,black)}
+.atelier-progress :is(p,ol,.atelier-progress-metric,.atelier-progress-metric strong){color:var(--progress-muted)}
+.atelier-progress .atelier-progress-icon{color:var(--progress-accent);background:var(--aite-selection,#e0e9f1)}
+.atelier-progress li[aria-current="step"]{color:var(--progress-accent)}
+.atelier-progress li[data-done="true"]{color:var(--aite-success,#23553d)}
+.atelier-progress footer{border-color:var(--progress-line)}
+.atelier-progress button{background:var(--aite-field,#fff);border-color:var(--aite-border,#7d8999);color:var(--progress-accent)}
+.atelier-progress button:hover{background:var(--aite-hover,#edf1f3)}
+.atelier-progress [data-task-results]{background:var(--progress-accent);border-color:var(--progress-accent);color:var(--aite-on-accent,#fff)}
+.atelier-progress [data-task-results]:hover{background:var(--aite-accent-hover,#244969)}
 .atelier-progress-sheet{display:flex;align-items:center;gap:7px;min-width:0;white-space:nowrap;margin-top:8px}
-.atelier-progress-sheet [data-analysis-sheet]{min-width:0;overflow:hidden;text-overflow:ellipsis;color:var(--analysis-ink);font-weight:650}
-.atelier-progress-sheet [data-analysis-code]{flex:none;color:var(--analysis-muted);font-size:.92em}
-.atelier-progress-sheet [data-analysis-state]{flex:none;display:flex;align-items:center;gap:4px;color:var(--analysis-accent)}
+.atelier-progress-sheet [data-analysis-sheet]{min-width:0;overflow:hidden;text-overflow:ellipsis;color:var(--progress-ink);font-weight:650}
+.atelier-progress-sheet [data-analysis-code]{flex:none;color:var(--progress-muted);font-size:.92em}
+.atelier-progress-sheet [data-analysis-state]{flex:none;display:flex;align-items:center;gap:4px;color:var(--progress-accent)}
 .atelier-progress-sheet svg{width:13px;height:13px;flex:none}
 .atelier-progress-sheet [data-analysis-state][data-state="complete"]{color:var(--aite-success,#23553d)}
 .atelier-progress-sheet [data-analysis-state][data-state="error"]{color:var(--aite-danger,#8d2d28)}
 .atelier-progress-sheet [data-analysis-state][data-state="skipped"]{color:var(--aite-warning,#765000)}
 .atelier-progress-sheet [data-analysis-state]:not([data-state="complete"]) [data-analysis-icon="complete"],.atelier-progress-sheet [data-analysis-state]:not([data-state="running"]) [data-analysis-icon="running"],.atelier-progress-sheet [data-analysis-state]:not([data-state="error"]) [data-analysis-icon="error"]{display:none}
-.manual-status-line:has(>.inline-analysis:not([hidden])){flex-direction:row;flex-wrap:nowrap;align-items:center}
-.manual-status-line:has(>.inline-analysis:not([hidden]))>#manualStatus{display:none}
-.atelier-progress.inline-analysis:not([hidden]){position:static;z-index:auto;display:flex;flex:1;align-items:center;gap:8px;width:auto;min-width:0;min-height:18px;max-height:none;padding:0;overflow:visible;border:0;border-radius:0;box-shadow:none;font-size:11px;line-height:1.1;background:transparent}
-.inline-analysis header{display:contents}
-.inline-analysis header>div{flex:none}
-.inline-analysis h2{font-size:11px;line-height:1.1;white-space:nowrap}
-.inline-analysis .atelier-progress-sheet{margin:0}
-.inline-analysis .atelier-progress-icon,.inline-analysis .atelier-progress-file,.inline-analysis [data-task-metric]{display:none}
-.inline-analysis .atelier-progress-metric{flex:none;margin:0;font-size:11px;font-weight:650}
-.inline-analysis progress{flex:0 1 96px;width:96px;min-width:20px;height:4px}
-.inline-analysis footer{display:flex;flex:none;flex-wrap:nowrap;gap:0;margin-left:auto;padding:0;border:0}
-.inline-analysis footer p{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-.atelier-progress.inline-analysis button{min-height:18px;padding:1px 6px;font-size:11px;white-space:nowrap}
-.atelier-progress.inline-analysis [data-task-dismiss]{order:2;width:18px;padding:0}
-@media(max-width:1060px){.inline-analysis [data-analysis-code]{display:none}.inline-analysis progress{max-width:55px}}
+.manual-status-line:has(>.inline-progress:not([hidden])){flex-direction:row;flex-wrap:nowrap;align-items:center}
+.manual-status-line:has(>.inline-progress:not([hidden]))>#manualStatus{display:none}
+.aite-workspace .manual-status-line:has(>.inline-progress[data-analysis-active="true"]:not([hidden])){background:color-mix(in srgb,var(--aite-paper) 93%,black)}
+.atelier-progress.inline-progress:not([hidden]){position:static;z-index:auto;display:flex;flex:1;align-items:center;gap:8px;width:auto;min-width:0;min-height:18px;max-height:none;padding:0;overflow:visible;border:0;border-radius:0;box-shadow:none;font-size:11px;line-height:1.1;background:transparent}
+.inline-progress header{display:contents}
+.inline-progress header>div{display:flex;flex:0 1 auto;align-items:center;gap:8px}
+.inline-progress h2{font-size:11px;line-height:1.1;white-space:nowrap}
+.inline-progress .atelier-progress-file{max-width:320px}
+.inline-progress .atelier-progress-icon{width:14px;height:14px;flex:none;background:none}
+.inline-progress .atelier-progress-icon svg{width:14px;height:14px}
+.inline-progress .atelier-progress-sheet{margin:0}
+.inline-progress[data-task-kind="analysis"] :is(.atelier-progress-icon,.atelier-progress-file,[data-task-metric]){display:none}
+.inline-progress .atelier-progress-metric{flex:none;gap:5px;margin:0;font-size:11px;font-weight:650;white-space:nowrap}
+.inline-progress progress{flex:0 1 96px;width:96px;min-width:20px;height:4px}
+.inline-progress footer{display:flex;flex:none;flex-wrap:nowrap;gap:0;margin-left:auto;padding:0;border:0}
+.inline-progress footer p{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.inline-progress[data-phase="error"] .atelier-progress-file{display:none}
+.inline-progress[data-phase="error"] footer{flex:1;min-width:0;margin-left:0}
+.inline-progress[data-phase="error"] [data-task-detail]{position:static;width:auto;height:auto;clip-path:none;text-overflow:ellipsis}
+.atelier-progress.inline-progress button{min-height:18px;padding:1px 6px;font-size:11px;white-space:nowrap}
+.atelier-progress.inline-progress [data-task-dismiss]{order:2;min-width:18px;width:18px;padding:0}
+@media(max-width:1060px){.inline-progress [data-analysis-code]{display:none}.inline-progress progress{max-width:55px}}
 .atelier-progress [data-task-dismiss]{align-self:flex-start;flex:none;min-width:30px;padding:0;font-size:18px;line-height:1}
 @keyframes atelier-progress-in{from{opacity:.6;transform:translateY(5px)}}
 @keyframes atelier-progress-wait{to{background-position:100% 0}}
@@ -916,12 +924,12 @@ body[data-aite-theme="nuit"] {
   background: var(--form-accent);
   border-color: var(--form-accent);
 }
-body[data-aite-theme="nuit"] .app.aite-workspace :is(.review-panel, .advanced-tools, .atelier-progress) {
+body[data-aite-theme="nuit"] .app.aite-workspace :is(.review-panel, .advanced-tools) {
   color: var(--aite-theme-ink);
   background: var(--aite-theme-paper);
   border-color: var(--aite-theme-line);
 }
-body[data-aite-theme="nuit"] .app.aite-workspace :is(.review-panel, .advanced-tools, .atelier-progress) :is(p, small, summary, h2, h3, ol) {
+body[data-aite-theme="nuit"] .app.aite-workspace :is(.review-panel, .advanced-tools) :is(p, small, summary, h2, h3, ol) {
   color: inherit;
 }
 .jmc-logo-motion {
@@ -3590,7 +3598,7 @@ async function detectionSource(pageNumber) {
   return {image:offscreen,info};
 }
 const LOCAL_ROOM_ENGINE_VERSION='local-rooms-37-corridor-walls';
-const ROOM_WORKER_PLAN=/* BEGIN GENERATED ROOM WORKER */{"offset":2454863,"ranges":[[2233331,2233529],[2233530,2233653],[2233654,2234006],[2234007,2234881],[2235618,2235762],[2235763,2236102],[2236103,2236321],[2236322,2236581],[2236582,2236791],[2236792,2237034],[2237035,2237323],[2237324,2237930],[2237931,2238062],[2238063,2238343],[2243427,2244219],[2244220,2244843],[2244844,2245240],[2245241,2246194],[2246195,2248098],[2248099,2248672],[2248673,2250404],[2250405,2252320],[2252766,2253283],[2253689,2254663],[2254664,2257471],[2260641,2261186],[2261187,2261559],[2261560,2264469],[2264470,2265433],[2265435,2269670],[2269671,2271120],[2271121,2281397],[2281398,2286486],[2296842,2297721],[2297722,2297777],[2297778,2300064],[2300366,2303655],[2303886,2306110],[2306111,2308077],[2310713,2315982],[2315984,2317740],[2317741,2318747],[2318748,2319706],[2319707,2320888],[2320889,2326337],[2326501,2326747],[2337781,2337817],[2337818,2338570],[2338571,2338892],[2338893,2339310],[2455856,2457945],[2632797,2639661],[2639662,2654450],[2654451,2659164],[2659165,2663142],[2808302,2814155],[2814156,2874949],[2935158,2939675],[3012115,3046065],[3046066,3059753],[3059754,3117420],[3117421,3147059],[3147060,3156501],[3156502,3187402],[3187403,3221021],[3221022,3235636],[3244531,3272916],[3272917,3280209],[3303533,3312750],[3335978,3351799],[3351800,3369302],[3484886,3490454],[4070780,4071058],[4071088,4071507],[4072459,4072565],[4072566,4072619],[4072620,4072661],[4072662,4072952],[4359019,4359140],[4359235,4361157],[4362902,4363795],[4363796,4365594],[4365595,4365747],[4365748,4365838],[4365839,4366864],[4366865,4367864],[4367865,4368347],[4368540,4369793],[4369794,4370214],[4370215,4372748],[4372749,4373171],[4376629,4377462],[4377463,4377840],[4420044,4420143]],"handler":"self.onmessage = ({data:{context,input}}) => {\n      try {\n        S = {page:context.page,settings:input.settings,estimation:{materialLibrary:input.materialLibrary}};\n        if(input.wallInspection||input.wallSampling) {\n          const calculate = input.wallSampling ? calculateWallSampling : calculateWallInspection;\n          const result = calculate(input.image,input.info,input.scale,input.settings,input.dividers,input.bounds,context.page);\n          self.postMessage({result},input.wallSampling?[result.mask.buffer]:[]);\n          return;\n        }\n        const result = analyzeLocalRooms({context,input});\n        const model = result.diagnostics.model;\n        const buffers = [model.mask,model.wallMask,model.labels,model.structuralEnvelope?.mask,model.structuralEnvelope?.labels]\n          .filter(value => ArrayBuffer.isView(value)).map(value => value.buffer);\n        self.postMessage({result,sanitaryCache:input.info?.sanitaryCache},[...new Set(buffers)]);\n      } catch (error) {\n        self.postMessage({error:error.message});\n      } finally {input.image.close();}\n    };"}/* END GENERATED ROOM WORKER */;
+const ROOM_WORKER_PLAN=/* BEGIN GENERATED ROOM WORKER */{"offset":2454863,"ranges":[[2233331,2233529],[2233530,2233653],[2233654,2234006],[2234007,2234881],[2235618,2235762],[2235763,2236102],[2236103,2236321],[2236322,2236581],[2236582,2236791],[2236792,2237034],[2237035,2237323],[2237324,2237930],[2237931,2238062],[2238063,2238343],[2243427,2244219],[2244220,2244843],[2244844,2245240],[2245241,2246194],[2246195,2248098],[2248099,2248672],[2248673,2250404],[2250405,2252320],[2252766,2253283],[2253689,2254663],[2254664,2257471],[2260641,2261186],[2261187,2261559],[2261560,2264469],[2264470,2265433],[2265435,2269670],[2269671,2271120],[2271121,2281397],[2281398,2286486],[2296842,2297721],[2297722,2297777],[2297778,2300064],[2300366,2303655],[2303886,2306110],[2306111,2308077],[2310713,2315982],[2315984,2317740],[2317741,2318747],[2318748,2319706],[2319707,2320888],[2320889,2326337],[2326501,2326747],[2337781,2337817],[2337818,2338570],[2338571,2338892],[2338893,2339310],[2455856,2457945],[2632797,2639661],[2639662,2654450],[2654451,2659164],[2659165,2663142],[2808302,2814155],[2814156,2874949],[2935158,2939675],[3012115,3046065],[3046066,3059753],[3059754,3117420],[3117421,3147059],[3147060,3156501],[3156502,3187402],[3187403,3221021],[3221022,3235636],[3244531,3272916],[3272917,3280209],[3303533,3312750],[3335978,3351799],[3351800,3369302],[3484886,3490454],[4070780,4071058],[4071088,4071507],[4072459,4072565],[4072566,4072619],[4072620,4072661],[4072662,4072952],[4359216,4359337],[4359432,4361354],[4363099,4363992],[4363993,4365791],[4365792,4365944],[4365945,4366035],[4366036,4367061],[4367062,4368061],[4368062,4368544],[4368737,4369990],[4369991,4370411],[4370412,4372945],[4372946,4373368],[4376826,4377659],[4377660,4378037],[4420241,4420340]],"handler":"self.onmessage = ({data:{context,input}}) => {\n      try {\n        S = {page:context.page,settings:input.settings,estimation:{materialLibrary:input.materialLibrary}};\n        if(input.wallInspection||input.wallSampling) {\n          const calculate = input.wallSampling ? calculateWallSampling : calculateWallInspection;\n          const result = calculate(input.image,input.info,input.scale,input.settings,input.dividers,input.bounds,context.page);\n          self.postMessage({result},input.wallSampling?[result.mask.buffer]:[]);\n          return;\n        }\n        const result = analyzeLocalRooms({context,input});\n        const model = result.diagnostics.model;\n        const buffers = [model.mask,model.wallMask,model.labels,model.structuralEnvelope?.mask,model.structuralEnvelope?.labels]\n          .filter(value => ArrayBuffer.isView(value)).map(value => value.buffer);\n        self.postMessage({result,sanitaryCache:input.info?.sanitaryCache},[...new Set(buffers)]);\n      } catch (error) {\n        self.postMessage({error:error.message});\n      } finally {input.image.close();}\n    };"}/* END GENERATED ROOM WORKER */;
 let localRoomEngine=null;
 function localDetectionContext({page,image,info,requestId,generation,settings=S.settings,material=S.material,bounds=S.detectBounds[page]||null,dividers=S.dividers[page]||[],point=null}) {
   const meta=S.scaleMeta[page]||{},sheet=S.pageInfo[page]||info;
@@ -23216,15 +23224,16 @@ canvas.parentElement.insertAdjacentHTML('beforeend',`<section class="atelier-pro
 </section>`);
 const workbenchProgress=$('.atelier-progress'),progressHome=workbenchProgress.parentElement;
 lucide.createIcons({attrs:{width:18,height:18,'stroke-width':1.8}});
-function placeWorkbenchProgress(analysis) {
+function placeWorkbenchProgress(task) {
   const line=$('.manual-status-line'),ribbon=$('#manualRibbon');
-  const inline=analysis&&line?.clientWidth>=500&&!ribbon?.classList.contains('aite-ribbon-folded')&&$('#pageVisionPending')?.hidden&&!S.draft.length;
+  const inline=!!task&&line?.clientWidth>=500&&!ribbon?.classList.contains('aite-ribbon-folded')&&$('#pageVisionPending')?.hidden&&!S.draft.length;
   const host=inline?line:progressHome;
   if(workbenchProgress.parentElement!==host){
     const focus=workbenchProgress.contains(document.activeElement)?document.activeElement:null;
     host.append(workbenchProgress);focus?.focus({preventScroll:true});
   }
-  workbenchProgress.classList.toggle('inline-analysis',!!inline);
+  workbenchProgress.classList.toggle('inline-progress',inline);
+  workbenchProgress.classList.toggle('inline-analysis',inline&&task.phase==='analysis');
   return inline;
 }
 function renderWorkbenchProgress() {
@@ -23232,7 +23241,7 @@ function renderWorkbenchProgress() {
   const task=S.detectJob?.progress||(importProgress&&!importProgress.finished?importProgress:S.analysisProgress||importProgress);
   const previousFocus=document.activeElement;
   const restoreFocus=workbenchProgress.contains(previousFocus);
-  const analysis=task?.phase==='analysis',inline=placeWorkbenchProgress(analysis);
+  const analysis=task?.phase==='analysis',inline=placeWorkbenchProgress(task);
   workbenchProgress.hidden=!task;
   if(!task){
     $('[data-task-detail]',workbenchProgress).removeAttribute('id');
@@ -23241,6 +23250,7 @@ function renderWorkbenchProgress() {
   }
   const {phase,finished,failed}=task;
   const index=phase==='index',activeAnalysis=analysis&&!finished;
+  workbenchProgress.dataset.analysisActive=String(activeAnalysis);
   const stopRequested=activeAnalysis&&S.detectJob.stopRequested;
   const total=index?S.pages:task.total,done=index?S.indexedPages||0:task.done||0;
   const title=analysis?(task.stopped?'Analyse arrêtée':finished?(task.errors&&!done?'Analyse impossible':task.incomplete||done<total?'Analyse partielle':'Analyse terminée'):
@@ -23275,7 +23285,7 @@ function renderWorkbenchProgress() {
   if(total){bar.max=total;bar.value=done;}else bar.removeAttribute('value');
   $('.atelier-progress-metric',workbenchProgress).hidden=bar.hidden;
   const steps=analysis?['done',S.pdf&&S.indexedPages===S.pages?'done':null,finished&&!task.stopped?'done':'current']:[failed?null:index||finished?'done':'current',index?(finished&&!task.incomplete?'done':'current'):null,null];
-  $('ol',workbenchProgress).hidden=analysis;
+  $('ol',workbenchProgress).hidden=analysis||inline;
   $$('li',workbenchProgress).forEach((step,i)=>{
     const state=steps[i];step.dataset.done=state==='done';
     if(state==='current')step.setAttribute('aria-current','step');else step.removeAttribute('aria-current');
@@ -23283,6 +23293,7 @@ function renderWorkbenchProgress() {
   });
   if(activeAnalysis)detail.id='detectionProgress';else detail.removeAttribute('id');
   setText(detail,stopRequested&&task.detail?'Arrêt demandé. '+task.detail:task.detail||(analysis?'Préparation des feuilles…':index?'Lecture des titres, repères et échelles.':'Lecture du fichier local.'));
+  detail.title=failed?detail.textContent:'';
   stop.hidden=!activeAnalysis;stop.setAttribute('aria-disabled',String(!!stopRequested||!!task.finishing&&!finished));
   setText(stop,stopRequested?'Arrêt demandé…':task.finishing&&!finished?'Finalisation…':'Arrêter après cette feuille');
   results.hidden=!analysis||!finished||!task.hasResults;dismiss.hidden=!finished;
