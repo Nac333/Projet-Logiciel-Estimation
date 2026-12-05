@@ -1119,6 +1119,7 @@ body[data-aite-theme="nuit"] .app.aite-workspace :is(.review-panel, .advanced-to
 #overlay .trace-compact .trace-details .trace-fields .trace-field {margin:0}
 #overlay .trace-compact .trace-field > input[type=color] {cursor:pointer}
 #overlay .trace-compact .grid-settings-dimensions {grid-template-columns:minmax(0,1.1fr) repeat(2,minmax(0,1fr));margin-top:5px}
+#overlay .trace-compact .grid-settings-pose {margin-top:5px}
 #overlay .trace-compact :is(.grid-settings-dimensions input,#surfaceWaste) {appearance:textfield}
 #overlay .trace-compact :is(.grid-settings-dimensions input,#surfaceWaste)::-webkit-inner-spin-button {appearance:none}
 #overlay .trace-compact .surface-loss-input #surfaceWaste {padding-inline:4px}
@@ -3911,7 +3912,7 @@ async function detectionSource(pageNumber) {
   return {image:offscreen,info};
 }
 const LOCAL_ROOM_ENGINE_VERSION='local-rooms-39-corridor-continuation';
-const ROOM_WORKER_PLAN=/* BEGIN GENERATED ROOM WORKER */{"offset":2465652,"ranges":[[2233331,2233529],[2233530,2233653],[2233654,2234006],[2234007,2234881],[2235618,2235762],[2235763,2236102],[2236103,2236321],[2236322,2236581],[2236582,2236791],[2236792,2237034],[2237035,2237323],[2237324,2237930],[2237931,2238062],[2238063,2238343],[2243427,2244219],[2244220,2244843],[2244844,2245240],[2245241,2246194],[2246195,2248098],[2248099,2248672],[2248673,2250404],[2250405,2252320],[2252766,2253283],[2253689,2254663],[2254664,2257471],[2260641,2261334],[2261335,2261707],[2261708,2264617],[2264618,2265581],[2265583,2269818],[2269819,2271268],[2271269,2282108],[2282109,2287499],[2297855,2298762],[2298763,2298818],[2298819,2301105],[2301407,2304696],[2304927,2307151],[2307152,2309118],[2312481,2317750],[2317752,2319508],[2319509,2320543],[2320544,2321502],[2321503,2322684],[2322685,2328800],[2328964,2329210],[2341560,2341596],[2341597,2342349],[2342350,2343022],[2343023,2343440],[2466645,2468734],[2644959,2651823],[2651824,2671383],[2671384,2683454],[2683455,2689492],[2834824,2840677],[2840678,2901833],[2962269,2966786],[3049198,3083148],[3083149,3103882],[3103883,3161549],[3161550,3191188],[3191189,3200630],[3200631,3231531],[3231532,3265150],[3265151,3279765],[3288660,3317045],[3317046,3324338],[3347662,3356879],[3380107,3395928],[3395929,3413431],[3529015,3534583],[4136673,4136951],[4136981,4137400],[4139848,4139954],[4139955,4140008],[4140009,4140050],[4140051,4140341],[4432903,4433024],[4433119,4435041],[4436786,4437679],[4437680,4439478],[4439479,4439631],[4439632,4439722],[4439723,4440748],[4440749,4441748],[4441749,4442231],[4442424,4443677],[4443678,4444098],[4444099,4446632],[4446633,4447055],[4450513,4451346],[4451347,4451724],[4502792,4502891]],"handler":"self.onmessage = ({data:{context,input}}) => {\n      try {\n        S = {page:context.page,settings:input.settings,estimation:{materialLibrary:input.materialLibrary}};\n        if(input.wallInspection||input.wallSampling) {\n          const calculate = input.wallSampling ? calculateWallSampling : calculateWallInspection;\n          const result = calculate(input.image,input.info,input.scale,input.settings,input.dividers,input.bounds,context.page);\n          self.postMessage({result},input.wallSampling?[result.mask.buffer]:[]);\n          return;\n        }\n        const result = analyzeLocalRooms({context,input});\n        const model = result.diagnostics.model;\n        const buffers = [model.mask,model.wallMask,model.labels,model.structuralEnvelope?.mask,model.structuralEnvelope?.labels]\n          .filter(value => ArrayBuffer.isView(value)).map(value => value.buffer);\n        self.postMessage({result,sanitaryCache:input.info?.sanitaryCache},[...new Set(buffers)]);\n      } catch (error) {\n        self.postMessage({error:error.message});\n      } finally {input.image.close();}\n    };"}/* END GENERATED ROOM WORKER */;
+const ROOM_WORKER_PLAN=/* BEGIN GENERATED ROOM WORKER */{"offset":2465652,"ranges":[[2233331,2233529],[2233530,2233653],[2233654,2234006],[2234007,2234881],[2235618,2235762],[2235763,2236102],[2236103,2236321],[2236322,2236581],[2236582,2236791],[2236792,2237034],[2237035,2237323],[2237324,2237930],[2237931,2238062],[2238063,2238343],[2243427,2244219],[2244220,2244843],[2244844,2245240],[2245241,2246194],[2246195,2248098],[2248099,2248672],[2248673,2250404],[2250405,2252320],[2252766,2253283],[2253689,2254663],[2254664,2257471],[2260641,2261334],[2261335,2261707],[2261708,2264617],[2264618,2265581],[2265583,2269818],[2269819,2271268],[2271269,2282108],[2282109,2287499],[2297855,2298762],[2298763,2298818],[2298819,2301105],[2301407,2304696],[2304927,2307151],[2307152,2309118],[2312481,2317750],[2317752,2319508],[2319509,2320543],[2320544,2321502],[2321503,2322684],[2322685,2328800],[2328964,2329210],[2341560,2341596],[2341597,2342349],[2342350,2343022],[2343023,2343440],[2466645,2468734],[2645003,2651867],[2651868,2671427],[2671428,2683498],[2683499,2689536],[2834868,2840721],[2840722,2901877],[2962313,2966830],[3049242,3083192],[3083193,3103926],[3103927,3161593],[3161594,3191232],[3191233,3200674],[3200675,3231575],[3231576,3265194],[3265195,3279809],[3288704,3317089],[3317090,3324382],[3347706,3356923],[3380151,3395972],[3395973,3413475],[3530266,3535834],[4137924,4138202],[4138232,4138651],[4141099,4141205],[4141206,4141259],[4141260,4141301],[4141302,4141592],[4435909,4436030],[4436125,4438047],[4439792,4440685],[4440686,4442484],[4442485,4442637],[4442638,4442728],[4442729,4443754],[4443755,4444754],[4444755,4445237],[4445430,4446683],[4446684,4447104],[4447105,4449638],[4449639,4450061],[4453519,4454352],[4454353,4454730],[4505798,4505897]],"handler":"self.onmessage = ({data:{context,input}}) => {\n      try {\n        S = {page:context.page,settings:input.settings,estimation:{materialLibrary:input.materialLibrary}};\n        if(input.wallInspection||input.wallSampling) {\n          const calculate = input.wallSampling ? calculateWallSampling : calculateWallInspection;\n          const result = calculate(input.image,input.info,input.scale,input.settings,input.dividers,input.bounds,context.page);\n          self.postMessage({result},input.wallSampling?[result.mask.buffer]:[]);\n          return;\n        }\n        const result = analyzeLocalRooms({context,input});\n        const model = result.diagnostics.model;\n        const buffers = [model.mask,model.wallMask,model.labels,model.structuralEnvelope?.mask,model.structuralEnvelope?.labels]\n          .filter(value => ArrayBuffer.isView(value)).map(value => value.buffer);\n        self.postMessage({result,sanitaryCache:input.info?.sanitaryCache},[...new Set(buffers)]);\n      } catch (error) {\n        self.postMessage({error:error.message});\n      } finally {input.image.close();}\n    };"}/* END GENERATED ROOM WORKER */;
 let localRoomEngine=null;
 function localDetectionContext({page,image,info,requestId,generation,settings=S.settings,material=S.material,bounds=S.detectBounds[page]||null,dividers=S.dividers[page]||[],point=null}) {
   const meta=S.scaleMeta[page]||{},sheet=S.pageInfo[page]||info;
@@ -4468,7 +4469,7 @@ function manualStatusText(point=S.mouseWorld) {
   if(S.tool==='area') {
     const target=activeAreaTrace();
     if(target)return `${target.name} · ${itemQuantityText(target)} · ${n?'Double-cliquez pour ajouter la surface.':'Tracez une autre zone ou cliquez sur Arrêter.'}`;
-    if(S.gridTrace)return `Grille · ${tileDimensions(S.gridTrace.tiling)} · Cliquez les coins, puis double-cliquez pour terminer.`;
+    if(S.gridTrace)return `Grille · ${tileDimensions(S.gridTrace.tiling)} · ${GRID_POSES[S.gridTrace.tiling.pattern]} · Cliquez les coins, puis double-cliquez pour terminer.`;
     if(!n)return 'Surface · Approchez un contour voisin pour accrocher un sommet.';
     return `Surface : ${n} point${n>1?'s':''}${n>=3&&scale?' · '+fmt(area(S.draft)*scale*scale)+' pi²':''} · Cliquez les coins, puis Terminer ou Entrée.`;
   }
@@ -17819,6 +17820,7 @@ const corridorFinishLayout = (function createCorridorFinishLayout(geometry) {
 })(geometry);
 const tileTakeoff = (function createTileTakeoff(geometry,tiles,corridors) {
   const cache=new WeakMap(),roles=['proposed','manual','architectural-point','architectural-grid'];
+  const patterns=['straight','checkerboard','brick'];
   const corridorCache=new WeakMap();
   const fail=m=>{throw new Error('Calepinage : '+m);};
   const finite=(n,min,max)=>typeof n==='number'&&Number.isFinite(n)&&n>=min&&n<=max;
@@ -17833,10 +17835,22 @@ const tileTakeoff = (function createTileTakeoff(geometry,tiles,corridors) {
   function brickAxis({width,height}) {
     return Math.abs(width-height)<1e-7?null:width>height?'x':'y';
   }
+  function patternFor(item,format=item?.tiling) {
+    const pattern=format?.pattern===undefined?item?.tiling?.pattern:format.pattern;
+    if(pattern!==undefined) {
+      if(!patterns.includes(pattern))fail('motif enregistré invalide.');
+      return pattern;
+    }
+    return item?.kind==='area'&&/^TAP/.test(item.material||'')&&format&&brickAxis(format)?'brick':'straight';
+  }
+  function staggerAxisFor(item,format=item?.tiling) {
+    return patternFor(item,format)==='brick'?brickAxis(format)||'x':null;
+  }
   function validate(value) {
     if(value===undefined||value===null)return null;
-    const keys=['version','width','height','reuse','rotateCuts','source','sourceRef','reviewedSignature'];
+    const keys=['version','width','height','reuse','rotateCuts','source','sourceRef','reviewedSignature','pattern'];
     if(typeof value!=='object'||Array.isArray(value)||Object.keys(value).some(k=>!keys.includes(k))||value.version!==1||!finite(value.width,.1,240)||!finite(value.height,.1,240)||!['zone','none'].includes(value.reuse)||typeof value.rotateCuts!=='boolean'||!roles.includes(value.source)||typeof value.reviewedSignature!=='string'||!/^([a-f0-9]{16})?$/.test(value.reviewedSignature))fail('paramètres enregistrés invalides.');
+    if(value.pattern!==undefined&&!patterns.includes(value.pattern))fail('motif enregistré invalide.');
     if(value.sourceRef!==undefined) {
       const s=value.sourceRef;if(!s||typeof s!=='object'||Array.isArray(s)||Object.keys(s).some(k=>!['documentKey','page','label'].includes(k))||typeof s.documentKey!=='string'||!s.documentKey||s.documentKey.length>512||!Number.isInteger(s.page)||s.page<1||s.page>100000||typeof s.label!=='string'||!s.label.trim()||s.label.length>500)fail('provenance du départ invalide.');
     }
@@ -17909,7 +17923,7 @@ const tileTakeoff = (function createTileTakeoff(geometry,tiles,corridors) {
       const config=validate(item.tiling),p=plane(item,state),b=geometry.boundsOf(p.points),layout=item.layout||{},origin=layout.origin||{x:b.x,y:b.y},w=item.work||{};
       const product=state.estimation?.workspace?.products.find(p=>p.id===w.productId);
       const input={points:p.points.map(pnt=>({x:pnt.x*p.factor,y:pnt.y*p.factor})),holes:p.holes.map(r=>r.map(pnt=>({x:pnt.x*p.factor,y:pnt.y*p.factor}))),tileWidth:config.width,tileHeight:config.height,origin:{x:origin.x*p.factor,y:origin.y*p.factor},angle:layout.angle||0,reuse:config.reuse,rotateCuts:config.rotateCuts};
-      const staggerAxis=item.kind==='area'&&/^TAP/.test(item.material||'')?brickAxis(config):null;
+      const staggerAxis=item.kind==='area'?staggerAxisFor(item,config):null;
       if(staggerAxis)input.staggerAxis=staggerAxis;
       if(p.extraContours)input.extraContours=p.extraContours.map(r=>r.map(point=>({x:point.x*p.factor,y:point.y*p.factor})));
       const pose=corridorPose(item,config,p.factor);
@@ -17918,13 +17932,16 @@ const tileTakeoff = (function createTileTakeoff(geometry,tiles,corridors) {
         if(sections.length===1){input.origin=sections[0].origin;input.angle=sections[0].angle;}
         else input.sections=sections;
       }
-      const signature=fingerprint([tiles.version,input,state.documentKey||item.__documentKey||'',item.page,item.material,w.productId||'',product?JSON.stringify([product.format,product.color,product.reference,product.saleUnit]):'',w.specificationId||'',w.specificationSignature||'',config.source,config.sourceRef||null]);
+      const signatureParts=[tiles.version,input,state.documentKey||item.__documentKey||'',item.page,item.material,w.productId||'',product?JSON.stringify([product.format,product.color,product.reference,product.saleUnit]):'',w.specificationId||'',w.specificationSignature||'',config.source,config.sourceRef||null];
+      // Le motif absent conserve exactement les anciennes signatures de revue.
+      if(config.pattern!==undefined)signatureParts.push({pattern:config.pattern});
+      const signature=fingerprint(signatureParts);
       let saved=cache.get(item);
       if(!saved||saved.signature!==signature){saved={signature,result:tiles.analyze(input)};cache.set(item,saved);}
       return {enabled:true,complete:true,reviewed:config.reviewedSignature===signature,signature,issues:config.reviewedSignature===signature?[]:['départ, coupes et réemploi à vérifier'],...saved.result};
     }catch(error){return {enabled:true,complete:false,reviewed:false,issues:[error.message]};}
   }
-  return {version:1,parseFormat,brickAxis,validate,eligible,plane,evaluate,fingerprint,corridorPose};
+  return {version:1,parseFormat,brickAxis,patternFor,staggerAxisFor,validate,eligible,plane,evaluate,fingerprint,corridorPose};
 })(geometry,tileLayoutEngine,corridorFinishLayout);
 const floorFinishRendering = (function createFloorFinishRendering() {
   const textures=new Map(),maxTextures=8,maxGridSegments=12000,tau=Math.PI*2;
@@ -18020,13 +18037,15 @@ const floorFinishRendering = (function createFloorFinishRendering() {
     target.putImageData(image,0,0);
     return {canvas,cellX:longY?breadth:length,cellY:longY?length:breadth};
   }
-  function carpetTexture(context,variant,longY) {
+  function carpetTexture(context,variant,longY,quarterTurn) {
     const gray=variant==='b'||variant==='gray'||variant==='grey'||variant==='gris';
     const tone=gray?[100,102,98]:[70,69,65],fleck=gray?33:22,stripe=gray?25:18,size=192;
     const canvas=canvasFor(context,size,size),target=canvas?.getContext('2d');if(!target)return null;
     const image=target.createImageData(size,size),random=randomSource(gray?9721:1299);
     for(let y=0;y<size;y++)for(let x=0;x<size;x++){
-      const along=longY?y:x,across=longY?x:y,loops=(random()-.5)*fleck;
+      const rotated=quarterTurn&&((x<size/2)!==(y<size/2));
+      const tileLongY=rotated?!longY:longY;
+      const along=tileLongY?y:x,across=tileLongY?x:y,loops=(random()-.5)*fleck;
       const knit=5.5*Math.sin(along*1.64+(across%3)*1.4)*Math.sin(across*1.48);
       const bands=stripe*(.57*Math.sin(across*tau/48+.23*Math.cos(along*tau/96))+.24*Math.sin(across*tau/24));
       const drift=4*Math.sin(across*tau/192+along*tau/96)*Math.sin(along*tau/64-across*tau/192);
@@ -18037,10 +18056,10 @@ const floorFinishRendering = (function createFloorFinishRendering() {
     target.putImageData(image,0,0);
     return {canvas,cellX:size/2,cellY:size/2};
   }
-  function texture(context,kind,variant,longY) {
-    const key=[kind,kind==='wood'?'natural':variant,longY].join(':');
+  function texture(context,kind,variant,longY,quarterTurn) {
+    const key=[kind,kind==='wood'?'natural':variant,longY,quarterTurn].join(':');
     if(textures.has(key))return textures.get(key);
-    const result=kind==='wood'?woodTexture(context,longY):carpetTexture(context,variant,longY);
+    const result=kind==='wood'?woodTexture(context,longY):carpetTexture(context,variant,longY,quarterTurn);
     if(result){if(textures.size>=maxTextures)textures.delete(textures.keys().next().value);textures.set(key,result);}
     return result;
   }
@@ -18071,7 +18090,7 @@ const floorFinishRendering = (function createFloorFinishRendering() {
 
   // The caller owns compositing and can already have applied clipItem/masks.
   // Omitted contours fills the current clipped viewport; an empty array fills nothing.
-  function fill(context,{kind,width,height,angle=0,origin={x:0,y:0},alpha=.45,variant='a',contours,holes=[],zoom=1,showGrid=true}={}) {
+  function fill(context,{kind,width,height,angle=0,origin={x:0,y:0},alpha=.45,variant='a',contours,holes=[],zoom=1,showGrid=true,pattern:layingPattern}={}) {
     if(!context||!['wood','carpet'].includes(kind)||!finite(width)||!finite(height)||width<=0||height<=0||!validPoint(origin)||!finite(alpha)||alpha<=0)return false;
     const outlines=rings(contours),exclusions=rings(holes),visible=viewport(context);
     if(contours!==undefined&&!outlines.length)return false;
@@ -18080,7 +18099,8 @@ const floorFinishRendering = (function createFloorFinishRendering() {
     if(box.right<=box.x||box.bottom<=box.y)return false;
     const rotation=radians(angle),c=Math.cos(rotation),s=Math.sin(rotation);
     const local=bounds(corners(box).map(point=>({x:(point.x-origin.x)*c+(point.y-origin.y)*s,y:-(point.x-origin.x)*s+(point.y-origin.y)*c})));
-    const image=texture(context,kind,String(variant),kind==='carpet'?height>=width:height>width),scale=finite(zoom)&&zoom>0?zoom:1;
+    const quarterTurn=kind==='carpet'&&layingPattern==='checkerboard'&&Math.abs(width-height)<=Math.max(width,height)*1e-8;
+    const image=texture(context,kind,String(variant),kind==='carpet'?height>=width:height>width,quarterTurn),scale=finite(zoom)&&zoom>0?zoom:1;
     context.save();
     try {
       clip(context,outlines,exclusions,box);context.translate(origin.x,origin.y);context.rotate(rotation);
@@ -25725,6 +25745,7 @@ function tileDimensions({width,height}) {
   return `${format.format(width)} × ${format.format(height)} po`;
 }
 function gridMaterial(family,{width,height}) {return family==='carpet'?'TAP-01':width===12&&height===24?'CER-12X24':'CER-01';}
+const GRID_POSES={straight:'Droite',checkerboard:'Damier',brick:'Brique'};
 function applyGridFinish(item,trace,entry) {
   item.material=gridMaterial(trace.family,trace.tiling);
   if(entry) {
@@ -25754,10 +25775,17 @@ function openGridTrace() {
     <label class="trace-field"><span class="trace-caption">Unité</span><select id="gridUnits"><option value="po">po</option><option value="cm">cm</option><option value="mm">mm</option></select></label>
     <label class="trace-field"><span class="trace-caption">Largeur</span><input type="number" id="gridWidth" step="any" min="0" required></label>
     <label class="trace-field"><span class="trace-caption">Longueur</span><input type="number" id="gridHeight" step="any" min="0" required></label>
-    </div><p id="gridTraceError" class="v4-error" role="alert" hidden></p><div class="modal-actions"><button type="submit" class="primary">${existing?'Appliquer':'Commencer le tracé'}</button></div></form>`,'grid-settings-dialog trace-setup-dialog trace-compact');
-  const finish=$('#gridFinish'),preset=$('#gridPreset'),units=$('#gridUnits'),width=$('#gridWidth'),height=$('#gridHeight');
-  const unitsPerInch={po:1,cm:2.54,mm:25.4};let displayUnit='po';
-  const setSize=([w,h])=>{displayUnit=units.value='po';width.value=w;height.value=h;};
+    </div><div class="grid-settings-pose"><label class="trace-field"><span class="trace-caption">Pose</span><select id="gridPose">${Object.entries(GRID_POSES).map(([value,label])=>`<option value="${value}">${label}</option>`).join('')}</select></label></div>
+    <p id="gridTraceError" class="v4-error" role="alert" hidden></p><div class="modal-actions"><button type="submit" class="primary">${existing?'Appliquer':'Commencer le tracé'}</button></div></form>`,'grid-settings-dialog trace-setup-dialog trace-compact');
+  const finish=$('#gridFinish'),preset=$('#gridPreset'),units=$('#gridUnits'),width=$('#gridWidth'),height=$('#gridHeight'),pose=$('#gridPose');
+  const unitsPerInch={po:1,cm:2.54,mm:25.4};let displayUnit='po',chosenPattern=existing?.tiling?.pattern;
+  const readSize=()=>tileTakeoff.parseFormat(`${width.value} × ${height.value} ${units.value}`);
+  const updatePose=()=>{
+    if(chosenPattern){pose.value=chosenPattern;return;}
+    const size=readSize();if(!size)return;
+    pose.value=tileTakeoff.patternFor({kind:'area',material:gridMaterial(choices.get(finish.value).family,size)},size);
+  };
+  const setSize=([w,h])=>{displayUnit=units.value='po';width.value=w;height.value=h;updatePose();};
   const updateFormats=format=>{
     const {family,entry}=choices.get(finish.value),chosen=format||tileTakeoff.parseFormat(entry?.formatText);
     const fallback=family==='carpet'?'TAP-10X40':'CER-12X24',size=chosen?[chosen.width,chosen.height]:TILE_PRESETS[fallback].size;
@@ -25768,7 +25796,8 @@ function openGridTrace() {
   finish.value=initial;updateFormats(existing?tileFormatOf(existing):null);
   finish.onchange=()=>updateFormats();
   preset.onchange=()=>{const size=TILE_PRESETS[preset.value]?.size;if(size)setSize(size);};
-  width.oninput=height.oninput=()=>{preset.value='CUSTOM';};
+  width.oninput=height.oninput=()=>{preset.value='CUSTOM';updatePose();};
+  pose.onchange=()=>{chosenPattern=pose.value;};
   units.onchange=()=>{
     const factor=unitsPerInch[units.value]/unitsPerInch[displayUnit];
     for(const field of [width,height])if(field.value!=='')field.value=Number((Number(field.value)*factor).toFixed(8));
@@ -25777,9 +25806,9 @@ function openGridTrace() {
   $('#gridTraceForm').onsubmit=event=>{
     event.preventDefault();
     try {
-      const size=tileTakeoff.parseFormat(`${width.value} × ${height.value} ${units.value}`);
+      const size=readSize();
       if(!size)throw new Error('Indiquez deux dimensions positives comprises entre 0,1 et 240 po.');
-      const {family,entry}=choices.get(finish.value),tiling={version:1,reuse:'zone',rotateCuts:false,source:'proposed',...existing?.tiling,...size,reviewedSignature:''};
+      const {family,entry}=choices.get(finish.value),tiling={version:1,reuse:'zone',rotateCuts:false,source:'proposed',...existing?.tiling,...size,pattern:pose.value,reviewedSignature:''};
       const trace={family,entryId:entry?.id,tiling};
       tileTakeoff.validate(tiling);
       if(existing) {
@@ -25856,7 +25885,7 @@ function tileLayout(item) {
 }
 function tileFrame(item,scale=S.scales[item.page],section=null,format=tileFormatOf(item)||{width:24,height:24}) {
   const layout={...tileLayout(item),...(section?{angle:section.angle,origin:section.origin}:{})},angle=layout.angle*Math.PI/180,c=Math.cos(angle),s=Math.sin(angle);
-  return {...layout,c,s,staggerAxis:gridFamily(item)==='carpet'?tileTakeoff.brickAxis(format):null,
+  return {...layout,c,s,pattern:tileTakeoff.patternFor(item,format),staggerAxis:tileTakeoff.staggerAxisFor(item,format),
     width:format.width/12/scale,height:format.height/12/scale,
     local:p=>({x:(p.x-layout.origin.x)*c+(p.y-layout.origin.y)*s,y:-(p.x-layout.origin.x)*s+(p.y-layout.origin.y)*c}),
     world:p=>({x:layout.origin.x+p.x*c-p.y*s,y:layout.origin.y+p.x*s+p.y*c})};
@@ -26017,6 +26046,18 @@ function drawBrickGrid(context,frame,box) {
   }
   context.stroke();
 }
+let tileCheckerboardMask;
+function drawTileCheckerboard(context,frame,box) {
+  if(!tileCheckerboardMask){
+    tileCheckerboardMask=document.createElement('canvas');tileCheckerboardMask.width=tileCheckerboardMask.height=2;
+    const mask=tileCheckerboardMask.getContext('2d');mask.fillStyle='rgba(18,47,68,.27)';
+    mask.fillRect(0,0,1,1);mask.fillRect(1,1,1,1);
+  }
+  const paint=context.createPattern(tileCheckerboardMask,'repeat');if(!paint)return;
+  paint.setTransform({a:frame.width,b:0,c:0,d:frame.height,e:0,f:0});
+  context.imageSmoothingEnabled=false;
+  context.fillStyle=paint;context.fillRect(box.x,box.y,box.right-box.x,box.bottom-box.y);
+}
 function drawTileCountMarks(context,item,layout,occupied) {
   if(!S.plan||S.loading||S.detectJob||S.selection.size!==1||!S.selection.has(item.id))return;
   const frames=layout.sections.map(({frame})=>({frame,radius:Math.min(4,Math.min(frame.width,frame.height)*S.zoom/6)/S.zoom}));
@@ -26089,6 +26130,7 @@ function drawTileGrids(context) {
       context.translate(f.origin.x,f.origin.y);context.rotate(f.angle*Math.PI/180);
       context.strokeStyle='rgba(10,70,90,.55)';context.lineWidth=1/S.zoom;
       if(f.staggerAxis){drawBrickGrid(context,f,b);context.restore();continue;}
+      if(f.pattern==='checkerboard')drawTileCheckerboard(context,f,b);
       let count=0;
       for(let n=Math.floor(b.x/f.width);n<=Math.ceil(b.right/f.width)&&count++<2000;n++) {
         context.beginPath();context.moveTo(n*f.width,b.y);context.lineTo(n*f.width,b.bottom);context.stroke();
@@ -26134,7 +26176,7 @@ function tileModal(preferCalculated=false,returnToSurface=false) {
   const configuration=()=>{
     const source=$('#tileStartSource').value,ref=source.startsWith('architectural-')?{documentKey:$('#tileSourceDocument').value,page:Number($('#tileSourcePage').value),label:$('#tileSourceLabel').value.trim()}:undefined;
     if(ref){const doc=documents.find(d=>d.key===ref.documentKey);if(!doc||ref.page>doc.pages)throw new Error('Page source hors du document.');}
-    return {version:1,width:Number($('#tileWidth').value),height:Number($('#tileHeight').value),reuse:$('#tileReuse').value,rotateCuts:$('#tileRotateCuts').checked,source,...(ref?{sourceRef:ref}:{}),reviewedSignature:''};
+    return {version:1,width:Number($('#tileWidth').value),height:Number($('#tileHeight').value),reuse:$('#tileReuse').value,rotateCuts:$('#tileRotateCuts').checked,source,...(ref?{sourceRef:ref}:{}),...(c?.pattern?{pattern:c.pattern}:{}),reviewedSignature:''};
   };
   const future=()=>{
     const angle=Number($('#tileAngle').value),dx=Number($('#tileOffsetX').value),dy=Number($('#tileOffsetY').value);
@@ -26156,7 +26198,9 @@ function tileModal(preferCalculated=false,returnToSurface=false) {
     if($('#tileMode').value==='percent'){$('#tilePreview').textContent='Taux de perte saisi conservé. Le nombre de tuiles n’est pas calculé par cette méthode.';return;}
     try{
       const f=future(),r=tileEvaluation(f);
-      $('#tilePreview').textContent=r.complete?'Débit réel · '+fmt(r.netSqft,3)+' pi² nets · '+r.fullTiles+' complètes + '+r.cutPieces+' morceaux · '+r.consumedTiles+' tuiles consommées = '+fmt(r.requiredSqft,3)+' pi² avec perte · '+(r.wastePercent===null?'perte sans objet':'perte '+fmt(r.wastePercent,4)+' % du besoin')+(f.kind==='area'&&f.material.startsWith('TAP')&&tileTakeoff.brickAxis(f.tiling)?' · pose brique à demi-lame':''):r.issues.join(' · ');
+      const pattern=tileTakeoff.patternFor(f),poseLabel=pattern==='checkerboard'?'en damier':GRID_POSES[pattern].toLowerCase();
+      const pose=f.tiling.pattern||pattern==='brick'?' · pose '+poseLabel:'';
+      $('#tilePreview').textContent=r.complete?'Débit réel · '+fmt(r.netSqft,3)+' pi² nets · '+r.fullTiles+' complètes + '+r.cutPieces+' morceaux · '+r.consumedTiles+' tuiles consommées = '+fmt(r.requiredSqft,3)+' pi² avec perte · '+(r.wastePercent===null?'perte sans objet':'perte '+fmt(r.wastePercent,4)+' % du besoin')+pose:r.issues.join(' · ');
       if(equivalentBlock&&r.complete){
         $('#tileEquivalentPreview').textContent=tileEquivalentText(r);
         equivalentBlock.hidden=false;
@@ -26464,8 +26508,9 @@ function withCopiedFloorFinish(item,finish) {
     updated.waste=finish.product.wastePercent??0;updated.wasteConfirmed=finish.product.wastePercent!==null;
   }
   delete updated.tiling;
-  if(finish.customFormat)updated.tiling=tileTakeoff.validate({version:1,...finish.format,reuse:item.tiling?.reuse||'zone',
-    rotateCuts:!!item.tiling?.rotateCuts,source:updated.layout?.manualOrigin?'manual':'proposed',reviewedSignature:''});
+  const pattern=item.tiling?.pattern;
+  if(finish.customFormat||pattern&&finish.format&&gridFamily(updated))updated.tiling=tileTakeoff.validate({version:1,...finish.format,reuse:item.tiling?.reuse||'zone',
+    rotateCuts:!!item.tiling?.rotateCuts,source:updated.layout?.manualOrigin?'manual':'proposed',...(pattern?{pattern}:{}),reviewedSignature:''});
   return updated;
 }
 function beginFinishCopy() {
