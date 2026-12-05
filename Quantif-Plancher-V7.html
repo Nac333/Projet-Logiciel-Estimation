@@ -3911,7 +3911,7 @@ async function detectionSource(pageNumber) {
   return {image:offscreen,info};
 }
 const LOCAL_ROOM_ENGINE_VERSION='local-rooms-39-corridor-continuation';
-const ROOM_WORKER_PLAN=/* BEGIN GENERATED ROOM WORKER */{"offset":2465652,"ranges":[[2233331,2233529],[2233530,2233653],[2233654,2234006],[2234007,2234881],[2235618,2235762],[2235763,2236102],[2236103,2236321],[2236322,2236581],[2236582,2236791],[2236792,2237034],[2237035,2237323],[2237324,2237930],[2237931,2238062],[2238063,2238343],[2243427,2244219],[2244220,2244843],[2244844,2245240],[2245241,2246194],[2246195,2248098],[2248099,2248672],[2248673,2250404],[2250405,2252320],[2252766,2253283],[2253689,2254663],[2254664,2257471],[2260641,2261334],[2261335,2261707],[2261708,2264617],[2264618,2265581],[2265583,2269818],[2269819,2271268],[2271269,2282108],[2282109,2287499],[2297855,2298762],[2298763,2298818],[2298819,2301105],[2301407,2304696],[2304927,2307151],[2307152,2309118],[2312481,2317750],[2317752,2319508],[2319509,2320543],[2320544,2321502],[2321503,2322684],[2322685,2328800],[2328964,2329210],[2341560,2341596],[2341597,2342349],[2342350,2343022],[2343023,2343440],[2466645,2468734],[2644633,2651497],[2651498,2671057],[2671058,2683128],[2683129,2689166],[2834498,2840351],[2840352,2901507],[2961943,2966460],[3048872,3082822],[3082823,3103556],[3103557,3161223],[3161224,3190862],[3190863,3200304],[3200305,3231205],[3231206,3264824],[3264825,3279439],[3288334,3316719],[3316720,3324012],[3347336,3356553],[3379781,3395602],[3395603,3413105],[3528689,3534257],[4136347,4136625],[4136655,4137074],[4139522,4139628],[4139629,4139682],[4139683,4139724],[4139725,4140015],[4431781,4431902],[4431997,4433919],[4435664,4436557],[4436558,4438356],[4438357,4438509],[4438510,4438600],[4438601,4439626],[4439627,4440626],[4440627,4441109],[4441302,4442555],[4442556,4442976],[4442977,4445510],[4445511,4445933],[4449391,4450224],[4450225,4450602],[4494391,4494490]],"handler":"self.onmessage = ({data:{context,input}}) => {\n      try {\n        S = {page:context.page,settings:input.settings,estimation:{materialLibrary:input.materialLibrary}};\n        if(input.wallInspection||input.wallSampling) {\n          const calculate = input.wallSampling ? calculateWallSampling : calculateWallInspection;\n          const result = calculate(input.image,input.info,input.scale,input.settings,input.dividers,input.bounds,context.page);\n          self.postMessage({result},input.wallSampling?[result.mask.buffer]:[]);\n          return;\n        }\n        const result = analyzeLocalRooms({context,input});\n        const model = result.diagnostics.model;\n        const buffers = [model.mask,model.wallMask,model.labels,model.structuralEnvelope?.mask,model.structuralEnvelope?.labels]\n          .filter(value => ArrayBuffer.isView(value)).map(value => value.buffer);\n        self.postMessage({result,sanitaryCache:input.info?.sanitaryCache},[...new Set(buffers)]);\n      } catch (error) {\n        self.postMessage({error:error.message});\n      } finally {input.image.close();}\n    };"}/* END GENERATED ROOM WORKER */;
+const ROOM_WORKER_PLAN=/* BEGIN GENERATED ROOM WORKER */{"offset":2465652,"ranges":[[2233331,2233529],[2233530,2233653],[2233654,2234006],[2234007,2234881],[2235618,2235762],[2235763,2236102],[2236103,2236321],[2236322,2236581],[2236582,2236791],[2236792,2237034],[2237035,2237323],[2237324,2237930],[2237931,2238062],[2238063,2238343],[2243427,2244219],[2244220,2244843],[2244844,2245240],[2245241,2246194],[2246195,2248098],[2248099,2248672],[2248673,2250404],[2250405,2252320],[2252766,2253283],[2253689,2254663],[2254664,2257471],[2260641,2261334],[2261335,2261707],[2261708,2264617],[2264618,2265581],[2265583,2269818],[2269819,2271268],[2271269,2282108],[2282109,2287499],[2297855,2298762],[2298763,2298818],[2298819,2301105],[2301407,2304696],[2304927,2307151],[2307152,2309118],[2312481,2317750],[2317752,2319508],[2319509,2320543],[2320544,2321502],[2321503,2322684],[2322685,2328800],[2328964,2329210],[2341560,2341596],[2341597,2342349],[2342350,2343022],[2343023,2343440],[2466645,2468734],[2644959,2651823],[2651824,2671383],[2671384,2683454],[2683455,2689492],[2834824,2840677],[2840678,2901833],[2962269,2966786],[3049198,3083148],[3083149,3103882],[3103883,3161549],[3161550,3191188],[3191189,3200630],[3200631,3231531],[3231532,3265150],[3265151,3279765],[3288660,3317045],[3317046,3324338],[3347662,3356879],[3380107,3395928],[3395929,3413431],[3529015,3534583],[4136673,4136951],[4136981,4137400],[4139848,4139954],[4139955,4140008],[4140009,4140050],[4140051,4140341],[4432903,4433024],[4433119,4435041],[4436786,4437679],[4437680,4439478],[4439479,4439631],[4439632,4439722],[4439723,4440748],[4440749,4441748],[4441749,4442231],[4442424,4443677],[4443678,4444098],[4444099,4446632],[4446633,4447055],[4450513,4451346],[4451347,4451724],[4502792,4502891]],"handler":"self.onmessage = ({data:{context,input}}) => {\n      try {\n        S = {page:context.page,settings:input.settings,estimation:{materialLibrary:input.materialLibrary}};\n        if(input.wallInspection||input.wallSampling) {\n          const calculate = input.wallSampling ? calculateWallSampling : calculateWallInspection;\n          const result = calculate(input.image,input.info,input.scale,input.settings,input.dividers,input.bounds,context.page);\n          self.postMessage({result},input.wallSampling?[result.mask.buffer]:[]);\n          return;\n        }\n        const result = analyzeLocalRooms({context,input});\n        const model = result.diagnostics.model;\n        const buffers = [model.mask,model.wallMask,model.labels,model.structuralEnvelope?.mask,model.structuralEnvelope?.labels]\n          .filter(value => ArrayBuffer.isView(value)).map(value => value.buffer);\n        self.postMessage({result,sanitaryCache:input.info?.sanitaryCache},[...new Set(buffers)]);\n      } catch (error) {\n        self.postMessage({error:error.message});\n      } finally {input.image.close();}\n    };"}/* END GENERATED ROOM WORKER */;
 let localRoomEngine=null;
 function localDetectionContext({page,image,info,requestId,generation,settings=S.settings,material=S.material,bounds=S.detectBounds[page]||null,dividers=S.dividers[page]||[],point=null}) {
   const meta=S.scaleMeta[page]||{},sheet=S.pageInfo[page]||info;
@@ -4206,9 +4206,13 @@ function surfaceToolIcon(tool) {
   };
   return `<svg data-surface-icon="${tool}" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${shapes[tool]}</svg>`;
 }
-function startManualTool(tool) {
+function startManualTool(tool,prepareSurface=false) {
   if(!S.plan)return toast('Ouvrez un plan avant de commencer le relevé manuel.');
   if(S.loading||S.detectJob)return;
+  if(prepareSurface&&(tool==='area'||tool==='rectangle')){
+    if(S.draft.length)return toast('Terminez ou annulez le tracé en cours.');
+    return surfaceTraceDialog(tool);
+  }
   if(['area','rectangle','linear','segment','dimension','exclude'].includes(tool)&&!S.scale) {
     calibrationModal();
     return;
@@ -4316,7 +4320,10 @@ function initManualUI() {
   $('#traceWallBtn').onclick=()=>startWallTakeoffTrace();
   for(const id of ['fileInput','projectInput'])if($('#'+id))$('.app').append($('#'+id));
   workflow.remove();legacy?.remove();$('.topbar .menu')?.remove();
-  $$('[data-manual-tool]',$('#manualRibbon')).forEach(button=>button.onclick=()=>startManualTool(button.dataset.manualTool));
+  $$('[data-manual-tool]',$('#manualRibbon')).forEach(button=>{
+    if(['area','rectangle'].includes(button.dataset.manualTool))button.setAttribute('aria-haspopup','dialog');
+    button.onclick=()=>startManualTool(button.dataset.manualTool,true);
+  });
   $('#manualGrid').onclick=openGridTrace;
   $('#ceramicBaseboardBtn').onclick=()=>startCutBaseboard(false);
   $('#carpetBaseboardBtn').onclick=()=>startCutBaseboard(true);
@@ -25145,6 +25152,7 @@ function remember() {
 }
 function restoreSnapshot(state) {
   cancelPageVision();
+  if(S.surfaceTraceSetup){S.surfaceTraceSetup=null;S.tool='select';}
   S.roomRepairJob?.abort();S.roomRepair=null;S.unitBaseboardTrace=null;
   S.finishCopy=null;if(S.tool==='copyFinish')S.tool='select';
   if(S.tool==='finishAlign'||S.tool==='interiorArea'){cancelInteriorDrag();interiorTrace=null;S.tool='select';}
@@ -25424,8 +25432,10 @@ async function showPage(number,options={}) {
   }
 }
 function closeCalibration() {
+  const setup=S.surfaceTraceSetup;
   $('#overlay').innerHTML = ''; S.draft = []; S.tool = 'select'; refresh();
   (S.dialogReturnFocus?.isConnected?S.dialogReturnFocus:canvas).focus?.();
+  if(setup?.calibrating&&sameSurfaceTraceSheet(setup))surfaceTraceDialog(setup.tool,setup.fields);
 }
 function calibrationModal(initialMode) {
   if (!S.plan || S.loading) return toast('Ouvrez une feuille avant de régler son échelle.');
@@ -25571,6 +25581,8 @@ function renderMultipleInspector(element) {
   if(selected.some(isWallTakeoff))$('.panel-section',element).insertAdjacentHTML('beforeend',`<div class="total-line"><span>Murs et dosserets nets</span><b>${fmt(walls)} pi²${selected.some(item=>isWallTakeoff(item)&&wallTakeoffQuantity(item)===null)?' · à compléter':''}</b></div>`);
 }
 function refreshBase() {
+  const setup=S.surfaceTraceSetup;
+  if(setup&&(!sameSurfaceTraceSheet(setup)||S.tool!==(setup.calibrating?'calibrate':setup.tool)))S.surfaceTraceSetup=null;
   if(S.tool!=='linear'||S.linearTraceId&&!activeLinearTrace())S.linearTraceId=null;
   if(S.tool!=='area'||S.areaTraceId&&!activeAreaTrace())S.areaTraceId=null;
   if(S.tool!=='area')S.gridTrace=null;
@@ -26746,11 +26758,13 @@ function finishArea(points,method='Tracé polygonal',interiorParent=null) {
     return;
   }
   const grid=S.gridTrace,number=S.items.filter(item=>item.kind==='area').length+1;
+  const setup=!grid&&!interiorParent&&S.surfaceTraceSetup?.tool===S.tool&&sameSurfaceTraceSheet(S.surfaceTraceSetup)?S.surfaceTraceSetup:null;
   const material=interiorParent?.material||(grid?gridMaterial(grid.family,grid.tiling):mat(S.material).code);
   const label=grid?(grid.family==='carpet'?'Tapis':'Céramique'):'Zone';
   const item={id:uid(),kind:'area',name:label+' '+number,material,
     points:structuredClone(points),holes:[],qty:area(points)*S.scale*S.scale,waste:0,wasteConfirmed:false,work:{layer:S.settings.activeLayer||'finish'},page:S.page,status:'à valider',method:grid?'Tracé avec grille':method};
-  item.work=workOf(item);
+  if(!setup)item.work=workOf(item);
+  let createdFolder=null;
   if(interiorParent) {
     const {baseboard,wall,revisionMatchId,...placement}=workOf(interiorParent);
     item.work=workOf({...item,work:placement});
@@ -26758,12 +26772,16 @@ function finishArea(points,method='Tracé polygonal',interiorParent=null) {
     const entry=grid.entryId&&specificationCatalog.getEntry(specificationData(),grid.entryId);
     if(grid.entryId&&(!entry||entry.ignored||entry.workingDraft||entry.family!==grid.family))return toast('Rouvrez la grille pour choisir un fini de devis disponible.');
     applyGridFinish(item,grid,entry);
+  }else if(setup){
+    try{createdFolder=applySurfaceTraceSetup(item,setup.fields);}
+    catch(error){return toast(error.message);}
   }else applyActiveSpecification([item]);
   const items=structuredClone(S.items),result=integrateCandidate(items,item);
   if(!result.ok)return toast(result.reason+'. Modifiez la surface avant de l’ajouter.');
   if(interiorParent&&item.parentId!==interiorParent.id)return toast('La zone doit appartenir à la surface sélectionnée.');
   if(S.tool==='area'&&surfaceTraceOverlaps(item,items))return toast('La surface chevauche un relevé voisin. Corrigez ses sommets avant de l’ajouter.');
-  remember();S.items=[...items,item];setSelection([item.id]);S.draft=[];S.tool='select';save();refresh();revealTakeoffProperties();
+  remember();if(createdFolder)S.folders.push(createdFolder);
+  S.items=[...items,item];setSelection([item.id]);S.draft=[];S.tool='select';save();refresh();revealTakeoffProperties();
   if(interiorParent){interiorTrace=null;toast('Zone intérieure ajoutée. Choisissez son fini dans les propriétés.');}
 }
 function forgetAutomaticMeasures(ids) {
@@ -26871,6 +26889,7 @@ function zoomSelection() {
 }
 function activateTool(tool,resumeId=null,gridTrace=null,moulding=null) {
   if(S.loading)return;
+  S.surfaceTraceSetup=null;
   if(tool==='area')surfaceTraceBounds=new WeakMap();
   S.finishCopy=null;if(S.tool==='copyFinish')S.tool='select';
   cancelInteriorDrag();interiorTrace=null;
@@ -27575,7 +27594,7 @@ async function importProject(file) {
     if(file.size>20000000)throw new Error('Le relevé dépasse 20 Mo.');
     const data=validateProject(JSON.parse(await file.text()));remember();
     if(S.propertyClipboard)clearPropertyClipboard();
-    if(S.tool==='linear'||S.tool==='mouldingPoint'||activeAreaTrace()){S.tool='select';S.draft=[];S.linearTraceId=null;S.areaTraceId=null;S.unitBaseboardTrace=null;}
+    if(S.tool==='linear'||S.tool==='mouldingPoint'||activeAreaTrace()||S.surfaceTraceSetup){S.tool='select';S.draft=[];S.linearTraceId=null;S.areaTraceId=null;S.unitBaseboardTrace=null;S.surfaceTraceSetup=null;}
     S.items=data.items;S.folders=data.folders||[];S.scales=data.scales;S.scaleMeta=data.scaleMeta||{};S.sheetNames=data.sheetNames||{};
     S.dividers=data.dividers||{};S.detectBounds=data.detectBounds||{};S.estimation=data.version>=5?data.estimation:{catalog:{},group:'project'};
     if(data.settings&&[0,24,30,36,42,48].includes(data.settings.doorInches)&&['CER-01','CER-12X24'].includes(data.settings.bathroomMaterial)&&[135,180,215].includes(data.settings.threshold)&&data.settings.minArea>=1&&data.settings.minArea<=500)S.settings={surfaceDisplay:'materials',surfaceLabels:true,...data.settings};
@@ -27909,6 +27928,91 @@ function classificationLocation(work,context,scope,unit) {
   const next={...work,roomId:'',unitId:'',unit:newUnit,type:context.unitRows.find(row=>row.code===newUnit)?.type||'',level:context.location.level};
   if(scope==='auto')delete next.locationScope;else next.locationScope=scope;
   return next;
+}
+function sameSurfaceTraceSheet(setup) {
+  return setup.plan===S.plan&&setup.documentKey===S.documentKey&&setup.page===S.page;
+}
+function validateSurfaceTraceFields(fields,documentFinishes) {
+  const {material}=readDetectionFinish(fields.finish,documentFinishes),entry=documentFinishes.get(fields.finish);
+  if(entry?.ignored||!materialsFor().some(value=>value.code===material))throw new Error('Choisissez un fini disponible.');
+  if(fields.scope==='unit'&&!fields.unit)throw new Error('Précisez le numéro du logement.');
+  if(fields.baseboard&&!Object.hasOwn(catalogDefaults(),fields.baseboard)&&!isDocumentBaseboard(fields.baseboard))throw new Error('Choisissez une plinthe disponible.');
+  if(fields.folder==='__new_surface_folder__'){
+    const error=folderNameError(fields.folderName);
+    if(error||S.folders.length>=200)throw new Error(error||'Le projet contient déjà 200 dossiers.');
+  }else if(fields.folder&&!S.folders.some(folder=>folder.id===fields.folder))throw new Error('Choisissez un dossier disponible.');
+  if(fields.waste!==null&&!finiteRange(fields.waste,0,1000))throw new Error('Entrez une perte entre 0 et 1 000 %.');
+  return {material,entry};
+}
+function surfaceTraceDialog(tool,previous=null) {
+  const documentFinishes=detectionDocumentFinishes();
+  for(const [key,entry] of documentFinishes)if(entry.ignored)documentFinishes.delete(key);
+  const context={plan:S.plan,documentKey:S.documentKey,page:S.page,tool},
+    unitRows=S.settings.unitInventory?.[S.page]||physicalUnits.roster(S.items.filter(item=>item.page===S.page).map(item=>item.detectedUnit)),
+    title=tool==='rectangle'?'Préparer le rectangle':'Préparer la surface',
+    options=finishMaterialOptions(mat(S.material).code,S.activeSpecification?.id,documentFinishes);
+  openDialog(title,`<form id="surfaceTraceForm">
+    <div class="trace-fields">
+      <label class="trace-field"><span class="trace-caption">Nom</span><input id="surfaceTraceName" maxlength="300" placeholder="Zone ${S.items.filter(item=>item.kind==='area').length+1}" value="${esc(previous?.name||'')}"></label>
+      <label class="trace-field"><span class="trace-caption">Fini</span><select id="surfaceTraceFinish">${options}</select></label>
+      <label class="trace-field"><span class="trace-caption">Localisation</span><select id="surfaceTraceScope"><option value="auto">Selon le plan</option><option value="unit">Logement</option><option value="common">Espace commun</option></select></label>
+      <label class="trace-field"><span class="trace-caption">Dossier</span><select id="surfaceTraceFolder">${folderOptions(previous?.folder)}${S.folders.length<200?'<option value="__new_surface_folder__">Créer un dossier…</option>':''}</select></label>
+      <label class="trace-field" id="surfaceTraceUnitField" hidden><span class="trace-caption">N° unité</span><input id="surfaceTraceUnit" maxlength="80" list="surfaceTraceUnits" value="${esc(previous?.unit||'')}"></label>
+      <label class="trace-field" id="surfaceTraceFolderNameField" hidden><span class="trace-caption">Nom du dossier</span><input id="surfaceTraceFolderName" maxlength="80" value="${esc(previous?.folderName||'')}"></label>
+    </div>
+    <datalist id="surfaceTraceUnits">${unitRows.map(row=>`<option value="${esc(row.code)}" label="${esc(row.type||'')}"></option>`).join('')}</datalist>
+    <details class="trace-details" ${previous?.baseboard||previous?.waste!=null?'open':''}><summary id="surfaceTraceExtras">Plinthe et perte</summary><div class="trace-fields">
+      <label class="trace-field"><span class="trace-caption">Plinthe</span><select id="surfaceTraceBaseboard"><option value="">Sans plinthe</option>${baseboardOptions(previous?.baseboard)}</select></label>
+      <label class="trace-field" id="surfaceTraceWasteField"><span class="trace-caption">Perte (%)</span><input id="surfaceTraceWaste" type="number" min="0" max="1000" step="any" value="${previous?.waste??''}" placeholder="Par défaut"></label>
+    </div></details>
+    ${S.scale?'':'<p>Réglez l’échelle de cette feuille avant de tracer.</p>'}
+    <p id="surfaceTraceError" class="v4-error" role="alert"></p><div class="modal-actions"><button type="button" id="surfaceTraceCancel">Annuler</button><button type="submit" class="primary">${S.scale?'Commencer le tracé':'Régler l’échelle'}</button></div>
+  </form>`,'trace-setup-dialog trace-compact');
+  const form=$('#surfaceTraceForm'),finish=$('#surfaceTraceFinish'),scope=$('#surfaceTraceScope'),folder=$('#surfaceTraceFolder'),
+    unit=$('#surfaceTraceUnit'),folderName=$('#surfaceTraceFolderName'),waste=$('#surfaceTraceWaste');
+  if(previous){finish.value=previous.finish;scope.value=previous.scope;folder.value=previous.folder;}
+  const updateFields=()=>{
+    $('#surfaceTraceUnitField').hidden=scope.value!=='unit';unit.required=!$('#surfaceTraceUnitField').hidden;
+    $('#surfaceTraceFolderNameField').hidden=folder.value!=='__new_surface_folder__';folderName.required=!$('#surfaceTraceFolderNameField').hidden;
+    const {material,specificationId}=readDetectionFinish(finish.value,documentFinishes);
+    waste.disabled=usesTileCalculation({kind:'area',material,work:{specificationId}});
+    $('#surfaceTraceWasteField').hidden=waste.disabled;
+    $('#surfaceTraceExtras').textContent=waste.disabled?'Plinthe':'Plinthe et perte';
+  };
+  scope.onchange=folder.onchange=finish.onchange=updateFields;updateFields();
+  form.addEventListener('invalid',showInvalidWorkField,true);
+  $('#surfaceTraceCancel').onclick=closeDialog;
+  form.onsubmit=event=>{
+    event.preventDefault();
+    try{
+      if(!sameSurfaceTraceSheet(context)||S.loading||S.detectJob)throw new Error('Rouvrez la fiche depuis la feuille à mesurer.');
+      const fields={name:$('#surfaceTraceName').value.trim(),finish:finish.value,scope:scope.value,unit:unit.value.trim(),
+        folder:folder.value,folderName:folderName.value.trim(),baseboard:$('#surfaceTraceBaseboard').value,
+        waste:waste.disabled||waste.value===''?null:waste.valueAsNumber};
+      validateSurfaceTraceFields(fields,documentFinishes);
+      closeDialog();
+      if(!S.scale){
+        S.tool='calibrate';S.draft=[];S.surfaceTraceSetup={...context,fields,calibrating:true};
+        refresh();calibrationModal();return;
+      }
+      if(S.reviewOpen)closeReview();
+      activateTool(tool);S.surfaceTraceSetup={...context,fields};
+    }catch(error){$('#surfaceTraceError').textContent=error.message;}
+  };
+}
+function applySurfaceTraceSetup(item,fields) {
+  const {material,entry}=validateSurfaceTraceFields(fields,detectionDocumentFinishes());
+  item.name=fields.name||item.name;
+  item.material=material;
+  item.work=workOf(item);
+  if(entry)applySpecification(item,entry);
+  if(fields.scope!=='auto')item.work=classificationLocation(item.work,surfaceLocation(item,item.work),fields.scope,fields.unit);
+  if(fields.baseboard)item.work.baseboard={...item.work.baseboard,enabled:true,code:fields.baseboard};
+  if(fields.waste!==null&&!usesTileCalculation(item)){item.waste=fields.waste;item.wasteConfirmed=true;}
+  validateWork(item.work,item.kind);
+  const created=fields.folder==='__new_surface_folder__'?{id:uid(),name:fields.folderName,collapsed:false}:null;
+  if(fields.folder){item.folderId=created?.id||fields.folder;item.takeoffFiling={mode:'manual'};}
+  return created;
 }
 function appendTakeoffClassification(host,item) {
   if(mouldingOf(item.material))return;
