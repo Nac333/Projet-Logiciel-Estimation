@@ -316,6 +316,8 @@ button:focus-visible,input:focus-visible,select:focus-visible,[tabindex]:focus-v
 .manual-group-label{display:block;text-align:center;margin-top:3px;font-size:8px;font-weight:700;line-height:1.3;letter-spacing:.06em;text-transform:uppercase;color:var(--manual-muted)}
 .manual-status-line{display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0;min-height:28px;padding:3px 12px;border-top:1px solid var(--manual-divider);background:var(--manual-white)}
 .manual-status-line p{min-width:0;margin:0;font-size:11px;line-height:1.4;color:var(--manual-muted)}
+.manual-status-line:has(#surfaceOverlapStatus:not([hidden])) #manualStatus{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#surfaceOverlapStatus{padding-inline:6px;border-inline-start:2px solid #dc2626;color:#921f1f;background:#fff2f2;font-weight:650}
 #pageVisionPending:not([hidden]){display:flex;align-items:center;gap:8px;min-width:0}
 #pageVisionPending progress{width:36px;flex:none;accent-color:var(--manual-area)}
 #cancelPageVision{flex:none;padding:3px 7px;border:1px solid var(--manual-border);border-radius:4px;background:var(--manual-white);color:var(--manual-ink);font:inherit;cursor:pointer}
@@ -2916,7 +2918,11 @@ function confirmationIssues(item,state=S) {
     if(cut.trim&&!ceramicBaseboardTrimLabel(cut.trim,state))reasons.push('moulure supérieure à réaffecter');
   }
   if(item.kind==='area'&&(item.extraContours?!surfaceEditing.validContours(item):!validPolygon(item.points)))reasons.push('contour invalide ou dégénéré');
-  if(item.kind==='area'&&work.roomId){const room=workspace?.rooms.find(room=>room.id===work.roomId);if(room)reasons.push(...zones.issues({zone:item,room,peers:state.items,documentKey:state.documentKey,page:item.page}));}
+  if(pendingSurfaceOverlap(item,state))reasons.push('erreur de chevauchement');
+  if(item.kind==='area'&&work.roomId){
+    const room=workspace?.rooms.find(room=>room.id===work.roomId);
+    if(room)reasons.push(...zones.issues({zone:item,room,peers:state.items.filter(peer=>!peer.overlapReview),documentKey:state.documentKey,page:item.page}));
+  }
   if(work.projectId&&workspace&&work.projectId!==workspace.project.id)reasons.push('rattachement de projet à reprendre');
   if(workspace&&!work.roomId){const located=workOf(item,state);if(work.block&&!located.blockId&&workspace.blocks.filter(block=>block.name===work.block).length>1)reasons.push('bloc ambigu : affectez une pièce du projet');if(work.unit&&!located.unitId&&workspace.units.filter(unit=>unit.code===work.unit).length>1)reasons.push('logement ambigu : affectez une pièce du projet');}
   if(work.roomId&&!workspace?.rooms.some(room=>room.id===work.roomId))reasons.push('pièce supprimée ou rattachement à reprendre');
@@ -3394,10 +3400,11 @@ function refreshWorkflow() {
   const items=activePlanItems(),excluded=excludedPlanPages();
   const packs=Object.entries(S.reviewByPage||{}).filter(([page])=>!excluded.includes(+page)).map(([,pack])=>pack);
   const areas=items.filter(item=>item.kind==='area'&&workOf(item).included&&workOf(item).layer==='finish'&&!hasPendingFixtures(item));
+  const conflicts=new Set(areas.filter(item=>pendingSurfaceOverlap(item)));
   const confirmed=areas.filter(isConfirmed).reduce((sum,item)=>sum+item.qty,0);
-  const proposed=areas.filter(item=>!isConfirmed(item)).reduce((sum,item)=>sum+item.qty,0);
+  const proposed=areas.filter(item=>!conflicts.has(item)&&!isConfirmed(item)).reduce((sum,item)=>sum+item.qty,0);
   $('#confirmedTotal').textContent=fmt(confirmed)+' pi²';
-  $('#proposedTotal').textContent=fmt(proposed)+' pi²';
+  $('#proposedTotal').textContent=fmt(proposed)+(conflicts.size?' + ?':'')+' pi²';
   const steps=[!!S.plan,!!S.reviewByPage?.[S.page]||items.length>0,items.length>0&&items.every(isConfirmed)];
   ['stepOpen','stepDetect','stepReview'].forEach((id,index)=>$('#'+id).classList.toggle('complete',steps[index]));
   $('#stepDetect').disabled=!S.plan||S.loading||!!S.detectJob;
@@ -3463,6 +3470,7 @@ function applyApprovedFloorCorrections(sourcePages,targetPages) {
 }
 function validateActiveFloor() {
   if(!S.plan||S.loading||S.detectJob||S.draft.length)return;
+  if(S.items.some(item=>item.page===S.page&&pendingSurfaceOverlap(item)))return toast('Corrigez les zones rouges avant de valider l’étage.');
   const fingerprint=floorReviewFingerprint(S.page);if(!fingerprint)return;
   if(S.settings.floorReviews?.[S.page]===fingerprint)return;
   remember();
@@ -3915,7 +3923,7 @@ async function detectionSource(pageNumber) {
   return {image:offscreen,info};
 }
 const LOCAL_ROOM_ENGINE_VERSION='local-rooms-39-corridor-continuation';
-const ROOM_WORKER_PLAN=/* BEGIN GENERATED ROOM WORKER */{"offset":2465652,"ranges":[[2233331,2233529],[2233530,2233653],[2233654,2234006],[2234007,2234881],[2235618,2235762],[2235763,2236102],[2236103,2236321],[2236322,2236581],[2236582,2236791],[2236792,2237034],[2237035,2237323],[2237324,2237930],[2237931,2238062],[2238063,2238343],[2243427,2244219],[2244220,2244843],[2244844,2245240],[2245241,2246194],[2246195,2248098],[2248099,2248672],[2248673,2250404],[2250405,2252320],[2252766,2253283],[2253689,2254663],[2254664,2257471],[2260641,2261334],[2261335,2261707],[2261708,2264617],[2264618,2265581],[2265583,2269818],[2269819,2271268],[2271269,2282108],[2282109,2287499],[2297855,2298762],[2298763,2298818],[2298819,2301105],[2301407,2304696],[2304927,2307151],[2307152,2309118],[2312481,2317750],[2317752,2319508],[2319509,2320543],[2320544,2321502],[2321503,2322684],[2322685,2328800],[2328964,2329210],[2341560,2341596],[2341597,2342349],[2342350,2343022],[2343023,2343440],[2466645,2468734],[2645118,2651982],[2651983,2671542],[2671543,2683613],[2683614,2689651],[2834983,2840836],[2840837,2901992],[2962428,2966945],[3049357,3083307],[3083308,3104041],[3104042,3161708],[3161709,3191347],[3191348,3200789],[3200790,3231690],[3231691,3265309],[3265310,3279924],[3288819,3317204],[3317205,3324497],[3347821,3357038],[3380266,3396087],[3396088,3413590],[3530381,3535949],[4138039,4138317],[4138347,4138766],[4141214,4141320],[4141321,4141374],[4141375,4141416],[4141417,4141707],[4437936,4438057],[4438152,4440074],[4441819,4442712],[4442713,4444511],[4444512,4444664],[4444665,4444755],[4444756,4445781],[4445782,4446781],[4446782,4447264],[4447457,4448710],[4448711,4449131],[4449132,4451665],[4451666,4452088],[4455546,4456379],[4456380,4456757],[4507825,4507924]],"handler":"self.onmessage = ({data:{context,input}}) => {\n      try {\n        S = {page:context.page,settings:input.settings,estimation:{materialLibrary:input.materialLibrary}};\n        if(input.wallInspection||input.wallSampling) {\n          const calculate = input.wallSampling ? calculateWallSampling : calculateWallInspection;\n          const result = calculate(input.image,input.info,input.scale,input.settings,input.dividers,input.bounds,context.page);\n          self.postMessage({result},input.wallSampling?[result.mask.buffer]:[]);\n          return;\n        }\n        const result = analyzeLocalRooms({context,input});\n        const model = result.diagnostics.model;\n        const buffers = [model.mask,model.wallMask,model.labels,model.structuralEnvelope?.mask,model.structuralEnvelope?.labels]\n          .filter(value => ArrayBuffer.isView(value)).map(value => value.buffer);\n        self.postMessage({result,sanitaryCache:input.info?.sanitaryCache},[...new Set(buffers)]);\n      } catch (error) {\n        self.postMessage({error:error.message});\n      } finally {input.image.close();}\n    };"}/* END GENERATED ROOM WORKER */;
+const ROOM_WORKER_PLAN=/* BEGIN GENERATED ROOM WORKER */{"offset":2466046,"ranges":[[2233331,2233529],[2233530,2233653],[2233654,2234006],[2234007,2234881],[2235618,2235762],[2235763,2236102],[2236103,2236321],[2236322,2236581],[2236582,2236791],[2236792,2237034],[2237035,2237323],[2237324,2237930],[2237931,2238062],[2238063,2238343],[2243427,2244219],[2244220,2244843],[2244844,2245240],[2245241,2246194],[2246195,2248098],[2248099,2248672],[2248673,2250404],[2250405,2252320],[2252766,2253283],[2253689,2254663],[2254664,2257471],[2260641,2261334],[2261335,2261707],[2261708,2264617],[2264618,2265581],[2265583,2269818],[2269819,2271268],[2271269,2282108],[2282109,2287499],[2297855,2298762],[2298763,2298818],[2298819,2301105],[2301407,2304696],[2304927,2307151],[2307152,2309118],[2312481,2317750],[2317752,2319508],[2319509,2320543],[2320544,2321502],[2321503,2322684],[2322685,2328800],[2328964,2329210],[2341560,2341596],[2341597,2342349],[2342350,2343022],[2343023,2343440],[2467039,2469128],[2645841,2652705],[2652706,2672265],[2672266,2684336],[2684337,2690374],[2839114,2844967],[2844968,2906123],[2966559,2971076],[3053488,3087438],[3087439,3108172],[3108173,3165839],[3165840,3195478],[3195479,3204920],[3204921,3235821],[3235822,3269440],[3269441,3284055],[3292950,3321335],[3321336,3328628],[3351952,3361169],[3384397,3400218],[3400219,3417721],[3534512,3540080],[4142170,4142448],[4142478,4142897],[4145375,4145481],[4145482,4145535],[4145536,4145577],[4145578,4145868],[4445099,4445220],[4445315,4447237],[4448982,4449875],[4449876,4451674],[4451675,4451827],[4451828,4451918],[4451919,4452944],[4452945,4453944],[4453945,4454427],[4454620,4455873],[4455874,4456294],[4456295,4458828],[4458829,4459251],[4462709,4463542],[4463543,4463920],[4514988,4515087]],"handler":"self.onmessage = ({data:{context,input}}) => {\n      try {\n        S = {page:context.page,settings:input.settings,estimation:{materialLibrary:input.materialLibrary}};\n        if(input.wallInspection||input.wallSampling) {\n          const calculate = input.wallSampling ? calculateWallSampling : calculateWallInspection;\n          const result = calculate(input.image,input.info,input.scale,input.settings,input.dividers,input.bounds,context.page);\n          self.postMessage({result},input.wallSampling?[result.mask.buffer]:[]);\n          return;\n        }\n        const result = analyzeLocalRooms({context,input});\n        const model = result.diagnostics.model;\n        const buffers = [model.mask,model.wallMask,model.labels,model.structuralEnvelope?.mask,model.structuralEnvelope?.labels]\n          .filter(value => ArrayBuffer.isView(value)).map(value => value.buffer);\n        self.postMessage({result,sanitaryCache:input.info?.sanitaryCache},[...new Set(buffers)]);\n      } catch (error) {\n        self.postMessage({error:error.message});\n      } finally {input.image.close();}\n    };"}/* END GENERATED ROOM WORKER */;
 let localRoomEngine=null;
 function localDetectionContext({page,image,info,requestId,generation,settings=S.settings,material=S.material,bounds=S.detectBounds[page]||null,dividers=S.dividers[page]||[],point=null}) {
   const meta=S.scaleMeta[page]||{},sheet=S.pageInfo[page]||info;
@@ -4275,6 +4283,7 @@ function initManualUI() {
       ${group('ribbonManagement','Commandes et aide')}
     </div>
     <div class="manual-status-line"><p id="manualStatus" role="status" aria-live="polite">Ouvrez un plan pour commencer le relevé manuel.</p>
+      <p id="surfaceOverlapStatus" role="status" aria-live="polite" hidden></p>
       <div id="pageVisionPending" hidden><progress aria-label="Calcul de la feuille en cours"></progress><p id="pageVisionTitle" role="status" aria-live="polite"></p><button type="button" id="cancelPageVision">Annuler</button></div>
       <div id="manualActions" class="manual-actions" hidden><button type="button" id="manualFinish">Terminer · Entrée</button><button type="button" id="manualCancel">Annuler le tracé · Échap</button></div>
     </div>
@@ -4532,10 +4541,11 @@ function refreshManualUI() {
   for(const id of ['manualFit','manualZoomIn','manualZoomOut'])$('#'+id).disabled=busy;
   $('#manualUndo').disabled=busy||!S.history.length;$('#manualRedo').disabled=busy||!S.redo.length;
   $$('[data-tool]',ribbon).forEach(button=>{
-    const requiresArea=['edit','split'].includes(button.dataset.tool);
-    button.disabled=busy||requiresArea&&!surface;
+    const requiresArea=['edit','split','moveSurface'].includes(button.dataset.tool);
+    const tracing=button.dataset.tool==='moveSurface'&&S.draft.length>0;
+    button.disabled=busy||tracing||requiresArea&&!surface;
     button.setAttribute('aria-pressed',String(S.tool===button.dataset.tool));
-    button.title=busy?(!S.plan?'Ouvrez un plan pour utiliser cet outil.':'Attendez la fin du chargement ou de l’analyse.'):requiresArea&&!surface?'Sélectionnez une surface mesurée ou une proposition détectée à modifier.':button.getAttribute('aria-label');
+    button.title=busy?(!S.plan?'Ouvrez un plan pour utiliser cet outil.':'Attendez la fin du chargement ou de l’analyse.'):tracing?'Terminez le tracé en cours.':requiresArea&&!surface?'Sélectionnez une surface mesurée ou une proposition détectée à modifier.':button.getAttribute('aria-label');
   });
   const canDelete=!busy&&!['interiorArea','copyFinish'].includes(S.tool)&&(typeof hasDeletableSelection==='function'?hasDeletableSelection():S.selection.size>0);
   $('#deleteSelection').disabled=!canDelete;$('#deleteSelection').setAttribute('aria-disabled',String(!canDelete));$('#deleteSelection').classList.toggle('selection-ready',canDelete);
@@ -4546,11 +4556,11 @@ function refreshManualUI() {
   $('#toggleTileGrid').disabled=busy;
   $('#wallLayersToggle').disabled=busy||!S.scale;
   const validateFloor=$('#validateFloorBtn'),savedFloor=S.settings.floorReviews?.[S.page],approved=!!savedFloor&&savedFloor===floorReviewFingerprint(S.page);
-  validateFloor.disabled=busy||!S.scale||approved||!!S.draft.length||!S.items.some(item=>item.page===S.page&&item.kind==='area');
+  validateFloor.disabled=busy||!S.scale||approved||!!surfaceOverlapDisplay.length||!!S.draft.length||!S.items.some(item=>item.page===S.page&&item.kind==='area');
   validateFloor.classList.toggle('active',approved);
   validateFloor.querySelector('span').textContent=approved?'Étage validé':'Valider l’étage';
   validateFloor.setAttribute('aria-label',approved?'Étage validé et enregistré':'Valider et enregistrer les contours de l’étage');
-  validateFloor.title=approved?'Les contours de cet étage sont validés.':validateFloor.disabled?'Ouvrez un étage avec des surfaces mesurées et terminez le tracé en cours.':'Enregistrer cet étage et appliquer les corrections correspondantes aux autres étages.';
+  validateFloor.title=approved?'Les contours de cet étage sont validés.':surfaceOverlapDisplay.length?'Corrigez les zones rouges avant de valider l’étage.':validateFloor.disabled?'Ouvrez un étage avec des surfaces mesurées et terminez le tracé en cours.':'Enregistrer cet étage et appliquer les corrections correspondantes aux autres étages.';
   if($('#wallSamplesBtn')){$('#wallSamplesBtn').disabled=busy||!S.scale;$('#wallSamplesBtn').setAttribute('aria-pressed',String(S.tool==='wallSamples'));}
   $('#wallLayersToggle').setAttribute('aria-pressed',String(!!S.settings.showWalls));
   $('#traceWallBtn').setAttribute('aria-pressed',String(S.tool==='wallTrace'));
@@ -6486,15 +6496,75 @@ const surfaceEditing = (function createSurfaceEditing(geometry, clipping) {
     return {points,holes};
   }
 
-  function merge(first, second) {
-    const surfaces=[first,second].flatMap(item=>areaContours(item).map(contour=>{
+  function netSurfaces(item,convert=ringToClip) {
+    return areaContours(item).map(contour=>{
       const rings=[contour,...getHoles(item)];
-      if(!rings.every(ring=>ring.length<=20000&&validPolygon(ring))){
+      if(convert===ringToClip&&!rings.every(ring=>ring.length<=20000&&validPolygon(ring))){
         throw new Error('Corrigez les contours et les exclusions avant de fusionner.');
       }
-      const [outer,...holes]=rings.map(ringToClip);
-      return holes.length?clipping.difference([outer],...holes.map(hole=>[hole])):[[outer]];
-    }));
+      const [outer,...holes]=rings.map(convert);
+      if(!outer)return [];
+      const exclusions=holes.filter(Boolean);
+      return exclusions.length?clipping.difference([outer],...exclusions.map(hole=>[hole])):[[outer]];
+    });
+  }
+
+  // Open rings in plan coordinates. Shared edges and vertices have no area;
+  // genuine thin intersections remain valid even below validPolygon's 1-unit
+  // minimum, which applies to authored input contours rather than clipping.
+  function netOverlap(first,second) {
+    const empty=()=>({area:0,polygons:[]});
+    const finite=p=>p&&Number.isFinite(p.x)&&Number.isFinite(p.y);
+    // Imported rings may repeat vertices or contain exclusions smaller than
+    // one plan unit. Do not run the stricter, quadratic authoring validator.
+    const importedRing=ring=>{
+      if(!Array.isArray(ring)||ring.length>20000)throw new Error('Contour importé invalide.');
+      const points=[];
+      for(const point of ring){
+        if(!finite(point))throw new Error('Coordonnée de contour invalide.');
+        const previous=points.at(-1);
+        if(!previous||point.x!==previous[0]||point.y!==previous[1])points.push([point.x,point.y]);
+      }
+      if(points.length>1&&points[0][0]===points.at(-1)[0]&&points[0][1]===points.at(-1)[1])points.pop();
+      return points.length>=3?[...points,points[0]]:null;
+    };
+    const boxOf=item=>{
+      const box={x:Infinity,y:Infinity,right:-Infinity,bottom:-Infinity};
+      for(const ring of areaContours(item))for(const point of ring){
+        if(!finite(point))throw new Error('Coordonnée de contour invalide.');
+        box.x=Math.min(box.x,point.x);box.y=Math.min(box.y,point.y);
+        box.right=Math.max(box.right,point.x);box.bottom=Math.max(box.bottom,point.y);
+      }
+      return box;
+    };
+    const ringArea=ring=>{
+      if(ring.length<3)return 0;
+      const origin=ring[0];let twice=0;
+      for(let i=1;i+1<ring.length;i++)twice+=(ring[i].x-origin.x)*(ring[i+1].y-origin.y)-(ring[i].y-origin.y)*(ring[i+1].x-origin.x);
+      return Math.abs(twice)/2;
+    };
+    const componentArea=component=>ringArea(component[0])-component.slice(1).reduce((sum,ring)=>sum+ringArea(ring),0);
+    try {
+      const [a,b]=[first,second].map(boxOf);
+      if(a.right<=b.x||b.right<=a.x||a.bottom<=b.y||b.bottom<=a.y)return empty();
+      const [left,right]=[first,second].map(item=>clipping.union(...netSurfaces(item,importedRing)));
+      if(!left.length||!right.length)return empty();
+      const leftArea=left.map(component=>component.map(ringFromClip)).reduce((sum,component)=>sum+componentArea(component),0);
+      const rightArea=right.map(component=>component.map(ringFromClip)).reduce((sum,component)=>sum+componentArea(component),0);
+      const tolerance=Math.max(cutEpsilon,Math.min(leftArea,rightArea)*1e-9);
+      const polygons=clipping.intersection(left,right).map(component=>component.map(ringFromClip))
+        .filter(component=>component[0]?.length>=3&&componentArea(component)>0);
+      const overlapArea=polygons.reduce((sum,component)=>sum+componentArea(component),0);
+      return overlapArea<=tolerance?empty():{area:overlapArea,polygons};
+    } catch(cause) {
+      // The host must keep this geometry pending rather than treat an
+      // unavailable intersection as a proven absence of overlap.
+      throw Object.assign(new Error('Le chevauchement de ces contours doit être vérifié.'),{code:'SURFACE_OVERLAP_UNAVAILABLE',cause});
+    }
+  }
+
+  function merge(first, second) {
+    const surfaces=[first,second].flatMap(item=>netSurfaces(item));
     const union=clipping.union(...surfaces);
     if(union.length>=surfaces.length)throw new Error('Choisissez deux surfaces qui se touchent par un bord ou se recouvrent.');
     const result=positiveUnion(union,first.points);
@@ -6608,7 +6678,7 @@ const surfaceEditing = (function createSurfaceEditing(geometry, clipping) {
     return result;
   }
 
-  return {append,subtract,extend,merge,joinAtThreshold,midpoints,translate,splitPath,validContours};
+  return {append,subtract,extend,merge,netOverlap,joinAtThreshold,midpoints,translate,splitPath,validContours};
 })(geometry, surfaceClipper);
 const branding = (function createBranding() {
   const maxLogoCharacters = 350000;
@@ -24381,6 +24451,7 @@ let surfaceActionsHiddenByZoom=false;
 let surfaceActionAnchor=null;
 let tracePointer=null,orthogonalTrace=false;
 let interiorTrace=null;
+let surfaceOverlapDisplay=[];
 const $=(q,e=document)=>e.querySelector(q), $$=(q,e=document)=>[...e.querySelectorAll(q)];
 const appDisplayZooms=[80,90,100,110,125],appDisplayZoomKey='jmc-bn-interface-zoom';
 let appDisplayZoom=80;
@@ -24796,6 +24867,7 @@ function renderPlanScene() {
     }
   }
   const tileMarks=drawTileGrids(ctx);
+  drawSurfaceOverlaps(ctx);
   if(forcedSurfaceLabel)drawSurfaceLabel(ctx,forcedSurfaceLabel,true,[],tileMarks);
   drawWallInspection(ctx);drawGuides(ctx,pointer);drawSurfaceLabels(ctx,tileMarks);drawFixtureGuides(ctx);drawTakeoffReview(ctx);drawManualGuides(ctx,pointer);drawWallTakeoffGuides(ctx);drawReference(ctx);for(const item of S.items.filter(item=>visibleOnPlan(item)&&item.kind==='count'&&item.sanitarySource))drawCountItem(ctx,item,S.selection.has(item.id));
   }else renderWallInspectionUI(null);
@@ -25158,6 +25230,7 @@ async function ensureActiveSheet() {
 function save() {
   const beforeDashboardEstimation=S.estimation;S.estimation=projectDashboard.prepareSave(S);
   if(S.items.some(item=>item.sanitarySource))refreshSanitarySpecifications();
+  for(const item of S.items)if(item.overlapReview&&!pendingSurfaceOverlap(item))delete item.overlapReview;
   for(const item of S.items)if(item.status==='confirmée'&&confirmationIssues(item).length)item.status='à valider';
   const saved=S.libraryEmpty?true:persistence.save(S);
   const shared=S.documentKey==='legacy'&&S.estimation.workspace?.planLibrary?projectSession.saveWorkspace(S.estimation):projectSession.save(S);
@@ -25600,9 +25673,10 @@ function hitItem(point) {
 }
 function renderMultipleInspector(element) {
   const selected=S.items.filter(i=>S.selection.has(i.id) && i.page===S.page);
-  const surfaces=selected.filter(i=>i.kind==='area'&&!hasPendingFixtures(i)).reduce((sum,i)=>sum+i.qty,0);
+  const conflicts=new Set(selected.filter(item=>pendingSurfaceOverlap(item)));
+  const surfaces=selected.filter(i=>i.kind==='area'&&!hasPendingFixtures(i)&&!conflicts.has(i)).reduce((sum,i)=>sum+i.qty,0);
   const lengths=selected.filter(i=>i.kind==='linear'&&!i.measureOnly&&!isWallTakeoff(i)).reduce((sum,i)=>sum+i.qty,0),counts=selected.filter(i=>i.kind==='count').reduce((sum,i)=>sum+i.qty,0),walls=selected.filter(isWallTakeoff).reduce((sum,item)=>sum+(wallTakeoffQuantity(item)||0),0);
-  element.innerHTML=`<div class="panel-head"><div><span>SÉLECTION MULTIPLE</span><h2>${selected.length} mesures sélectionnées</h2></div></div><div class="panel-section"><p class="selection-help">Glissez pour encadrer les mesures à sélectionner. Ctrl/Cmd/Maj + glisser ajoute à la sélection; Ctrl/Cmd + clic ajoute ou retire une mesure.</p><div class="total-line"><span>Surfaces nettes</span><b>${fmt(surfaces)} pi²</b></div><div class="total-line"><span>Longueurs nettes</span><b>${fmt(lengths)} pi</b></div><div class="total-line"><span>Éléments comptés</span><b>${fmt(counts,0)} u</b></div></div><div class="panel-section"><button type="button" class="selection-action" id="clearSelection">Désélectionner · Échap</button><button type="button" class="selection-action danger" id="deleteItem">Supprimer la sélection · Suppr</button><p class="selection-help">Ctrl/Cmd+Z : annuler<br>Ctrl/Cmd+Y ou Ctrl/Cmd+Maj+Z : rétablir</p></div>`;
+  element.innerHTML=`<div class="panel-head"><div><span>SÉLECTION MULTIPLE</span><h2>${selected.length} mesures sélectionnées</h2></div></div><div class="panel-section"><p class="selection-help">Glissez pour encadrer les mesures à sélectionner. Ctrl/Cmd/Maj + glisser ajoute à la sélection; Ctrl/Cmd + clic ajoute ou retire une mesure.</p><div class="total-line"><span>Surfaces nettes</span><b>${fmt(surfaces)}${conflicts.size?' + ?':''} pi²</b></div><div class="total-line"><span>Longueurs nettes</span><b>${fmt(lengths)} pi</b></div><div class="total-line"><span>Éléments comptés</span><b>${fmt(counts,0)} u</b></div></div><div class="panel-section"><button type="button" class="selection-action" id="clearSelection">Désélectionner · Échap</button><button type="button" class="selection-action danger" id="deleteItem">Supprimer la sélection · Suppr</button><p class="selection-help">Ctrl/Cmd+Z : annuler<br>Ctrl/Cmd+Y ou Ctrl/Cmd+Maj+Z : rétablir</p></div>`;
   $('#clearSelection').onclick=()=>{setSelection([]);refresh();}; $('#deleteItem').onclick=deleteSelection;
   if(selected.some(isWallTakeoff))$('.panel-section',element).insertAdjacentHTML('beforeend',`<div class="total-line"><span>Murs et dosserets nets</span><b>${fmt(walls)} pi²${selected.some(item=>isWallTakeoff(item)&&wallTakeoffQuantity(item)===null)?' · à compléter':''}</b></div>`);
 }
@@ -25852,6 +25926,7 @@ function tileFormatOf(item,state=S) {
   return tileTakeoff.parseFormat(product?.format||entry?.formatText||'')||(isKitchenElevation(item)?{width:item.wallTakeoff.elevation.tileWidthInches,height:item.wallTakeoff.elevation.tileHeightInches}:null)||(base==='CER-12X24'?{width:12,height:24}:base==='CER-01'?{width:24,height:24}:base==='TAP-01'?{width:10,height:40}:null);
 }
 function displayDemandForItem(item,state=S) {
+  if(pendingSurfaceOverlap(item,state))return null;
   if(usesTileCalculation(item,state)){const t=tileCalculation(item,state);return t?.complete?t.requiredSqft:null;}
   const net=isWallTakeoff(item)?wallTakeoffQuantity(item,state):measureForEstimate(item,state);return net===null?null:net*(1+displayWasteForItem(item,state)/100);
 }
@@ -26823,13 +26898,15 @@ function finishArea(points,method='Tracé polygonal',interiorParent=null) {
     try {
       if(!insideSheet({points}))throw new Error('La surface dépasse la feuille.');
       const candidate={...resumed,...surfaceEditing.append(resumed,points)};
-      const peers=S.items.filter(item=>!item.work?.roomBoundary&&(item.work?.layer||'finish')===(resumed.work?.layer||'finish'));
-      if(!validEditedItem(candidate,peers))throw new Error('La surface ajoutée chevauche une autre mesure ou dépasse la surface parente.');
+      const peers=isOverlapSurface(candidate)?[]:S.items.filter(item=>!item.work?.roomBoundary&&zones.layer(item)===zones.layer(candidate));
+      if(!validEditedItem(candidate,peers))throw new Error('La surface ajoutée a un contour invalide, dépasse la surface parente ou croise une autre mesure.');
       const room=S.estimation.workspace?.rooms.find(room=>room.id===candidate.work?.roomId);
       if(room)zones.validate({zone:candidate,room,peers,documentKey:S.documentKey,page:S.page});
+      const overlap=findSurfaceOverlap(candidate);
       remember();Object.assign(resumed,candidate);syncEditedSurface(resumed);syncEditedParent(resumed);
+      if(overlap)resumed.overlapReview=true;
       S.draft=[];save();refresh();
-      toast('Surface ajoutée · '+itemQuantityText(resumed)+'. Ctrl+Z pour annuler.');
+      toast(overlap?'Surface ajoutée. '+surfaceOverlapMessage(1,!overlap.polygons.length):'Surface ajoutée · '+itemQuantityText(resumed)+'. Ctrl+Z pour annuler.');
     }catch(error){toast(error.message);}
     return;
   }
@@ -26852,13 +26929,20 @@ function finishArea(points,method='Tracé polygonal',interiorParent=null) {
     try{createdFolder=applySurfaceTraceSetup(item,setup.fields);}
     catch(error){return toast(error.message);}
   }else applyActiveSpecification([item]);
-  const items=structuredClone(S.items),result=integrateCandidate(items,item);
-  if(!result.ok)return toast(result.reason+'. Modifiez la surface avant de l’ajouter.');
-  if(interiorParent&&item.parentId!==interiorParent.id)return toast('La zone doit appartenir à la surface sélectionnée.');
-  if(S.tool==='area'&&surfaceTraceOverlaps(item,items))return toast('La surface chevauche un relevé voisin. Corrigez ses sommets avant de l’ajouter.');
+  let items=S.items,overlap=null;
+  if(interiorParent){
+    items=structuredClone(S.items);
+    const result=integrateCandidate(items,item);
+    if(!result.ok)return toast(result.reason+'. Modifiez la surface avant de l’ajouter.');
+    if(item.parentId!==interiorParent.id)return toast('La zone doit appartenir à la surface sélectionnée.');
+  }else {
+    overlap=findSurfaceOverlap(item);
+    if(overlap)item.overlapReview=true;
+  }
   remember();if(createdFolder)S.folders.push(createdFolder);
   S.items=[...items,item];setSelection([item.id]);S.draft=[];S.tool='select';save();refresh();revealTakeoffProperties();
   if(interiorParent){interiorTrace=null;toast('Zone intérieure ajoutée. Choisissez son fini dans les propriétés.');}
+  else if(overlap)toast('Surface enregistrée. '+surfaceOverlapMessage(1,!overlap.polygons.length));
 }
 function forgetAutomaticMeasures(ids) {
   // The review pack is transient. A reopened draft still retains its original
@@ -27218,13 +27302,65 @@ function drawSurfaceTraceGuide(context,{ring,vertex}) {
   if(vertex){context.beginPath();context.arc(vertex.x,vertex.y,6/S.zoom,0,Math.PI*2);context.fillStyle='#125cab';context.fill();context.strokeStyle='#fff';context.stroke();}
   context.restore();
 }
-function surfaceTraceOverlaps(item,items) {
-  const layer=zones.layer(item),box=boundsOf(item.points),tolerance=Math.max(1e-8,area(item.points)*1e-9);
-  return items.some(peer=>{
-    if(!surfaceTracePeer(peer,layer))return false;
-    const other=boundsOf(allAreaPoints(peer));
-    return box.x<other.right&&box.right>other.x&&box.y<other.bottom&&box.bottom>other.y&&zones.intersectNet(item,peer)>tolerance;
-  });
+function isOverlapSurface(item) {
+  return item.kind==='area'&&!item.wallTakeoff&&!item.measureOnly&&!item.work?.roomBoundary;
+}
+function surfaceOverlapWith(item,peer) {
+  if(item.id===peer.id||item.page!==peer.page||!isOverlapSurface(item)||!isOverlapSurface(peer)||zones.layer(item)!==zones.layer(peer))return null;
+  try{
+    const overlap=surfaceEditing.netOverlap(item,peer);
+    return overlap.area>0?overlap:null;
+  }catch(error){
+    if(error.code!=='SURFACE_OVERLAP_UNAVAILABLE')throw error;
+    return {polygons:[]};
+  }
+}
+function findSurfaceOverlap(item,state=S) {
+  for(const peer of state.items){
+    const overlap=surfaceOverlapWith(item,peer);
+    if(overlap)return overlap;
+  }
+  return null;
+}
+function pendingSurfaceOverlap(item,state=S) {
+  return item.overlapReview===true&&!!findSurfaceOverlap(item,state);
+}
+function surfaceOverlapMessage(count,unavailable) {
+  if(unavailable)return 'Erreur de chevauchement · Vérifiez les contours des surfaces.';
+  return `Erreur de chevauchement · ${count===1?'Corrigez la zone rouge.':'Corrigez les zones rouges.'}`;
+}
+function refreshSurfaceOverlaps() {
+  surfaceOverlapDisplay=[];
+  if(S.plan&&!S.loading){
+    const items=S.items.filter(item=>item.page===S.page&&isOverlapSurface(item));
+    for(const item of items){
+      if(!item.overlapReview)continue;
+      for(const peer of items){
+        if(peer.overlapReview&&peer.id<item.id)continue;
+        const overlap=surfaceOverlapWith(item,peer);
+        if(overlap)surfaceOverlapDisplay.push({item,peer,polygons:overlap.polygons});
+      }
+    }
+  }
+  const status=$('#surfaceOverlapStatus');
+  if(!status)return;
+  const count=surfaceOverlapDisplay.length;
+  const message=count?surfaceOverlapMessage(count,surfaceOverlapDisplay.some(overlap=>!overlap.polygons.length)):'';
+  status.hidden=!message;
+  if(status.textContent!==message)status.textContent=message;
+}
+function drawSurfaceOverlaps(context) {
+  if(!surfaceOverlapDisplay.length)return;
+  context.save();
+  context.fillStyle='rgba(220,38,38,.32)';context.strokeStyle='#bd2424';context.lineWidth=1.5/S.zoom;
+  for(const {item,peer,polygons} of surfaceOverlapDisplay){
+    if(!visibleOnPlan(item)&&!visibleOnPlan(peer))continue;
+    for(const polygon of polygons){
+      context.beginPath();polygon.forEach(ring=>traceRing(context,ring));
+      context.fill('evenodd');context.stroke();
+    }
+  }
+  context.restore();
 }
 function snapPoint(point,event,guide=surfaceTraceGuide(point)) {
   if(guide?.vertex)return {x:guide.vertex.x,y:guide.vertex.y};
@@ -27293,7 +27429,7 @@ function finishTwoPointTool(point) {
   else if(S.tool==='region') {const b=boundsOf(S.draft);S.detectBounds[S.page]=b;S.tool='select';}
   S.draft=[];S.detectorCache=null;delete S.reviewByPage[S.page];save();refresh();
 }
-function validEditedItem(item,peers=S.items) {
+function validEditedItem(item,peers=S.items,original=null) {
   if(isKitchenElevation(item))return validPolygon(item.points);
   if(item.extraContours?!surfaceEditing.validContours(item):!validPolygon(item.points))return false;
   if(!strictInteriorHoles(item).every(hole=>outerContains(item,hole)))return false;
@@ -27302,7 +27438,8 @@ function validEditedItem(item,peers=S.items) {
     const copy={...parent,subzones:{...parent.subzones}};delete copy.subzones[item.id];
     if(item.extraContours?.length||!containsRing(copy,item.points))return false;
   }
-  return !peers.some(other=>other.id!==item.id&&other.page===item.page&&other.kind==='area'&&other.id!==item.parentId&&other.parentId!==item.id&&overlapItems(item,other));
+  return !peers.some(other=>other.id!==item.id&&other.page===item.page&&other.kind==='area'&&other.id!==item.parentId&&other.parentId!==item.id&&
+    overlapItems(item,other)&&!(original?.overlapReview&&surfaceOverlapWith(original,other)));
 }
 function syncEditedSurface(item, translated=false) {
   const scale=S.scales[item.page||S.page];
@@ -27362,8 +27499,8 @@ function applySurfaceMove(drag,point) {
 function commitSurfaceMove(drag) {
   const preview=drag.type==='previewMoveSurface';
   const moved=preview?[S.reviewByPage[S.page]?.items[drag.indexInReview]]:drag.originals.map(original=>S.items.find(item=>item.id===original.id));
-  const valid=moved.every(item=>item&&insideSheet(item)&&
-    (item.kind!=='area'||(preview?validPreviewEditedItem(item,drag.indexInReview):validEditedItem(item))));
+  const valid=moved.every((item,index)=>item&&insideSheet(item)&&
+    (item.kind!=='area'||(preview?validPreviewEditedItem(item,drag.indexInReview):validEditedItem(item,S.items,drag.originals[index]))));
   if(!valid){restoreSnapshot(drag.before);toast('Le déplacement croise une surface ou dépasse la feuille. Tracé restauré.');return false;}
   for(const item of moved)if(item.kind==='area')syncEditedSurface(item,true);
   if(!preview)syncEditedParent(moved.find(item=>item.id===drag.id));
@@ -27388,7 +27525,8 @@ function commitDrag(drag) {
   }
   const item=S.items.find(i=>i.id===drag.id);if(!item&&drag.type!=='previewMoveSurface')return;
   if(drag.type==='vertex') {
-    if(!validEditedItem(item)){restoreSnapshot(drag.before);toast('Ce déplacement croise un contour ou une exclusion. Modification annulée.');return;}
+    const original=item.overlapReview?drag.before.items.find(other=>other.id===item.id):null;
+    if(!validEditedItem(item,S.items,original)){restoreSnapshot(drag.before);toast('Ce déplacement croise un contour ou une exclusion. Modification annulée.');return;}
     syncEditedSurface(item);syncEditedParent(item);
     if(item.kind==='area')S.tool='edit';
   }
@@ -27576,6 +27714,7 @@ function revealTakeoffProperties() {
   draw();
 }
 function refresh() {
+  refreshSurfaceOverlaps();
   draw();
   refreshBase();renderPages();$('#stageFile').textContent=S.plan?pageName(S.page):S.fileName;
   if($('#planSourceFolders'))workspaceUI.renderSourceFolders();
@@ -27630,6 +27769,7 @@ function validateProject(data,documentKey=S.documentKey,pages=S.pages) {
       typeof item.name!=='string'||item.name.length>300||typeof item.method!=='string'||item.method.length>300||
       !(item.kind==='count'?item.material==='QT-01':item.kind==='linear'?item.material==='PL-01'||!item.measureOnly&&!isWallTakeoff(item)&&!!mouldingOf(item.material,data.estimation||null):surfaceCodes.has(item.material)))throw new Error('Le relevé contient une mesure invalide.');
     if(item.measureOnly!==undefined&&(typeof item.measureOnly!=='boolean'||item.measureOnly&&item.kind!=='linear'))throw new Error('Une cote de référence doit être une ligne.');
+    if(item.overlapReview!==undefined&&(item.overlapReview!==true||!isOverlapSurface(item)))throw new Error('Le statut de chevauchement est invalide.');
     if(pointMoulding&&(data.version<13||item.kind!=='linear'||item.measureOnly||item.wallTakeoff||item.points.length!==1||item.sectionStarts!==undefined||
       !mouldingOf(item.material,data.estimation||null)||!finiteRange(item.mouldingPointFeet,0.01,500)||!item.work?.mouldingPlacement||
       item.holes?.length||item.layout||item.tiling!==undefined||item.fixtureCuts!==undefined||item.fixturePending!==undefined||item.parentId||
@@ -28476,7 +28616,7 @@ function measureForEstimate(item,state=S) {
   if(item.kind==='count')return item.points.length;
   if(isMouldingPoint(item))return item.mouldingPointFeet;
   const scale=state.scales[item.page];
-  if(!Number.isFinite(scale)||scale<=0||hasPendingFixtures(item))return null;
+  if(!Number.isFinite(scale)||scale<=0||hasPendingFixtures(item)||pendingSurfaceOverlap(item,state))return null;
   return item.kind==='area'?Math.max(0,netArea(item))*scale*scale:lineLength(item.points,item.sectionStarts)*scale;
 }
 function estimateLines(state=S) {
@@ -29797,8 +29937,12 @@ workspaceAppearance=workspaceAppearanceFactory({document,window,interfaceGeometr
   },
   onOpenRight:()=>specificationUI.open(specificationUI.getActiveTab()),
   parkNavigation:host=>{
+    const move=$('#surfaceMoveBtn'),moveShortcut=move.cloneNode(true);
+    moveShortcut.id='ribbonSurfaceMoveBtn';moveShortcut.className='manual-button';moveShortcut.dataset.tool='moveSurface';
+    moveShortcut.disabled=true;moveShortcut.setAttribute('aria-pressed','false');moveShortcut.onclick=move.onclick;
     const navigation=['manualSelect','manualPan','manualFit','manualZoomIn','manualZoomOut'],commands=['stepOpen','saveProjectBtn','stepReview'],ids=new Set([...navigation,...commands]);
     for(const id of navigation)floatingPlanToolGroup(host,'navigation','Navigation').append($('#'+id));
+    $('#manualSelect').after(moveShortcut);
     $('#workspaceProjectBtn').after(...commands.map(id=>$('#'+id)));
     const corrections=ribbonOverflowState.entries.filter(entry=>['manualExclude','deleteSelection'].includes(entry.button.id)||['edit','split'].includes(entry.button.dataset.tool));
     for(const entry of corrections)floatingPlanToolGroup(host,'correction','Corriger').append(entry.button);
