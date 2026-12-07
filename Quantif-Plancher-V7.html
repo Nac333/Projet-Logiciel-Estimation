@@ -403,6 +403,11 @@ button:focus-visible,input:focus-visible,select:focus-visible,[tabindex]:focus-v
 .specification-tabs{display:flex;min-width:0;flex:1;gap:2px}.specification-tabs button{flex:1;min-width:0;min-height:34px;padding:6px 4px;border:0;border-radius:var(--spec-radius);background:transparent;color:var(--spec-muted);font:600 11px/1.2 Arial,sans-serif;white-space:nowrap}.specification-tabs button[aria-selected=true]{background:var(--spec-surface);color:var(--spec-accent);box-shadow:inset 0 -2px var(--spec-accent)}
 #inspector.specification-inspector #closeInspector{flex:0 0 26px;min-width:26px;min-height:32px;margin:0;padding:0;border:0;background:transparent;color:var(--spec-muted);font-size:20px}
 .specification-pane{flex:1;min-height:0;min-width:0;overflow:auto;overscroll-behavior:contain;padding:12px}.specification-pane[hidden]{display:none!important}
+.specification-review-quantities{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;margin:6px 0}
+.specification-pane .specification-review-quantities button{display:grid;justify-items:start;gap:1px;min-width:0;padding:4px 5px;text-align:left;font-size:10px;color:var(--spec-ink);border-color:var(--spec-divider);line-height:1.25;overflow-wrap:anywhere}
+.specification-review-quantities button span{color:var(--spec-muted)}
+.specification-review-quantities b{font-size:11px;font-variant-numeric:tabular-nums}
+.specification-pane .specification-review-quantities button:not(:disabled):hover{border-color:var(--spec-control)}
 .specification-pane h2{margin:0 0 4px;font:700 16px/1.35 Arial,sans-serif;color:var(--spec-ink)}.specification-intro{margin-bottom:12px}.specification-intro p{margin:4px 0;color:var(--spec-muted);font-size:12px;line-height:1.5}.specification-pane small{display:block;color:var(--spec-muted);font:11px/1.4 Arial,sans-serif}
 .specification-pane button{max-width:100%;min-height:30px;border:1px solid var(--spec-control);border-radius:var(--spec-radius);padding:4px 8px;color:var(--spec-accent);background:var(--spec-surface);font:12px/1.35 Arial,sans-serif}.specification-pane button:hover{background:var(--spec-ground)}.specification-pane button:disabled{color:var(--spec-muted);background:var(--spec-ground);cursor:default}.specification-inspector :is(button,input,select,summary):focus-visible{outline:2px solid var(--spec-focus);outline-offset:2px}
 .specification-source-actions{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:12px}.specification-source-actions button{font-size:11px}.specification-pane details{border-top:1px solid var(--spec-divider);border-bottom:1px solid var(--spec-divider);padding:8px 0;margin:8px 0 12px}.specification-pane summary{color:var(--spec-accent);font-size:11px;cursor:pointer}.specification-pane details p{margin:8px 0;overflow-wrap:anywhere}.specification-pane label{display:block;margin:0;color:var(--spec-muted);font:11px/1.4 Arial,sans-serif}.specification-pane input,.specification-pane select{display:block;width:100%;min-width:0;max-width:100%;min-height:32px;margin:4px 0 8px;border:1px solid var(--spec-control);border-radius:var(--spec-radius);padding:6px 8px;color:var(--spec-ink);background:var(--spec-surface);font:12px/1.4 Arial,sans-serif}
@@ -3301,7 +3306,18 @@ function specificationQuantities(options={}) {
   for(const item of items){const work=workOf(item);if(!work.included||work.layer!=='finish'||item.measureOnly||work.roomBoundary)continue;
     const referenceUsage=specificationUsage(item),usage=item.ceramicBaseboard||item.carpetBaseboard?'baseboard':referenceUsage;
     if(!usage&&!item.sanitarySource)continue;
-    const entry=specificationEntry(item),unit=specificationUnit(item),scope=entry?.scope||specificationScope(item),code=displayCodeForItem(item),
+    const entry=specificationEntry(item),unit=specificationUnit(item);
+    if(options.byReference){
+      if(!entry||entry.ignored)continue;
+      const key=JSON.stringify([entry.id,unit]);
+      if(!groups.has(key))groups.set(key,{entryId:entry.id,unit,confirmed:{net:0,ids:[]},pending:{net:0,ids:[]},unknown:{ids:[]}});
+      const net=isWallTakeoff(item)?wallTakeoffQuantity(item):measureForEstimate(item);
+      const state=net===null?'unknown':isConfirmed(item)&&!item.sanitarySource?.typeNeedsReview?'confirmed':'pending';
+      const bucket=groups.get(key)[state];bucket.ids.push(item.id);
+      if(net!==null)bucket.net+=net;
+      continue;
+    }
+    const scope=entry?.scope||specificationScope(item),code=displayCodeForItem(item),
       label=entry?specificationCatalog.displayLabel(entry,referenceUsage).split(' — ').slice(1).join(' — '):labelForItem(item),
       finishKey=JSON.stringify([code,label,usage||item.sanitaryType,scope,unit]);
     const location=options.byLevel?quantityTransfer.locationFor(item,S,work):null,level=location?takeoffFiling.levelFor(item,{[item.id]:{...location,levelCode:quantityTransfer.levelCode(location.level),documentKey:S.documentKey}}):null,key=level?JSON.stringify([finishKey,level.key]):finishKey;
@@ -3309,6 +3325,7 @@ function specificationQuantities(options={}) {
     const row=groups.get(key),net=isWallTakeoff(item)?wallTakeoffQuantity(item):measureForEstimate(item);row.ids.push(item.id);row.pending ||=!isConfirmed(item)||!!item.sanitarySource?.typeNeedsReview;if(net===null)row.net=null;else {row.knownNet+=net;if(row.net!==null)row.net+=net;}
     if(level){row.finishKey=finishKey;row.levelName=level.label;row.levelSort=level.sort;row.active ||=item.page===S.page;}
   }
+  if(options.byReference)return {rows:[...groups.values()]};
   return {label:(documentScope?'Tous niveaux':selected?'Sélection · '+items.length+' mesure(s)':'Feuille '+S.page)+' · net unique',rows:[...groups.values()].sort((a,b)=>a.code.localeCompare(b.code,undefined,{numeric:true})||a.usageLabel.localeCompare(b.usageLabel)||(a.levelSort||'').localeCompare(b.levelSort||''))};
 }
 function chooseSpecification(id) {const entry=specificationCatalog.getEntry(specificationData(),id);if(!entry)return;S.activeSpecification={id:entry.id};const material=specificationMaterial(entry);if(material)S.material=material;toast(entry.code+' choisi pour les prochains tracés compatibles.');refresh();}
@@ -3923,7 +3940,7 @@ async function detectionSource(pageNumber) {
   return {image:offscreen,info};
 }
 const LOCAL_ROOM_ENGINE_VERSION='local-rooms-39-corridor-continuation';
-const ROOM_WORKER_PLAN=/* BEGIN GENERATED ROOM WORKER */{"offset":2466046,"ranges":[[2233331,2233529],[2233530,2233653],[2233654,2234006],[2234007,2234881],[2235618,2235762],[2235763,2236102],[2236103,2236321],[2236322,2236581],[2236582,2236791],[2236792,2237034],[2237035,2237323],[2237324,2237930],[2237931,2238062],[2238063,2238343],[2243427,2244219],[2244220,2244843],[2244844,2245240],[2245241,2246194],[2246195,2248098],[2248099,2248672],[2248673,2250404],[2250405,2252320],[2252766,2253283],[2253689,2254663],[2254664,2257471],[2260641,2261334],[2261335,2261707],[2261708,2264617],[2264618,2265581],[2265583,2269818],[2269819,2271268],[2271269,2282108],[2282109,2287499],[2297855,2298762],[2298763,2298818],[2298819,2301105],[2301407,2304696],[2304927,2307151],[2307152,2309118],[2312481,2317750],[2317752,2319508],[2319509,2320543],[2320544,2321502],[2321503,2322684],[2322685,2328800],[2328964,2329210],[2341560,2341596],[2341597,2342349],[2342350,2343022],[2343023,2343440],[2467039,2469128],[2646355,2653219],[2653220,2672779],[2672780,2684850],[2684851,2690888],[2845506,2851359],[2851360,2912515],[2972951,2977468],[3059880,3093830],[3093831,3114564],[3114565,3172231],[3172232,3201870],[3201871,3211312],[3211313,3242213],[3242214,3275832],[3275833,3290447],[3299342,3327727],[3327728,3335020],[3358344,3367561],[3390789,3406610],[3406611,3424113],[3540904,3546472],[4148562,4148840],[4148870,4149289],[4151789,4151895],[4151896,4151949],[4151950,4151991],[4151992,4152282],[4464175,4464296],[4464391,4466313],[4468058,4468951],[4468952,4470750],[4470751,4470903],[4470904,4470994],[4470995,4472020],[4472021,4473020],[4473021,4473503],[4473696,4474949],[4474950,4475370],[4475371,4477904],[4477905,4478327],[4481785,4482618],[4482619,4482996],[4534517,4534616]],"handler":"self.onmessage = ({data:{context,input}}) => {\n      try {\n        S = {page:context.page,settings:input.settings,estimation:{materialLibrary:input.materialLibrary}};\n        if(input.wallInspection||input.wallSampling) {\n          const calculate = input.wallSampling ? calculateWallSampling : calculateWallInspection;\n          const result = calculate(input.image,input.info,input.scale,input.settings,input.dividers,input.bounds,context.page);\n          self.postMessage({result},input.wallSampling?[result.mask.buffer]:[]);\n          return;\n        }\n        const result = analyzeLocalRooms({context,input});\n        const model = result.diagnostics.model;\n        const buffers = [model.mask,model.wallMask,model.labels,model.structuralEnvelope?.mask,model.structuralEnvelope?.labels]\n          .filter(value => ArrayBuffer.isView(value)).map(value => value.buffer);\n        self.postMessage({result,sanitaryCache:input.info?.sanitaryCache},[...new Set(buffers)]);\n      } catch (error) {\n        self.postMessage({error:error.message});\n      } finally {input.image.close();}\n    };"}/* END GENERATED ROOM WORKER */;
+const ROOM_WORKER_PLAN=/* BEGIN GENERATED ROOM WORKER */{"offset":2466703,"ranges":[[2233331,2233529],[2233530,2233653],[2233654,2234006],[2234007,2234881],[2235618,2235762],[2235763,2236102],[2236103,2236321],[2236322,2236581],[2236582,2236791],[2236792,2237034],[2237035,2237323],[2237324,2237930],[2237931,2238062],[2238063,2238343],[2243427,2244219],[2244220,2244843],[2244844,2245240],[2245241,2246194],[2246195,2248098],[2248099,2248672],[2248673,2250404],[2250405,2252320],[2252766,2253283],[2253689,2254663],[2254664,2257471],[2260641,2261334],[2261335,2261707],[2261708,2264617],[2264618,2265581],[2265583,2269818],[2269819,2271268],[2271269,2282108],[2282109,2287499],[2297855,2298762],[2298763,2298818],[2298819,2301105],[2301407,2304696],[2304927,2307151],[2307152,2309118],[2312481,2317750],[2317752,2319508],[2319509,2320543],[2320544,2321502],[2321503,2322684],[2322685,2328800],[2328964,2329210],[2341560,2341596],[2341597,2342349],[2342350,2343022],[2343023,2343440],[2467696,2469785],[2647012,2653876],[2653877,2673436],[2673437,2685507],[2685508,2691545],[2852723,2858576],[2858577,2919732],[2980168,2984685],[3067097,3101047],[3101048,3121781],[3121782,3179448],[3179449,3209087],[3209088,3218529],[3218530,3249430],[3249431,3283049],[3283050,3297664],[3306559,3334944],[3334945,3342237],[3365561,3374778],[3398006,3413827],[3413828,3431330],[3548121,3553689],[4171507,4171785],[4171815,4172234],[4174734,4174840],[4174841,4174894],[4174895,4174936],[4174937,4175227],[4487187,4487308],[4487403,4489325],[4491070,4491963],[4491964,4493762],[4493763,4493915],[4493916,4494006],[4494007,4495032],[4495033,4496032],[4496033,4496515],[4496708,4497961],[4497962,4498382],[4498383,4500916],[4500917,4501339],[4504797,4505630],[4505631,4506008],[4557529,4557628]],"handler":"self.onmessage = ({data:{context,input}}) => {\n      try {\n        S = {page:context.page,settings:input.settings,estimation:{materialLibrary:input.materialLibrary}};\n        if(input.wallInspection||input.wallSampling) {\n          const calculate = input.wallSampling ? calculateWallSampling : calculateWallInspection;\n          const result = calculate(input.image,input.info,input.scale,input.settings,input.dividers,input.bounds,context.page);\n          self.postMessage({result},input.wallSampling?[result.mask.buffer]:[]);\n          return;\n        }\n        const result = analyzeLocalRooms({context,input});\n        const model = result.diagnostics.model;\n        const buffers = [model.mask,model.wallMask,model.labels,model.structuralEnvelope?.mask,model.structuralEnvelope?.labels]\n          .filter(value => ArrayBuffer.isView(value)).map(value => value.buffer);\n        self.postMessage({result,sanitaryCache:input.info?.sanitaryCache},[...new Set(buffers)]);\n      } catch (error) {\n        self.postMessage({error:error.message});\n      } finally {input.image.close();}\n    };"}/* END GENERATED ROOM WORKER */;
 let localRoomEngine=null;
 function localDetectionContext({page,image,info,requestId,generation,settings=S.settings,material=S.material,bounds=S.detectBounds[page]||null,dividers=S.dividers[page]||[],point=null}) {
   const meta=S.scaleMeta[page]||{},sheet=S.pageInfo[page]||info;
@@ -8033,6 +8050,11 @@ const planTabsUIFactory = (function createPlanTabsUI(options) {
     onNavigate,onCloseLast,canNavigate,toast,openDialog,closeDialog}=options;
   const $=selector=>document.querySelector(selector);
   const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const normalizeSearch=value=>String(value??'').normalize('NFD').replace(/\p{M}/gu,'').toLocaleLowerCase('fr')
+    .replace(/[^a-z0-9]+/g,' ').trim().replace(/\brez de chaussee\b/g,'rdc')
+    .replace(/\b(?:niveaux?|niv|etages?|levels?|floors?)\s*(\d+)\b/g,'niveau$1')
+    .replace(/\b(\d+)(?:er|eme|e)? (?:etage|floor)\b/g,'niveau$1')
+    .replace(/\b([a-z]{1,3}) (?=\d{2,}\b)/g,'$1');
   const pref='aite-plan-tabs-v1:';
   let project=null,signature='',saved='',busy=false,anchor=null,selection=new Set(),persistTimer=null;
   const currentKey=()=>{const s=getCurrent();return s.documentKey&&s.documentKey!=='legacy'?model.key(s.documentKey,s.page):null;};
@@ -8070,6 +8092,8 @@ const planTabsUIFactory = (function createPlanTabsUI(options) {
     if(anchor?.documentKey===s.documentKey&&(!doc||!hasPage(doc,anchor.page)))anchor=null;
     if(!s.loading){if(s.ready&&available.some(d=>d.key===s.documentKey&&hasPage(d,s.page)))model.current(s);else model.clearCurrent();}
     model.labels(getSheetLabel);render();renderSelection();persist();
+    const quickSearchButton=$('#planQuickSearchBtn');
+    if(quickSearchButton)quickSearchButton.disabled=!available.length;
   }
   function render() {
     const host=$('#planTabs');if(!host)return;
@@ -8153,11 +8177,61 @@ const planTabsUIFactory = (function createPlanTabsUI(options) {
     $('#planTabsSearch').oninput=renderChoices;$('#cancelPlanTabs').onclick=closeDialog;
     $('#confirmPlanTabs').onclick=()=>{const values=[...chosen].sort((a,b)=>a-b).map(i=>entries[i]);closeDialog();open(values);};renderChoices();$('#planTabsSearch').focus();
   }
+  function quickSearch() {
+    const current=getCurrent();
+    if($('#overlay')?.firstElementChild||blocked(current))return;
+    const entries=getDocuments(true).flatMap(doc=>pagesOf(doc).map(page=>{
+      const title=doc.sheets?.[page]||'Feuille '+page;
+      return {documentKey:doc.key,page,title,documentName:doc.name,
+        words:normalizeSearch([title,doc.sheetSearch?.[page],doc.name,'page '+page].filter(Boolean).join(' ')).split(' ')};
+    }));
+    const active=entries.findIndex(entry=>entry.documentKey===current.documentKey&&entry.page===current.page);
+    if(active>0)entries.unshift(entries.splice(active,1)[0]);
+    openDialog('Ouvrir une feuille',`<div class="plan-quick-search-field"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m16 16 4 4"/></svg><input id="planQuickSearchInput" type="text" role="combobox" aria-label="Rechercher une feuille" aria-autocomplete="list" aria-expanded="true" aria-controls="planQuickSearchOptions" placeholder="Numéro, titre ou niveau…" autocomplete="off"></div><div id="planQuickSearchOptions" role="listbox" aria-label="Feuilles du projet"></div><footer><span id="planQuickSearchStatus" role="status"></span><span aria-hidden="true">↑ ↓ Parcourir · Entrée Ouvrir</span></footer>`,'plan-quick-search');
+    const input=$('#planQuickSearchInput'),list=$('#planQuickSearchOptions'),status=$('#planQuickSearchStatus');
+    let results=[],selected=-1;
+    function select(index,scroll=false) {
+      list.children[selected]?.setAttribute('aria-selected','false');
+      selected=index;
+      const option=list.children[selected];
+      if(!option){input.removeAttribute('aria-activedescendant');return;}
+      option.setAttribute('aria-selected','true');
+      input.setAttribute('aria-activedescendant',option.id);
+      if(scroll)option.scrollIntoView({block:'nearest'});
+    }
+    function renderResults() {
+      const terms=normalizeSearch(input.value).split(' ').filter(Boolean);
+      results=entries.filter(entry=>terms.every(term=>/^(?:niveau)?\d+$/.test(term)
+        ?entry.words.includes(term):entry.words.some(word=>word.startsWith(term))));
+      list.innerHTML=results.map((entry,index)=>`<div id="planQuickSearchOption-${index}" role="option" aria-selected="false" data-quick-sheet="${index}"><strong>${esc(entry.title)}</strong><small>${esc(entry.documentName)} · p. ${entry.page}</small></div>`).join('');
+      list.scrollTop=0;selected=-1;select(results.length?0:-1);
+      status.textContent=results.length?`${results.length} feuille${results.length===1?'':'s'}`:'Aucune feuille trouvée';
+    }
+    async function openResult(index) {
+      const target=results[index];if(!target||!input.isConnected)return;
+      closeDialog();
+      if(await preview(target))$('#planCanvas')?.focus({preventScroll:true});
+    }
+    input.oninput=renderResults;
+    input.onkeydown=event=>{
+      if(event.isComposing||!['ArrowUp','ArrowDown','Enter'].includes(event.key))return;
+      event.preventDefault();event.stopPropagation();
+      if(!results.length)return;
+      if(event.key==='Enter')openResult(selected);
+      else select((selected+(event.key==='ArrowDown'?1:-1)+results.length)%results.length,true);
+    };
+    list.onclick=event=>{
+      const option=event.target.closest('[data-quick-sheet]');
+      if(option)openResult(Number(option.dataset.quickSheet));
+    };
+    renderResults();input.focus();
+  }
   function install() {
     const row=$('.stagebar .document');if(!row)return;
     row.classList.add('document-with-tabs');
-    row.insertAdjacentHTML('afterbegin','<div id="planTabs" role="tablist" aria-label="Feuilles ouvertes"></div><button type="button" id="planTabsAdd" aria-label="Choisir des feuilles à ouvrir dans des onglets" title="Choisir des feuilles à ouvrir dans des onglets">+</button>');
+    row.insertAdjacentHTML('afterbegin','<button type="button" id="planQuickSearchBtn" aria-label="Rechercher une feuille" aria-haspopup="dialog" aria-keyshortcuts="Control+K Meta+K" title="Rechercher une feuille · Ctrl/Cmd+K"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m16 16 4 4"/></svg></button><div id="planTabs" role="tablist" aria-label="Feuilles ouvertes"></div><button type="button" id="planTabsAdd" aria-label="Choisir des feuilles à ouvrir dans des onglets" title="Choisir des feuilles à ouvrir dans des onglets">+</button>');
     $('#planTabsAdd').onclick=chooser;
+    const searchButton=$('#planQuickSearchBtn');searchButton.onclick=quickSearch;
     $('#planTabs').addEventListener('keydown',e=>{
       if(!e.target.matches('[role=tab]')||!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;
       e.preventDefault();e.stopPropagation();const tabs=[...$('#planTabs').querySelectorAll('[role=tab]')],i=tabs.indexOf(e.target),index=e.key==='Home'?0:e.key==='End'?tabs.length-1:(i+(e.key==='ArrowRight'?1:-1)+tabs.length)%tabs.length;tabs[index]?.focus();
@@ -8173,8 +8247,13 @@ const planTabsUIFactory = (function createPlanTabsUI(options) {
       renderSelection();
     },true);
     document.addEventListener('keydown',e=>{
-      if(e.key.toLowerCase()!=='t'||!e.ctrlKey||!e.altKey||e.metaKey||e.shiftKey||e.repeat||e.target.closest('input,textarea,select,[contenteditable], [role=dialog]'))return;
-      e.preventDefault();e.stopImmediatePropagation();open(targets());
+      if(e.repeat||e.isComposing||e.shiftKey||e.target.closest?.('input,textarea,select,[contenteditable],[role=dialog]'))return;
+      const key=e.key.toLowerCase();
+      if(key==='k'&&(e.ctrlKey||e.metaKey)&&!e.altKey&&!searchButton.disabled&&searchButton.getClientRects().length&&!$('#overlay')?.firstElementChild){
+        e.preventDefault();e.stopImmediatePropagation();quickSearch();
+      }else if(key==='t'&&e.ctrlKey&&e.altKey&&!e.metaKey){
+        e.preventDefault();e.stopImmediatePropagation();open(targets());
+      }
     },true);
     const saveView=()=>{window.clearTimeout(persistTimer);persistTimer=window.setTimeout(()=>{if(!busy){rememberCurrent();persist();}},180);};
     $('#planCanvas')?.addEventListener('pointerup',saveView);$('#planCanvas')?.addEventListener('wheel',saveView,{passive:true});
@@ -8189,6 +8268,22 @@ const planTabsUIFactory = (function createPlanTabsUI(options) {
       #planTabsAdd{flex:none;width:27px;height:27px;border:1px solid transparent;background:transparent;color:#52637a;font-size:20px;cursor:pointer;border-radius:4px}#planTabsAdd:hover{background:#edf3ff;border-color:#c8d6f2}
       #planTabs button:focus-visible,#planTabsAdd:focus-visible{outline:2px solid #2456dc;outline-offset:-2px}.document-with-tabs .pages{flex:none;margin-left:auto}#sheetList .tab-sheet-selected{background:#edf3ff;box-shadow:inset 3px 0 #3265e8}#sheetList [data-sheet][aria-current=page]{font-weight:600}
       .plan-tabs-choices{max-height:min(460px,50vh);overflow:auto;border:1px solid #dce3ec;border-radius:5px;margin-top:10px}.plan-tabs-choices>label{display:flex;align-items:center;gap:10px;padding:8px 10px;border-bottom:1px solid #e8edf4;cursor:pointer}.plan-tabs-choices input{width:16px;flex:none}.plan-tabs-choices span{min-width:0;display:grid;gap:3px;overflow-wrap:anywhere}.plan-tabs-choices small{color:#5d6c7e}.plan-tabs-picker>label{display:block;margin-bottom:6px}
+      #planQuickSearchBtn{display:grid;place-items:center;flex:none;width:27px;height:27px;padding:0;border:1px solid transparent;border-radius:4px;background:transparent;color:var(--aite-theme-ink,#243d54);cursor:pointer}
+      #planQuickSearchBtn:enabled:hover,#planQuickSearchBtn:focus-visible{border-color:var(--aite-theme-line,#c8d6e3);background:var(--aite-theme-soft,#edf3f9)}
+      #planQuickSearchBtn:disabled{opacity:.4;cursor:default}
+      #planQuickSearchBtn svg,.plan-quick-search-field svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round}
+      #overlay .modal-back:has(>.plan-quick-search){background:rgb(19 35 49 / .21)}
+      #overlay .v4-dialog.plan-quick-search{width:min(440px,calc(100% - 24px));padding:10px 12px;border-radius:8px}
+      #overlay .plan-quick-search>header{margin-bottom:6px;padding-bottom:5px}
+      #overlay .plan-quick-search>header h2{font-size:14px}
+      .plan-quick-search-field{display:flex;align-items:center;gap:6px;color:var(--form-muted)}
+      #overlay .plan-quick-search-field input{min-width:0;width:100%;min-height:30px;font-size:13px}
+      #planQuickSearchOptions{max-height:min(240px,42vh);overflow:auto;overscroll-behavior:contain;margin-top:6px}
+      #planQuickSearchOptions [role=option]{display:grid;gap:1px;padding:5px 7px;border:1px solid transparent;border-radius:4px;cursor:pointer}
+      #planQuickSearchOptions [role=option]:hover,#planQuickSearchOptions [aria-selected=true]{border-color:var(--form-line);background:var(--aite-theme-soft,#edf3f9)}
+      #planQuickSearchOptions :is(strong,small){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+      #planQuickSearchOptions small,#overlay .plan-quick-search footer{color:var(--form-muted);font-size:11px}
+      #overlay .plan-quick-search footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:3px 12px;margin-top:6px;padding-top:5px;border-top:1px solid var(--form-line)}
       @media(max-width:780px){.plan-tab{max-width:150px}.document-with-tabs .pages{gap:2px}#planTabs{flex:1}.document-with-tabs .pages button{min-width:22px}}
     `;document.head.append(style);sync();
   }
@@ -18936,7 +19031,9 @@ const specificationPanelFactory = (function createSpecificationPanel(options) {
   const {host,getState,getView,getQuantityView,onApply,onActivate,onEdit,onIgnore,onSource,onRescan,onImport,onSelectItems,onLayoutChange}=options;
   const document=host.ownerDocument;
   const labels={floor:'Sol',wall:'Mural',backsplash:'Dosseret',baseboard:'Plinthe',moulding:'Moulure',threshold:'Seuil'};
+  const reviewLabels={confirmed:'Confirmées',pending:'À valider',unknown:'Inconnues'};
   let installed=false,active='devis',filter='all',search='',quantityScope='auto',lastSelection='',lastEntries='',lastQuantities='';
+  let reviewByEntry=new Map();
   const find=id=>document.getElementById(id);
   const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const count=value=>new Intl.NumberFormat('fr-CA',{maximumFractionDigits:1}).format(value);
@@ -18951,6 +19048,15 @@ const specificationPanelFactory = (function createSpecificationPanel(options) {
     host.addEventListener('click',event=>{
       const tab=event.target.closest('[data-spec-tab]');if(tab){setTab(tab.dataset.specTab,true);return;}
       const scope=event.target.closest('[data-spec-filter]');if(scope){filter=scope.dataset.specFilter;lastEntries='';render();return;}
+      const review=event.target.closest('[data-spec-review]');if(review){
+        const rows=reviewByEntry.get(review.closest('[data-spec-entry]').dataset.specEntry);
+        const bucket=rows?.find(row=>row.unit===review.dataset.specReviewUnit)?.[review.dataset.specReview];
+        if(bucket?.ids.length){
+          onSelectItems(bucket.ids);
+          if(find('specDevisPane').hidden)find('specTabProperties').focus({preventScroll:true});
+        }
+        return;
+      }
       const button=event.target.closest('[data-spec-action]');if(button){const id=button.dataset.specId;({apply:onApply,activate:onActivate,edit:onEdit,ignore:onIgnore,source:onSource})[button.dataset.specAction]?.(id);return;}
       const row=event.target.closest('[data-spec-quantity]');if(row){const data=getQuantityView({scope:quantityScope}).rows.find(r=>r.key===row.dataset.specQuantity);if(data)onSelectItems(data.ids);}
     });
@@ -18968,6 +19074,26 @@ const specificationPanelFactory = (function createSpecificationPanel(options) {
     render();
   }
   function open(tab='devis') {if(!installed)install();host.hidden=false;const reopen=find('reopen');if(reopen)reopen.hidden=true;setTab(tab,true);onLayoutChange?.();}
+  function reviewControls(entry) {
+    return (reviewByEntry.get(entry.id)||[]).map(row=>`<div class="specification-review-quantities" role="group" aria-label="Quantités de la feuille pour ${esc(entry.code)} (${esc(row.unit)})">${Object.entries(reviewLabels).map(([key,label])=>{
+      const bucket=row[key],size=bucket.ids.length;
+      const value=key==='unknown'?`${size} mesure${size===1?'':'s'}`:`${count(bucket.net)} ${row.unit==='pi'?'pi lin.':row.unit}`;
+      return `<button type="button" data-spec-review="${key}" data-spec-review-unit="${esc(row.unit)}" ${size?'':'disabled'}><span>${label}</span><b>${size?esc(value):'—'}</b></button>`;
+    }).join('')}</div>`).join('');
+  }
+  function renderEntry(entry,sourceDocument,hasSelection) {
+    const source=entry.source,id=esc(entry.id),code=esc(entry.code),scope=entry.scope==='units'?'Unités':entry.scope==='common'?'Espaces communs':'Localisation à préciser';
+    const location=[source.sheetName||sourceDocument||'Source','p. '+source.page,source.revision?'rév. '+source.revision:''].filter(Boolean).join(' · ');
+    const fullLocation=source.sheetName&&sourceDocument?sourceDocument+' · '+location:location;
+    const review=entry.conflict?'<p class="specification-review">Sources contradictoires · à départager</p>':entry.workingDraft?'<p class="specification-review">Source marquée en cours · à vérifier</p>':entry.manual?'<p class="specification-reviewed">Corrigé par vous</p>':'';
+    return `<article class="specification-card ${entry.conflict?'has-conflict':''}" data-spec-entry="${id}">
+      <div class="specification-card-title"><b class="specification-code">${code}</b><strong>${esc(entry.model||entry.label)}</strong></div>
+      <p class="specification-card-meta">${scope} · ${entry.usages.map(usage=>esc(labels[usage])).join(' / ')}${entry.formatText?' · '+esc(entry.formatText.replace(/''/g,'″')):''}</p>
+      <p class="specification-product-detail">${esc([entry.manufacturer,entry.color].filter(Boolean).join(' · '))}</p>${review}${reviewControls(entry)}
+      <button type="button" class="specification-source-link" data-spec-action="source" data-spec-id="${id}" title="${esc(fullLocation)}">${esc(location)}${entry.sources.length>1?' · '+entry.sources.length+' sources':''} ↗</button>
+      <div class="specification-card-actions"><button type="button" data-spec-action="activate" data-spec-id="${id}">Choisir ce fini</button><button type="button" data-spec-action="apply" data-spec-id="${id}" ${hasSelection?'':'disabled title="Sélectionnez une mesure sur le plan"'}>Appliquer</button><button type="button" data-spec-action="edit" data-spec-id="${id}" aria-label="Modifier ${code}">Modifier</button><button type="button" data-spec-action="ignore" data-spec-id="${id}" aria-label="Ignorer ${code}">×</button></div>
+    </article>`;
+  }
   function render() {
     if(!installed)return;
     const state=getState(),selection=[...(state.selection||[])].join('|');
@@ -18978,9 +19104,15 @@ const specificationPanelFactory = (function createSpecificationPanel(options) {
       find('specSourcesTitle').textContent='Sources analysées · '+view.documents.length;find('specSourcesList').innerHTML=view.documents.length?view.documents.map(doc=>`<p><b>${esc(doc.name)}</b><small>${doc.scannedPages}/${doc.pages} feuilles · ${doc.status==='ready'?'analyse enregistrée':'à compléter'}</small>${doc.issues.length?'<small>'+doc.issues.map(esc).join(' · ')+'</small>':''}</p>`).join(''):'<p>Aucune analyse enregistrée. Ajoutez un plan Architecture ou Design.</p>';
       for(const button of host.querySelectorAll('[data-spec-filter]'))button.setAttribute('aria-pressed',String(button.dataset.specFilter===filter));
       const normal=search.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(),entries=view.entries.filter(e=>(filter==='all'||e.scope===filter)&&[e.code,e.label,e.model,e.manufacturer,e.color,e.formatText].join(' ').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().includes(normal));
-      const signature=JSON.stringify([entries,state.selection?.size||0]);
+      const reviewRows=entries.length?getQuantityView({scope:'page',byReference:true}).rows:[];
+      const documentNames=new Map(view.documents.map(doc=>[doc.key,doc.name]));
+      const signature=JSON.stringify([entries,state.selection?.size||0,reviewRows,[...documentNames]]);
       find('specFinishCount').textContent=entries.length+' référence'+(entries.length>1?'s':'')+' pertinente'+(entries.length>1?'s':'');
-      if(signature!==lastEntries){lastEntries=signature;find('specFinishList').innerHTML=entries.length?entries.map(e=>`<article class="specification-card ${e.conflict?'has-conflict':''}" data-spec-entry="${esc(e.id)}"><div class="specification-card-title"><b class="specification-code">${esc(e.code)}</b><strong>${esc(e.model||e.label)}</strong></div><p class="specification-card-meta">${esc(e.scope==='units'?'Unités':e.scope==='common'?'Espaces communs':'Localisation à préciser')} · ${e.usages.map(u=>esc(labels[u])).join(' / ')}${e.formatText?' · '+esc(e.formatText.replace(/''/g,'″')):''}</p><p class="specification-product-detail">${esc([e.manufacturer,e.color].filter(Boolean).join(' · '))}</p>${e.conflict?'<p class="specification-review">Sources contradictoires · à départager</p>':e.workingDraft?'<p class="specification-review">Source marquée en cours · à vérifier</p>':e.manual?'<p class="specification-reviewed">Corrigé par vous</p>':''}<button type="button" class="specification-source-link" data-spec-action="source" data-spec-id="${esc(e.id)}">${esc(e.source.sheetName||'Source')} · p. ${e.source.page}${e.sources.length>1?' · '+e.sources.length+' sources':''} ↗</button><div class="specification-card-actions"><button type="button" data-spec-action="activate" data-spec-id="${esc(e.id)}">Choisir ce fini</button><button type="button" data-spec-action="apply" data-spec-id="${esc(e.id)}" ${state.selection?.size?'':'disabled title="Sélectionnez une mesure sur le plan"'}>Appliquer</button><button type="button" data-spec-action="edit" data-spec-id="${esc(e.id)}" aria-label="Modifier ${esc(e.code)}">Modifier</button><button type="button" data-spec-action="ignore" data-spec-id="${esc(e.id)}" aria-label="Ignorer ${esc(e.code)}">×</button></div></article>`).join(''):`<div class="specification-empty"><b>${view.job?'Lecture des documents…':search?'Aucun fini correspondant':'Aucun fini pertinent repéré'}</b><p>${view.job?'Les références apparaîtront à la fin de la lecture.':'Les tableaux de finis, plinthes, moulures et seuils sont recherchés dans les documents.'}</p></div>`;}
+      if(signature!==lastEntries){
+        lastEntries=signature;reviewByEntry=new Map();
+        for(const row of reviewRows){if(!reviewByEntry.has(row.entryId))reviewByEntry.set(row.entryId,[]);reviewByEntry.get(row.entryId).push(row);}
+        find('specFinishList').innerHTML=entries.length?entries.map(entry=>renderEntry(entry,documentNames.get(entry.source.documentKey),state.selection?.size)).join(''):`<div class="specification-empty"><b>${view.job?'Lecture des documents…':search?'Aucun fini correspondant':'Aucun fini pertinent repéré'}</b><p>${view.job?'Les références apparaîtront à la fin de la lecture.':'Les tableaux de finis, plinthes, moulures et seuils sont recherchés dans les documents.'}</p></div>`;
+      }
       find('specNotes').hidden=!view.notes.length;find('specNotesTitle').textContent='Notes utiles · '+view.notes.length;find('specNotesList').innerHTML=view.notes.map(note=>`<p>${esc(note.text)}<small>${esc(note.source.sheetName||'Document')} · p. ${note.source.page}</small></p>`).join('');
     }
     if(active==='quantities') {
@@ -20290,7 +20422,10 @@ const quantityTransferUIFactory = (function createQuantityTransferUI({document,g
   .quantity-transfer-dialog .qt-toolbar{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;font-size:11px;color:var(--qt-muted)}.quantity-transfer-dialog .qt-toolbar p{margin:0;color:inherit}#dossierQtDetails{flex:none;min-height:30px;margin:0;padding:4px 8px;border:1px solid var(--qt-line);border-radius:4px;background:var(--qt-chrome);color:var(--qt-ink);font:inherit}#dossierQtDetails[aria-pressed=true]{background:var(--aite-theme-selection,#dce8f3)}
   .quantity-transfer-dialog .qt-totals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));flex:none;margin:0;border:1px solid var(--qt-line);border-radius:5px;background:var(--qt-field)}.quantity-transfer-dialog .qt-totals>div{padding:6px 10px;min-width:0}.quantity-transfer-dialog .qt-totals>div+div{border-left:1px solid var(--qt-line)}.quantity-transfer-dialog .qt-totals dt{font-size:11px;color:var(--qt-muted)}.quantity-transfer-dialog .qt-totals dd{display:flex;gap:6px;align-items:baseline;margin:1px 0 0;font-weight:600;font-size:17px;font-variant-numeric:tabular-nums}.quantity-transfer-dialog .qt-totals small{font-size:11px;font-weight:400;color:var(--qt-muted)}
   .quantity-transfer-dialog .qt-result{overflow:auto;min-width:0;min-height:85px;max-height:min(300px,calc(var(--jmc-viewport-height,100vh) * 0.36));flex-shrink:1;border:1px solid var(--qt-line);border-radius:4px;background:var(--qt-field)}.quantity-transfer-dialog .qt-result table{border-collapse:collapse;width:100%;font-size:12px;white-space:nowrap}.quantity-transfer-dialog .qt-result th{position:sticky;top:0;z-index:1;text-align:left;background:var(--qt-chrome);color:var(--qt-ink)}.quantity-transfer-dialog .qt-result td,.quantity-transfer-dialog .qt-result th{padding:6px 8px;border-bottom:1px solid var(--qt-line)}.quantity-transfer-dialog .qt-result th button{display:flex;align-items:center;justify-content:space-between;gap:7px;min-height:24px;width:100%;margin:0;padding:0;border:0;background:transparent;color:inherit;font:inherit;text-align:left;white-space:inherit}.quantity-transfer-dialog .qt-result th button span{font-size:11px;color:var(--qt-muted)}.quantity-transfer-dialog .qt-result tbody tr:hover{background:var(--aite-theme-hover,#edf1f4)}.quantity-transfer-dialog .qt-result .qt-amount{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}.quantity-transfer-dialog .qt-result .qt-note{white-space:normal;min-width:110px;max-width:250px}.quantity-transfer-dialog .qt-result input{accent-color:var(--qt-blue)}.quantity-transfer-dialog .qt-empty{padding:24px;text-align:center;color:var(--qt-muted)}
-  .quantity-transfer-dialog:not(.dossier-details) #qtResult[data-view="finishes"] :is(th,td):is(:nth-child(2),:nth-child(6),:nth-child(7)),.quantity-transfer-dialog:not(.dossier-details) #qtResult[data-view="levels"] :is(th,td):is(:nth-child(2),:nth-child(5),:nth-child(6),:nth-child(9),:nth-child(10)),.quantity-transfer-dialog:not(.dossier-details) #qtResult[data-view="units"] :is(th,td):is(:nth-child(1),:nth-child(5),:nth-child(8),:nth-child(9),:nth-child(10)){display:none}.quantity-transfer-dialog:not(.dossier-details) #qtResult td:first-child{max-width:340px;overflow:hidden;text-overflow:ellipsis}
+  .quantity-transfer-dialog #qtResult [hidden]{display:none!important}.quantity-transfer-dialog:not(.dossier-details) #qtResult td[data-qt-column="finish"]{max-width:340px;overflow:hidden;text-overflow:ellipsis}
+  .quantity-transfer-dialog .qt-view-controls{display:flex;align-items:center;gap:6px;margin-left:auto;flex:none}.quantity-transfer-dialog .qt-columns{position:relative;flex:none}.quantity-transfer-dialog .qt-columns>summary{display:flex;align-items:center;gap:5px;min-height:30px;padding:4px 8px;box-sizing:border-box;border:1px solid var(--qt-line);border-radius:4px;background:var(--qt-chrome);color:var(--qt-ink);font:inherit;cursor:pointer;list-style:none}.quantity-transfer-dialog .qt-columns>summary::-webkit-details-marker{display:none}.quantity-transfer-dialog .qt-columns>summary svg{width:14px;height:14px;flex:none}.quantity-transfer-dialog .qt-columns[open]>summary{background:var(--aite-theme-selection,#dce8f3)}
+  #qtColumnsPanel{position:absolute;right:0;top:calc(100% + 5px);z-index:8;width:min(330px,calc(var(--jmc-viewport-width,100vw) - 60px));max-height:min(260px,calc(var(--jmc-viewport-dynamic-height,100dvh) * .4));overflow:auto;overscroll-behavior:contain;box-sizing:border-box;padding:8px;border:1px solid var(--qt-line);border-radius:6px;background:var(--qt-field);color:var(--qt-ink);box-shadow:0 5px 16px #172f3d26}#qtColumnsPanel p{margin:0 0 7px;font-size:11px;white-space:normal}#qtColumnsPanel .qt-column-choice{display:flex;align-items:center;gap:3px;padding:3px 0;border-top:1px solid var(--qt-line)}#qtColumnsPanel label{display:flex;align-items:center;gap:6px;flex:1;min-width:0;margin:0;font-size:12px;line-height:1.3}#qtColumnsPanel label input{margin:0;flex:none;accent-color:var(--qt-blue)}#qtColumnsPanel label span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#qtColumnsPanel button{display:grid;place-items:center;flex:none;width:27px;height:28px;margin:0;padding:3px;border:1px solid var(--qt-line);border-radius:4px;background:var(--qt-field);color:var(--qt-ink);font:inherit}#qtColumnsPanel button svg{width:14px;height:14px}#qtColumnsPanel button[aria-pressed=true]{background:var(--aite-theme-selection,#dce8f3);color:var(--qt-blue)}#qtColumnsPanel #qtColumnsReset{width:auto;margin-top:7px;padding:4px 8px}
+  .quantity-transfer-dialog .qt-result table{border-collapse:separate;border-spacing:0}.quantity-transfer-dialog .qt-result th{padding-right:14px}.quantity-transfer-dialog .qt-result th .qt-column-resize{position:absolute;right:0;top:0;bottom:0;display:block;width:9px;min-height:0;padding:0;border:0;border-radius:0;cursor:col-resize;touch-action:none}.quantity-transfer-dialog .qt-result th .qt-column-resize:after{content:'';position:absolute;top:7px;bottom:7px;left:4px;border-left:1px solid var(--qt-line)}.quantity-transfer-dialog .qt-result [data-qt-pinned]{position:sticky;background:var(--qt-field);z-index:2;box-shadow:1px 0 var(--qt-line)}.quantity-transfer-dialog .qt-result th[data-qt-pinned]{top:0;background:var(--qt-chrome);z-index:3}.quantity-transfer-dialog .qt-result tr:hover td[data-qt-pinned]{background:var(--aite-theme-hover,#edf1f4)}.quantity-transfer-dialog summary:focus-visible{outline:2px solid var(--qt-focus);outline-offset:2px}
   .quantity-transfer-dialog .qt-error{margin:0;color:var(--aite-theme-danger,#a62d1a);white-space:normal}.quantity-transfer-dialog .qt-help{margin:0;color:var(--qt-muted);font-size:11px;line-height:1.4}.quantity-transfer-dialog .qt-actions{display:flex;gap:8px;flex:none;flex-wrap:wrap;justify-content:flex-end;border-top:1px solid var(--qt-line);padding-top:6px}.quantity-transfer-dialog .qt-actions button{font:inherit;min-height:36px;margin:0;padding:7px 10px;border:1px solid var(--qt-line);border-radius:5px;background:var(--qt-field);color:var(--qt-ink)}.quantity-transfer-dialog .qt-actions button.primary{background:var(--qt-blue);color:var(--aite-theme-on-accent,#fff);border-color:transparent}.quantity-transfer-dialog button:disabled{opacity:.5;cursor:not-allowed}.quantity-transfer-dialog :is(button,input,select,[tabindex]):focus-visible{outline:2px solid var(--qt-focus);outline-offset:2px}
   @media(max-width:700px){#overlay .modal-back:has(.quantity-transfer-dialog){padding:26px 10px 56px}#overlay .quantity-transfer-dialog{min-width:0;width:100%;max-height:calc(var(--jmc-viewport-dynamic-height,100dvh) - 82px)}.quantity-transfer-dialog .qt-result{max-height:calc(var(--jmc-viewport-height,100vh) * 0.32)}.quantity-transfer-dialog:not(.dossier-details) #qtResult td:first-child{max-width:250px}}
   @media(max-width:640px){.quantity-transfer-dialog .qt-tabs{width:100%;box-sizing:border-box}.quantity-transfer-dialog .qt-tabs button{flex:1;min-width:0;padding:6px 10px}.quantity-transfer-dialog .qt-totals>div{padding:6px}.quantity-transfer-dialog .qt-totals dd{flex-wrap:wrap;gap:3px}.quantity-transfer-dialog .qt-filters{display:grid;grid-template-columns:90px minmax(0,1fr);gap:8px 10px}.quantity-transfer-dialog .qt-filters label:first-child{grid-column:1/-1}.quantity-transfer-dialog .qt-actions{position:sticky;bottom:-12px;z-index:2;display:grid;grid-template-columns:64px 1fr 1.15fr;gap:6px;padding-top:8px;background:var(--qt-paper)}.quantity-transfer-dialog .qt-actions button{min-width:0;min-height:38px;padding:5px;font-size:11px}}
@@ -20301,6 +20436,10 @@ const quantityTransferUIFactory = (function createQuantityTransferUI({document,g
     let report,error='';try{report=getReport();}catch(e){error=e.message;report={units:[],levels:[],products:[],blocks:[]};}
     const signature=JSON.stringify(report),reviewed=new Set();let tab='finishes',busy=false,search='',sorting={column:null,direction:1};
     const definitions=[['finishes','qtTabFinishes'],['levels','qtTabLevels'],['units','qtTabUnits']];
+    const columnKeys={finishes:['finish','application','level','net','quantityUnit','scope','control'],levels:['review','block','level','finish','application','unitCount','net','quantityUnit','scope','control'],units:['block','level','unit','finish','application','net','quantityUnit','scope','control','provenance']};
+    const compactKeys={finishes:['finish','level','net','quantityUnit'],levels:['review','level','finish','net','quantityUnit'],units:['level','unit','finish','net','quantityUnit']};
+    const presentations=new Map(definitions.map(([name])=>[name,{order:[...columnKeys[name]],visible:new Map(),pinned:new Set(),widths:new Map()}]));
+    const requiredColumn=key=>['review','finish','net','quantityUnit','level'].includes(key)||tab==='units'&&key==='unit';
     openDialog('Quantités',style+`
       <p class="qt-intro">Les mêmes quantités nettes, regroupées par fini, par niveau ou par unité.</p>
       <div class="qt-filters"><label>Fini / produit<select id="qtProduct"><option value="">Tous les finis</option>${report.products.map(p=>`<option value="${esc(p.key)}">${esc(p.code+' · '+p.label+' · '+(transfer.roles[p.usage]||p.usage)+' · '+(transfer.scopes[p.scope]||'Localisation à préciser'))}</option>`).join('')}</select></label><label>Bloc<select id="qtBlock"><option value="">Tous les blocs</option>${report.blocks.map(b=>`<option value="${esc(b.key)}">${esc(b.label)}</option>`).join('')}</select></label><label>Filtrer l’affichage<input type="search" id="qtSearch" placeholder="Fini, niveau, unité…" autocomplete="off" aria-describedby="qtSearchScope"></label></div>
@@ -20318,14 +20457,21 @@ const quantityTransferUIFactory = (function createQuantityTransferUI({document,g
     const dialog=document.querySelector('.quantity-transfer-dialog'),alive=()=>dialog.isConnected;
     const detailButton=document.createElement('button');detailButton.type='button';detailButton.id='dossierQtDetails';detailButton.textContent='Détails';
     detailButton.setAttribute('aria-pressed','false');detailButton.setAttribute('aria-controls','qtResult');
-    detailButton.onclick=()=>{const expanded=dialog.classList.toggle('dossier-details');detailButton.setAttribute('aria-pressed',String(expanded));detailButton.textContent=expanded?'Vue compacte':'Détails';};
-    dialog.querySelector('.qt-toolbar').append(detailButton);
+    detailButton.onclick=()=>{const expanded=dialog.classList.toggle('dossier-details');detailButton.setAttribute('aria-pressed',String(expanded));detailButton.textContent=expanded?'Vue compacte':'Détails';for(const state of presentations.values())state.visible.clear();render();};
+    const viewControls=document.createElement('div');viewControls.className='qt-view-controls';viewControls.append(detailButton);
+    viewControls.insertAdjacentHTML('beforeend','<details id="qtColumns" class="qt-columns"><summary id="qtColumnsToggle" aria-controls="qtColumnsPanel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16M15 4v16"/></svg>Colonnes</summary><div id="qtColumnsPanel" role="group" aria-labelledby="qtColumnsToggle"></div></details>');
+    dialog.querySelector('.qt-toolbar').append(viewControls);
+    $('qtColumnsToggle').onclick=event=>{if(busy)event.preventDefault();};
+    $('qtColumns').addEventListener('keydown',event=>{if(event.key==='Escape'&&$('qtColumns').open){event.preventDefault();event.stopPropagation();$('qtColumns').open=false;$('qtColumnsToggle').focus();}});
+    dialog.addEventListener('click',event=>{const columns=$('qtColumns');if(columns&&!event.composedPath().includes(columns))columns.open=false;});
     if(report.products.length===1)$('qtProduct').value=report.products[0].key;
     if(report.blocks.length===1)$('qtBlock').value=report.blocks[0].key;
     function fresh(){if(JSON.stringify(getReport())!==signature)throw new Error('Le relevé a changé. Rouvre cette fenêtre et vérifie les niveaux actualisés.');}
     function buttons(){
       if(!alive())return;
       $('qtProduct').disabled=busy;$('qtBlock').disabled=busy;$('qtSearch').disabled=busy;
+      $('qtColumnsToggle').setAttribute('aria-disabled',String(busy));detailButton.disabled=busy;
+      if(busy)$('qtColumns').open=false;
       $('qtResult').querySelectorAll('[data-qt-level]').forEach(box=>box.disabled=busy||!report.levels.find(level=>level.key===box.dataset.qtLevel)?.eligible);
       $('qtCoordinator').disabled=busy||!transfer.selected(report,selection()).length;
       let valid=false;try{transfer.templatePlan(report,selection());valid=true;}catch{}
@@ -20339,10 +20485,80 @@ const quantityTransferUIFactory = (function createQuantityTransferUI({document,g
       const active=dialog.querySelector('.qt-tabs [aria-selected="true"]'),indicator=$('qtActiveIndicator');
       if(active&&indicator){indicator.style.width=active.offsetWidth+'px';indicator.style.transform='translateX('+(active.offsetLeft-3)+'px)';}
     }
-    const view=document.defaultView,observer=typeof view.ResizeObserver==='function'?new view.ResizeObserver(moveIndicator):null;
+    const view=document.defaultView,observer=typeof view.ResizeObserver==='function'?new view.ResizeObserver(()=>{moveIndicator();positionPinnedColumns();}):null;
     observer?.observe(dialog);
     const cleanup=typeof view.MutationObserver==='function'?new view.MutationObserver(()=>{if(!alive()){observer?.disconnect();cleanup.disconnect();}}):null;
     cleanup?.observe(document.getElementById('overlay')||dialog.parentElement,{childList:true,subtree:true});
+    function orderedColumns(){const state=presentations.get(tab);return [...state.order.filter(key=>state.pinned.has(key)),...state.order.filter(key=>!state.pinned.has(key))];}
+    function columnVisible(key){const state=presentations.get(tab);return requiredColumn(key)||(state.visible.has(key)?state.visible.get(key):dialog.classList.contains('dossier-details')||compactKeys[tab].includes(key));}
+    function renderColumns(heads){
+      const state=presentations.get(tab),keys=orderedColumns(),labels=new Map(columnKeys[tab].map((key,index)=>[key,heads[index]])),panel=$('qtColumnsPanel'),scroll=panel.scrollTop;
+      const pinIcon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m16 3 5 5-4 1-3 5-1 4-7-7 4-1 5-3zM9 15l-6 6"/></svg>';
+      panel.innerHTML='<p>Afficher, déplacer ou épingler à gauche. Les références, identités et quantités restent visibles.</p>'+keys.map((key,index)=>{
+        const label=labels.get(key),pinned=state.pinned.has(key),up=index>0&&state.pinned.has(keys[index-1])===pinned,down=index+1<keys.length&&state.pinned.has(keys[index+1])===pinned;
+        return `<div class="qt-column-choice" data-qt-column-choice="${key}"><label><input type="checkbox" data-qt-visible="${key}" ${columnVisible(key)?'checked':''} ${requiredColumn(key)?'disabled':''}><span>${esc(label)}</span></label><button type="button" data-qt-move="up" data-qt-column="${key}" aria-label="Déplacer ${esc(label)} vers la gauche" ${up?'':'disabled'} title="Déplacer vers la gauche">↑</button><button type="button" data-qt-move="down" data-qt-column="${key}" aria-label="Déplacer ${esc(label)} vers la droite" ${down?'':'disabled'} title="Déplacer vers la droite">↓</button><button type="button" data-qt-pin="${key}" aria-label="Épingler ${esc(label)} à gauche" aria-pressed="${pinned}" title="${pinned?'Détacher':'Épingler à gauche'}">${pinIcon}</button></div>`;
+      }).join('')+'<button type="button" id="qtColumnsReset">Réinitialiser les colonnes</button>';
+      panel.scrollTop=scroll;
+      const redraw=selector=>{render();const target=panel.querySelector(selector);if(target&&!target.disabled)target.focus({preventScroll:true});else $('qtColumnsToggle').focus({preventScroll:true});};
+      panel.querySelectorAll('[data-qt-visible]').forEach(input=>input.onchange=()=>{state.visible.set(input.dataset.qtVisible,input.checked);redraw('[data-qt-visible="'+input.dataset.qtVisible+'"]');});
+      panel.querySelectorAll('[data-qt-move]').forEach(button=>button.onclick=()=>{
+        const key=button.dataset.qtColumn,index=keys.indexOf(key),other=keys[index+(button.dataset.qtMove==='up'?-1:1)];
+        if(!other||state.pinned.has(key)!==state.pinned.has(other))return;
+        const first=state.order.indexOf(key),second=state.order.indexOf(other);[state.order[first],state.order[second]]=[state.order[second],state.order[first]];
+        redraw('[data-qt-move="'+button.dataset.qtMove+'"][data-qt-column="'+key+'"]');
+      });
+      panel.querySelectorAll('[data-qt-pin]').forEach(button=>button.onclick=()=>{const key=button.dataset.qtPin;if(state.pinned.has(key))state.pinned.delete(key);else{state.pinned.add(key);state.visible.set(key,true);}redraw('[data-qt-pin="'+key+'"]');});
+      $('qtColumnsReset').onclick=()=>{state.order=[...columnKeys[tab]];state.visible.clear();state.pinned.clear();state.widths.clear();redraw('#qtColumnsReset');};
+    }
+    function positionPinnedColumns(){
+      if(!alive())return;
+      const table=$('qtResult').querySelector('table');if(!table)return;
+      const state=presentations.get(tab);let left=0;
+      for(const header of table.querySelectorAll('th[data-qt-column]')){
+        const key=header.dataset.qtColumn,pinned=state.pinned.has(key)&&!header.hidden;
+        for(const cell of table.querySelectorAll(':is(th,td)[data-qt-column="'+key+'"]')){
+          if(pinned){cell.dataset.qtPinned='true';cell.style.left=left+'px';}
+          else {delete cell.dataset.qtPinned;cell.style.removeProperty('left');}
+        }
+        if(pinned)left+=header.offsetWidth;
+      }
+    }
+    function applyColumnWidths(){
+      const table=$('qtResult').querySelector('table');if(!table)return;
+      const state=presentations.get(tab),columns=[...table.querySelectorAll('col[data-qt-column]')];
+      table.style.tableLayout=state.widths.size?'fixed':'auto';
+      if(state.widths.size){let width=0;for(const col of columns){const key=col.dataset.qtColumn,value=state.widths.get(key)||(key==='finish'?220:120);col.style.width=value+'px';width+=value;}table.style.width=width+'px';}
+      else {table.style.width='100%';columns.forEach(col=>col.style.removeProperty('width'));}
+      for(const handle of table.querySelectorAll('[data-qt-resize]')){const header=handle.closest('th');handle.setAttribute('aria-label','Largeur de '+header.dataset.qtLabel+' : '+header.offsetWidth+' pixels. Flèches gauche et droite pour ajuster.');}
+      positionPinnedColumns();
+    }
+    function bindColumnResizing(){
+      const state=presentations.get(tab),host=$('qtResult');
+      const setWidth=(key,width)=>{
+        if(!state.widths.size)for(const header of host.querySelectorAll('th[data-qt-column]:not([hidden])'))state.widths.set(header.dataset.qtColumn,header.offsetWidth);
+        state.widths.set(key,Math.max(64,Math.min(640,Math.round(width))));applyColumnWidths();
+      };
+      host.querySelectorAll('[data-qt-resize]').forEach(handle=>{
+        const key=handle.dataset.qtResize,header=handle.closest('th');let dragging=null;
+        handle.onkeydown=event=>{
+          if(!['ArrowLeft','ArrowRight','Home','End','Escape'].includes(event.key))return;
+          if(event.key==='Escape'&&!dragging)return;
+          event.preventDefault();event.stopPropagation();
+          if(event.key==='Escape'){state.widths=new Map(dragging.before);const pointer=dragging.pointer;dragging=null;applyColumnWidths();if(handle.hasPointerCapture(pointer))handle.releasePointerCapture(pointer);return;}
+          setWidth(key,event.key==='Home'?64:event.key==='End'?640:header.offsetWidth+(event.key==='ArrowRight'?1:-1)*(event.shiftKey?32:8));
+        };
+        handle.onpointerdown=event=>{
+          if(event.button!==0||busy)return;
+          event.preventDefault();event.stopPropagation();handle.focus({preventScroll:true});
+          dragging={pointer:event.pointerId,x:event.clientX,width:header.offsetWidth,ratio:header.getBoundingClientRect().width/header.offsetWidth||1,before:new Map(state.widths)};
+          handle.setPointerCapture(event.pointerId);
+        };
+        handle.onpointermove=event=>{if(dragging?.pointer===event.pointerId)setWidth(key,dragging.width+(event.clientX-dragging.x)/dragging.ratio);};
+        const finish=(event,cancel=false)=>{if(dragging?.pointer!==event.pointerId)return;if(cancel){state.widths=new Map(dragging.before);applyColumnWidths();}dragging=null;if(handle.hasPointerCapture(event.pointerId))handle.releasePointerCapture(event.pointerId);};
+        handle.onpointerup=event=>finish(event);handle.onpointercancel=event=>finish(event,true);handle.onlostpointercapture=()=>{dragging=null;};
+        handle.ondblclick=event=>{event.preventDefault();state.widths.clear();applyColumnWidths();};
+      });
+    }
     function finishGroups(levels,units){
       const groups=new Map();
       for(const level of levels){
@@ -20368,18 +20584,34 @@ const quantityTransferUIFactory = (function createQuantityTransferUI({document,g
       for(const [name,id]of definitions){$(id).setAttribute('aria-selected',String(tab===name));$(id).tabIndex=tab===name?0:-1;}
       $('qtResult').setAttribute('aria-labelledby',definitions.find(([name])=>name===tab)[1]);$('qtResult').dataset.view=tab;
       moveIndicator();
+      const heads=tab==='finishes'?['Fini / produit','Application','Niveaux','Quantité nette','Unité de mesure','Localisation','Contrôle']:tab==='units'?['Bloc','Niveau','Unité','Fini','Application','Quantité nette','Unité de mesure','Localisation','Contrôle','Provenance']:['Vérifié','Bloc','Niveau','Fini','Application','Nbre unités','Quantité nette','Unité de mesure','Localisation','Contrôle'];
+      renderColumns(heads);
       if(!levels.length){$('qtResult').innerHTML='<p class="qt-empty">Aucune quantité dans cette sélection. Lance le takeoff ou trace une surface.</p>';buttons();return;}
       const unitLevel=new Map(levels.flatMap(level=>level.units.map(key=>[key,level.key])));
-      const heads=tab==='finishes'?['Fini / produit','Application','Niveaux','Quantité nette','Unité de mesure','Localisation','Contrôle']:tab==='units'?['Bloc','Niveau','Unité','Fini','Application','Quantité nette','Unité de mesure','Localisation','Contrôle','Provenance']:['Vérifié','Bloc','Niveau','Fini','Application','Nbre unités','Quantité nette','Unité de mesure','Localisation','Contrôle'];
       const rows=tab==='finishes'?finishes.map(row=>[row.product.code+' · '+row.product.label,transfer.roles[row.product.usage]||row.product.usage,[...row.levels].join(' · '),row.unknown?{known:row.known,unknown:true}:row.known,row.product.quantityUnit,transfer.scopes[row.product.scope]||'À préciser',[...row.issues].join(' · ')||'À vérifier']):tab==='units'?units.map(unit=>[unit.block,levelLabel(unit),unit.unit||'À affecter',unit.product.code,transfer.roles[unit.product.usage]||unit.product.usage,unit.net,unit.product.quantityUnit,transfer.scopes[unit.product.scope]||'À préciser',status(unit,unitLevel.get(unit.key)),[...new Set(unit.sources.map(source=>source.document+' · p. '+source.page))].join(' / ')]):levels.map(level=>[level,level.block,levelLabel(level),level.product.code,transfer.roles[level.product.usage]||level.product.usage,level.unitCount,level.net,level.product.quantityUnit,transfer.scopes[level.product.scope]||'À préciser',status(level,level.key)]);
+      const rowIdentity=new Map(rows.map((row,index)=>[row,index])),keys=columnKeys[tab],ordered=orderedColumns(),indexOf=key=>keys.indexOf(key),headId=key=>'qtHead-'+tab+'-'+key;
       const numeric=tab==='finishes'?[3]:tab==='units'?[5]:[5,6],collator=new Intl.Collator('fr-CA',{numeric:true,sensitivity:'base'});
       if(sorting.column!==null)rows.sort((a,b)=>{let x=a[sorting.column],y=b[sorting.column];if(numeric.includes(sorting.column)){x=x?.unknown?x.known:x;y=y?.unknown?y.known:y;if(x===null)return y===null?0:1;if(y===null)return -1;return(x-y)*sorting.direction;}return collator.compare(String(x),String(y))*sorting.direction;});
       const cellText=cell=>cell===null?'À vérifier':cell?.unknown?number(cell.known)+' + ?':typeof cell==='number'?number(cell):cell;
       const visibleRows=rows.filter(row=>!query||normalize(row.map((cell,index)=>tab==='levels'&&index===0?'':cellText(cell)).join(' ')).includes(query));
       if(query)$('qtScope').textContent=visibleRows.length+' lignes affichées sur '+rows.length+' · '+finishes.length+' finis dans le périmètre';
-      $('qtResult').innerHTML='<table><thead><tr>'+heads.map((head,index)=>tab==='levels'&&index===0?'<th scope="col">'+esc(head)+'</th>':'<th scope="col" aria-sort="'+(sorting.column===index?(sorting.direction===1?'ascending':'descending'):'none')+'"><button type="button" data-qt-sort="'+index+'" aria-label="Trier par '+esc(head)+'">'+esc(head)+'<span aria-hidden="true">'+(sorting.column===index?(sorting.direction===1?'↑':'↓'):'↕')+'</span></button></th>').join('')+'</tr></thead><tbody>'+visibleRows.map(row=>'<tr data-qt-row>'+row.map((cell,index)=>tab==='levels'&&index===0?`<td><input type="checkbox" data-qt-level="${esc(cell.key)}" aria-label="Niveau ${esc(cell.level)} vérifié pour transfert" ${reviewed.has(cell.key)?'checked':''} ${cell.eligible?'':'disabled'}></td>`:`<td class="${(numeric.includes(index))?'qt-amount':index>=heads.length-2?'qt-note':''}">${esc(cellText(cell))}</td>`).join('')+'</tr>').join('')+(!visibleRows.length?'<tr><td colspan="'+heads.length+'" class="qt-empty">Aucune ligne ne correspond à ce filtre d’affichage.</td></tr>':'')+'</tbody></table>';
+      $('qtResult').innerHTML='<table><colgroup>'+ordered.filter(columnVisible).map(key=>'<col data-qt-column="'+key+'">').join('')+'</colgroup><thead><tr>'+ordered.map(key=>{
+        const index=indexOf(key),head=heads[index];
+        return `<th scope="col" id="${headId(key)}" data-qt-column="${key}" data-qt-label="${esc(head)}" ${columnVisible(key)?'':'hidden'} ${key==='review'?'':'aria-sort="'+(sorting.column===index?(sorting.direction===1?'ascending':'descending'):'none')+'"'}>`+
+          (key==='review'?esc(head):`<button type="button" data-qt-sort="${index}" aria-label="Trier par ${esc(head)}">${esc(head)}<span aria-hidden="true">${sorting.column===index?(sorting.direction===1?'↑':'↓'):'↕'}</span></button>`)+
+          `<button type="button" class="qt-column-resize" data-qt-resize="${key}" title="Glisser ou utiliser les flèches pour ajuster la largeur. Double-clic pour réinitialiser."></button></th>`;
+      }).join('')+'</tr></thead><tbody>'+visibleRows.map(row=>{
+        const sourceIndex=rowIdentity.get(row),rowId='qtRow-'+tab+'-'+sourceIndex,controlId=rowId+'-control',control=cellText(row[indexOf('control')]),
+          identity=tab==='finishes'?finishes[sourceIndex].product.key:tab==='levels'?levels[sourceIndex].key:units[sourceIndex].key;
+        return `<tr data-qt-row data-qt-key="${esc(identity)}" aria-describedby="${controlId}">`+ordered.map(key=>{
+          const index=indexOf(key),cell=row[index],attributes=`id="${rowId+'-'+key}" data-qt-column="${key}" headers="${headId(key)}" ${columnVisible(key)?'':'hidden'}`;
+          if(key==='review')return `<td ${attributes}><input type="checkbox" data-qt-level="${esc(cell.key)}" aria-label="Niveau ${esc(cell.level)} vérifié pour transfert" aria-describedby="${controlId}" ${reviewed.has(cell.key)?'checked':''} ${cell.eligible?'':'disabled'}></td>`;
+          return `<td ${attributes} ${key==='finish'?'title="'+esc(control)+'"':''} class="${numeric.includes(index)?'qt-amount':index>=heads.length-2?'qt-note':''}">${esc(cellText(cell))}</td>`;
+        }).join('')+'</tr>';
+      }).join('')+(!visibleRows.length?'<tr><td colspan="'+ordered.filter(columnVisible).length+'" class="qt-empty">Aucune ligne ne correspond à ce filtre d’affichage.</td></tr>':'')+'</tbody></table>';
       $('qtResult').querySelectorAll('[data-qt-sort]').forEach(button=>button.onclick=()=>{const column=Number(button.dataset.qtSort);sorting={column,direction:sorting.column===column?-sorting.direction:1};render();$('qtResult').querySelector('[data-qt-sort="'+column+'"]').focus({preventScroll:true});});
-      $('qtResult').querySelectorAll('[data-qt-level]').forEach(box=>box.onchange=()=>{box.checked?reviewed.add(box.dataset.qtLevel):reviewed.delete(box.dataset.qtLevel);box.closest('tr').lastElementChild.textContent=box.checked?'Vérifié pour transfert':'À vérifier';buttons();});buttons();
+      $('qtResult').querySelectorAll('[data-qt-level]').forEach(box=>box.onchange=()=>{box.checked?reviewed.add(box.dataset.qtLevel):reviewed.delete(box.dataset.qtLevel);const row=box.closest('tr'),control=row.querySelector('td[data-qt-column="control"]'),text=box.checked?'Vérifié pour transfert':'À vérifier';control.textContent=text;row.querySelector('td[data-qt-column="finish"]').title=text;buttons();});
+      bindColumnResizing();applyColumnWidths();buttons();
     }
     $('qtProduct').onchange=()=>{reviewed.clear();render();};$('qtBlock').onchange=()=>{reviewed.clear();render();};$('qtSearch').oninput=event=>{search=event.target.value;render();};
     const tabs=definitions.map(([,id])=>$(id));tabs.forEach((button,index)=>{button.onclick=()=>{tab=definitions[index][0];sorting={column:null,direction:1};render();};button.onkeydown=event=>{if(['ArrowLeft','ArrowRight','Home','End'].includes(event.key)){event.preventDefault();event.stopPropagation();const target=event.key==='Home'?0:event.key==='End'?tabs.length-1:(index+(event.key==='ArrowRight'?1:tabs.length-1))%tabs.length;tabs[target].click();tabs[target].focus();}};});
@@ -20402,7 +20634,7 @@ const quantityTransferUIFactory = (function createQuantityTransferUI({document,g
     };
     document.querySelector('.quantity-transfer-dialog').addEventListener('keydown',event=>{
       if(event.key!=='Tab')return;
-      const controls=[...event.currentTarget.querySelectorAll('button,select,input')].filter(control=>!control.disabled&&control.type!=='hidden'&&control.offsetParent!==null&&control.tabIndex>=0),first=controls[0],last=controls.at(-1);
+      const controls=[...event.currentTarget.querySelectorAll('button,select,input,summary')].filter(control=>!control.disabled&&control.type!=='hidden'&&control.offsetParent!==null&&control.tabIndex>=0),first=controls[0],last=controls.at(-1);
       if(event.shiftKey&&document.activeElement===first){event.preventDefault();last?.focus();}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first?.focus();}
     });
     render();
@@ -27448,6 +27680,7 @@ function helpDialog() {
     ['O / Maj + O','Tourner le sens de pose de +90° / −90°'],['G','Afficher / masquer la trame'],
     ['+ / −','Zoomer / dézoomer'],['0 / Début','Afficher la feuille entière'],['1','Afficher à 100 %'],['Z','Cadrer la sélection'],
     ['Flèches','Déplacer la vue; Maj : déplacement plus grand'],['Page précédente / suivante','Changer de feuille (Page Up / Page Down)'],
+    ['Ctrl/Cmd + K','Rechercher et ouvrir une feuille du projet'],
     ['F2','Renommer la mesure sélectionnée; sinon la feuille'],['Tab / Maj+Tab','Objet suivant / précédent lorsque le plan a le focus'],['Glisser en mode Sélection','Sélectionner les mesures entièrement encadrées sur la feuille active'],['Ctrl/Cmd/Maj + glisser','Ajouter les mesures encadrées à la sélection'],['Ctrl/Cmd + clic','Ajouter / retirer de la sélection'],['Ctrl/Cmd + A','Tout sélectionner sur la feuille'],
     ['Suppr','Supprimer la sélection'],['Retour arrière','Retirer le dernier point du tracé'],['Entrée','Terminer le tracé'],
     ['Double-clic sur le dernier point','En mode Ligne, enregistrer la section et garder la ligne active. Pour une surface, terminer le contour.'],
@@ -28971,11 +29204,19 @@ function planTabCurrent() {
     title:S.plan?pageName(S.page):S.fileName,documentName:S.fileName,ready:!!S.plan&&!S.loading,loading:S.loading,
     view:{zoom:S.zoom,pan:{...S.pan},width:canvas.clientWidth,height:canvas.clientHeight}};
 }
-function planTabDocuments(includeSheets=false) {
+function planTabDocuments(includeSheets=false,includeSearch=false) {
   const states=includeSheets?projectStates():[],source=S.estimation.workspace?.documents||[];
   const docs=source.filter(d=>!d.excluded&&d.fingerprint&&d.pageCount>(d.excludedPages?.length||0)).map(d=>({id:d.id,key:d.fingerprint,name:d.name||d.fileName,pages:d.pageCount,excludedPages:d.excludedPages}));
   if(S.plan&&S.documentKey!=='legacy'&&!source.some(d=>d.fingerprint===S.documentKey))docs.push({key:S.documentKey,name:S.fileName,pages:S.pages});
-  if(includeSheets)for(const d of docs){const state=d.key===S.documentKey?S:states.find(p=>p.documentKey===d.key);d.sheets=Object.fromEntries(Object.entries(state?.sheetNames||{}).map(([page,n])=>[page,n.custom||[n.code,n.title].filter(Boolean).join(' · ')||'Feuille '+page]));}
+  if(includeSheets)for(const d of docs){
+    const state=d.key===S.documentKey?S:states.find(p=>p.documentKey===d.key);
+    const names=Object.entries(state?.sheetNames||{});
+    d.sheets=Object.fromEntries(names.map(([page,name])=>[page,name.custom||[name.code,name.title].filter(Boolean).join(' · ')||'Feuille '+page]));
+    if(includeSearch)d.sheetSearch=Object.fromEntries(names.map(([page,name])=>{
+      const context=quantityTransfer.floorContext(name,Number(page),state.pageInfo?.[page]);
+      return [page,[context.code,context.title,context.level].filter(Boolean).join(' ')];
+    }));
+  }
   return docs;
 }
 function planTabNavigationBlock(target) {
@@ -30129,7 +30370,7 @@ const workspaceUI=workspaceUIFactory({interfaceGeometry,getState:()=>S,remember,
   getPurchaseRows:lines=>purchasing.purchaseRows(lines??estimateProjectLines(),profile,orderGroup),getEstimateLines:estimateProjectLines,getQuoteLines:manualCosts=>calculateProjectOrders(manualCosts).quoteLines,getMeasurementState:measurementState,getWork:item=>workOf(item,measurementState(item)),setMeasurementWork:setWork,setMeasurementProduct,setRoomBoundary,geometry,rolls,quotation,projects,documents,offcuts,branding,getProjectStates:projectStates,isMeasurementIncluded:(item,state)=>estimateLines(state).some(line=>line.id===item.id&&line.category==='Sol'),
   openFile:loadFile,downloadBlob,downloadWorkbook:async(sheets,name,options)=>downloadBlob(await workbooks.encode(sheets,options),name)});
 workspaceUI.install();
-planTabsUI=planTabsUIFactory({document,window,model:planTabs,getCurrent:planTabCurrent,getDocuments:()=>planTabDocuments(true),getDocumentKeys:()=>planTabDocuments(),
+planTabsUI=planTabsUIFactory({document,window,model:planTabs,getCurrent:planTabCurrent,getDocuments:includeSearch=>planTabDocuments(true,includeSearch),getDocumentKeys:()=>planTabDocuments(),
   getSheetLabel:(key,page)=>key===S.documentKey?pageName(page):null,onNavigate:navigatePlanTab,onCloseLast:closeCurrentPlan,canNavigate:planTabNavigationBlock,toast,openDialog,closeDialog});
 planTabsUI.install();
 const revisionUI=revisionUIFactory({revisions,documents,getState:()=>S,save,remember,openDialog,closeDialog,toast,esc,uid,
