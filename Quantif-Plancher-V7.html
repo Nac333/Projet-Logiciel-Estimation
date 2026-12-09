@@ -396,6 +396,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,[tabindex]:focus-v
 .releve-save-dot{width:7px;height:7px;border-radius:50%;background:#16845e;box-shadow:0 0 0 1px currentColor}
 #releveSaveStatus[data-state="error"] .releve-save-dot{background:#dd4141}
 #releveSaveStatus[data-state="pending"] .releve-save-dot{background:#ac6919}
+#releveSaveStatus[data-state="folder-pending"] .releve-save-dot{background:#ac6919}
 .releve-audit-list{max-height:50dvh;overflow:auto}
 .releve-audit-entries{list-style:none;margin:0;padding:0;display:grid;gap:5px}
 .releve-audit-entry{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 10px;align-items:baseline;padding:6px 8px;border:1px solid var(--v7-line);border-radius:5px}
@@ -2990,6 +2991,7 @@ function isConfirmed(item) {
 }
 const TAKEOFF_LEARNING_KEY='aite-takeoff-lessons-v1';
 function takeoffLessons() {
+  if(sharedFolderMemory)return sharedFolderMemory.memory;
   const stored=readSaved(TAKEOFF_LEARNING_KEY,null);
   try{takeoffLearning.validate(stored);return stored;}catch{return takeoffLearning.empty();}
 }
@@ -3000,8 +3002,11 @@ function learnConfirmedTakeoff(items) {
     const outcome=takeoffLearning.learn(lessons,{item,scale:S.scales[item.page],scaleVerified:S.scaleMeta[item.page]?.verified===true});
     if(outcome.learned){lessons=outcome.memory;changed=true;}
   }
-  if(changed)try{localStorage.setItem(TAKEOFF_LEARNING_KEY,JSON.stringify(lessons));}
-  catch{toast('La mémoire commune des corrections n’a pas pu être enregistrée.');}
+  if(changed){
+    try{releveStorage.setItem(TAKEOFF_LEARNING_KEY,JSON.stringify(lessons));releveStorage.wait()?.catch(()=>toast('La mémoire des corrections reste en attente.'));}
+    catch{toast('La mémoire des corrections reste en attente.');}
+    if(sharedFolderMemory)saveSharedFolderMemory(sharedFolderMemory,lessons);
+  }
 }
 function takeoffLessonFor(item,lessons) {
   if(!item.bathroom||!lessons.templates.length)return null;
@@ -3533,7 +3538,7 @@ function applyApprovedFloorCorrections(sourcePages,targetPages) {
   S.items=S.items.map(item=>byId.get(item.id)||item);
   return updates.length;
 }
-function validateActiveFloor() {
+async function validateActiveFloor() {
   if(!S.plan||S.loading||S.detectJob||S.draft.length||S.settings.pageCrops?.[S.page])return;
   if(S.items.some(item=>item.page===S.page&&pendingSurfaceOverlap(item)))return toast('Corrigez les zones rouges avant de valider l’étage.');
   const fingerprint=floorReviewFingerprint(S.page);if(!fingerprint)return;
@@ -3542,8 +3547,9 @@ function validateActiveFloor() {
   S.settings.floorReviews={...S.settings.floorReviews,[S.page]:fingerprint};
   const applied=applyApprovedFloorCorrections(approvedFloorPages(),[...new Set(S.items.map(item=>item.page))]);
   recordReleveAudit('etage-valide',pageName(S.page));
-  const saved=save();refresh();
-  if(saved)toast(applied?`Étage validé · ${applied} correction${applied===1?'':'s'} reprise${applied===1?'':'s'} sur les autres étages.`:'Étage validé et enregistré.');
+  const writing=saveReleveAndWait({folderSnapshot:true});refresh();
+  const saved=await writing;
+  if(saved)toast(S.releveSaveState==='folder-pending'?'Étage validé sur ce poste. Enregistrement dans le dossier en attente.':applied?`Étage validé · ${applied} correction${applied===1?'':'s'} reprise${applied===1?'':'s'} sur les autres étages.`:'Étage validé et enregistré.');
 }
 function validateSanitaryWallSupport(value) {
   if(value===undefined)return;
@@ -3990,7 +3996,7 @@ async function detectionSource(pageNumber) {
   return {image:offscreen,info};
 }
 const LOCAL_ROOM_ENGINE_VERSION='local-rooms-40-physical-walls';
-const ROOM_WORKER_PLAN=/* BEGIN GENERATED ROOM WORKER */{"offset":2468815,"ranges":[[2233331,2233529],[2233530,2233653],[2233654,2234006],[2234007,2234881],[2235618,2235762],[2235763,2236102],[2236103,2236321],[2236322,2236581],[2236582,2236791],[2236792,2237034],[2237035,2237323],[2237324,2237930],[2237931,2238062],[2238063,2238343],[2243427,2244219],[2244220,2244843],[2244844,2245240],[2245241,2246194],[2246195,2248098],[2248099,2248672],[2248673,2250404],[2250405,2252320],[2252766,2253283],[2253689,2254663],[2254664,2257471],[2260641,2261334],[2261335,2261707],[2261708,2264590],[2264591,2265496],[2265498,2269733],[2269734,2271183],[2271184,2282224],[2282225,2287615],[2298146,2299053],[2299054,2299109],[2299110,2301396],[2301698,2304987],[2305218,2307442],[2307443,2309409],[2313346,2318615],[2318617,2320926],[2320927,2321961],[2321962,2322920],[2322921,2324102],[2324103,2330448],[2330612,2330858],[2343208,2343244],[2343245,2343997],[2343998,2344670],[2344671,2345088],[2469808,2471897],[2861874,2868738],[2868739,2888298],[2888299,2900369],[2900370,2906407],[3079019,3084872],[3084873,3147738],[3208191,3212708],[3297311,3331261],[3331262,3351995],[3351996,3409662],[3409663,3439301],[3439302,3448743],[3448744,3479644],[3479645,3513263],[3513264,3527878],[3536773,3566546],[3566547,3573839],[3597163,3606380],[3629608,3645429],[3645430,3662932],[3779723,3785291],[4414074,4414352],[4414382,4414801],[4417332,4417438],[4417439,4417492],[4417493,4417534],[4417535,4417825],[4743318,4743439],[4743534,4745456],[4747201,4748094],[4748095,4749893],[4749894,4750046],[4750047,4750137],[4750138,4751163],[4751164,4752163],[4752164,4752646],[4752839,4754092],[4754093,4754513],[4758337,4760870],[4760871,4761293],[4764751,4765584],[4765585,4765962],[4818415,4818514]],"handler":"self.onmessage = ({data:{context,input}}) => {\n      try {\n        S = {page:context.page,settings:input.settings,estimation:{materialLibrary:input.materialLibrary}};\n        if(input.wallInspection||input.wallSampling) {\n          const calculate = input.wallSampling ? calculateWallSampling : calculateWallInspection;\n          const result = calculate(input.image,input.info,input.scale,input.settings,input.dividers,input.bounds,context.page);\n          self.postMessage({result},input.wallSampling?[result.mask.buffer]:[]);\n          return;\n        }\n        const result = analyzeLocalRooms({context,input});\n        const model = result.diagnostics.model;\n        const buffers = [model.mask,model.wallMask,model.labels,model.structuralEnvelope?.mask,model.structuralEnvelope?.labels]\n          .filter(value => ArrayBuffer.isView(value)).map(value => value.buffer);\n        self.postMessage({result,sanitaryCache:input.info?.sanitaryCache},[...new Set(buffers)]);\n      } catch (error) {\n        self.postMessage({error:error.message});\n      } finally {input.image.close();}\n    };"}/* END GENERATED ROOM WORKER */;
+const ROOM_WORKER_PLAN=/* BEGIN GENERATED ROOM WORKER */{"offset":2469212,"ranges":[[2233331,2233529],[2233530,2233653],[2233654,2234006],[2234007,2234881],[2235618,2235762],[2235763,2236102],[2236103,2236321],[2236322,2236581],[2236582,2236791],[2236792,2237034],[2237035,2237323],[2237324,2237930],[2237931,2238062],[2238063,2238343],[2243427,2244219],[2244220,2244843],[2244844,2245240],[2245241,2246194],[2246195,2248098],[2248099,2248672],[2248673,2250404],[2250405,2252320],[2252766,2253283],[2253689,2254663],[2254664,2257471],[2260641,2261334],[2261335,2261707],[2261708,2264590],[2264591,2265496],[2265498,2269733],[2269734,2271183],[2271184,2282224],[2282225,2287615],[2298146,2299053],[2299054,2299109],[2299110,2301396],[2301698,2304987],[2305218,2307442],[2307443,2309409],[2313346,2318615],[2318617,2320926],[2320927,2321961],[2321962,2322920],[2322921,2324102],[2324103,2330448],[2330612,2330858],[2343208,2343244],[2343245,2343997],[2343998,2344670],[2344671,2345088],[2470205,2472294],[2871350,2878214],[2878215,2897774],[2897775,2909845],[2909846,2915883],[3088495,3094348],[3094349,3157214],[3217667,3222184],[3306787,3340737],[3340738,3361471],[3361472,3419138],[3419139,3448777],[3448778,3458219],[3458220,3489120],[3489121,3522739],[3522740,3537354],[3546249,3576022],[3576023,3583315],[3606639,3615856],[3639084,3654905],[3654906,3672408],[3789199,3794767],[4423894,4424172],[4424202,4424621],[4427235,4427341],[4427342,4427395],[4427396,4427437],[4427438,4427728],[4765865,4765986],[4766081,4768003],[4769748,4770641],[4770642,4772440],[4772441,4772593],[4772594,4772684],[4772685,4773710],[4773711,4774710],[4774711,4775193],[4775386,4776639],[4776640,4777060],[4780884,4783417],[4783418,4783840],[4787298,4788131],[4788132,4788509],[4840962,4841061]],"handler":"self.onmessage = ({data:{context,input}}) => {\n      try {\n        S = {page:context.page,settings:input.settings,estimation:{materialLibrary:input.materialLibrary}};\n        if(input.wallInspection||input.wallSampling) {\n          const calculate = input.wallSampling ? calculateWallSampling : calculateWallInspection;\n          const result = calculate(input.image,input.info,input.scale,input.settings,input.dividers,input.bounds,context.page);\n          self.postMessage({result},input.wallSampling?[result.mask.buffer]:[]);\n          return;\n        }\n        const result = analyzeLocalRooms({context,input});\n        const model = result.diagnostics.model;\n        const buffers = [model.mask,model.wallMask,model.labels,model.structuralEnvelope?.mask,model.structuralEnvelope?.labels]\n          .filter(value => ArrayBuffer.isView(value)).map(value => value.buffer);\n        self.postMessage({result,sanitaryCache:input.info?.sanitaryCache},[...new Set(buffers)]);\n      } catch (error) {\n        self.postMessage({error:error.message});\n      } finally {input.image.close();}\n    };"}/* END GENERATED ROOM WORKER */;
 let localRoomEngine=null;
 function localDetectionContext({page,image,info,requestId,generation,settings=S.settings,material=S.material,bounds=S.detectBounds[page]||null,dividers=S.dividers[page]||[],point=null}) {
   const meta=S.scaleMeta[page]||{},sheet=S.pageInfo[page]||info;
@@ -13444,6 +13450,187 @@ const persistence = (function createPersistence(getStorage) {
 
   return { readSaved, save, record:recordOf };
 })(() => releveStorage);
+const projectDirectory = (function createProjectDirectory() {
+  const currentPath = ['JMC-BN', 'Relevés courants'];
+  const historyPath = ['JMC-BN', 'Historique'];
+  const suffix = '.quantif.json';
+  let writing = Promise.resolve();
+  let historySequence = 0;
+
+  function isMissing(error) { return error?.name === 'NotFoundError'; }
+  function rootHandle(root) {
+    if (!root || typeof root.getDirectoryHandle !== 'function') throw new Error('Dossier de projet invalide.');
+    return root;
+  }
+  function component(name) {
+    if (typeof name !== 'string' || !name || name !== name.trim() || /[<>:"/\\|?*\u0000-\u001f\u007f]/.test(name) ||
+        /[ .]$/.test(name) || name === '.' || name === '..' ||
+        /^(?:con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\.|$)/i.test(name) || new TextEncoder().encode(name).length > 240) {
+      throw new Error('Nom de fichier non portable.');
+    }
+    return name;
+  }
+  function recordFile(file) {
+    component(file);
+    if (!/\.quantif\.json$/i.test(file) || !file.slice(0, -suffix.length) || /^\.+$/.test(file.slice(0, -suffix.length))) {
+      throw new Error('Le relevé doit porter un nom .quantif.json.');
+    }
+    return file;
+  }
+  function expectedRaw(expected) {
+    if (expected !== null && typeof expected !== 'string') throw new Error('La version attendue doit être un texte ou null.');
+  }
+  function conflict() {
+    const error = new Error('Conflit : le fichier sur disque a changé. Relisez-le avant de sauvegarder.');
+    error.code = 'PROJECT_DIRECTORY_CONFLICT';
+    return error;
+  }
+  function compare(raw, expected) { if (raw !== expected) throw conflict(); }
+  async function directory(root, path, create = false) {
+    let handle = rootHandle(root);
+    for (const name of path) {
+      component(name);
+      try { handle = await handle.getDirectoryHandle(name, { create }); }
+      catch (error) { if (!create && isMissing(error)) return null; throw error; }
+    }
+    return handle;
+  }
+  async function textAt(root, path, file) {
+    const parent = await directory(root, path);
+    if (!parent) return { parent: null, handle: null, raw: null };
+    let handle;
+    try { handle = await parent.getFileHandle(file); }
+    catch (error) { if (isMissing(error)) return { parent, handle: null, raw: null }; throw error; }
+    return { parent, handle, raw: await (await handle.getFile()).text() };
+  }
+  async function removeIfEqual(root, path, file, raw) {
+    try {
+      const found = await textAt(root, path, file);
+      if (found.handle && found.raw === raw) await found.parent.removeEntry(file);
+    } catch { /* Cleanup must not hide the original write/permission failure. */ }
+  }
+  async function writeEntry(root, path, file, raw, expected) {
+    const found = await textAt(root, path, file);
+    compare(found.raw, expected);
+    const parent = found.parent || await directory(root, path, true);
+    let handle = found.handle, created = false, writer;
+    try {
+      if (!handle) {
+        try { handle = await parent.getFileHandle(file); }
+        catch (error) {
+          if (!isMissing(error)) throw error;
+          handle = await parent.getFileHandle(file, { create: true }); created = true;
+        }
+      }
+      const original = created ? '' : expected;
+      compare(await (await handle.getFile()).text(), original);
+      writer = await handle.createWritable();
+      await writer.write(raw);
+      // createWritable stages its contents until close(). Check again so an
+      // external edit made while writing is not knowingly overwritten.
+      compare(await (await handle.getFile()).text(), original);
+      await writer.close();
+      return raw;
+    } catch (error) {
+      try { await writer?.abort(); } catch { /* Preserve the first error. */ }
+      if (created) await removeIfEqual(root, path, file, '');
+      throw error;
+    }
+  }
+  function queued(root, operation) {
+    rootHandle(root);
+    // A picker can return different handle objects for the same directory.
+    // Serialize this factory's writes rather than trusting object identity.
+    const next = writing.then(operation);
+    writing = next.then(() => {}, () => {});
+    return next;
+  }
+  function relativeSort(a, b) {
+    const first = a.path.join('/'), second = b.path.join('/');
+    return first.localeCompare(second, 'fr', { numeric: true }) || (first < second ? -1 : first > second ? 1 : 0);
+  }
+  async function scan(root) {
+    rootHandle(root);
+    const result = [];
+    async function visit(handle, path, recursive) {
+      if (typeof handle.entries !== 'function') throw new Error('Lecture du dossier indisponible.');
+      for await (const [name, entry] of handle.entries()) {
+        if (name.toLowerCase() === 'jmc-bn') continue;
+        if (entry.kind === 'file' && /\.pdf$/i.test(name)) result.push({ path: [...path, name], file: await entry.getFile() });
+        else if (entry.kind === 'directory' && (recursive || name.toLowerCase() === 'architecture')) await visit(entry, [...path, name], true);
+      }
+    }
+    if (root.name?.toLowerCase() !== 'jmc-bn') await visit(root, [], false);
+    return result.sort(relativeSort);
+  }
+  async function read(root) {
+    const parent = await directory(root, currentPath), result = [];
+    if (!parent) return result;
+    for await (const [file, handle] of parent.entries()) {
+      if (handle.kind !== 'file' || !/\.quantif\.json$/i.test(file)) continue;
+      recordFile(file);
+      const raw = await (await handle.getFile()).text(); let data;
+      try { data = JSON.parse(raw); }
+      catch (cause) { throw new Error('Relevé illisible : ' + file + '.', { cause }); }
+      result.push({ file, data, raw });
+    }
+    return result.sort((a, b) => a.file.localeCompare(b.file, 'fr', { numeric: true }));
+  }
+  function recordName(path, documentKey) {
+    if (!Array.isArray(path) || !path.length || path.some(part => typeof part !== 'string' || !part ||
+        part === '.' || part === '..' || /[/\\\u0000-\u001f]/.test(part)) ||
+        typeof documentKey !== 'string' || !documentKey.trim() || documentKey.length > 4096) throw new Error('Chemin ou identité de plan invalide.');
+    const identity = JSON.stringify([path, documentKey]); let hash = 0xcbf29ce484222325n;
+    for (let index = 0; index < identity.length; index++) {
+      const code = identity.charCodeAt(index);
+      for (const byte of [code & 255, code >>> 8]) hash = BigInt.asUintN(64, (hash ^ BigInt(byte)) * 0x100000001b3n);
+    }
+    const label = path.join('--').replace(/\.pdf$/i, '').normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+      .replace(/[^a-z0-9_-]+/gi, '-').replace(/^-+|-+$/g, '').slice(0, 96) || 'plan';
+    return label + '--' + hash.toString(16).padStart(16, '0') + suffix;
+  }
+  function historyName(file) {
+    let stem = file.slice(0, -suffix.length);
+    while (new TextEncoder().encode(stem).length > 160) stem = [...stem].slice(0, -1).join('');
+    const random = crypto.getRandomValues(new Uint32Array(2));
+    const token = [...random].map(value => value.toString(16).padStart(8, '0')).join('');
+    return stem + '--' + new Date().toISOString().replace(/[:.]/g, '-') + '--' + (++historySequence) + '-' + token + suffix;
+  }
+  async function write(root, { file, data, snapshot = false }, expected) {
+    recordFile(file); expectedRaw(expected);
+    if (typeof snapshot !== 'boolean' || !data || typeof data !== 'object' || Array.isArray(data)) throw new Error('Données de relevé invalides.');
+    // Freeze the caller's state before the first await, including queued saves.
+    const raw = JSON.stringify(structuredClone(data));
+    return queued(root, async () => {
+      compare((await textAt(root, currentPath, file)).raw, expected);
+      if (!snapshot && raw === expected) return raw;
+      let history = null;
+      if (snapshot) {
+        for (;;) {
+          const candidate = historyName(file);
+          if ((await textAt(root, historyPath, candidate)).raw !== null) continue;
+          try { await writeEntry(root, historyPath, candidate, raw, null); history = candidate; break; }
+          catch (error) { if (error.code !== 'PROJECT_DIRECTORY_CONFLICT') throw error; }
+        }
+      }
+      try { return await writeEntry(root, currentPath, file, raw, expected); }
+      catch (error) { if (history) await removeIfEqual(root, historyPath, history, raw); throw error; }
+    });
+  }
+  function memoryPath(shared) {
+    if (typeof shared !== 'boolean') throw new Error('Emplacement de mémoire invalide.');
+    return shared ? ['Mémoire takeoff commune'] : ['JMC-BN', 'Mémoire takeoff'];
+  }
+  async function readMemory(root, { shared = false } = {}) {
+    return (await textAt(root, memoryPath(shared), 'Mémoire takeoff.json')).raw;
+  }
+  async function writeMemory(root, raw, expected, { shared = false } = {}) {
+    if (typeof raw !== 'string') throw new Error('Texte de mémoire invalide.');
+    expectedRaw(expected); const path = memoryPath(shared), file = 'Mémoire takeoff.json';
+    return queued(root, () => writeEntry(root, path, file, raw, expected));
+  }
+  return { scan, read, write, recordName, readMemory, writeMemory };
+})();
 const geometry = (function createGeometry() {
   const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 
@@ -31285,7 +31472,7 @@ const projectDashboardUIFactory = (function createProjectDashboardUI(options) {
   function renderHome(){
     const issues=readList(),estimators=[...new Set(all.map(p=>p.estimator).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'fr'));
     editing=null;
-    host.innerHTML=`<div class="pd-shell">${sidebar()}<div class="pd-stage"><header class="pd-top"><span>Projets <b> / Atelier</b></span><div>${icon('drive')}<span>Sur cet appareil</span>${button('workbench','Ouvrir l’atelier','home','pd-quiet')}</div></header><main class="pd-home"><section class="pd-projects"><div class="pd-heading"><div><h1>Vos projets</h1><p>Vos clients, vos plans et vos relevés au même endroit.</p></div><div class="pd-actions">${button('new','Nouveau projet','plus','pd-primary')}${button('import','Importer une sauvegarde','upload')}</div></div><p id="pdError" class="pd-error" role="alert" ${issues.length?'':'hidden'}>${esc(issues.join(' '))}</p><div id="pdStats" class="pd-stats" aria-label="Résumé des projets"></div><div class="pd-filters"><label class="pd-search">${icon('search')}<input id="pdSearch" type="search" value="${esc(filter.query)}" placeholder="Rechercher un projet ou un client…" aria-label="Rechercher un projet ou un client"></label><select id="pdStatusFilter" aria-label="Filtrer par état"><option value="">Tous les états</option>${Object.entries(model.statuses).map(([id,name])=>`<option value="${id}" ${id===filter.status?'selected':''}>${name}</option>`).join('')}</select><select id="pdEstimatorFilter" aria-label="Filtrer par estimateur"><option value="">Tous les estimateurs</option>${estimators.map(name=>`<option ${name===filter.estimator?'selected':''}>${esc(name)}</option>`).join('')}</select></div><div class="pd-results"><span id="pdResultCount" role="status" aria-live="polite"></span>${filter.client?`<button type="button" data-pd-action="reset">${esc(filter.client)} · Effacer</button>`:''}</div><div id="pdCards" class="pd-cards"></div><p class="pd-local-note">Les données sont conservées dans ce navigateur. Exportez une sauvegarde ZIP pour les transférer ou les protéger.</p></section><aside id="pdPreview" class="pd-preview" aria-label="Fiche du projet sélectionné"></aside></main></div></div>`;
+    host.innerHTML=`<div class="pd-shell">${sidebar()}<div class="pd-stage"><header class="pd-top"><span>Projets <b> / Atelier</b></span><div>${icon('drive')}<span>Sur cet appareil</span>${button('workbench','Ouvrir l’atelier','home','pd-quiet')}</div></header><main class="pd-home"><section class="pd-projects"><div class="pd-heading"><div><h1>Vos projets</h1><p>Vos clients, vos plans et vos relevés au même endroit.</p></div><div class="pd-actions">${button('new','Nouveau projet','plus','pd-primary')}${options.onFolder?button('folder','Ouvrir un dossier de projet','folder'):''}${button('import','Importer une sauvegarde','upload')}</div></div><p id="pdError" class="pd-error" role="alert" ${issues.length?'':'hidden'}>${esc(issues.join(' '))}</p><div id="pdStats" class="pd-stats" aria-label="Résumé des projets"></div><div class="pd-filters"><label class="pd-search">${icon('search')}<input id="pdSearch" type="search" value="${esc(filter.query)}" placeholder="Rechercher un projet ou un client…" aria-label="Rechercher un projet ou un client"></label><select id="pdStatusFilter" aria-label="Filtrer par état"><option value="">Tous les états</option>${Object.entries(model.statuses).map(([id,name])=>`<option value="${id}" ${id===filter.status?'selected':''}>${name}</option>`).join('')}</select><select id="pdEstimatorFilter" aria-label="Filtrer par estimateur"><option value="">Tous les estimateurs</option>${estimators.map(name=>`<option ${name===filter.estimator?'selected':''}>${esc(name)}</option>`).join('')}</select></div><div class="pd-results"><span id="pdResultCount" role="status" aria-live="polite"></span>${filter.client?`<button type="button" data-pd-action="reset">${esc(filter.client)} · Effacer</button>`:''}</div><div id="pdCards" class="pd-cards"></div><p class="pd-local-note">Les données sont conservées dans ce navigateur. Exportez une sauvegarde ZIP pour les transférer ou les protéger.</p></section><aside id="pdPreview" class="pd-preview" aria-label="Fiche du projet sélectionné"></aside></main></div></div>`;
     nav();renderCards();
   }
   function renderQueue(){
@@ -31345,6 +31532,7 @@ const projectDashboardUIFactory = (function createProjectDashboardUI(options) {
       if(action==='edit'&&p)return form(p);if(action==='create-empty')return submit(true);
       if(action==='workbench'){hide();return;}
       if(action==='import')return run(()=>options.onImport());
+      if(action==='folder'&&options.onFolder)return run(async()=>{if(await options.onFolder())hide();},'Lecture du dossier de projet…');
       if(action==='archive'&&p)return run(async()=>{await options.onUpdate(p.id,{archived:!p.archived});renderHome();});
       if(['open','plans','finishes','quantities','transfer','backup'].includes(action)&&p)return openProject(p.id,action);
     };
@@ -31418,7 +31606,7 @@ const projectDashboardControllerFactory = (function createProjectDashboardContro
     }
     const recovered=model.recover(projectId,references);await getStorage().wait?.();return recovered;
   }
-  async function activate(projectId){
+  async function activate(projectId,{documentKeys=null}={}){
     allowed();const s=getState();
     const currentId=s.estimation?.workspace?.project.id;if(currentId&&!model.read(currentId))await ensureRecord(currentId);
     const record=await ensureRecord(projectId);
@@ -31433,8 +31621,9 @@ const projectDashboardControllerFactory = (function createProjectDashboardContro
       if(doc?.excluded)return undefined;
       return doc?.excludedPages?.length?planLibrary.activePages(doc).find(page=>page<=reference.pages):1;
     };
-    if(s.estimation?.workspace?.project.id===projectId&&s.plan&&available(s.documentKey,s.page,s.pages)){await persist();return true;}
-    const members=record.members.filter(member=>firstPage(member)!==undefined),view=model.view(projectId);
+    const belongs=key=>!documentKeys||documentKeys.has(key);
+    if(s.estimation?.workspace?.project.id===projectId&&s.plan&&belongs(s.documentKey)&&available(s.documentKey,s.page,s.pages)){await persist();return true;}
+    const members=record.members.filter(member=>belongs(member.key)&&firstPage(member)!==undefined),view=model.view(projectId);
     const reference=members.find(member=>member.key===view?.documentKey&&available(member.key,view.page,member.pages))||members[0];
     const bookmarked=reference&&view?.documentKey===reference.key&&available(reference.key,view.page,reference.pages);
     const original=reference?await documents.get(reference.key):null;
@@ -33135,6 +33324,9 @@ const TOOLS = [['select','mouse-pointer-2','Sélection','V'],['auto','wand-spark
 await releveStorage.restore();
 const S = {plan:null,pdf:null,fileName:'Aucun plan',page:1,pages:1,tool:'select',zoom:.82,pan:{x:40,y:54},scale:null,draft:[],items:readSaved('quantif-items',[]),selected:null,selection:new Set(),material:'VP-01',history:[],redo:[],project:'Projet sans titre',scales:readSaved('quantif-scales',{}),scaleMeta:{},pageInfo:{},tileGrid:true,documentKey:'legacy',loadVersion:0,renderVersion:0,loading:false};
 let dashboardUI=null,dashboardController=null;
+const folderLinks=new Map();
+let sharedFolderMemory=null;
+let folderAccessOpening;
 let surfaceActionsHiddenByZoom=false;
 let surfaceActionAnchor=null;
 let tracePointer=null,orthogonalTrace=false;
@@ -33987,7 +34179,7 @@ async function ensureActiveSheet() {
   if(S.loadVersion===load&&S.documentKey===key&&S.page===page)await closeCurrentPlan();
 }
 let releveSaveAttempt=0,releveSaveDone=null;
-function save() {
+function save(options={}) {
   const beforeDashboardEstimation=S.estimation;S.estimation=projectDashboard.prepareSave(S);
   if(S.items.some(item=>item.sanitarySource))refreshSanitarySpecifications();
   for(const item of S.items)if(item.overlapReview&&!pendingSurfaceOverlap(item))delete item.overlapReview;
@@ -33996,17 +34188,32 @@ function save() {
   const report=state=>{
     if(attempt!==releveSaveAttempt||S.documentKey!==key)return;
     if(S.plan&&!S.libraryEmpty){S.releveSaveState=state;renderReleveSaveStatus();}
-    if(state==='local')S.storageWarning=false;
+    if(['local','folder','folder-pending'].includes(state))S.storageWarning=false;
     if(state==='error'&&!S.storageWarning){S.storageWarning=true;toast('Sauvegarde locale indisponible. Exportez le relevé JSON avant de fermer.');}
   };
   try {
-    const writing=releveStorage.batch(()=>{
-      if(!S.libraryEmpty&&!persistence.save(S))throw new Error('Relevé non enregistré.');
-      const shared=key==='legacy'&&S.estimation.workspace?.planLibrary?projectSession.saveWorkspace(S.estimation):projectSession.save(S);
-      if(!shared)throw new Error('Index du projet non enregistré.');
-    });
-    releveSaveDone=writing?.then(()=>{report('local');return true;},()=>{report('error');return false;})??null;
-    report(writing?'pending':'local');
+    const destination=S.plan&&S.pdf&&folderLinks.get(S.estimation.workspace?.project.id)?.plans.get(key);
+    let writing;
+    try{
+      writing=releveStorage.batch(()=>{
+        if(!S.libraryEmpty&&!persistence.save(S))throw new Error('Relevé non enregistré.');
+        const shared=key==='legacy'&&S.estimation.workspace?.planLibrary?projectSession.saveWorkspace(S.estimation):projectSession.save(S);
+        if(!shared)throw new Error('Index du projet non enregistré.');
+      });
+    }catch(error){if(!destination)throw error;writing=Promise.reject(error);writing.catch(()=>{});}
+    const folderWriting=destination?writeFolderRecord(destination,options?.folderSnapshot===true):null;
+    if(folderWriting){
+      releveSaveDone=Promise.allSettled([writing,folderWriting]).then(([local,folder])=>{
+        if(folder.status==='fulfilled'){report('folder');return true;}
+        if(local.status==='fulfilled'){
+          report('folder-pending');
+          if(attempt===releveSaveAttempt&&S.documentKey===key)$('#releveSaveStatus').title=folder.reason.message;
+          return true;
+        }
+        report('error');return false;
+      });
+    }else releveSaveDone=writing?.then(()=>{report('local');return true;},()=>{report('error');return false;})??null;
+    report(writing||folderWriting?'pending':'local');
     return true;
   } catch {
     S.estimation=beforeDashboardEstimation;
@@ -34015,15 +34222,16 @@ function save() {
     return false;
   }
 }
-async function saveReleveAndWait() {
-  if(!save())return false;
+async function saveReleveAndWait(options) {
+  if(!save(options))return false;
   return (await releveSaveDone)??true;
 }
 function renderReleveSaveStatus() {
   const indicator=$('#releveSaveStatus');if(!indicator)return;
   const state=S.plan&&!S.libraryEmpty?S.releveSaveState||'idle':'idle';
-  const label=state==='local'?'Sauvegardé sur ce poste':state==='pending'?'Sauvegarde en cours…':state==='error'?'Échec de sauvegarde':'';
+  const label={local:'Sauvegardé sur ce poste',folder:'Enregistré dans le dossier',pending:'Sauvegarde en cours…','folder-pending':'Copie locale · dossier en attente',error:'Échec de sauvegarde'}[state]||'';
   indicator.dataset.state=state;indicator.hidden=!label;
+  if(state!=='folder-pending')indicator.removeAttribute('title');
   const text=$('.releve-save-label',indicator);
   if(text.textContent!==label)text.textContent=label;
 }
@@ -36846,11 +37054,179 @@ function downloadBlob(blob,name) {
 function projectRecordVersion(items,settings) {
   return Object.keys(settings?.pageCrops||{}).length?16:items?.some(item=>item.carpetBaseboard)?15:items?.some(item=>item.ceramicBaseboard)?14:items?.some(isMouldingPoint)?13:items?.some(item=>item.extraContours!==undefined)?12:items?.some(item=>item.sectionStarts!==undefined)?11:10;
 }
+function currentProjectRecord() {
+  return {format:'quantif-plancher',version:projectRecordVersion(S.items,S.settings),documentKey:S.documentKey,fileName:S.fileName,pages:S.pdf?.numPages||S.pages,project:S.project,
+    items:S.items,folders:S.folders||[],scales:S.scales,scaleMeta:S.scaleMeta,sheetNames:S.sheetNames,settings:S.settings,dividers:S.dividers,detectBounds:S.detectBounds,estimation:S.estimation};
+}
+function folderDigest(raw) {
+  const bytes=typeof raw==='string'?new TextEncoder().encode(raw):raw;
+  return crypto.subtle.digest('SHA-256',bytes).then(hash=>Array.from(new Uint8Array(hash),byte=>byte.toString(16).padStart(2,'0')).join(''));
+}
+function folderRecordMarker(projectId,documentKey) {
+  return 'jmc-dossier-releve-v1:'+projectId+':'+documentKey;
+}
+function writeFolderRecord(destination,snapshot) {
+  const approved=approvedFloorPages(),reviewed=S.items.filter(item=>item.geometryEdited&&approved.includes(item.page)).map(({id,page})=>({id,page}));
+  const data=structuredClone({...currentProjectRecord(),folderPlanPath:destination.path,folderPlanDigest:destination.digest,folderFloorMemory:{approved,reviewed}});
+  if(snapshot)destination.snapshotRequested=(destination.snapshotRequested||0)+1;
+  const snapshotVersion=destination.snapshotRequested||0;
+  const writing=destination.pending.catch(()=>{}).then(async()=>{
+    const previous=destination.raw?JSON.parse(destination.raw):null;
+    data.folderSavedAt=previous?.folderSavedAt||Date.now();
+    if(JSON.stringify(data)!==destination.raw)data.folderSavedAt=Date.now();
+    const takeSnapshot=snapshotVersion>(destination.snapshotSaved||0);
+    const raw=await projectDirectory.write(destination.root,{file:destination.fileName,data,snapshot:takeSnapshot},destination.raw);
+    destination.raw=raw;
+    if(takeSnapshot)destination.snapshotSaved=snapshotVersion;
+    try{releveStorage.setItem(destination.marker,await folderDigest(raw));await releveStorage.wait();}catch{}
+    await writeProjectFolderMemory(destination.binding);
+  });
+  destination.pending=writing;
+  return writing;
+}
+function writeProjectFolderMemory(binding) {
+  const writing=binding.memoryPending.catch(()=>{}).then(async()=>{
+    const plans=[...binding.plans].flatMap(([documentKey,entry])=>{
+      if(!entry.raw)return [];
+      const data=JSON.parse(entry.raw),memory=data.folderFloorMemory||{approved:[],reviewed:[]};
+      return [{documentKey,plan:entry.path,releve:entry.fileName,...memory}];
+    });
+    const raw=JSON.stringify({format:'jmc-bn-memoire-projet',version:1,projectId:binding.id,plans});
+    if(raw!==binding.memoryRaw)binding.memoryRaw=await projectDirectory.writeMemory(binding.root,raw,binding.memoryRaw);
+  });
+  binding.memoryPending=writing;
+  return writing;
+}
+async function connectSharedFolderMemory(root) {
+  const raw=await projectDirectory.readMemory(root,{shared:true});
+  const memory=raw===null?takeoffLearning.empty():JSON.parse(raw);takeoffLearning.validate(memory);
+  const local=takeoffLessons();
+  const combined={schemaVersion:1,templates:[...new Map([...local.templates,...memory.templates].map(row=>[JSON.stringify(row),row])).values()].slice(-64)};
+  takeoffLearning.validate(combined);
+  await saveSharedFolderMemory({root,raw,pending:Promise.resolve(),memory:combined},combined);
+}
+function saveSharedFolderMemory(binding,memory) {
+  sharedFolderMemory=binding;binding.memory=memory;
+  const raw=JSON.stringify(memory);
+  const writing=binding.pending.catch(()=>{}).then(async()=>{
+    if(raw!==binding.raw)binding.raw=await projectDirectory.writeMemory(binding.root,raw,binding.raw,{shared:true});
+  });
+  binding.pending=writing;
+  writing.catch(error=>toast('Mémoire commune conservée dans cette session. '+error.message));
+  return writing;
+}
+function folderReleveContent(data) {
+  return JSON.stringify([data.items,data.folders||[],data.scales||{},data.scaleMeta||{},data.sheetNames||{},data.settings||{},data.dividers||{},data.detectBounds||{}]);
+}
+async function savedFolderAccess(id,value) {
+  try{
+    folderAccessOpening??=new Promise((resolve,reject)=>{
+      const request=indexedDB.open('jmc-bn-project-folders-v1',1);
+      request.onupgradeneeded=()=>request.result.createObjectStore('links');
+      request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error);request.onblocked=()=>reject(new Error('Accès aux dossiers bloqué.'));
+    });
+    const db=await folderAccessOpening;
+    return await new Promise((resolve,reject)=>{
+      const tx=db.transaction('links',value?'readwrite':'readonly'),store=tx.objectStore('links'),request=value?store.put(value,id):store.get(id);
+      tx.oncomplete=()=>resolve(request.result);tx.onabort=()=>reject(tx.error);
+    });
+  }catch{return null;}
+}
+async function activateFolderOrProject(id) {
+  const saved=folderLinks.has(id)?null:await savedFolderAccess(id);
+  try{
+    if(saved?.root&&await saved.root.queryPermission?.({mode:'readwrite'})==='granted')return await openProjectFolder(saved.root,saved.sharedRoot,id);
+  }catch(error){
+    if(!['NotFoundError','NotReadableError','AbortError','NetworkError','NotAllowedError'].includes(error.name))throw error;
+  }
+  return dashboardController.activate(id);
+}
+async function openProjectFolder(root,sharedRoot=null,expectedId=null) {
+  const blocked=planTabNavigationBlock({documentKey:''});if(blocked)throw new Error(blocked);
+  if(S.plan&&!(await saveReleveAndWait()))throw new Error('Exportez le relevé ouvert avant de changer de projet.');
+  const [files,stored]=await Promise.all([projectDirectory.scan(root),projectDirectory.read(root)]);
+  if(!files.length)throw new Error('Choisissez le dossier du projet. Ajoutez ses PDF à la racine ou dans « Architecture ».');
+  const byKey=new Map(),references=[],projectIds=new Set();
+  for(const record of stored){
+    const {data}=record,id=data.estimation?.workspace?.project?.id;
+    if(typeof id!=='string'||typeof data.documentKey!=='string'||byKey.has(data.documentKey))throw new Error('Sauvegarde de dossier invalide ou en double.');
+    byKey.set(data.documentKey,record);projectIds.add(id);
+  }
+  for(const {file,path} of files){
+    if(file.size>documents.maxBytes)throw new Error('Le plan '+file.name+' dépasse la limite de 512 Mio.');
+    const bytes=await file.arrayBuffer(),digest=await folderDigest(bytes),pdf=await pdfjsLib.getDocument({data:bytes}).promise;
+    try{
+      const key=documentIdentity(file,pdf);
+      if(references.some(row=>row.key===key))throw new Error('Deux PDF du dossier portent le même identifiant.');
+      const local=readSaved('quantif-document-v3:'+key,null),side=byKey.get(key),owner=local?.estimation?.workspace?.project?.id;
+      if(owner)projectIds.add(owner);
+      if(side){
+        if(side.data.folderPlanDigest!==digest)throw new Error('Le contenu du PDF a changé depuis le relevé de '+file.name+'.');
+        validateProject(side.data,key,pdf.numPages);
+      }
+      references.push({key,file,path,pages:pdf.numPages,digest,local,side});
+    }finally{await pdf.destroy();}
+  }
+  if(projectIds.size>1)throw new Error('Les PDF ou les relevés de ce dossier appartiennent à plusieurs projets.');
+  if(stored.some(row=>!references.some(plan=>plan.key===row.data.documentKey)))throw new Error('Un relevé du dossier a perdu son PDF original. Rétablissez le PDF pour rouvrir le projet.');
+  const id=[...projectIds][0]||'project-'+uid(),previous=projectDashboard.read(id);
+  if(expectedId&&id!==expectedId)throw new Error('Le dossier correspond à un autre projet. Choisissez son dossier de sauvegarde.');
+  const recent=[...stored].sort((a,b)=>(b.data.folderSavedAt||0)-(a.data.folderSavedAt||0))[0]?.data;
+  let estimation=previous?.estimation||recent?.estimation||references.find(plan=>plan.local?.estimation?.workspace)?.local.estimation||{catalog:{},group:'project',workspace:projects.create({id,name:root.name})};
+  let workspace=estimation.workspace;
+  for(const ref of references){
+    const {local,side,key,file}=ref;
+    ref.marker=folderRecordMarker(id,key);
+    if(local&&side&&folderReleveContent(local)!==folderReleveContent(side.data)){
+      const marker=releveStorage.getItem(ref.marker);
+      if(marker!==await folderDigest(side.raw))throw new Error('Deux versions différentes du relevé existent pour '+file.name+'. Exportez le relevé local avant de résoudre le conflit.');
+    }
+    ref.record=local||side?.data||{items:[],folders:[],scales:{},scaleMeta:{},sheetNames:{},settings:{},dividers:{},detectBounds:{}};
+    ref.logicalPages=pageCrops.total(ref.pages,ref.record.settings?.pageCrops);
+    if(!workspace.documents.some(row=>row.fingerprint===key))workspace=planLibrary.capture(workspace,{id:'doc-'+uid(),name:file.name,fileName:file.name,mediaType:'application/pdf',pageCount:ref.logicalPages,...(ref.logicalPages!==ref.pages?{sourcePageCount:ref.pages}:{}),fingerprint:key},'architecture','architecture');
+  }
+  estimation={...estimation,workspace};validateEstimation(estimation);
+  for(const ref of references)await documents.put({id:ref.key,name:ref.file.name,type:'application/pdf',lastModified:ref.file.lastModified,bytes:await ref.file.arrayBuffer()});
+  await releveStorage.batch(()=>{
+    for(const ref of references){
+      releveStorage.setItem('quantif-document-v3:'+ref.key,JSON.stringify({...ref.record,estimation}));
+      if(!projectSession.save({estimation,documentKey:ref.key,fileName:ref.file.name,pages:ref.logicalPages}))throw new Error('Index du dossier de projet indisponible.');
+    }
+  });
+  const binding={id,root,memoryRaw:await projectDirectory.readMemory(root),memoryPending:Promise.resolve()};
+  binding.plans=new Map(references.map(ref=>[ref.key,{binding,root,path:ref.path,digest:ref.digest,fileName:ref.side?.file||projectDirectory.recordName(ref.path,ref.key),raw:ref.side?.raw??null,marker:ref.marker,pending:Promise.resolve()}]));
+  folderLinks.set(id,binding);
+  await dashboardController.activate(id,{documentKeys:new Set(binding.plans.keys())});
+  if(!S.plan)throw new Error('Aucun des plans du dossier n’est actif.');
+  await saveReleveAndWait();
+  await savedFolderAccess(id,{root,sharedRoot});
+  if(sharedRoot)try{await connectSharedFolderMemory(sharedRoot);}catch(error){toast('Projet ouvert. La mémoire commune requiert une vérification. '+error.message);}
+  return true;
+}
+async function chooseProjectFolder() {
+  if(typeof window.showDirectoryPicker!=='function')throw new Error('Ouvrez JMC‑BN dans Chrome ou Edge pour connecter un dossier.');
+  let root;
+  try{root=await window.showDirectoryPicker({id:'jmc-bn-projet',mode:'readwrite'});}
+  catch(error){if(error.name==='AbortError')return false;throw error;}
+  if(root.name.normalize('NFC').toLocaleLowerCase('fr')!=='relevés')return openProjectFolder(root);
+  const projects=[];
+  for await(const entry of root.values())if(entry.kind==='directory'&&entry.name!=='Mémoire takeoff commune')projects.push(entry);
+  projects.sort((a,b)=>a.name.localeCompare(b.name,'fr'));
+  if(!projects.length)throw new Error('Aucun projet dans le dossier Relevés.');
+  if(projects.length===1)return openProjectFolder(projects[0],root);
+  dashboardUI.hide();
+  openDialog('Ouvrir un dossier de projet',`<form id="projectDirectoryForm"><label>Projet<select id="projectDirectoryChoice">${projects.map(({name},index)=>`<option value="${index}">${esc(name)}</option>`).join('')}</select></label><div class="modal-actions"><button type="submit">Ouvrir</button></div><p id="projectDirectoryError" class="v4-error" role="alert"></p></form>`);
+  $('#projectDirectoryForm').onsubmit=async event=>{
+    event.preventDefault();const form=event.currentTarget,button=form.querySelector('button[type=submit]');button.disabled=true;
+    try{await openProjectFolder(projects[Number($('#projectDirectoryChoice').value)],root);closeDialog();}
+    catch(error){if(form.isConnected){$('#projectDirectoryError').textContent=error.message;button.disabled=false;}}
+  };
+  return false;
+}
+window.addEventListener('online',()=>{if(S.plan&&S.releveSaveState==='folder-pending')save();});
 function exportProject() {
   save();if(!S.plan)return toast('Ouvrez un plan avant de sauvegarder un relevé.');
-  const data={format:'quantif-plancher',version:projectRecordVersion(S.items,S.settings),documentKey:S.documentKey,fileName:S.fileName,pages:S.pdf?.numPages||S.pages,project:S.project,
-    items:S.items,folders:S.folders||[],scales:S.scales,scaleMeta:S.scaleMeta,sheetNames:S.sheetNames,settings:S.settings,dividers:S.dividers,detectBounds:S.detectBounds,estimation:S.estimation};
-  downloadBlob(new Blob([JSON.stringify(data)],{type:'application/json'}),S.project.replace(/[^a-z0-9_-]/gi,'_')+'.quantif.json');
+  downloadBlob(new Blob([JSON.stringify(currentProjectRecord())],{type:'application/json'}),S.project.replace(/[^a-z0-9_-]/gi,'_')+'.quantif.json');
   toast('Relevé exporté en JSON. Rouvrez son plan original pour le restaurer.');
 }
 function validateAutomaticMetadata(item,documentKey) {
@@ -39343,9 +39719,9 @@ dashboardController=projectDashboardControllerFactory({model:projectDashboard,ge
   describeDocument:async original=>{if(original.type!=='application/pdf')return {pages:1};const pdf=await pdfjsLib.getDocument({data:original.bytes.slice(0)}).promise;try{return {pages:pdf.numPages};}finally{await pdf.destroy();}}});
 dashboardUI=projectDashboardUIFactory({model:projectDashboard,getState:()=>S,esc,toast,brandMark:JMC_BRAND_MARK,
   canOpen:()=>planTabNavigationBlock({documentKey:''}),beforeShow:()=>dashboardController.beforeShow(),onHidden:()=>refresh(),
-  onCreate:(data,files)=>dashboardController.create(data,files),onUpdate:(id,patch)=>dashboardController.update(id,patch),
+  onCreate:(data,files)=>dashboardController.create(data,files),onUpdate:(id,patch)=>dashboardController.update(id,patch),onFolder:chooseProjectFolder,
   onImport:()=>{dashboardUI.hide();projectArchiveDialog();},
-  onOpen:async(id,action)=>{await dashboardController.activate(id);dashboardUI.hide();
+  onOpen:async(id,action)=>{await activateFolderOrProject(id);dashboardUI.hide();
     if(action==='plans')$('#libraryAddPlans')?.click();
     else if(action==='finishes')specificationUI.open('devis');
     else if(action==='quantities')specificationUI.open('quantities');
