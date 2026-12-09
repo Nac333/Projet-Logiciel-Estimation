@@ -391,6 +391,18 @@ button:focus-visible,input:focus-visible,select:focus-visible,[tabindex]:focus-v
 .topbar{background:#d9efff;color:#18354d;border-bottom:1px solid #91bddb}.topbar .brand,.topbar .brand b,.topbar .project-title input,.topbar .project-title span,.topbar .menu button{color:var(--aite-theme-ink,#18354d)}.topbar .menu button:hover{background:#c5e5fa}.topbar .brandmark{background:#347fae;color:#fff}.topbar .version-mark{color:var(--aite-theme-muted,#254d6c);border-color:var(--aite-theme-border,#74a5c8)}.topbar .project-title{border-color:#a1c9e3}.sheet-row.active,.sheet-row:hover{background:#e1f1fc}.grid-head,.pane-title,.tree-title,.panel-section-title{background:#eaf5fd}.ribbon{background:#f5faff}.sidebar,.inspector{background:#f5faff}
 .topbar .outline{color:#18354d;border-color:#7faaca;background:#eff8ff}.measure-row.selected,.measure-row[aria-selected=true],.tree-project,.tree-doc{background:#e4f2fd}
 .review-kitchen-status{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;background:#eaf5fd;font-size:12px}
+#releveSaveStatus{display:inline-flex;flex:0 0 auto;align-items:center;gap:5px;padding-inline:4px;font-size:11px;white-space:nowrap}
+#releveSaveStatus[hidden]{display:none}
+.releve-save-dot{width:7px;height:7px;border-radius:50%;background:#16845e;box-shadow:0 0 0 1px currentColor}
+#releveSaveStatus[data-state="error"] .releve-save-dot{background:#dd4141}
+.releve-audit-list{max-height:50dvh;overflow:auto}
+.releve-audit-entries{list-style:none;margin:0;padding:0;display:grid;gap:5px}
+.releve-audit-entry{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 10px;align-items:baseline;padding:6px 8px;border:1px solid var(--v7-line);border-radius:5px}
+.releve-audit-entry span{grid-column:1/-1;overflow-wrap:anywhere}
+.releve-audit-entry time{font-size:.87em;white-space:nowrap}
+.releve-audit-entry:is([data-action="contour"],[data-action="annotation-ignoree"]) strong{color:var(--releve-audit-change,#905013)}
+.releve-audit-entry[data-action="etage-valide"] strong{color:var(--releve-audit-valid,#247751)}
+@media(prefers-color-scheme:dark){.releve-audit-entry{--releve-audit-change:#b77a38;--releve-audit-valid:#308353}}
 </style>
 <style>
 .takeoff-summary{display:flex;flex:0 0 auto;align-items:center;gap:12px;flex-wrap:wrap;padding:5px 10px;border-bottom:1px solid #bfd6e5;background:#f3faff;color:#17354d;font:11px/1.3 Arial,sans-serif}.takeoff-summary[hidden]{display:none}.takeoff-summary-value{display:flex;flex-direction:column;min-width:76px}.takeoff-summary-value>b{font-size:12px}.takeoff-summary-scope{font-weight:600}.takeoff-summary-scope small,.takeoff-summary-state small{display:block;font-size:10px;font-weight:400;color:#526b7f}.takeoff-summary-state{margin-left:auto;max-width:210px;font-size:10px;color:#815300}@media(max-width:800px){.takeoff-summary{gap:4px 10px}.takeoff-summary-scope,.takeoff-summary-state{flex-basis:100%;margin:0}.takeoff-summary-scope small,.takeoff-summary-state small{display:inline;margin-left:8px}}
@@ -3457,6 +3469,7 @@ function validateFloorEvidence(item) {
   if(item.kind!=='area'||!value||typeof value!=='object'||Object.keys(value).some(key=>!keys.includes(key))||value.source!=='local-envelope'||value.status!=='proposed'||value.maximumClosureInches!==144||!['inside','outside','walls','total'].every(key=>Number.isSafeInteger(value[key])&&value[key]>=0&&value[key]<=100000000)||value.inside+value.outside+value.walls!==value.total)throw new Error('La preuve d’enveloppe intérieure est invalide.');
 }
 function validateDetectionOptions(settings,pages=S.pages,estimation=S.estimation) {
+  if(settings?.releveAudit!==undefined)releveAudit.validate(settings.releveAudit,pages-Object.keys(settings.pageCrops||{}).length);
   if(settings?.unitInventory!==undefined)physicalUnits.validateInventory(settings.unitInventory,pages);
   if(settings?.floorReviews!==undefined){const reviews=settings.floorReviews;
     if(!reviews||typeof reviews!=='object'||Array.isArray(reviews)||Object.entries(reviews).some(([page,value])=>!/^[1-9]\d*$/.test(page)||+page>pages||typeof value!=='string'||!/^floor-review-v1:[a-f0-9]{1,8}:[a-f0-9]{32}$/.test(value)))throw new Error('Les validations des étages sont invalides.');}
@@ -3467,6 +3480,7 @@ function validateDetectionOptions(settings,pages=S.pages,estimation=S.estimation
   if(settings?.detectionChoices!==undefined)detectionDecisions.validate(settings.detectionChoices,materialsFor(estimation).map(entry=>entry.code));
   if(settings?.detectionBaseboardChoices!==undefined)detectionDecisions.validate(settings.detectionBaseboardChoices,Object.keys(catalogDefaults()).filter(code=>code.startsWith('PL-')));
   for(const field of ['sanitaryCountChoices','sanitaryCountRejects'])if(settings?.[field]!==undefined){const values=settings[field];if(!Array.isArray(values)||values.length>5000||values.some(value=>field==='sanitaryCountChoices'?(!value||typeof value.key!=='string'||value.key.length>2000||!['shower','bath-shower','bath','unknown'].includes(value.type)):typeof value!=='string'||value.length>2000))throw new Error('Les choix de comptage sanitaire sont invalides.');}
+  if(settings?.fixtureAnnotationRejects!==undefined)validateFixtureAnnotationRejects(settings.fixtureAnnotationRejects,pages);
   if(settings?.splitSingleDwelling!==undefined&&typeof settings.splitSingleDwelling!=='boolean')throw new Error('Le réglage de séparation des logements doit être un booléen.');
   if(settings?.sanitaryRejects!==undefined&&(!Array.isArray(settings.sanitaryRejects)||settings.sanitaryRejects.length>5000||new Set(settings.sanitaryRejects).size!==settings.sanitaryRejects.length||!settings.sanitaryRejects.every(key=>typeof key==='string'&&key.startsWith('sanitary:')&&key.length<=600)))throw new Error('Les refus de symboles sanitaires sont invalides.');
 }
@@ -3493,6 +3507,7 @@ function validateActiveFloor() {
   remember();
   S.settings.floorReviews={...S.settings.floorReviews,[S.page]:fingerprint};
   const applied=applyApprovedFloorCorrections(approvedFloorPages(),[...new Set(S.items.map(item=>item.page))]);
+  recordReleveAudit('etage-valide',pageName(S.page));
   const saved=save();refresh();
   if(saved)toast(applied?`Étage validé · ${applied} correction${applied===1?'':'s'} reprise${applied===1?'':'s'} sur les autres étages.`:'Étage validé et enregistré.');
 }
@@ -3941,7 +3956,7 @@ async function detectionSource(pageNumber) {
   return {image:offscreen,info};
 }
 const LOCAL_ROOM_ENGINE_VERSION='local-rooms-39-corridor-continuation';
-const ROOM_WORKER_PLAN=/* BEGIN GENERATED ROOM WORKER */{"offset":2466890,"ranges":[[2233331,2233529],[2233530,2233653],[2233654,2234006],[2234007,2234881],[2235618,2235762],[2235763,2236102],[2236103,2236321],[2236322,2236581],[2236582,2236791],[2236792,2237034],[2237035,2237323],[2237324,2237930],[2237931,2238062],[2238063,2238343],[2243427,2244219],[2244220,2244843],[2244844,2245240],[2245241,2246194],[2246195,2248098],[2248099,2248672],[2248673,2250404],[2250405,2252320],[2252766,2253283],[2253689,2254663],[2254664,2257471],[2260641,2261334],[2261335,2261707],[2261708,2264617],[2264618,2265581],[2265583,2269818],[2269819,2271268],[2271269,2282108],[2282109,2287499],[2297855,2298762],[2298763,2298818],[2298819,2301105],[2301407,2304696],[2304927,2307151],[2307152,2309118],[2312481,2317750],[2317752,2319508],[2319509,2320543],[2320544,2321502],[2321503,2322684],[2322685,2328800],[2328964,2329210],[2341560,2341596],[2341597,2342349],[2342350,2343022],[2343023,2343440],[2467883,2469972],[2853327,2860191],[2860192,2879751],[2879752,2891822],[2891823,2897860],[3070174,3076027],[3076028,3137183],[3197636,3202153],[3284565,3318515],[3318516,3339249],[3339250,3396916],[3396917,3426555],[3426556,3435997],[3435998,3466898],[3466899,3500517],[3500518,3515132],[3524027,3552412],[3552413,3559705],[3583029,3592246],[3615474,3631295],[3631296,3648798],[3765589,3771157],[4398223,4398501],[4398531,4398950],[4401450,4401556],[4401557,4401610],[4401611,4401652],[4401653,4401943],[4722708,4722829],[4722924,4724846],[4726591,4727484],[4727485,4729283],[4729284,4729436],[4729437,4729527],[4729528,4730553],[4730554,4731553],[4731554,4732036],[4732229,4733482],[4733483,4733903],[4733904,4736437],[4736438,4736860],[4740318,4741151],[4741152,4741529],[4793050,4793149]],"handler":"self.onmessage = ({data:{context,input}}) => {\n      try {\n        S = {page:context.page,settings:input.settings,estimation:{materialLibrary:input.materialLibrary}};\n        if(input.wallInspection||input.wallSampling) {\n          const calculate = input.wallSampling ? calculateWallSampling : calculateWallInspection;\n          const result = calculate(input.image,input.info,input.scale,input.settings,input.dividers,input.bounds,context.page);\n          self.postMessage({result},input.wallSampling?[result.mask.buffer]:[]);\n          return;\n        }\n        const result = analyzeLocalRooms({context,input});\n        const model = result.diagnostics.model;\n        const buffers = [model.mask,model.wallMask,model.labels,model.structuralEnvelope?.mask,model.structuralEnvelope?.labels]\n          .filter(value => ArrayBuffer.isView(value)).map(value => value.buffer);\n        self.postMessage({result,sanitaryCache:input.info?.sanitaryCache},[...new Set(buffers)]);\n      } catch (error) {\n        self.postMessage({error:error.message});\n      } finally {input.image.close();}\n    };"}/* END GENERATED ROOM WORKER */;
+const ROOM_WORKER_PLAN=/* BEGIN GENERATED ROOM WORKER */{"offset":2467203,"ranges":[[2233331,2233529],[2233530,2233653],[2233654,2234006],[2234007,2234881],[2235618,2235762],[2235763,2236102],[2236103,2236321],[2236322,2236581],[2236582,2236791],[2236792,2237034],[2237035,2237323],[2237324,2237930],[2237931,2238062],[2238063,2238343],[2243427,2244219],[2244220,2244843],[2244844,2245240],[2245241,2246194],[2246195,2248098],[2248099,2248672],[2248673,2250404],[2250405,2252320],[2252766,2253283],[2253689,2254663],[2254664,2257471],[2260641,2261334],[2261335,2261707],[2261708,2264617],[2264618,2265581],[2265583,2269818],[2269819,2271268],[2271269,2282108],[2282109,2287499],[2297855,2298762],[2298763,2298818],[2298819,2301105],[2301407,2304696],[2304927,2307151],[2307152,2309118],[2312481,2317750],[2317752,2319508],[2319509,2320543],[2320544,2321502],[2321503,2322684],[2322685,2328800],[2328964,2329210],[2341560,2341596],[2341597,2342349],[2342350,2343022],[2343023,2343440],[2468196,2470285],[2853677,2860541],[2860542,2880101],[2880102,2892172],[2892173,2898210],[3070524,3076377],[3076378,3137533],[3197986,3202503],[3287092,3321042],[3321043,3341776],[3341777,3399443],[3399444,3429082],[3429083,3438524],[3438525,3469425],[3469426,3503044],[3503045,3517659],[3526554,3554939],[3554940,3562232],[3585556,3594773],[3618001,3633822],[3633823,3651325],[3768116,3773684],[4400750,4401028],[4401058,4401477],[4403977,4404083],[4404084,4404137],[4404138,4404179],[4404180,4404470],[4728227,4728348],[4728443,4730365],[4732110,4733003],[4733004,4734802],[4734803,4734955],[4734956,4735046],[4735047,4736072],[4736073,4737072],[4737073,4737555],[4737748,4739001],[4739002,4739422],[4743246,4745779],[4745780,4746202],[4749660,4750493],[4750494,4750871],[4803324,4803423]],"handler":"self.onmessage = ({data:{context,input}}) => {\n      try {\n        S = {page:context.page,settings:input.settings,estimation:{materialLibrary:input.materialLibrary}};\n        if(input.wallInspection||input.wallSampling) {\n          const calculate = input.wallSampling ? calculateWallSampling : calculateWallInspection;\n          const result = calculate(input.image,input.info,input.scale,input.settings,input.dividers,input.bounds,context.page);\n          self.postMessage({result},input.wallSampling?[result.mask.buffer]:[]);\n          return;\n        }\n        const result = analyzeLocalRooms({context,input});\n        const model = result.diagnostics.model;\n        const buffers = [model.mask,model.wallMask,model.labels,model.structuralEnvelope?.mask,model.structuralEnvelope?.labels]\n          .filter(value => ArrayBuffer.isView(value)).map(value => value.buffer);\n        self.postMessage({result,sanitaryCache:input.info?.sanitaryCache},[...new Set(buffers)]);\n      } catch (error) {\n        self.postMessage({error:error.message});\n      } finally {input.image.close();}\n    };"}/* END GENERATED ROOM WORKER */;
 let localRoomEngine=null;
 function localDetectionContext({page,image,info,requestId,generation,settings=S.settings,material=S.material,bounds=S.detectBounds[page]||null,dividers=S.dividers[page]||[],point=null}) {
   const meta=S.scaleMeta[page]||{},sheet=S.pageInfo[page]||info;
@@ -4104,8 +4119,8 @@ async function runDetectionPages(pages,mode='area',clockDrafts=new Map()) {
       const adjusted=applyAllCandidateWallFaces(groupedFloors.map(flagSmallUnnamedFloor),model,scale,savedPeers,predecessor);
       candidates=applyBathroomThresholds(adjusted,model,scale,thresholdPeers).map(flagSmallUnnamedFloor).map(candidate=>detectionDecisions.apply(decisions,detectionChoiceKey(job.key,page,candidate),candidate,materialsFor().map(entry=>entry.code)));
       const provenance={...detected.provenance,warnings:[...new Set([...detected.warnings,...sanitary.warnings,...model.wallDiagnostics.faceWarnings||[]])]};
-      candidates=candidates.map(candidate=>({...applyDetectionBaseboard(candidate,job.key,page),
-        ...detectionFinishes.documentedLocation(candidate,floor,finishNotes,finishCodes),detectionProvenance:provenance}));
+      candidates=candidates.map(candidate=>filterIgnoredFixtureAnnotations({...applyDetectionBaseboard(candidate,job.key,page),
+        ...detectionFinishes.documentedLocation(candidate,floor,finishNotes,finishCodes),detectionProvenance:provenance},scale));
       const thresholds=model.wallDiagnostics.thresholds;
       if(thresholds&&bounds){
         const inFrame=point=>point&&point.x>=bounds.x&&point.x<=bounds.right&&point.y>=bounds.y&&point.y<=bounds.bottom;
@@ -18401,6 +18416,41 @@ const floorReview = (function createFloorReview(geometry, decisions) {
   }
   return { fingerprint, plan };
 })(geometry, detectionDecisions);
+const releveAudit = (function createReleveAudit() {
+  const limit = 200;
+  const maxTime = 8640000000000000;
+  const fields = ['id', 'time', 'page', 'action', 'label'];
+  const actions = new Set(['contour', 'annotation-ignoree', 'annotation-retablie', 'etage-valide', 'annulation', 'retablissement']);
+
+  function validate(entries, pages) {
+    if (!Number.isSafeInteger(pages) || pages < 1) throw new Error('Le nombre de feuilles du journal est invalide.');
+    if (entries === undefined) return true;
+    if (!Array.isArray(entries) || entries.length > limit) throw new Error('Le journal du relevé doit contenir au maximum 200 entrées.');
+    const ids = new Set();
+    for (const entry of entries) {
+      if (!entry || typeof entry !== 'object' || Array.isArray(entry) || Object.keys(entry).length !== fields.length ||
+          !fields.every(field => Object.hasOwn(entry, field))) throw new Error('Une entrée du journal du relevé est invalide.');
+      if (typeof entry.id !== 'string' || !/^[A-Za-z0-9_-]{1,80}$/.test(entry.id)) throw new Error('Un identifiant du journal est invalide.');
+      if (ids.has(entry.id)) throw new Error('Un identifiant du journal est répété.');
+      ids.add(entry.id);
+      if (!Number.isSafeInteger(entry.time) || entry.time <= 0 || entry.time > maxTime) throw new Error('Une date du journal est invalide.');
+      if (!Number.isSafeInteger(entry.page) || entry.page < 1 || entry.page > pages) throw new Error('Une page du journal est invalide.');
+      if (!actions.has(entry.action)) throw new Error('Une action du journal est invalide.');
+      if (typeof entry.label !== 'string' || !entry.label.trim() || entry.label.length > 200) throw new Error('Un libellé du journal est invalide.');
+    }
+    return true;
+  }
+
+  function append(entries, entry, pages) {
+    validate(entries, pages);
+    validate([entry], pages);
+    if ((entries || []).some(row => row.id === entry.id)) throw new Error('Un identifiant du journal est répété.');
+    // L’ordre des actions reste celui des ajouts, même si l’horloge recule.
+    return [...(entries || []), entry].slice(-limit).map(row => ({ ...row }));
+  }
+
+  return { append, validate };
+})();
 const unitBaseboards = (function createUnitBaseboards() {
   const text=entry=>[entry.label,entry.model,entry.source?.text].filter(Boolean).join(' ')
     .normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().replace(/\s+/g,' ');
@@ -33629,10 +33679,35 @@ function save() {
   const saved=S.libraryEmpty?true:persistence.save(S);
   const shared=S.documentKey==='legacy'&&S.estimation.workspace?.planLibrary?projectSession.saveWorkspace(S.estimation):projectSession.save(S);
   if(!saved||!shared)S.estimation=beforeDashboardEstimation;
-  if ((!saved || !shared) && !S.storageWarning) {
+  const complete=saved&&shared;
+  if(S.plan&&!S.libraryEmpty){
+    S.releveSaveState=complete?'local':'error';
+    if(complete)S.storageWarning=false;
+    renderReleveSaveStatus();
+  }
+  if (!complete && !S.storageWarning) {
     S.storageWarning = true; toast('Sauvegarde locale indisponible. Exportez vos quantités avant de fermer.');
   }
-  return saved&&shared;
+  return complete;
+}
+function renderReleveSaveStatus() {
+  const indicator=$('#releveSaveStatus');if(!indicator)return;
+  const state=S.plan&&!S.libraryEmpty?S.releveSaveState||'idle':'idle';
+  const label=state==='local'?'Sauvegardé sur ce poste':state==='error'?'Échec de sauvegarde':'';
+  indicator.dataset.state=state;indicator.hidden=!label;
+  const text=$('.releve-save-label',indicator);
+  if(text.textContent!==label)text.textContent=label;
+}
+function recordReleveAudit(action,label,page=S.page) {
+  const sourcePage=S.settings.pageCrops?.[page]?.sourcePage||page;
+  const entry={id:uid(),time:Date.now(),page:sourcePage,action,label:String(label).trim().slice(0,200)||pageName(page)};
+  S.settings.releveAudit=releveAudit.append(S.settings.releveAudit,entry,S.pdf?.numPages||S.pages);
+  if(action!=='annulation'&&action!=='retablissement'&&S.history.length)S.history.at(-1).releveAuditChange=entry;
+}
+function recordContourAudit(item,previous) {
+  if(item.kind!=='area'||item.wallTakeoff)return;
+  const quantity=Number.isFinite(previous?.qty)&&Number.isFinite(item.qty)?` · ${fmt(previous.qty,2)} → ${fmt(item.qty,2)} pi²`:'';
+  recordReleveAudit('contour',String(item.name||'Surface').slice(0,140)+quantity,item.page||S.page);
 }
 function snapshot() {
   return structuredClone({items:S.items, folders:S.folders||[],scales:S.scales, scaleMeta:S.scaleMeta,
@@ -33643,9 +33718,9 @@ function snapshot() {
 function remember() {
   S.history.push(snapshot()); S.history = S.history.slice(-40); S.redo = [];
 }
-function restoreSnapshot(state) {
+function restoreSnapshot(state,auditAction) {
   cancelPageVision();
-  const priorCrops=S.settings.pageCrops;
+  const priorCrops=S.settings.pageCrops,currentAudit=S.settings.releveAudit;
   if(S.tool==='cropPage'){clearPageCropDrag();S.tool='select';}
   if(S.tool==='offset'){offsetTrace=null;S.tool='select';}
   if(S.surfaceTraceSetup){S.surfaceTraceSetup=null;S.tool='select';}
@@ -33661,6 +33736,8 @@ function restoreSnapshot(state) {
   S.preview=S.reviewOpen?{page:S.page,items:S.reviewByPage[S.page]?.items||[]}:null;
   if(!S.reviewOpen){$('#reviewPanel').hidden=true;$('.app').classList.remove('review-open');}
   S.draft=[];S.sheetNames=state.sheetNames||{};S.settings=state.settings||S.settings;S.dividers=state.dividers||{};S.detectBounds=state.detectBounds||{};S.project=state.project||S.project;S.estimation=state.estimation||{catalog:{},group:'project'};
+  if(currentAudit)S.settings={...S.settings,releveAudit:currentAudit};
+  if(auditAction&&state.releveAuditChange){const change=state.releveAuditChange;recordReleveAudit(auditAction,change.label,change.page);}
   if(priorCrops||S.settings.pageCrops){
     syncCropSheetCount();
     for(const page of Object.keys(priorCrops||{}))if(!S.settings.pageCrops?.[page])delete S.pageInfo[page];
@@ -33680,12 +33757,16 @@ function undoChange() {
   if(S.propertyPasteFeedback?.history===S.history.at(-1)){
     S.propertyPasteFeedback={...S.propertyPasteFeedback,history:null,undone:true};
   }else S.propertyPasteFeedback=null;
-  S.redo.push(snapshot()); restoreSnapshot(S.history.pop());
+  const previous=S.history.pop(),next=snapshot();
+  if(previous.releveAuditChange)next.releveAuditChange=previous.releveAuditChange;
+  S.redo.push(next);restoreSnapshot(previous,'annulation');
 }
 function redoChange() {
   if (!S.redo.length) return;
   S.propertyPasteFeedback=null;
-  S.history.push(snapshot()); restoreSnapshot(S.redo.pop());
+  const next=S.redo.pop(),previous=snapshot();
+  if(next.releveAuditChange)previous.releveAuditChange=next.releveAuditChange;
+  S.history.push(previous);restoreSnapshot(next,'retablissement');
 }
 function pushItems(items) { remember();const oldIds=new Set(S.items.map(item=>item.id));applyActiveSpecification(items.filter(item=>!oldIds.has(item.id))); S.items = items; save(); refresh(); }
 function setSelection(ids) {
@@ -33831,6 +33912,7 @@ function openDocument(key,name,pdf,pages,importProgress=null) {
   applyAutomaticFiling(S.items.filter(item=>item.autoTakeoff||item.sanitarySource||item.takeoffFiling?.mode==='auto').map(item=>item.id));
   S.project = S.estimation.workspace?.project.name || record.project || S.project; S.history = []; S.redo = []; S.draft = [];
   S.plan=null;S.scale=null;S.tool='select';setSelection([]);S.anchorId=null;S.dragging=null;S.panning=null;S.mouseWorld=null;S.fixtureDrawing=null;S.fixtureEditing=null;S.fixturePreview=null;$('#overlay').innerHTML='';
+  S.releveSaveState='idle';renderReleveSaveStatus();
 }
 function documentIdentity(file,pdf=null) { return pdf ? 'pdf:'+(pdf.fingerprints?.[0]||file.name+':'+file.size+':'+file.lastModified) : 'image:'+file.name+':'+file.size+':'+file.lastModified; }
 async function checkOriginalIdentity(key,bytes) {
@@ -34143,6 +34225,7 @@ function refreshBase() {
   refreshZoomText();
   $('#emptyDemo').hidden=!!S.plan; $('#hint').hidden=!S.plan;
   $('#saveProjectBtn').disabled=!S.plan||S.loading;
+  renderReleveSaveStatus();
   $('#hint').textContent=S.loading ? 'Chargement de la feuille…' : {
     area:'Cliquez les coins, puis Entrée ou double-clic pour terminer',
     linear:'Tracez le parcours, puis Entrée ou double-clic',
@@ -34985,7 +35068,7 @@ async function findRoomRepair(point) {
     const peers=S.items.filter(item=>item!==previous&&!automaticContourRefresh.pristine(item,{items:S.items,documentKey:key,
       version:LOCAL_ROOM_ENGINE_VERSION,allowSameVersion:true}));
     const fitted=applyCandidateWallFaces(source,model,scale,[...grouped,...peers]);
-    const candidate=detectionDecisions.apply(S.settings.detectionChoices||[],detectionChoiceKey(key,page,fitted),fitted,materialsFor().map(entry=>entry.code));
+    const candidate=filterIgnoredFixtureAnnotations(detectionDecisions.apply(S.settings.detectionChoices||[],detectionChoiceKey(key,page,fitted),fitted,materialsFor().map(entry=>entry.code)),scale);
     candidate.detectionProvenance={...detected.provenance,warnings:[...new Set([...detected.warnings,...model.wallDiagnostics?.faceWarnings||[]])]};
     const comparison=roomRepairPlan(candidate,model);
     S.roomRepair={candidate,comparison,model,isCurrent,showProposal:true,lesson:takeoffLessonFor(candidate,takeoffLessons()),
@@ -35638,7 +35721,10 @@ function updateItem(id,patch,folderEdit=null) {
   if(folderEdit){if(folderEdit.created)S.folders.push(folderEdit.created);if(folderEdit.id)item.folderId=folderEdit.id;else delete item.folderId;item.takeoffFiling={mode:'manual'};}
   if(patch.bathroom===false){delete item.bathroomGrouping;if(item.laundry)item.laundryInBathroom=false;}
   if(changed&&!('status'in patch))item.status='à valider';
-  if(item.kind==='area'&&item.bathroom&&!item.fixtureScanDone)applyRecognizedFixtures(item,S.pageInfo[item.page]||{},S.scales[item.page]);
+  if(item.kind==='area'&&item.bathroom&&!item.fixtureScanDone){
+    applyRecognizedFixtures(item,S.pageInfo[item.page]||{},S.scales[item.page]);
+    filterIgnoredFixtureAnnotations(item,S.scales[item.page]);
+  }
   if(hasPendingFixtures(item))item.status='à valider';
   if('material'in patch||'work'in patch&&(item.autoTakeoff||item.sanitarySource||item.takeoffFiling?.mode==='auto'))applyAutomaticFiling([id]);
   const saved=save();if(saved&&patch.status==='confirmée')learnConfirmedTakeoff([item]);refresh();return true;
@@ -35920,12 +36006,12 @@ function keyboard(event) {
 }
 let surfaceTraceBounds=new WeakMap(),surfaceGuideNearby=false;
 function surfaceTracePeer(item,layer) {
-  return item.kind==='area'&&item.page===S.page&&!item.work?.roomBoundary&&!isKitchenElevation(item)&&zones.layer(item)===layer;
+  return isOverlapSurface(item)&&item.page===S.page&&zones.layer(item)===layer;
 }
 function surfaceTraceGuide(point) {
   if(S.tool!=='area'||!S.plan||!S.scale||S.loading||S.detectJob||S.panning||S.dragging||S.spaceHeld||planOverlayUI?.aligning())return null;
   const layer=activeAreaTrace()?.work?.layer||S.settings.activeLayer||'finish',reach=16/S.zoom;
-  let closestRing=null,closestVertex=null,edgeDistance=reach,vertexDistance=10/S.zoom;
+  let closestEdge=null,closestVertex=null,edgeDistance=reach,vertexDistance=10/S.zoom;
   for(const item of S.items) {
     if(!surfaceTracePeer(item,layer)||item.id===S.areaTraceId||!visibleOnPlan(item))continue;
     for(const ring of [...areaContours(item),...getHoles(item)]) {
@@ -35938,14 +36024,21 @@ function surfaceTraceGuide(point) {
         const next=ring[(index+1)%ring.length];
         if(point.x<Math.min(vertex.x,next.x)-edgeDistance||point.x>Math.max(vertex.x,next.x)+edgeDistance||
            point.y<Math.min(vertex.y,next.y)-edgeDistance||point.y>Math.max(vertex.y,next.y)+edgeDistance)continue;
-        const toEdge=distanceToSegment(point,vertex,next);
-        if(toEdge<edgeDistance){edgeDistance=toEdge;closestRing=ring;}
+        const dx=next.x-vertex.x,dy=next.y-vertex.y,lengthSquared=dx*dx+dy*dy;
+        if(!lengthSquared)continue;
+        const t=Math.max(0,Math.min(1,((point.x-vertex.x)*dx+(point.y-vertex.y)*dy)/lengthSquared));
+        const projected={x:vertex.x+t*dx,y:vertex.y+t*dy};
+        const toEdge=dist(point,projected);
+        if(toEdge<edgeDistance){edgeDistance=toEdge;closestEdge={ring,edge:[vertex,next],projected};}
       }
     }
   }
-  return closestVertex||(closestRing?{ring:closestRing,vertex:null}:null);
+  if(closestVertex)return closestVertex;
+  if(!closestEdge)return null;
+  const {ring,edge,projected}=closestEdge;
+  return edgeDistance<=8/S.zoom?{ring,edge,projected}:{ring};
 }
-function drawSurfaceTraceGuide(context,{ring,vertex}) {
+function drawSurfaceTraceGuide(context,{ring,vertex,edge,projected}) {
   context.save();context.strokeStyle='#125cab';context.lineWidth=1.5/S.zoom;context.fillStyle='#fff';
   const radius=3.5/S.zoom;
   context.beginPath();
@@ -35954,7 +36047,14 @@ function drawSurfaceTraceGuide(context,{ring,vertex}) {
     context.moveTo(point.x+radius,point.y);context.arc(point.x,point.y,radius,0,Math.PI*2);
   }
   context.fill();context.stroke();
-  if(vertex){context.beginPath();context.arc(vertex.x,vertex.y,6/S.zoom,0,Math.PI*2);context.fillStyle='#125cab';context.fill();context.strokeStyle='#fff';context.stroke();}
+  if(edge){
+    context.beginPath();context.moveTo(edge[0].x,edge[0].y);context.lineTo(edge[1].x,edge[1].y);context.stroke();
+  }
+  const target=vertex||projected;
+  if(target){
+    context.beginPath();context.arc(target.x,target.y,6/S.zoom,0,Math.PI*2);
+    context.fillStyle='#125cab';context.fill();context.strokeStyle='#fff';context.stroke();
+  }
   context.restore();
 }
 function isOverlapSurface(item) {
@@ -36018,7 +36118,8 @@ function drawSurfaceOverlaps(context) {
   context.restore();
 }
 function snapPoint(point,event,guide=surfaceTraceGuide(point)) {
-  if(guide?.vertex)return {x:guide.vertex.x,y:guide.vertex.y};
+  const target=guide?.vertex||guide?.projected;
+  if(target)return {x:target.x,y:target.y};
   const prior=S.draft.at(-1);
   if(!prior)return point;
   const dx=point.x-prior.x,dy=point.y-prior.y;
@@ -36124,9 +36225,10 @@ function finishSurfaceExtension() {
     if(!insideSheet(candidate))throw new Error('L’extension dépasse la feuille.');
     if(!(target.preview?validPreviewEditedItem(candidate,target.index):validEditedItem(candidate)))throw new Error('L’extension croise une autre mesure ou dépasse la surface parente.');
     remember();
-    Object.assign(target.item,candidate);
+    const previous={qty:target.item.qty};Object.assign(target.item,candidate);
     syncEditedSurface(target.item);
     if(!target.preview)syncEditedParent(target.item);
+    recordContourAudit(target.item,previous);
     S.draft=[];S.tool='select';save();refresh();toast('Surface agrandie. Ctrl+Z pour annuler.');
   }catch(error){toast(error.message);}
 }
@@ -36176,7 +36278,8 @@ function commitDrag(drag) {
     const candidate=S.reviewByPage[S.page]?.items[drag.indexInReview];if(!candidate)return;
     if(!validPreviewEditedItem(candidate,drag.indexInReview)){restoreSnapshot(drag.before);toast('Ce déplacement croise un contour ou une exclusion. Proposition restaurée.');return;}
     syncEditedSurface(candidate);candidate.method='Contour détecté corrigé';S.tool='edit';
-    S.history.push(drag.before);S.history=S.history.slice(-40);S.redo=[];save();refresh();return;
+    S.history.push(drag.before);S.history=S.history.slice(-40);S.redo=[];
+    recordContourAudit(candidate,drag.before.reviewByPage[S.page]?.items[drag.indexInReview]);save();refresh();return;
   }
   const item=S.items.find(i=>i.id===drag.id);if(!item&&drag.type!=='previewMoveSurface')return;
   if(drag.type==='vertex') {
@@ -36185,7 +36288,9 @@ function commitDrag(drag) {
     syncEditedSurface(item);syncEditedParent(item);
     if(item.kind==='area')S.tool='edit';
   }
-  S.history.push(drag.before);S.history=S.history.slice(-40);S.redo=[];save();refresh();
+  S.history.push(drag.before);S.history=S.history.slice(-40);S.redo=[];
+  if(drag.type==='vertex')recordContourAudit(item,drag.before.items.find(other=>other.id===item.id));
+  save();refresh();
 }
 function focusedSurfaceEdit() {
   if(!['select','edit'].includes(S.tool)||S.draft.length)return null;
@@ -36487,7 +36592,7 @@ async function importProject(file) {
       syncCropSheetCount();
       for(const page of Object.keys(priorCrops||{}))delete S.pageInfo[page];
     }
-    for(const key of ['detectionChoices','detectionBaseboardChoices','splitSingleDwelling','sanitaryRejects','sanitaryCountChoices','sanitaryCountRejects','detectionFinishes','wallSamples','kitchenBacksplash','kitchenBacksplashRejects','unitInventory','floorReviews']){if(data.settings&&Object.hasOwn(data.settings,key))S.settings[key]=data.settings[key];else delete S.settings[key];}
+    for(const key of ['detectionChoices','detectionBaseboardChoices','splitSingleDwelling','sanitaryRejects','sanitaryCountChoices','sanitaryCountRejects','fixtureAnnotationRejects','releveAudit','detectionFinishes','wallSamples','kitchenBacksplash','kitchenBacksplashRejects','unitInventory','floorReviews']){if(data.settings&&Object.hasOwn(data.settings,key))S.settings[key]=data.settings[key];else delete S.settings[key];}
     S.project=String(data.project||S.project).slice(0,200);S.detectorCache=null;S.scale=S.scales[S.page]||null;
     for(let n=1;n<=S.pages;n++)recalculatePage(n);
     applyAutomaticFiling(S.items.filter(item=>item.autoTakeoff||item.sanitarySource||item.takeoffFiling?.mode==='auto').map(item=>item.id));setSelection([]);
@@ -36655,6 +36760,67 @@ function addFixtureToItem(item,cut) {
   item.holes=(item.holes||[]).filter(h=>!check.absorbed.includes(h));
   item.fixtureCuts=[...(item.fixtureCuts||[]),{...structuredClone(cut),absorbedHoles:structuredClone(check.absorbed)}];
   item.fixturePending=(item.fixturePending||[]).filter(h=>h.key!==cut.hintKey&&h.key!==cut.annotationKey);return {ok:true};
+}
+function fixtureAnnotationContext(item,scale) {
+  return floorReview.fingerprint([],item.page,{document:S.documentKey,scale,scaleMeta:S.scaleMeta[item.page],
+    points:item.points,holes:item.holes||[],subzones:item.subzones||{},extraContours:item.extraContours||[]});
+}
+function fixtureAnnotationSignature(hint) {
+  return JSON.stringify([hint.key,hint.type,hint.label,hint.source||null,hint.annotationKey||null,
+    hint.widthInches??null,hint.lengthInches??null,hint.reason||null]);
+}
+function keepUnignoredFixtureHints(item,hints,scale) {
+  if(!hints.length)return hints;
+  const decisions=(S.settings.fixtureAnnotationRejects||[]).filter(row=>row.page===item.page);
+  if(!decisions.length)return hints;
+  const context=fixtureAnnotationContext(item,scale);
+  const ignored=new Set(decisions.filter(row=>row.context===context).map(row=>row.signature));
+  return hints.filter(hint=>!ignored.has(fixtureAnnotationSignature(hint)));
+}
+function filterIgnoredFixtureAnnotations(item,scale) {
+  if(item.fixturePending?.length)item.fixturePending=keepUnignoredFixtureHints(item,item.fixturePending,scale);
+  return item;
+}
+function validateFixtureAnnotationRejects(decisions,pages) {
+  const seen=new Set();
+  if(!Array.isArray(decisions)||decisions.length>5000||decisions.some(row=>{
+    if(!row||Object.keys(row).length!==5||!Number.isSafeInteger(row.page)||row.page<1||row.page>pages||
+      typeof row.surfaceId!=='string'||!row.surfaceId||row.surfaceId.length>120||typeof row.label!=='string'||row.label.length>200||
+      typeof row.context!=='string'||!/^floor-review-v1:[a-f0-9]{1,8}:[a-f0-9]{32}$/.test(row.context)||
+      typeof row.signature!=='string'||row.signature.length>2000)return true;
+    const identity=JSON.stringify([row.context,row.signature]);
+    if(seen.has(identity))return true;
+    seen.add(identity);return false;
+  }))throw new Error('Les annotations sanitaires ignorées sont invalides.');
+}
+function ignoreFixtureAnnotation(item,hint) {
+  const decisions=S.settings.fixtureAnnotationRejects||[],context=fixtureAnnotationContext(item,S.scales[item.page]),signature=fixtureAnnotationSignature(hint);
+  if(!context||decisions.length>=5000)return toast('Impossible d’enregistrer cette annotation ignorée.');
+  remember();
+  if(!decisions.some(row=>row.context===context&&row.signature===signature)){
+    S.settings.fixtureAnnotationRejects=[...decisions,{page:item.page,surfaceId:item.id,context,signature,label:hint.label}];
+  }
+  item.fixturePending=item.fixturePending.filter(entry=>entry.key!==hint.key);
+  S.items=S.items.filter(count=>{
+    const source=count.sanitarySource;
+    return !(source?.parentId===item.id&&source.symbolId===hint.key&&source.sourceKind==='fixture-hint'&&
+      source.classificationSource!=='manual'&&count.status!=='confirmée');
+  });
+  recordReleveAudit('annotation-ignoree',`${hint.label} · ${item.name}`,item.page);
+  item.status='à valider';save();refresh();surfaceEditor(item.id,true);
+}
+function restoreFixtureAnnotation(item,decision) {
+  const scale=S.scales[item.page];
+  remember();
+  S.settings.fixtureAnnotationRejects=S.settings.fixtureAnnotationRejects.filter(row=>row!==decision);
+  if(decision.context===fixtureAnnotationContext(item,scale)){
+    const found=recognizeFixtures(item,S.pageInfo[item.page]||{},scale);
+    const hint=found.pending.find(entry=>fixtureAnnotationSignature(entry)===decision.signature);
+    if(hint&&!(item.fixturePending||[]).some(entry=>entry.key===hint.key))item.fixturePending=[...(item.fixturePending||[]),hint];
+  }
+  syncSanitaryQuantities();applyAutomaticFiling(S.items.filter(count=>count.sanitarySource?.parentId===item.id).map(count=>count.id));
+  recordReleveAudit('annotation-retablie',`${decision.label} · ${item.name}`,item.page);
+  item.status='à valider';save();refresh();surfaceEditor(item.id,true);
 }
 function recognizeFixtures(item,info,scale) {
   if(!item.bathroom&&!isBathroom(item.name))return {hints:[],cuts:[],pending:[]};
@@ -36958,13 +37124,16 @@ function surfaceEditor(id,showDetails=false) {
   const item=S.items.find(i=>i.id===id&&i.kind==='area'&&i.page===S.page);if(!item)return;
   const compact=['Tracé polygonal','Rectangle manuel','Tracé avec grille','Décalage intérieur','Décalage extérieur'].includes(item.method),
     fieldClass=compact?'trace-field':'',captionClass=compact?'trace-caption':'sr-only';
+  const decisionsOnSheet=(S.settings.fixtureAnnotationRejects||[]).filter(row=>row.page===item.page),
+    annotationContext=decisionsOnSheet.length?fixtureAnnotationContext(item,S.scales[item.page]):null,
+    ignored=decisionsOnSheet.filter(row=>row.surfaceId===item.id||row.context===annotationContext);
   const pendingFinish=offsetFinishPending(item),pendingOption=pendingFinish?'<option value="" selected>Fini à choisir</option>':'',
     q=fixtureSummary(item),bathroom=item.bathroom||isBathroom(item.name),cuts=item.fixtureCuts||[],pending=item.fixturePending||[],work=workOf(item),
     documentFinishes=pendingFinish?offsetDocumentFinishes():detectionDocumentFinishes(),suggestion=surfaceRoomName(item),{location,known,recognized,unitRows,scope}=surfaceLocation(item,work),
     folderId=item.folderId||'',baseCode=work.baseboard.enabled?work.baseboard.code:'',
     tileSurface=!pendingFinish&&tileTakeoff.eligible(item,S),calculated=!pendingFinish&&usesTileCalculation(item),calculation=tileSurface?tileCalculation(item):null,
     entry=specificationEntry(item),product=S.estimation?.workspace?.products.find(value=>value.id===work.productId),
-    format=pendingFinish?null:tileFormatOf(item),sanitary=bathroom||item.spaceType==='bathroom'||cuts.length||pending.length,
+    format=pendingFinish?null:tileFormatOf(item),sanitary=bathroom||item.spaceType==='bathroom'||cuts.length||pending.length||ignored.length,
     defaultLoss=pendingFinish?null:vinylDefaultWaste(item),
     loss=calculated?(calculation?.wastePercent??null):defaultLoss??(item.wasteConfirmed===false?null:item.waste),
     need=pending.length?null:calculated?(calculation?.complete?calculation.requiredSqft:null):loss===null?null:q.net*(1+loss/100),
@@ -37006,6 +37175,7 @@ function surfaceEditor(id,showDetails=false) {
       `<p>${{excluded:'Le devis exclut la salle de bains de ce parcours.',ambiguous:'Plusieurs références correspondent. Choisissez la plinthe à partir du devis.',needed:bathroom?'Vérifiez la référence de plinthe de cette salle de bains dans le devis.':'Plinthe à préciser dans le devis.'}[unitBoard.status]}</p>`}</section>`:''}
     ${sanitary?`<section class="v6-edit-section surface-editor-sanitary ${bathroom||pending.length||cuts.length?'surface-editor-sanitary-priority':''}"><div class="surface-editor-section-heading"><h3>Emprises sanitaires à retirer du sol</h3>${pending.length?`<span class="surface-editor-pending-count">${pending.length} à délimiter</span>`:''}</div><p>Retirez les emprises du revêtement au sol. La céramique murale reste un poste séparé.</p><button type="button" id="surfaceAutoFixtures" class="selection-action">Repérer les bains et douches cotés dans cette pièce</button>
     ${pending.length?`<div class="v6-pending" role="status"><b>${pending.length} équipement(s) à délimiter</b><p>La quantité de commande de cette pièce reste à vérifier tant que ces emprises ne sont pas localisées.</p>${pending.map((h,n)=>`<div class="v6-fixture-row"><div><b>${esc(h.label)}</b><small>${esc(h.reason||'Emprise à délimiter sur le plan.')}</small></div><button type="button" id="pendingDraw${n}">Délimiter</button><button type="button" id="pendingIgnore${n}">Ignorer cette annotation</button></div>`).join('')}</div>`:''}
+    ${ignored.length?`<div aria-label="Annotations ignorées"><b>Annotations ignorées</b>${ignored.map((row,n)=>`<div class="v6-fixture-row"><div><b>${esc(row.label)}</b><small>${row.context===annotationContext?'Ignorée sur cette surface':'Contour ou échelle modifié · à vérifier'}</small></div><button type="button" data-restore-fixture-annotation="${n}">Rétablir l’annotation</button></div>`).join('')}</div>`:''}
     ${cuts.length?cuts.map((c,n)=>`<div class="v6-fixture-row"><div><b>${esc(c.label)}</b><small>${fmt(fixtureCutQuantity(item,c),2)} pi² retranchés · ${c.source==='plan'?'cote et contour du plan':'contour saisi ou corrigé'}</small></div><button type="button" id="editFixture${n}">Corriger les coins</button><button type="button" id="removeFixture${n}">Supprimer l’exclusion</button></div>`).join(''):'<p>Aucune emprise sanitaire enregistrée. Utilisez le repérage des équipements cotés ou délimitez-les sur le plan.</p>'}
     <label>Forme à délimiter<select id="fixtureShape"><option value="box">Rectangle · deux coins opposés</option><option value="polygon">Contour libre · Entrée pour terminer</option></select></label><div class="v6-action-row"><button type="button" id="drawBath">Délimiter un bain</button><button type="button" id="drawBathShower">Délimiter un bain-douche</button><button type="button" id="drawShower">Délimiter une douche</button></div></section>`: ''}
 
@@ -37087,20 +37257,23 @@ function surfaceEditor(id,showDetails=false) {
   }
   pending.forEach((hint,n)=>{
     $('#pendingDraw'+n).onclick=()=>startFixtureDraw(id,hint.type,hint.key,null,shape());
-    $('#pendingIgnore'+n).onclick=()=>{remember();item.fixturePending=item.fixturePending.filter(h=>h.key!==hint.key);item.status='à valider';save();refresh();surfaceEditor(id,true);};
+    $('#pendingIgnore'+n).onclick=()=>ignoreFixtureAnnotation(item,hint);
   });
+  for(const button of $$('[data-restore-fixture-annotation]'))button.onclick=()=>restoreFixtureAnnotation(item,ignored[+button.dataset.restoreFixtureAnnotation]);
   cuts.forEach((cut,n)=>{$('#editFixture'+n).onclick=()=>startFixtureEdit(id,cut.id);$('#removeFixture'+n).onclick=()=>{removeFixture(id,cut.id);surfaceEditor(id,true);};});
   (item.holes||[]).forEach((ring,n)=>$('#removeOtherHole'+n).onclick=()=>{remember();item.holes.splice(n,1);item.qty=netArea(item)*S.scales[item.page]**2;item.status='à valider';save();refresh();surfaceEditor(id,true);});
 }
 function fixtureDetectionDialog(id) {
   const item=S.items.find(i=>i.id===id&&i.page===S.page);if(!item)return;
-  const source={page:S.page,key:S.documentKey,image:S.plan},found=recognizeFixtures({...item,bathroom:true},S.pageInfo[S.page]||{},S.scales[item.page]);
+  const source={page:S.page,key:S.documentKey,image:S.plan},scale=S.scales[item.page],found=recognizeFixtures({...item,bathroom:true},S.pageInfo[S.page]||{},scale);
+  found.pending=keepUnignoredFixtureHints(item,found.pending,scale);
   S.fixturePreview={page:S.page,cuts:found.cuts};
   openDialog('Bains et douches de la pièce',`<p><b>${esc(item.name)}</b> · Les contours orange montrent les emprises proposées. Vérifiez leur position : seule la partie comprise dans le sol mesuré est déduite. Chaque emplacement reste corrigeable.</p>${found.cuts.length?found.cuts.map(c=>`<div class="v6-fixture-row"><div><b>${esc(c.label)}</b><small>À retrancher : ${fmt(fixtureCutQuantity(item,c),2)} pi²</small></div></div>`).join(''):'<p>Aucune nouvelle emprise cotée et localisée à ajouter. Une emprise déjà exclue n’est pas retirée une deuxième fois.</p>'}${found.pending.length?`<div class="v6-pending"><b>À délimiter sur le plan</b>${found.pending.map(h=>`<p>${esc(h.label)} · ${esc(h.reason)}</p>`).join('')}</div>`:''}${!found.hints.length?'<p>Aucun équipement coté reconnu dans le texte. Pour un plan numérisé ou un symbole sans cote, délimitez le bain et la douche depuis la modification de la surface.</p>':''}<div class="modal-actions"><button type="button" id="cancelFixtureScan">Retour à la surface</button><button type="button" class="primary" id="applyFixtureScan">${found.cuts.length?'Appliquer '+found.cuts.length+' exclusion(s)':'Continuer la correction'}</button></div>`,'wide');
   $('#cancelFixtureScan').onclick=()=>{S.fixturePreview=null;surfaceEditor(id,true);};
   $('#applyFixtureScan').onclick=()=>{
     if(S.page!==source.page||S.documentKey!==source.key||S.plan!==source.image)return closeDialog();
-    remember();item.bathroom=true;applyRecognizedFixtures(item,S.pageInfo[S.page]||{},S.scales[item.page]);item.status='à valider';S.fixturePreview=null;save();refresh();surfaceEditor(id,true);
+    remember();item.bathroom=true;applyRecognizedFixtures(item,S.pageInfo[S.page]||{},S.scales[item.page]);
+    filterIgnoredFixtureAnnotations(item,S.scales[item.page]);item.status='à valider';S.fixturePreview=null;save();refresh();surfaceEditor(id,true);
   };
 }
 function startFixtureDraw(id,type,hintKey=null,replaceId=null,shape='box') {
@@ -38623,6 +38796,7 @@ function installCompactProjectTools() {
   const title=$('.project-title'),tools=$('#workspaceTools'),count=$('#zoneCount'),layer=$('#measurementLayer').closest('label');
   title.insertAdjacentHTML('afterend','<div class="project-command-bar" aria-label="Commandes du projet"><span class="project-measure-count" title="Mesures du plan">Mesures </span></div>');
   const host=$('.project-command-bar');host.querySelector('.project-measure-count').append(count);host.append(tools);
+  host.insertAdjacentHTML('beforeend','<span id="releveSaveStatus" role="status" data-state="idle" hidden><span class="releve-save-dot" aria-hidden="true"></span><span class="releve-save-label"></span></span>');
   const icons={workspaceProjectBtn:'folder-cog',workspaceRollsBtn:'scroll-text',workspaceQuoteBtn:'file-text',revisionToolsBtn:'history',legendToolBtn:'list',projectArchiveBtn:'archive'};
   for(const [id,icon] of Object.entries(icons)){
     const button=$('#'+id),label=button.textContent.trim();button.title=label;button.setAttribute('aria-label',label);button.innerHTML=`<i data-lucide="${icon}" aria-hidden="true"></i><span class="sr-only">${esc(label)}</span>`;
@@ -38698,9 +38872,20 @@ wallInspectionUI=wallInspectionUIFactory({document,window,canvas,legend:$('#surf
 workspaceTooltipsFactory({document,window,interfaceGeometry}).install();
 
 
+function releveAuditDialog() {
+  const entries=S.settings.releveAudit||[],labels={
+    contour:'Contour corrigé','annotation-ignoree':'Annotation ignorée','annotation-retablie':'Annotation rétablie',
+    'etage-valide':'Étage validé',annulation:'Annulation',retablissement:'Rétablissement'
+  };
+  const dateTime=new Intl.DateTimeFormat('fr-CA',{dateStyle:'medium',timeStyle:'short',timeZone:'America/Toronto'});
+  const rows=entries.slice().reverse().map(entry=>`<li class="releve-audit-entry" data-action="${entry.action}"><strong>${labels[entry.action]}</strong><time datetime="${new Date(entry.time).toISOString()}">${esc(dateTime.format(entry.time))}</time><span>${esc(entry.label)} · Feuille ${entry.page}</span></li>`).join('');
+  openDialog('Historique du relevé',`<div class="releve-audit-list"><ol class="releve-audit-entries" id="releveAuditEntries">${rows}</ol>${rows?'':'<p>Aucune correction enregistrée pour ce plan.</p>'}</div><div class="modal-actions"><button type="button" id="releveAuditClose">Fermer</button></div>`,'wide');
+  $('#releveAuditClose').onclick=closeDialog;
+}
 function projectArchiveDialog() {
-  openDialog('Sauvegarder et restaurer les données du projet',`<p>L’archive contient les plans originaux conservés dans ce navigateur, les relevés, les paramètres et les instantanés. Conservez aussi la version du logiciel selon la procédure de sauvegarde du code.</p><p>La restauration refuse d’écraser un relevé différent déjà présent. Essayez-la dans un profil navigateur vierge.</p><h3>Projet complet · ZIP</h3><button type="button" id="createProjectArchive">Exporter les plans et relevés</button><p>Comprend les PDF originaux et les relevés.</p><h3>Relevé seul · JSON</h3><button type="button" id="exportProjectRecord">Exporter le relevé seul · JSON</button><p>Sans les plans originaux · Ctrl+S.</p><form id="restoreProjectArchive"><label>Archive de projet<input id="projectArchiveFile" type="file" accept=".zip" required></label><button type="submit">Restaurer cette archive</button></form><p id="projectArchiveStatus" role="status"></p><p id="projectArchiveError" class="v4-error" role="alert"></p>`,'wide');
+  openDialog('Sauvegarder et restaurer les données du projet',`<p>L’archive contient les plans originaux conservés dans ce navigateur, les relevés, les paramètres et les instantanés. Conservez aussi la version du logiciel selon la procédure de sauvegarde du code.</p><p>La restauration refuse d’écraser un relevé différent déjà présent. Essayez-la dans un profil navigateur vierge.</p><h3>Projet complet · ZIP</h3><button type="button" id="createProjectArchive">Exporter les plans et relevés</button><p>Comprend les PDF originaux et les relevés.</p><h3>Relevé seul · JSON</h3><button type="button" id="exportProjectRecord">Exporter le relevé seul · JSON</button><p>Sans les plans originaux · Ctrl+S.</p><button type="button" id="openReleveAudit">Historique du relevé</button><form id="restoreProjectArchive"><label>Archive de projet<input id="projectArchiveFile" type="file" accept=".zip" required></label><button type="submit">Restaurer cette archive</button></form><p id="projectArchiveStatus" role="status"></p><p id="projectArchiveError" class="v4-error" role="alert"></p>`,'wide');
   $('#exportProjectRecord').disabled=$('#saveProjectBtn').disabled;$('#exportProjectRecord').onclick=exportProject;
+  $('#openReleveAudit').disabled=!S.plan||S.loading;$('#openReleveAudit').onclick=releveAuditDialog;
   $('#createProjectArchive').onclick=async()=>{
     try {
       if(!S.plan&&!S.estimation.workspace)throw new Error('Ouvrez un document avant de sauvegarder le projet.');
