@@ -3956,7 +3956,7 @@ async function detectionSource(pageNumber) {
   return {image:offscreen,info};
 }
 const LOCAL_ROOM_ENGINE_VERSION='local-rooms-39-corridor-continuation';
-const ROOM_WORKER_PLAN=/* BEGIN GENERATED ROOM WORKER */{"offset":2467203,"ranges":[[2233331,2233529],[2233530,2233653],[2233654,2234006],[2234007,2234881],[2235618,2235762],[2235763,2236102],[2236103,2236321],[2236322,2236581],[2236582,2236791],[2236792,2237034],[2237035,2237323],[2237324,2237930],[2237931,2238062],[2238063,2238343],[2243427,2244219],[2244220,2244843],[2244844,2245240],[2245241,2246194],[2246195,2248098],[2248099,2248672],[2248673,2250404],[2250405,2252320],[2252766,2253283],[2253689,2254663],[2254664,2257471],[2260641,2261334],[2261335,2261707],[2261708,2264617],[2264618,2265581],[2265583,2269818],[2269819,2271268],[2271269,2282108],[2282109,2287499],[2297855,2298762],[2298763,2298818],[2298819,2301105],[2301407,2304696],[2304927,2307151],[2307152,2309118],[2312481,2317750],[2317752,2319508],[2319509,2320543],[2320544,2321502],[2321503,2322684],[2322685,2328800],[2328964,2329210],[2341560,2341596],[2341597,2342349],[2342350,2343022],[2343023,2343440],[2468196,2470285],[2853677,2860541],[2860542,2880101],[2880102,2892172],[2892173,2898210],[3070524,3076377],[3076378,3137533],[3197986,3202503],[3287092,3321042],[3321043,3341776],[3341777,3399443],[3399444,3429082],[3429083,3438524],[3438525,3469425],[3469426,3503044],[3503045,3517659],[3526554,3554939],[3554940,3562232],[3585556,3594773],[3618001,3633822],[3633823,3651325],[3768116,3773684],[4401690,4401968],[4401998,4402417],[4404917,4405023],[4405024,4405077],[4405078,4405119],[4405120,4405410],[4729167,4729288],[4729383,4731305],[4733050,4733943],[4733944,4735742],[4735743,4735895],[4735896,4735986],[4735987,4737012],[4737013,4738012],[4738013,4738495],[4738688,4739941],[4739942,4740362],[4744186,4746719],[4746720,4747142],[4750600,4751433],[4751434,4751811],[4804264,4804363]],"handler":"self.onmessage = ({data:{context,input}}) => {\n      try {\n        S = {page:context.page,settings:input.settings,estimation:{materialLibrary:input.materialLibrary}};\n        if(input.wallInspection||input.wallSampling) {\n          const calculate = input.wallSampling ? calculateWallSampling : calculateWallInspection;\n          const result = calculate(input.image,input.info,input.scale,input.settings,input.dividers,input.bounds,context.page);\n          self.postMessage({result},input.wallSampling?[result.mask.buffer]:[]);\n          return;\n        }\n        const result = analyzeLocalRooms({context,input});\n        const model = result.diagnostics.model;\n        const buffers = [model.mask,model.wallMask,model.labels,model.structuralEnvelope?.mask,model.structuralEnvelope?.labels]\n          .filter(value => ArrayBuffer.isView(value)).map(value => value.buffer);\n        self.postMessage({result,sanitaryCache:input.info?.sanitaryCache},[...new Set(buffers)]);\n      } catch (error) {\n        self.postMessage({error:error.message});\n      } finally {input.image.close();}\n    };"}/* END GENERATED ROOM WORKER */;
+const ROOM_WORKER_PLAN=/* BEGIN GENERATED ROOM WORKER */{"offset":2467203,"ranges":[[2233331,2233529],[2233530,2233653],[2233654,2234006],[2234007,2234881],[2235618,2235762],[2235763,2236102],[2236103,2236321],[2236322,2236581],[2236582,2236791],[2236792,2237034],[2237035,2237323],[2237324,2237930],[2237931,2238062],[2238063,2238343],[2243427,2244219],[2244220,2244843],[2244844,2245240],[2245241,2246194],[2246195,2248098],[2248099,2248672],[2248673,2250404],[2250405,2252320],[2252766,2253283],[2253689,2254663],[2254664,2257471],[2260641,2261334],[2261335,2261707],[2261708,2264617],[2264618,2265581],[2265583,2269818],[2269819,2271268],[2271269,2282108],[2282109,2287499],[2297855,2298762],[2298763,2298818],[2298819,2301105],[2301407,2304696],[2304927,2307151],[2307152,2309118],[2312481,2317750],[2317752,2319508],[2319509,2320543],[2320544,2321502],[2321503,2322684],[2322685,2328800],[2328964,2329210],[2341560,2341596],[2341597,2342349],[2342350,2343022],[2343023,2343440],[2468196,2470285],[2853677,2860541],[2860542,2880101],[2880102,2892172],[2892173,2898210],[3070760,3076613],[3076614,3137769],[3198222,3202739],[3287328,3321278],[3321279,3342012],[3342013,3399679],[3399680,3429318],[3429319,3438760],[3438761,3469661],[3469662,3503280],[3503281,3517895],[3526790,3555175],[3555176,3562468],[3585792,3595009],[3618237,3634058],[3634059,3651561],[3768352,3773920],[4402140,4402418],[4402448,4402867],[4405367,4405473],[4405474,4405527],[4405528,4405569],[4405570,4405860],[4730495,4730616],[4730711,4732633],[4734378,4735271],[4735272,4737070],[4737071,4737223],[4737224,4737314],[4737315,4738340],[4738341,4739340],[4739341,4739823],[4740016,4741269],[4741270,4741690],[4745514,4748047],[4748048,4748470],[4751928,4752761],[4752762,4753139],[4805592,4805691]],"handler":"self.onmessage = ({data:{context,input}}) => {\n      try {\n        S = {page:context.page,settings:input.settings,estimation:{materialLibrary:input.materialLibrary}};\n        if(input.wallInspection||input.wallSampling) {\n          const calculate = input.wallSampling ? calculateWallSampling : calculateWallInspection;\n          const result = calculate(input.image,input.info,input.scale,input.settings,input.dividers,input.bounds,context.page);\n          self.postMessage({result},input.wallSampling?[result.mask.buffer]:[]);\n          return;\n        }\n        const result = analyzeLocalRooms({context,input});\n        const model = result.diagnostics.model;\n        const buffers = [model.mask,model.wallMask,model.labels,model.structuralEnvelope?.mask,model.structuralEnvelope?.labels]\n          .filter(value => ArrayBuffer.isView(value)).map(value => value.buffer);\n        self.postMessage({result,sanitaryCache:input.info?.sanitaryCache},[...new Set(buffers)]);\n      } catch (error) {\n        self.postMessage({error:error.message});\n      } finally {input.image.close();}\n    };"}/* END GENERATED ROOM WORKER */;
 let localRoomEngine=null;
 function localDetectionContext({page,image,info,requestId,generation,settings=S.settings,material=S.material,bounds=S.detectBounds[page]||null,dividers=S.dividers[page]||[],point=null}) {
   const meta=S.scaleMeta[page]||{},sheet=S.pageInfo[page]||info;
@@ -14919,7 +14919,11 @@ const documents = (function createDocuments(getIndexedDB, options = {}) {
   function checkedRecord(record, copyBytes) {
     identifier(record?.id);
     if (typeof record.name !== 'string' || !record.name.trim() || record.name.length > 1024) throw new Error('Nom de document invalide.');
-    if (!['application/pdf', 'image/png', 'image/jpeg'].includes(record.type)) throw new Error('Format non pris en charge : utilisez PDF, PNG ou JPEG.');
+    const builtInDemo = record.id === 'demo' && record.name === 'Plan exemple' &&
+      record.type === 'image/svg+xml' && record.lastModified === 0;
+    if (record.id === 'demo' ? !builtInDemo : !['application/pdf', 'image/png', 'image/jpeg'].includes(record.type)) {
+      throw new Error('Format non pris en charge : utilisez PDF, PNG, JPEG ou le plan de démonstration intégré.');
+    }
     if (!Number.isSafeInteger(record.lastModified)) throw new Error('Date du document invalide.');
     if (!(record.bytes instanceof ArrayBuffer) || record.bytes.byteLength === 0) throw new Error('Le document doit contenir des octets non vides.');
     if (record.bytes.byteLength > maxBytes) throw new Error(`Le document dépasse la limite de ${maxBytes} octets.`);
@@ -31474,7 +31478,9 @@ const archives = (function createArchives(ZipConstructor, getCrypto = () => glob
     object(document, 'Document');
     const id = identifier(document.id, 'Identifiant de document');
     if (typeof document.name !== 'string' || !document.name.trim() || document.name.length > 255 || /[\x00-\x1f/\\]/.test(document.name) || ['.', '..'].includes(document.name)) throw new Error('Nom de document invalide.');
-    if (!allowedTypes.has(document.type)) throw new Error('Le type de document doit être PDF, PNG ou JPEG.');
+    const builtInDemo = id === 'demo' && document.name === 'Plan exemple' &&
+      document.type === 'image/svg+xml' && document.lastModified === 0;
+    if (id === 'demo' ? !builtInDemo : !allowedTypes.has(document.type)) throw new Error('Le type de document doit être PDF, PNG, JPEG ou le plan de démonstration intégré.');
     if (!Number.isSafeInteger(document.lastModified) || document.lastModified < 0 || document.lastModified > 8640000000000000) throw new Error('Date de modification du document invalide.');
     return { id, name: document.name, type: document.type, lastModified: document.lastModified };
   }
@@ -33945,6 +33951,19 @@ function openDocument(key,name,pdf,pages,importProgress=null) {
   S.releveSaveState='idle';renderReleveSaveStatus();
 }
 function documentIdentity(file,pdf=null) { return pdf ? 'pdf:'+(pdf.fingerprints?.[0]||file.name+':'+file.size+':'+file.lastModified) : 'image:'+file.name+':'+file.size+':'+file.lastModified; }
+function builtInDemoOriginal() {
+  const data=demoPlan();
+  const bytes=new TextEncoder().encode(decodeURIComponent(data.slice(data.indexOf(',')+1))).buffer;
+  return {id:'demo',name:'Plan exemple',type:'image/svg+xml',lastModified:0,bytes};
+}
+function requireBuiltInDemoOriginal(file,bytes) {
+  const expected=builtInDemoOriginal(),actualBytes=new Uint8Array(bytes),expectedBytes=new Uint8Array(expected.bytes);
+  if(file.name!==expected.name||file.type!==expected.type||file.lastModified!==expected.lastModified||
+     actualBytes.length!==expectedBytes.length||actualBytes.some((byte,index)=>byte!==expectedBytes[index])) {
+    throw new Error('Le plan de démonstration ne correspond pas au dessin intégré à JMC-BN.');
+  }
+  return expected.id;
+}
 async function checkOriginalIdentity(key,bytes) {
   let existing;
   try{existing=await documents.get(key);}catch(error){
@@ -33969,9 +33988,11 @@ async function loadFile(file,options={}) {
   S.importProgress=progress;S.analysisProgress=null;S.loading=true;refresh();
   try {
     if (file.size > documents.maxBytes) throw new Error('Le plan dépasse la limite de '+Math.round(documents.maxBytes/1024/1024)+' Mo.');
-    if (!(file.type === 'application/pdf' || /^image\/(png|jpeg)$/.test(file.type) || /\.(pdf|png|jpe?g)$/i.test(file.name))) throw new Error('Formats acceptés : PDF, JPG et PNG.');
+    const demo=file.type==='image/svg+xml';
+    if (!(demo || file.type === 'application/pdf' || /^image\/(png|jpeg)$/.test(file.type) || /\.(pdf|png|jpe?g)$/i.test(file.name))) throw new Error('Formats acceptés : PDF, JPG et PNG.');
     const data = await file.arrayBuffer();
     if(token!==S.loadVersion)return false;
+    const demoKey=demo?requireBuiltInDemoOriginal(file,data):null;
     if (progress.pdf) {
       // PDF.js transfère son buffer au worker. Garder les octets de l’original
       // pour l’identité et le stockage, sans relire trois fois un gros fichier.
@@ -34011,7 +34032,7 @@ async function loadFile(file,options={}) {
       const objectUrl = URL.createObjectURL(new Blob([data],{type:file.type}));
       let image; try { image = await decodeImage(objectUrl); } finally { URL.revokeObjectURL(objectUrl); }
       if (token !== S.loadVersion) return;
-      const key=documentIdentity(file);dashboardController?.owner(key,expectedProjectId);await checkOriginalIdentity(key,data);if(token!==S.loadVersion)return false;
+      const key=demoKey||documentIdentity(file);dashboardController?.owner(key,expectedProjectId);await checkOriginalIdentity(key,data);if(token!==S.loadVersion)return false;
       if(options.page!==undefined&&options.page!==1)throw new Error('Une image ne contient qu’une feuille.');
       const stored=projectSession.attach(readSaved('quantif-document-v3:'+key,{}))?.workspace??S.estimation.workspace;
       if(excludedPlanPages(key,stored).includes(1))throw new Error('Restaurez la feuille depuis les feuilles retirées pour l’ouvrir.');
@@ -38923,7 +38944,8 @@ function projectArchiveDialog() {
       if(states.some(state=>state.documentKey==='legacy'))throw new Error('Ajoutez un plan avant de sauvegarder le projet.');
       if(!states.length&&S.estimation.workspace?.documents.some(d=>d.fingerprint))throw new Error('Des relevés du projet sont absents. Restaurez leurs originaux avant de sauvegarder.');
       for(const state of states){
-        const original=await documents.get(state.documentKey);if(!original)throw new Error('Copie originale absente : '+state.fileName+'. Rouvrez le fichier original avant l’archive.');
+        const original=state.documentKey==='demo'?builtInDemoOriginal():await documents.get(state.documentKey);
+        if(!original)throw new Error('Copie originale absente : '+state.fileName+'. Rouvrez le fichier original avant l’archive.');
         originals.push(original);
         const key='quantif-document-v3:'+state.documentKey,record=persistence.record(state);record.estimation=S.estimation;
         const physicalPages=state.pages-Object.keys(record.settings?.pageCrops||{}).length;
@@ -38954,6 +38976,8 @@ function projectArchiveDialog() {
         if(original.type==='application/pdf'){
           const pdf=await pdfjsLib.getDocument({data:original.bytes.slice(0)}).promise;
           try{pages=pdf.numPages;await pdf.getPage(1);identity=documentIdentity(identityFile,pdf);}finally{await pdf.destroy();}
+        }else if(original.id==='demo'){
+          identity=requireBuiltInDemoOriginal(original,original.bytes);
         }else{
           if(/\.pdf$/i.test(original.name))throw new Error('Le nom PDF ne correspond pas au type de l’original.');
           const url=URL.createObjectURL(new Blob([original.bytes],{type:original.type}));try{await decodeImage(url);}finally{URL.revokeObjectURL(url);}
