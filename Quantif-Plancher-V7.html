@@ -3956,7 +3956,7 @@ async function detectionSource(pageNumber) {
   return {image:offscreen,info};
 }
 const LOCAL_ROOM_ENGINE_VERSION='local-rooms-39-corridor-continuation';
-const ROOM_WORKER_PLAN=/* BEGIN GENERATED ROOM WORKER */{"offset":2467203,"ranges":[[2233331,2233529],[2233530,2233653],[2233654,2234006],[2234007,2234881],[2235618,2235762],[2235763,2236102],[2236103,2236321],[2236322,2236581],[2236582,2236791],[2236792,2237034],[2237035,2237323],[2237324,2237930],[2237931,2238062],[2238063,2238343],[2243427,2244219],[2244220,2244843],[2244844,2245240],[2245241,2246194],[2246195,2248098],[2248099,2248672],[2248673,2250404],[2250405,2252320],[2252766,2253283],[2253689,2254663],[2254664,2257471],[2260641,2261334],[2261335,2261707],[2261708,2264617],[2264618,2265581],[2265583,2269818],[2269819,2271268],[2271269,2282108],[2282109,2287499],[2297855,2298762],[2298763,2298818],[2298819,2301105],[2301407,2304696],[2304927,2307151],[2307152,2309118],[2312481,2317750],[2317752,2319508],[2319509,2320543],[2320544,2321502],[2321503,2322684],[2322685,2328800],[2328964,2329210],[2341560,2341596],[2341597,2342349],[2342350,2343022],[2343023,2343440],[2468196,2470285],[2853677,2860541],[2860542,2880101],[2880102,2892172],[2892173,2898210],[3070524,3076377],[3076378,3137533],[3197986,3202503],[3287092,3321042],[3321043,3341776],[3341777,3399443],[3399444,3429082],[3429083,3438524],[3438525,3469425],[3469426,3503044],[3503045,3517659],[3526554,3554939],[3554940,3562232],[3585556,3594773],[3618001,3633822],[3633823,3651325],[3768116,3773684],[4400750,4401028],[4401058,4401477],[4403977,4404083],[4404084,4404137],[4404138,4404179],[4404180,4404470],[4728227,4728348],[4728443,4730365],[4732110,4733003],[4733004,4734802],[4734803,4734955],[4734956,4735046],[4735047,4736072],[4736073,4737072],[4737073,4737555],[4737748,4739001],[4739002,4739422],[4743246,4745779],[4745780,4746202],[4749660,4750493],[4750494,4750871],[4803324,4803423]],"handler":"self.onmessage = ({data:{context,input}}) => {\n      try {\n        S = {page:context.page,settings:input.settings,estimation:{materialLibrary:input.materialLibrary}};\n        if(input.wallInspection||input.wallSampling) {\n          const calculate = input.wallSampling ? calculateWallSampling : calculateWallInspection;\n          const result = calculate(input.image,input.info,input.scale,input.settings,input.dividers,input.bounds,context.page);\n          self.postMessage({result},input.wallSampling?[result.mask.buffer]:[]);\n          return;\n        }\n        const result = analyzeLocalRooms({context,input});\n        const model = result.diagnostics.model;\n        const buffers = [model.mask,model.wallMask,model.labels,model.structuralEnvelope?.mask,model.structuralEnvelope?.labels]\n          .filter(value => ArrayBuffer.isView(value)).map(value => value.buffer);\n        self.postMessage({result,sanitaryCache:input.info?.sanitaryCache},[...new Set(buffers)]);\n      } catch (error) {\n        self.postMessage({error:error.message});\n      } finally {input.image.close();}\n    };"}/* END GENERATED ROOM WORKER */;
+const ROOM_WORKER_PLAN=/* BEGIN GENERATED ROOM WORKER */{"offset":2467203,"ranges":[[2233331,2233529],[2233530,2233653],[2233654,2234006],[2234007,2234881],[2235618,2235762],[2235763,2236102],[2236103,2236321],[2236322,2236581],[2236582,2236791],[2236792,2237034],[2237035,2237323],[2237324,2237930],[2237931,2238062],[2238063,2238343],[2243427,2244219],[2244220,2244843],[2244844,2245240],[2245241,2246194],[2246195,2248098],[2248099,2248672],[2248673,2250404],[2250405,2252320],[2252766,2253283],[2253689,2254663],[2254664,2257471],[2260641,2261334],[2261335,2261707],[2261708,2264617],[2264618,2265581],[2265583,2269818],[2269819,2271268],[2271269,2282108],[2282109,2287499],[2297855,2298762],[2298763,2298818],[2298819,2301105],[2301407,2304696],[2304927,2307151],[2307152,2309118],[2312481,2317750],[2317752,2319508],[2319509,2320543],[2320544,2321502],[2321503,2322684],[2322685,2328800],[2328964,2329210],[2341560,2341596],[2341597,2342349],[2342350,2343022],[2343023,2343440],[2468196,2470285],[2853677,2860541],[2860542,2880101],[2880102,2892172],[2892173,2898210],[3070524,3076377],[3076378,3137533],[3197986,3202503],[3287092,3321042],[3321043,3341776],[3341777,3399443],[3399444,3429082],[3429083,3438524],[3438525,3469425],[3469426,3503044],[3503045,3517659],[3526554,3554939],[3554940,3562232],[3585556,3594773],[3618001,3633822],[3633823,3651325],[3768116,3773684],[4401690,4401968],[4401998,4402417],[4404917,4405023],[4405024,4405077],[4405078,4405119],[4405120,4405410],[4729167,4729288],[4729383,4731305],[4733050,4733943],[4733944,4735742],[4735743,4735895],[4735896,4735986],[4735987,4737012],[4737013,4738012],[4738013,4738495],[4738688,4739941],[4739942,4740362],[4744186,4746719],[4746720,4747142],[4750600,4751433],[4751434,4751811],[4804264,4804363]],"handler":"self.onmessage = ({data:{context,input}}) => {\n      try {\n        S = {page:context.page,settings:input.settings,estimation:{materialLibrary:input.materialLibrary}};\n        if(input.wallInspection||input.wallSampling) {\n          const calculate = input.wallSampling ? calculateWallSampling : calculateWallInspection;\n          const result = calculate(input.image,input.info,input.scale,input.settings,input.dividers,input.bounds,context.page);\n          self.postMessage({result},input.wallSampling?[result.mask.buffer]:[]);\n          return;\n        }\n        const result = analyzeLocalRooms({context,input});\n        const model = result.diagnostics.model;\n        const buffers = [model.mask,model.wallMask,model.labels,model.structuralEnvelope?.mask,model.structuralEnvelope?.labels]\n          .filter(value => ArrayBuffer.isView(value)).map(value => value.buffer);\n        self.postMessage({result,sanitaryCache:input.info?.sanitaryCache},[...new Set(buffers)]);\n      } catch (error) {\n        self.postMessage({error:error.message});\n      } finally {input.image.close();}\n    };"}/* END GENERATED ROOM WORKER */;
 let localRoomEngine=null;
 function localDetectionContext({page,image,info,requestId,generation,settings=S.settings,material=S.material,bounds=S.detectBounds[page]||null,dividers=S.dividers[page]||[],point=null}) {
   const meta=S.scaleMeta[page]||{},sheet=S.pageInfo[page]||info;
@@ -30979,7 +30979,25 @@ const projectDashboardUIFactory = (function createProjectDashboardUI(options) {
         <button type="button" class="pd-star ${p.favorite?'pd-favorite':''}" data-pd-favorite="${esc(p.id)}" aria-pressed="${!!p.favorite}" aria-label="${p.favorite?'Retirer des favoris':'Ajouter aux favoris'} : ${esc(p.name)}">${icon('star')}</button>
       </article>`;
     }).join(''):`<div class="pd-empty">${icon('folder')}<h2>${all.length?'Aucun projet ne correspond':'Votre espace de projets'}</h2><p>${all.length?'Modifiez les filtres ou effacez la recherche.':'Créez une fiche, ajoutez vos plans, puis commencez le relevé.'}</p>${all.length?button('reset','Effacer les filtres','search'):button('new','Créer un projet','plus','pd-primary')}</div>`;
+    renderPreview();
+  }
+  function renderPreview(){
     const p=all.find(p=>p.id===selected);$('#pdPreview').innerHTML=p?`<p class="pd-eyebrow">Projet sélectionné</p><div class="pd-preview-heading"><span class="pd-plan-icon">${icon('blueprint')}</span><h2>${esc(p.name)}</h2></div><span class="pd-badge pd-${p.status}">${model.statuses[p.status]||'État à préciser'}</span><dl class="pd-info"><div><dt>Client</dt><dd>${esc(p.client||'À compléter')}</dd></div><div><dt>Estimateur</dt><dd>${esc(p.estimator||'À compléter')}</dd></div><div><dt>Échéance</dt><dd>${esc(date(p.deadline))}</dd></div>${p.address?`<div><dt>Localisation</dt><dd>${esc(p.address)}</dd></div>`:''}<div><dt>Documents</dt><dd>${p.documentCount} plan${p.documentCount>1?'s':''} · ${p.pageCount} feuille${p.pageCount>1?'s':''}</dd></div>${p.reference?`<div><dt>Référence</dt><dd>${esc(p.reference)}</dd></div>`:''}</dl>${button('open',p.documentCount?'Reprendre le relevé':'Ouvrir l’atelier','play','pd-primary pd-full')}<label class="pd-field pd-state-field"><span>État du dossier</span><select id="pdDetailStatus" aria-describedby="pdStateHint">${p.status==='unassigned'?'<option value="" selected disabled>Choisir un état</option>':''}${Object.entries(model.statuses).map(([id,name])=>`<option value="${id}" ${id===p.status?'selected':''}>${name}</option>`).join('')}</select></label><p id="pdStateHint" class="pd-help">Cet état ne confirme pas les quantités.</p><div class="pd-access">${button('edit','Modifier la fiche','edit')}${button('plans','Plans du projet','blueprint')}${button('finishes','Devis & finis','layers')}${button('quantities','Quantités','table')}${button('transfer','Transfert Excel','transfer')}</div>${button('backup','Exporter une sauvegarde ZIP','download','pd-full')}${button('archive',p.archived?'Remettre dans les projets':'Archiver le projet','archive','pd-quiet pd-full')}`:`<div class="pd-empty pd-preview-empty">${icon('blueprint')}<h2>Fiche du projet</h2><p>Sélectionnez un projet pour consulter ses renseignements et reprendre le relevé.</p></div>`;
+  }
+  function selectProject(id){
+    if(id===selected)return;
+    selected=id;
+    for(const button of host.querySelectorAll('[data-pd-select]')){
+      const current=button.dataset.pdSelect===id;
+      if(button.classList.contains('pd-card-main')){
+        button.setAttribute('aria-pressed',String(current));
+        button.closest('.pd-card').classList.toggle('pd-selected',current);
+      }else button.classList.toggle('pd-current',current);
+    }
+    renderPreview();
+  }
+  function openProject(id,action='open'){
+    return run(async()=>{const ok=await options.onOpen(id,action);if(ok!==false)hide();},'Ouverture du projet…');
   }
   function readList(){const result=model.list(getState());all=result.projects;if(!all.some(p=>p.id===selected))selected=all.find(p=>!p.archived)?.id||all[0]?.id||null;return result.issues;}
   function renderHome(){
@@ -31027,7 +31045,15 @@ const projectDashboardUIFactory = (function createProjectDashboardUI(options) {
     host.onclick=event=>{
       const el=event.target.closest('button');if(!el||busy)return;
       if(el.dataset.pdState!==undefined){filter.status=el.dataset.pdState;$('#pdStatusFilter').value=filter.status;renderCards();host.querySelector('[data-pd-state="'+filter.status+'"]')?.focus({preventScroll:true});return;}
-      if(el.dataset.pdSelect){selected=el.dataset.pdSelect;if($('#pdProjectForm'))renderHome();else{nav();renderCards();}host.querySelector('.pd-card-main[data-pd-select="'+selected+'"]')?.focus({preventScroll:true});return;}
+      if(el.dataset.pdSelect){
+        if(el.classList.contains('pd-card-main'))selectProject(el.dataset.pdSelect);
+        else{
+          selected=el.dataset.pdSelect;
+          if($('#pdProjectForm'))renderHome();else{nav();renderCards();}
+          host.querySelector('.pd-card-main[data-pd-select="'+selected+'"]')?.focus({preventScroll:true});
+        }
+        return;
+      }
       if(el.dataset.pdFavorite){const p=all.find(p=>p.id===el.dataset.pdFavorite);return run(async()=>{await options.onUpdate(p.id,{favorite:!p.favorite});readList();nav();renderCards();host.querySelector('[data-pd-favorite="'+p.id+'"]')?.focus({preventScroll:true});});}
       if(el.dataset.pdFilter){filter={...filter,filter:el.dataset.pdFilter,client:''};if($('#pdProjectForm'))renderHome();else{nav();renderCards();}host.querySelector('[data-pd-filter="'+filter.filter+'"]')?.focus({preventScroll:true});return;}
       if(el.dataset.pdClient){filter={...filter,filter:'all',client:el.dataset.pdClient};renderHome();return;}
@@ -31038,7 +31064,11 @@ const projectDashboardUIFactory = (function createProjectDashboardUI(options) {
       if(action==='workbench'){hide();return;}
       if(action==='import')return run(()=>options.onImport());
       if(action==='archive'&&p)return run(async()=>{await options.onUpdate(p.id,{archived:!p.archived});renderHome();});
-      if(['open','plans','finishes','quantities','transfer','backup'].includes(action)&&p)return run(async()=>{const ok=await options.onOpen(p.id,action);if(ok!==false)hide();},'Ouverture du projet…');
+      if(['open','plans','finishes','quantities','transfer','backup'].includes(action)&&p)return openProject(p.id,action);
+    };
+    host.ondblclick=event=>{
+      const card=event.target.closest('.pd-card-main[data-pd-select]');
+      if(card&&!busy&&visible)openProject(card.dataset.pdSelect);
     };
     // Keep shortcuts in the workbench from receiving dashboard editing keys.
     document.addEventListener('keydown',event=>{if(!visible)return;event.stopImmediatePropagation();if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==='s'){event.preventDefault();if($('#pdProjectForm')&&!busy)submit(false);return;}if(event.key==='Escape'&&!busy){event.preventDefault();if(editing||$('#pdProjectForm'))renderHome();else hide();}},true);
