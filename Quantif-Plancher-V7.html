@@ -3996,7 +3996,7 @@ async function detectionSource(pageNumber) {
   return {image:offscreen,info};
 }
 const LOCAL_ROOM_ENGINE_VERSION='local-rooms-40-physical-walls';
-const ROOM_WORKER_PLAN=/* BEGIN GENERATED ROOM WORKER */{"offset":2469212,"ranges":[[2233331,2233529],[2233530,2233653],[2233654,2234006],[2234007,2234881],[2235618,2235762],[2235763,2236102],[2236103,2236321],[2236322,2236581],[2236582,2236791],[2236792,2237034],[2237035,2237323],[2237324,2237930],[2237931,2238062],[2238063,2238343],[2243427,2244219],[2244220,2244843],[2244844,2245240],[2245241,2246194],[2246195,2248098],[2248099,2248672],[2248673,2250404],[2250405,2252320],[2252766,2253283],[2253689,2254663],[2254664,2257471],[2260641,2261334],[2261335,2261707],[2261708,2264590],[2264591,2265496],[2265498,2269733],[2269734,2271183],[2271184,2282224],[2282225,2287615],[2298146,2299053],[2299054,2299109],[2299110,2301396],[2301698,2304987],[2305218,2307442],[2307443,2309409],[2313346,2318615],[2318617,2320926],[2320927,2321961],[2321962,2322920],[2322921,2324102],[2324103,2330448],[2330612,2330858],[2343208,2343244],[2343245,2343997],[2343998,2344670],[2344671,2345088],[2470205,2472294],[2871350,2878214],[2878215,2897774],[2897775,2909845],[2909846,2915883],[3088495,3094348],[3094349,3157214],[3217667,3222184],[3306787,3340737],[3340738,3361471],[3361472,3419138],[3419139,3448777],[3448778,3458219],[3458220,3489120],[3489121,3522739],[3522740,3537354],[3546249,3576022],[3576023,3583315],[3606639,3615856],[3639084,3654905],[3654906,3672408],[3789199,3794767],[4423894,4424172],[4424202,4424621],[4427235,4427341],[4427342,4427395],[4427396,4427437],[4427438,4427728],[4765865,4765986],[4766081,4768003],[4769748,4770641],[4770642,4772440],[4772441,4772593],[4772594,4772684],[4772685,4773710],[4773711,4774710],[4774711,4775193],[4775386,4776639],[4776640,4777060],[4780884,4783417],[4783418,4783840],[4787298,4788131],[4788132,4788509],[4840962,4841061]],"handler":"self.onmessage = ({data:{context,input}}) => {\n      try {\n        S = {page:context.page,settings:input.settings,estimation:{materialLibrary:input.materialLibrary}};\n        if(input.wallInspection||input.wallSampling) {\n          const calculate = input.wallSampling ? calculateWallSampling : calculateWallInspection;\n          const result = calculate(input.image,input.info,input.scale,input.settings,input.dividers,input.bounds,context.page);\n          self.postMessage({result},input.wallSampling?[result.mask.buffer]:[]);\n          return;\n        }\n        const result = analyzeLocalRooms({context,input});\n        const model = result.diagnostics.model;\n        const buffers = [model.mask,model.wallMask,model.labels,model.structuralEnvelope?.mask,model.structuralEnvelope?.labels]\n          .filter(value => ArrayBuffer.isView(value)).map(value => value.buffer);\n        self.postMessage({result,sanitaryCache:input.info?.sanitaryCache},[...new Set(buffers)]);\n      } catch (error) {\n        self.postMessage({error:error.message});\n      } finally {input.image.close();}\n    };"}/* END GENERATED ROOM WORKER */;
+const ROOM_WORKER_PLAN=/* BEGIN GENERATED ROOM WORKER */{"offset":2469212,"ranges":[[2233331,2233529],[2233530,2233653],[2233654,2234006],[2234007,2234881],[2235618,2235762],[2235763,2236102],[2236103,2236321],[2236322,2236581],[2236582,2236791],[2236792,2237034],[2237035,2237323],[2237324,2237930],[2237931,2238062],[2238063,2238343],[2243427,2244219],[2244220,2244843],[2244844,2245240],[2245241,2246194],[2246195,2248098],[2248099,2248672],[2248673,2250404],[2250405,2252320],[2252766,2253283],[2253689,2254663],[2254664,2257471],[2260641,2261334],[2261335,2261707],[2261708,2264590],[2264591,2265496],[2265498,2269733],[2269734,2271183],[2271184,2282224],[2282225,2287615],[2298146,2299053],[2299054,2299109],[2299110,2301396],[2301698,2304987],[2305218,2307442],[2307443,2309409],[2313346,2318615],[2318617,2320926],[2320927,2321961],[2321962,2322920],[2322921,2324102],[2324103,2330448],[2330612,2330858],[2343208,2343244],[2343245,2343997],[2343998,2344670],[2344671,2345088],[2470205,2472294],[2871350,2878214],[2878215,2897774],[2897775,2909845],[2909846,2915883],[3088495,3094348],[3094349,3157214],[3217667,3222184],[3306787,3340737],[3340738,3361471],[3361472,3419138],[3419139,3448777],[3448778,3458219],[3458220,3489120],[3489121,3522739],[3522740,3537354],[3546249,3576022],[3576023,3583315],[3606639,3615856],[3639084,3654905],[3654906,3672408],[3789199,3794767],[4437010,4437288],[4437318,4437737],[4440351,4440457],[4440458,4440511],[4440512,4440553],[4440554,4440844],[4778981,4779102],[4779197,4781119],[4782864,4783757],[4783758,4785556],[4785557,4785709],[4785710,4785800],[4785801,4786826],[4786827,4787826],[4787827,4788309],[4788502,4789755],[4789756,4790176],[4794000,4796533],[4796534,4796956],[4800414,4801247],[4801248,4801625],[4854078,4854177]],"handler":"self.onmessage = ({data:{context,input}}) => {\n      try {\n        S = {page:context.page,settings:input.settings,estimation:{materialLibrary:input.materialLibrary}};\n        if(input.wallInspection||input.wallSampling) {\n          const calculate = input.wallSampling ? calculateWallSampling : calculateWallInspection;\n          const result = calculate(input.image,input.info,input.scale,input.settings,input.dividers,input.bounds,context.page);\n          self.postMessage({result},input.wallSampling?[result.mask.buffer]:[]);\n          return;\n        }\n        const result = analyzeLocalRooms({context,input});\n        const model = result.diagnostics.model;\n        const buffers = [model.mask,model.wallMask,model.labels,model.structuralEnvelope?.mask,model.structuralEnvelope?.labels]\n          .filter(value => ArrayBuffer.isView(value)).map(value => value.buffer);\n        self.postMessage({result,sanitaryCache:input.info?.sanitaryCache},[...new Set(buffers)]);\n      } catch (error) {\n        self.postMessage({error:error.message});\n      } finally {input.image.close();}\n    };"}/* END GENERATED ROOM WORKER */;
 let localRoomEngine=null;
 function localDetectionContext({page,image,info,requestId,generation,settings=S.settings,material=S.material,bounds=S.detectBounds[page]||null,dividers=S.dividers[page]||[],point=null}) {
   const meta=S.scaleMeta[page]||{},sheet=S.pageInfo[page]||info;
@@ -28833,66 +28833,127 @@ const quantityTransfer = (function createQuantityTransfer(ZipConstructor, XMLPar
     ];
   }
 
+  function transferError(code,message,row,details={}) {
+    const error=new Error(message);
+    error.details={code,...(row?{levelKey:row.key,levelLabel:row.level,productKey:row.productKey}:{}),...details};
+    const sources=row?.sources?.filter(source=>source.documentKey&&Number.isSafeInteger(source.page)&&source.page>0)||[];
+    const first=sources[0];
+    if(first&&sources.every(source=>source.documentKey===first.documentKey&&source.page===first.page)){
+      const {documentKey,page,document,sheet,id}=first;
+      error.details.source={documentKey,page,document,sheet,...(id&&sources.every(source=>source.id===id)?{id}:{})};
+    }
+    return error;
+  }
+
+  function blockedLevel(report,row,message) {
+    const units=new Set(row.units),blocked=report.units.filter(unit=>units.has(unit.key)&&!unit.eligible);
+    const context=blocked.length?{...row,sources:blocked.flatMap(unit=>unit.sources)}:row;
+    const reason=row.issues.join(' · ')||'unités à vérifier';
+    return transferError('level-ineligible',message||row.level+' : '+reason,context,{reason});
+  }
+
   function templatePlan(report,selection) {
     const levels=selected(report,selection),chosen=new Set(selection?.reviewedLevels||[]);
     const rows=levels.filter(level=>chosen.has(level.key));
-    if(!rows.length)throw new Error('Vérifie et coche au moins un niveau à transférer.');
-    if(new Set(rows.map(row=>row.productKey)).size!==1)throw new Error('Choisis un seul produit pour le tableau vinyle.');
-    if(new Set(rows.map(row=>row.blockKey)).size!==1)throw new Error('Choisis un seul bloc pour ce tableau.');
+    if(!rows.length){
+      const message='Vérifie et coche au moins un niveau à transférer.';
+      if(levels.length&&!levels.some(level=>level.eligible)&&new Set(levels.map(level=>level.productKey)).size===1){
+        throw blockedLevel(report,levels[0],message);
+      }
+      throw transferError('no-reviewed-levels',message);
+    }
+    if(new Set(rows.map(row=>row.productKey)).size!==1)throw transferError('multiple-products','Choisis un seul produit pour le tableau vinyle.');
+    if(new Set(rows.map(row=>row.blockKey)).size!==1)throw transferError('multiple-blocks','Choisis un seul bloc pour ce tableau.',null,{productKey:rows[0].productKey});
     const product=rows[0].product;
-    if(product.family!=='vinyl'||product.scope!=='units'||product.usage!=='floor'||product.quantityUnit!=='pi²')throw new Error('Ce gabarit reçoit le vinyle au plancher des logements.');
-    if(!product.specified)throw new Error('Affecte le produit spécifié au devis avant de remplir le gabarit.');
-    for(const row of rows)if(!row.eligible||!row.unitCount)throw new Error(row.level+' : '+(row.issues.join(' · ')||'unités à vérifier'));
-    const codes=rows.map(row=>levelCode(row.level));if(new Set(codes).size!==codes.length)throw new Error('Plusieurs niveaux correspondent à la même ligne du gabarit.');
+    const productDetails={productKey:rows[0].productKey};
+    if(product.family!=='vinyl'||product.scope!=='units'||product.usage!=='floor'||product.quantityUnit!=='pi²')throw transferError('incompatible-product','Ce gabarit reçoit le vinyle au plancher des logements.',null,productDetails);
+    if(!product.specified)throw transferError('unspecified-product','Affecte le produit spécifié au devis avant de remplir le gabarit.',rows.length===1?rows[0]:null,productDetails);
+    for(const row of rows)if(!row.eligible||!row.unitCount)throw blockedLevel(report,row);
+    const codes=new Set();
+    for(const row of rows){
+      const code=levelCode(row.level);
+      if(codes.has(code))throw transferError('ambiguous-level-assignment','Plusieurs niveaux correspondent à la même ligne du gabarit.',row);
+      codes.add(code);
+    }
     return {product,rows};
   }
 
   function parseXML(value) {
     const parsed=new XMLParser().parseFromString(value,'application/xml');
-    if(parsed.getElementsByTagName('parsererror').length)throw new Error('Le gabarit contient un XML illisible.');return parsed;
+    if(parsed.getElementsByTagName('parsererror').length)throw transferError('invalid-template-xml','Le gabarit contient un XML illisible.');return parsed;
   }
   const elements=(root,name)=>[...root.getElementsByTagNameNS(ns,name)];
-  function replaceCell(xml,address,node) {
+  function replaceCell(xml,address,node,row,details) {
     const pattern=new RegExp('<((?:[A-Za-z_][\\w.-]*:)?c)\\b(?=[^>]*\\br=["\']'+address+'["\'])[^>]*(?:/\\s*>|>[\\s\\S]*?</\\1\\s*>)','g');
-    const matches=[...xml.matchAll(pattern)];if(matches.length!==1)throw new Error('Cellule absente ou ambiguë : '+address);
+    const matches=[...xml.matchAll(pattern)];
+    if(matches.length!==1)throw transferError(matches.length?'template-cell-ambiguous':'template-cell-missing','Cellule absente ou ambiguë : '+address,row,details);
     const serialized=new XMLWriter().serializeToString(node);return xml.slice(0,matches[0].index)+serialized+xml.slice(matches[0].index+matches[0][0].length);
   }
 
   async function fillTemplate(bytes,report,selection) {
     const plan=templatePlan(report,selection);
-    if(!ZipConstructor?.loadAsync||!XMLParser||!XMLWriter)throw new Error('Lecture locale du gabarit indisponible.');
-    const zip=await ZipConstructor.loadAsync(bytes,{checkCRC32:true});
-    const read=async path=>{const file=zip.file(path);if(!file)throw new Error('Composant du gabarit absent : '+path);return file.async('string');};
+    if(!ZipConstructor?.loadAsync||!XMLParser||!XMLWriter)throw transferError('template-unavailable','Lecture locale du gabarit indisponible.');
+    let zip;
+    try{zip=await ZipConstructor.loadAsync(bytes,{checkCRC32:true});}
+    catch(error){throw transferError('invalid-workbook',error.message,null,{reason:'Ouvre un classeur Excel .xlsx valide et réessaie.'});}
+    const read=async path=>{const file=zip.file(path);if(!file)throw transferError('template-part-missing','Composant du gabarit absent : '+path);return file.async('string');};
     const bookXML=await read('xl/workbook.xml'),book=parseXML(bookXML);
     const matches=elements(book,'sheet').filter(sheet=>clean(sheet.getAttribute('name'))==='PLANCHERVINYLE');
-    if(matches.length!==1)throw new Error('Choisis le classeur contenant le tableau « Plancher vinyle ».');
-    const relation=matches[0].getAttributeNS(office,'id'),rels=parseXML(await read('xl/_rels/workbook.xml.rels'));
+    if(matches.length!==1)throw transferError(matches.length?'worksheet-ambiguous':'worksheet-not-found',
+      'Choisis le classeur contenant le tableau « Plancher vinyle ».',null,{sheet:'Plancher vinyle',...(matches.length?{reason:'Plusieurs feuilles correspondent à « Plancher vinyle ».'}:{})});
+    const sheetName=matches[0].getAttribute('name'),relation=matches[0].getAttributeNS(office,'id'),rels=parseXML(await read('xl/_rels/workbook.xml.rels'));
     const link=[...rels.documentElement.children].find(node=>node.getAttribute('Id')===relation);
-    if(!link||link.getAttribute('TargetMode')==='External')throw new Error('Feuille vinyle introuvable.');
+    if(!link||link.getAttribute('TargetMode')==='External')throw transferError('worksheet-not-found','Feuille vinyle introuvable.',null,{sheet:sheetName});
     const parts=(link.getAttribute('Target').startsWith('/')?'': 'xl/')+link.getAttribute('Target'),segments=[];
     for(const part of parts.split('/'))if(part==='..')segments.pop();else if(part&&part!=='.')segments.push(part);
     const sheetPath=segments.join('/');let xml=await read(sheetPath);const sheet=parseXML(xml);
     const shared=zip.file('xl/sharedStrings.xml')?elements(parseXML(await read('xl/sharedStrings.xml')),'si').map(node=>elements(node,'t').map(t=>t.textContent).join('')):[];
-    const cells=new Map(elements(sheet,'c').map(cell=>[cell.getAttribute('r'),cell]));
+    const cells=new Map(),repeatedCells=new Set();
+    for(const cell of elements(sheet,'c')){
+      const address=cell.getAttribute('r');
+      if(cells.has(address))repeatedCells.add(address);
+      cells.set(address,cell);
+    }
+    const target=cell=>({sheet:sheetName,cell,productKey:plan.product.key});
+    function requireUnique(address,row){
+      if(repeatedCells.has(address))throw transferError('template-cell-ambiguous','Cellule absente ou ambiguë : '+address,row,{...target(address),reason:'Plusieurs cellules du gabarit portent l’adresse '+address+'.'});
+    }
     const value=address=>{const cell=cells.get(address);if(!cell)return '';return cell.getAttribute('t')==='s'?shared[Number(elements(cell,'v')[0]?.textContent)]:cell.getAttribute('t')==='inlineStr'?elements(cell,'t').map(t=>t.textContent).join(''):elements(cell,'v')[0]?.textContent||'';};
-    if(!clean(value('C7')).includes('UNITES')||!clean(value('D7')).includes('QTYETAGE'))throw new Error('Les colonnes du tableau vinyle ne correspondent pas au gabarit JMC.');
-    const rows=new Map();for(let row=8;row<=22;row++){const code=levelCode(value('A'+row));if(code){if(rows.has(code))throw new Error('Niveau ambigu dans le gabarit : '+value('A'+row));rows.set(code,row);}}
+    for(const [address,label] of [['C7','UNITES'],['D7','QTYETAGE']]){
+      requireUnique(address);
+      if(!clean(value(address)).includes(label))throw transferError('template-columns','Les colonnes du tableau vinyle ne correspondent pas au gabarit JMC.',null,target(address));
+    }
+    const rows=new Map();
+    for(let row=8;row<=22;row++){
+      const address='A'+row;
+      requireUnique(address);
+      const label=value(address),code=levelCode(label);
+      if(!code)continue;
+      if(rows.has(code))throw transferError('template-level-ambiguous','Niveau ambigu dans le gabarit : '+label,plan.rows.find(level=>levelCode(level.level)===code),{...target(address),levelLabel:label});
+      rows.set(code,row);
+    }
     const changes=[];
-    function set(address,newValue) {
-      const cell=cells.get(address);if(!cell||elements(cell,'f').length)throw new Error('Cellule non modifiable : '+address);
+    function set(address,newValue,level) {
+      requireUnique(address,level);
+      const cell=cells.get(address),message='Cellule non modifiable : '+address;
+      if(!cell)throw transferError('template-cell-missing',message,level,{...target(address),reason:'La cellule de destination '+address+' est absente du gabarit.'});
+      if(elements(cell,'f').length)throw transferError('template-cell-formula',message,level,{...target(address),reason:'La cellule de destination '+address+' contient une formule. La formule est conservée.'});
       if(value(address)===String(newValue))return;
       for(const child of [...cell.children])if(['v','is'].includes(child.localName))cell.removeChild(child);
       const node=sheet.createElementNS(ns,typeof newValue==='number'?'v':'is');
       if(typeof newValue==='number'){cell.removeAttribute('t');node.textContent=String(newValue);}
       else{cell.setAttribute('t','inlineStr');const t=sheet.createElementNS(ns,'t');t.textContent=newValue;node.append(t);}
       cell.insertBefore(node,[...cell.children].find(child=>child.localName==='extLst')||null);
-      xml=replaceCell(xml,address,cell);changes.push(address);
+      xml=replaceCell(xml,address,cell,level,target(address));changes.push(address);
     }
     for(const level of plan.rows) {
-      const row=rows.get(levelCode(level.level));if(!row)throw new Error('Niveau absent du tableau Excel : '+level.level);
-      if(Number(value('B'+row))!==1||elements(cells.get('B'+row),'f').length)throw new Error(level.level+' : le multiplicateur Étages doit être 1.');
-      if(!cells.get('F'+row)||!elements(cells.get('F'+row),'f').length)throw new Error(level.level+' : les formules de ce niveau sont à préparer dans Excel.');
-      set('C'+row,level.unitCount);set('D'+row,level.net);
+      const row=rows.get(levelCode(level.level));
+      if(!row)throw transferError('template-level-missing','Niveau absent du tableau Excel : '+level.level,level,{sheet:sheetName});
+      const multiplier='B'+row,formula='F'+row;
+      requireUnique(multiplier,level);requireUnique(formula,level);
+      if(Number(value(multiplier))!==1||elements(cells.get(multiplier),'f').length)throw transferError('template-level-multiplier',level.level+' : le multiplicateur Étages doit être 1.',level,target(multiplier));
+      if(!cells.get(formula)||!elements(cells.get(formula),'f').length)throw transferError('template-level-formulas',level.level+' : les formules de ce niveau sont à préparer dans Excel.',level,target(formula));
+      set('C'+row,level.unitCount,level);set('D'+row,level.net,level);
     }
     set('A7',plan.product.code+' — '+plan.product.label);
     zip.file(sheetPath,xml);
@@ -28900,15 +28961,105 @@ const quantityTransfer = (function createQuantityTransfer(ZipConstructor, XMLPar
     if(calc&&(!['1','true'].includes(calc.getAttribute('fullCalcOnLoad'))||!['1','true'].includes(calc.getAttribute('forceFullCalc')))){
       calc.setAttribute('fullCalcOnLoad','1');calc.setAttribute('forceFullCalc','1');
       const pattern=/<((?:[A-Za-z_][\w.-]*:)?calcPr)\b[^>]*(?:\/\s*>|>[\s\S]*?<\/\1\s*>)/;
-      if(!pattern.test(bookXML))throw new Error('Paramètres de recalcul introuvables.');
+      if(!pattern.test(bookXML))throw transferError('template-calculation','Paramètres de recalcul introuvables.');
       zip.file('xl/workbook.xml',bookXML.replace(pattern,()=>new XMLWriter().serializeToString(calc)));
-    }else if(!calc)throw new Error('Paramètres de calcul du gabarit à vérifier dans Excel.');
-    return {blob:await zip.generateAsync({type:'blob',compression:'DEFLATE'}),changedCells:changes,sheetName:matches[0].getAttribute('name'),manualCalculation};
+    }else if(!calc)throw transferError('template-calculation','Paramètres de calcul du gabarit à vérifier dans Excel.');
+    return {blob:await zip.generateAsync({type:'blob',compression:'DEFLATE'}),changedCells:changes,sheetName,manualCalculation};
   }
 
   return {summarize,selected,coordinatorSheets,templatePlan,fillTemplate,levelCode,floorContext,standaloneFloorTitle,locationFor,levelInventory,roles,scopes};
 })(globalThis.JSZip,globalThis.DOMParser,globalThis.XMLSerializer);
-const quantityTransferUIFactory = (function createQuantityTransferUI({document,getReport,transfer,encodeWorkbook,downloadBlob,openDialog,closeDialog,toast,projectName}) {
+const quantityReview = (function createQuantityReview() {
+  const maxChecks = 10000;
+  const digestPattern = /^[0-9a-f]{32}$/;
+  const isRecord = value => value && typeof value === 'object' &&
+    [Object.prototype, null].includes(Object.getPrototypeOf(value));
+
+  function validate(stored) {
+    if (stored == null) return true;
+    if (!isRecord(stored) || Object.keys(stored).length !== 2 || stored.version !== 1 || !isRecord(stored.levels)) {
+      throw new Error('Vérifications du tableur invalides.');
+    }
+    const entries = Object.entries(stored.levels);
+    if (entries.length > maxChecks || entries.some(([key, value]) =>
+      !digestPattern.test(key) || typeof value !== 'string' || !digestPattern.test(value))) {
+      throw new Error('Empreintes de vérification du tableur invalides.');
+    }
+    return true;
+  }
+
+  // Empreinte locale de contenu, indépendante de l’ordre d’affichage.
+  function digest(value) {
+    const text = JSON.stringify(value);
+    let a = 0x811c9dc5, b = 0x9e3779b9, c = 0x85ebca6b, d = 0xc2b2ae35;
+    for (let index = 0; index < text.length; index++) {
+      const code = text.charCodeAt(index);
+      a = Math.imul(a ^ code, 0x01000193);
+      b = Math.imul(b ^ code, 0x85ebca6b);
+      c = Math.imul(c ^ code, 0xc2b2ae35);
+      d = Math.imul(d ^ code, 0x27d4eb2f);
+    }
+    return [a, b, c, d].map(part => (part >>> 0).toString(16).padStart(8, '0')).join('');
+  }
+
+  function sourceData(source) {
+    return [source.documentKey, source.id, source.page, source.sheet, source.revision,
+      source.net, source.levelSource, source.unitSource];
+  }
+
+  function levelDigest(level, units) {
+    if (!level.eligible || !Number.isFinite(level.net) || !level.units.length) return null;
+    const rows = level.units.map(key => units.get(key));
+    if (rows.some(row => !row)) return null;
+    const unitData = rows.map(unit => JSON.stringify([
+      unit.key, unit.unit, unit.type, unit.net, unit.reviewNeeded, [...unit.issues].sort(),
+      unit.sources.map(source => JSON.stringify(sourceData(source))).sort(),
+    ])).sort();
+    return digest([level.key, level.block, level.level, level.product.label, level.product.specified,
+      level.net, level.unitCount, level.reviewNeeded, [...level.issues].sort(), unitData]);
+  }
+
+  function current(report, stored, beforeChange) {
+    validate(stored);
+    const saved = stored?.levels || {};
+    const checks = new Set(), entries = [];
+    if (!beforeChange && !Object.keys(saved).length) return { checks, entries };
+    const units = new Map(report.units.map(unit => [unit.key, unit]));
+    for (const level of report.levels) {
+      if (!level.eligible) continue;
+      const id = digest(level.key);
+      const previous = Object.hasOwn(saved, id) ? saved[id] : null;
+      if (!previous && level.key !== beforeChange) continue;
+      const fingerprint = levelDigest(level, units);
+      if (!fingerprint || (level.key !== beforeChange && previous !== fingerprint)) continue;
+      entries.push([id, fingerprint]);
+      checks.add(level.key);
+    }
+    return { checks, entries };
+  }
+
+  function checks(report, stored) {
+    return current(report, stored).checks;
+  }
+
+  function reconcile(report, stored) {
+    return { version: 1, levels: Object.fromEntries(current(report, stored).entries.sort()) };
+  }
+
+  function set(report, stored, levelKey, checked) {
+    if (typeof levelKey !== 'string' || typeof checked !== 'boolean') throw new Error('Niveau de transfert invalide.');
+    const next = current(report, stored, checked ? levelKey : undefined);
+    if (checked && !next.checks.has(levelKey)) throw new Error('Ce niveau doit être corrigé avant de le vérifier.');
+    const id = digest(levelKey);
+    const entries = checked ? next.entries : next.entries.filter(([key]) => key !== id);
+    const result = { version: 1, levels: Object.fromEntries(entries.sort()) };
+    validate(result);
+    return result;
+  }
+
+  return { checks, reconcile, set, validate };
+})();
+const quantityTransferUIFactory = (function createQuantityTransferUI({document,getReport,transfer,review,getReview,saveReview,openSource,encodeWorkbook,downloadBlob,openDialog,closeDialog,toast,projectName}) {
   const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const number=value=>value===null?'À vérifier':value.toLocaleString('fr-CA',{maximumFractionDigits:2});
   const filename=value=>String(value||'projet').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-zA-Z0-9_-]+/g,'_').slice(0,120);
@@ -28927,6 +29078,16 @@ const quantityTransferUIFactory = (function createQuantityTransferUI({document,g
   #qtColumnsPanel{position:absolute;right:0;top:calc(100% + 5px);z-index:8;width:min(330px,calc(var(--jmc-viewport-width,100vw) - 60px));max-height:min(260px,calc(var(--jmc-viewport-dynamic-height,100dvh) * .4));overflow:auto;overscroll-behavior:contain;box-sizing:border-box;padding:8px;border:1px solid var(--qt-line);border-radius:6px;background:var(--qt-field);color:var(--qt-ink);box-shadow:0 5px 16px #172f3d26}#qtColumnsPanel p{margin:0 0 7px;font-size:11px;white-space:normal}#qtColumnsPanel .qt-column-choice{display:flex;align-items:center;gap:3px;padding:3px 0;border-top:1px solid var(--qt-line)}#qtColumnsPanel label{display:flex;align-items:center;gap:6px;flex:1;min-width:0;margin:0;font-size:12px;line-height:1.3}#qtColumnsPanel label input{margin:0;flex:none;accent-color:var(--qt-blue)}#qtColumnsPanel label span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#qtColumnsPanel button{display:grid;place-items:center;flex:none;width:27px;height:28px;margin:0;padding:3px;border:1px solid var(--qt-line);border-radius:4px;background:var(--qt-field);color:var(--qt-ink);font:inherit}#qtColumnsPanel button svg{width:14px;height:14px}#qtColumnsPanel button[aria-pressed=true]{background:var(--aite-theme-selection,#dce8f3);color:var(--qt-blue)}#qtColumnsPanel #qtColumnsReset{width:auto;margin-top:7px;padding:4px 8px}
   .quantity-transfer-dialog .qt-result table{border-collapse:separate;border-spacing:0}.quantity-transfer-dialog .qt-result th{padding-right:14px}.quantity-transfer-dialog .qt-result th .qt-column-resize{position:absolute;right:0;top:0;bottom:0;display:block;width:9px;min-height:0;padding:0;border:0;border-radius:0;cursor:col-resize;touch-action:none}.quantity-transfer-dialog .qt-result th .qt-column-resize:after{content:'';position:absolute;top:7px;bottom:7px;left:4px;border-left:1px solid var(--qt-line)}.quantity-transfer-dialog .qt-result [data-qt-pinned]{position:sticky;background:var(--qt-field);z-index:2;box-shadow:1px 0 var(--qt-line)}.quantity-transfer-dialog .qt-result th[data-qt-pinned]{top:0;background:var(--qt-chrome);z-index:3}.quantity-transfer-dialog .qt-result tr:hover td[data-qt-pinned]{background:var(--aite-theme-hover,#edf1f4)}.quantity-transfer-dialog summary:focus-visible{outline:2px solid var(--qt-focus);outline-offset:2px}
   .quantity-transfer-dialog .qt-error{margin:0;color:var(--aite-theme-danger,#a62d1a);white-space:normal}.quantity-transfer-dialog .qt-help{margin:0;color:var(--qt-muted);font-size:11px;line-height:1.4}.quantity-transfer-dialog .qt-actions{display:flex;gap:8px;flex:none;flex-wrap:wrap;justify-content:flex-end;border-top:1px solid var(--qt-line);padding-top:6px}.quantity-transfer-dialog .qt-actions button{font:inherit;min-height:36px;margin:0;padding:7px 10px;border:1px solid var(--qt-line);border-radius:5px;background:var(--qt-field);color:var(--qt-ink)}.quantity-transfer-dialog .qt-actions button.primary{background:var(--qt-blue);color:var(--aite-theme-on-accent,#fff);border-color:transparent}.quantity-transfer-dialog button:disabled{opacity:.5;cursor:not-allowed}.quantity-transfer-dialog :is(button,input,select,[tabindex]):focus-visible{outline:2px solid var(--qt-focus);outline-offset:2px}
+  .quantity-transfer-dialog [hidden]{display:none!important}
+  .quantity-transfer-dialog .qt-review-check{position:relative;display:inline-grid;place-items:center;width:27px;height:27px;margin:0;vertical-align:middle}
+  .quantity-transfer-dialog .qt-review-check input{appearance:none;width:18px;height:18px;box-sizing:border-box;margin:0;border:1px solid var(--qt-muted);border-radius:50%;background:var(--qt-field);cursor:pointer}
+  .qt-review-check input:checked{background:var(--qt-blue);border-color:var(--qt-blue)}.qt-review-check input:disabled{opacity:.45;cursor:not-allowed}
+  .qt-review-check>span{display:none;position:absolute;inset:0;z-index:1;place-items:center;pointer-events:none;color:var(--aite-theme-on-accent,#fff);font:bold 13px/1 'Segoe UI',sans-serif}
+  .qt-review-check input:checked+span{display:grid}
+  .quantity-transfer-dialog :is(#qtWhy,#qtIssue button){margin:0;padding:4px 7px;border:1px solid var(--qt-line);border-radius:4px;background:var(--qt-field);color:var(--qt-ink);font:inherit;min-height:30px}
+  #qtWhy{align-self:flex-end}#qtReviewProgress{margin:0;color:var(--qt-muted)}
+  #qtIssue{padding:8px 10px;border:1px solid var(--qt-line);border-left:3px solid var(--aite-theme-danger,#a62d1a);border-radius:4px;background:var(--qt-field);overflow-wrap:anywhere}
+  #qtIssue h3,#qtIssue p{margin:0 0 6px}#qtIssue h3{font-size:13px}#qtIssuePlace{color:var(--qt-muted)}#qtIssueActions{display:flex;gap:6px;flex-wrap:wrap}
   @media(max-width:700px){#overlay .modal-back:has(.quantity-transfer-dialog){padding:26px 10px 56px}#overlay .quantity-transfer-dialog{min-width:0;width:100%;max-height:calc(var(--jmc-viewport-dynamic-height,100dvh) - 82px)}.quantity-transfer-dialog .qt-result{max-height:calc(var(--jmc-viewport-height,100vh) * 0.32)}.quantity-transfer-dialog:not(.dossier-details) #qtResult td:first-child{max-width:250px}}
   @media(max-width:640px){.quantity-transfer-dialog .qt-tabs{width:100%;box-sizing:border-box}.quantity-transfer-dialog .qt-tabs button{flex:1;min-width:0;padding:6px 10px}.quantity-transfer-dialog .qt-totals>div{padding:6px}.quantity-transfer-dialog .qt-totals dd{flex-wrap:wrap;gap:3px}.quantity-transfer-dialog .qt-filters{display:grid;grid-template-columns:90px minmax(0,1fr);gap:8px 10px}.quantity-transfer-dialog .qt-filters label:first-child{grid-column:1/-1}.quantity-transfer-dialog .qt-actions{position:sticky;bottom:-12px;z-index:2;display:grid;grid-template-columns:64px 1fr 1.15fr;gap:6px;padding-top:8px;background:var(--qt-paper)}.quantity-transfer-dialog .qt-actions button{min-width:0;min-height:38px;padding:5px;font-size:11px}}
   @media(prefers-reduced-motion:reduce){#qtActiveIndicator{transition:none}}
@@ -28934,7 +29095,9 @@ const quantityTransferUIFactory = (function createQuantityTransferUI({document,g
 
   function open() {
     let report,error='';try{report=getReport();}catch(e){error=e.message;report={units:[],levels:[],products:[],blocks:[]};}
-    const signature=JSON.stringify(report),reviewed=new Set();let tab='finishes',busy=false,search='',sorting={column:null,direction:1};
+    const signature=JSON.stringify(report),previousReview=getReview?.();
+    let storedReview=review?.reconcile(report,previousReview),reviewed=review?.checks(report,storedReview)||new Set();
+    let tab='finishes',busy=false,search='',sorting={column:null,direction:1},preflight=null,openIssue=null,reviewAttempt=0;
     const definitions=[['finishes','qtTabFinishes'],['levels','qtTabLevels'],['units','qtTabUnits']];
     const columnKeys={finishes:['finish','application','level','net','quantityUnit','scope','control'],levels:['review','block','level','finish','application','unitCount','net','quantityUnit','scope','control'],units:['block','level','unit','finish','application','net','quantityUnit','scope','control','provenance']};
     const compactKeys={finishes:['finish','level','net','quantityUnit'],levels:['review','level','finish','net','quantityUnit'],units:['level','unit','finish','net','quantityUnit']};
@@ -28946,10 +29109,14 @@ const quantityTransferUIFactory = (function createQuantityTransferUI({document,g
       <div class="qt-tabs" role="tablist" aria-label="Organisation des quantités"><span id="qtActiveIndicator" aria-hidden="true"></span><button id="qtTabFinishes" type="button" role="tab" aria-selected="true" aria-controls="qtResult">Par fini</button><button id="qtTabLevels" type="button" role="tab" aria-selected="false" aria-controls="qtResult" tabindex="-1">Par niveau</button><button id="qtTabUnits" type="button" role="tab" aria-selected="false" aria-controls="qtResult" tabindex="-1">Par unité</button></div>
       <div class="qt-toolbar"><p id="qtScope" role="status"></p><p id="qtExportScope">Quantités nettes · sans perte ajoutée</p></div>
       <dl class="qt-totals" aria-label="Totaux séparés du périmètre Fini et Bloc"><div><dt>Surface nette</dt><dd><span id="qtTotalArea">0</span><small>pi²</small></dd></div><div><dt>Longueur nette</dt><dd><span id="qtTotalLength">0</span><small>pi lin.</small></dd></div><div><dt>Comptage</dt><dd><span id="qtTotalCount">0</span><small>unités</small></dd></div></dl>
+      <p id="qtReviewProgress" role="status" hidden></p>
       <div id="qtResult" class="qt-result" role="tabpanel" aria-labelledby="qtTabFinishes" tabindex="0"></div>
       <p class="qt-help">Transfert des quantités : dans « Par niveau », coche les niveaux vérifiés pour remplir ton gabarit. Ses formules de pertes, de boîtes et d’estimation sont conservées.</p>
       <p class="qt-help" id="qtSearchScope">La recherche filtre les lignes affichées. Les totaux et Excel couvrent toujours les finis et le bloc choisis.</p>
       <p id="qtError" class="qt-error" role="alert">${esc(error)}</p>
+      <p id="qtReviewError" class="qt-error" role="alert" hidden></p>
+      <section id="qtIssue" aria-labelledby="qtIssueTitle" hidden><h3 id="qtIssueTitle" tabindex="-1">Vérifier le transfert Excel</h3><p id="qtIssueMessage"></p><p id="qtIssuePlace" hidden></p><div id="qtIssueActions"><button id="qtIssueSource" type="button" hidden>Voir sur le plan</button><button id="qtIssueDismiss" type="button">Masquer le détail</button></div></section>
+      <button id="qtWhy" type="button" aria-controls="qtIssue" aria-expanded="false" hidden>Pourquoi le transfert est bloqué ?</button>
       <div class="qt-actions"><button id="qtClose" type="button">Fermer</button><button id="qtCoordinator" type="button">Excel coordonnateur</button><button id="qtTemplate" type="button" class="primary">Remplir mon gabarit vinyle</button></div>
       <input id="qtTemplateInput" type="file" accept=".xlsx" hidden aria-label="Sélectionner mon gabarit Excel vinyle">
     `,'quantity-transfer-dialog');
@@ -28967,6 +29134,41 @@ const quantityTransferUIFactory = (function createQuantityTransferUI({document,g
     if(report.products.length===1)$('qtProduct').value=report.products[0].key;
     if(report.blocks.length===1)$('qtBlock').value=report.blocks[0].key;
     function fresh(){if(JSON.stringify(getReport())!==signature)throw new Error('Le relevé a changé. Rouvre cette fenêtre et vérifie les niveaux actualisés.');}
+    function persistReview() {
+      if(!saveReview)return;
+      const attempt=++reviewAttempt,snapshot=storedReview;
+      Promise.resolve().then(()=>saveReview(snapshot)).then(saved=>{if(saved===false)throw new Error('Enregistrement indisponible.');
+        if(alive()&&attempt===reviewAttempt)$('qtReviewError').hidden=true;
+      }).catch(()=>{if(alive()&&attempt===reviewAttempt){$('qtReviewError').textContent='La coche est en mémoire. Exporte le relevé JSON pour la conserver.';$('qtReviewError').hidden=false;}});
+    }
+    function reviewProgress(levels=transfer.selected(report,selection())) {
+      const progress=$('qtReviewProgress');progress.hidden=tab!=='levels'||!levels.length;
+      if(!progress.hidden)progress.textContent=levels.filter(level=>reviewed.has(level.key)).length+' / '+levels.length+' lignes vérifiées';
+    }
+    function hideIssue(restoreFocus=false) {
+      if(!openIssue)return;
+      const trigger=openIssue.trigger;openIssue=null;$('qtIssue').hidden=true;$('qtWhy').setAttribute('aria-expanded','false');
+      if(restoreFocus){if(trigger&&!trigger.hidden&&!trigger.disabled)trigger.focus();else $('qtClose').focus();}
+    }
+    function showIssue(issue,trigger) {
+      const details=issue.details||{},source=details.source;
+      const ledger=[details.levelLabel,details.sheet,details.cell].filter(Boolean).join(' · ');
+      const plan=source?.page?[source.document,source.sheet,'p. '+source.page].filter(Boolean).join(' · '):'';
+      $('qtIssueMessage').textContent=details.reason||issue.message;
+      $('qtIssuePlace').textContent=[ledger,plan].filter(Boolean).join(' | ');$('qtIssuePlace').hidden=!(ledger||plan);
+      $('qtIssueSource').hidden=!(openSource&&source?.documentKey&&source.page);
+      $('qtIssue').hidden=false;openIssue={trigger,source};
+      $('qtWhy').setAttribute('aria-expanded',String(trigger===$('qtWhy')));
+      $('qtIssueTitle').focus();
+    }
+    $('qtWhy').onclick=()=>{if(preflight)showIssue(preflight,$('qtWhy'));};
+    $('qtIssueDismiss').onclick=()=>hideIssue(true);
+    $('qtIssue').addEventListener('keydown',event=>{if(event.key==='Escape'){event.preventDefault();event.stopPropagation();hideIssue(true);}});
+    $('qtIssueSource').onclick=async()=>{
+      const button=$('qtIssueSource'),source=openIssue?.source;if(!source)return;button.disabled=true;
+      try{const select=await openSource(source);if(alive()){closeDialog();select?.();}}
+      catch(e){if(alive()){$('qtError').textContent=e.message;button.disabled=false;}}
+    };
     function buttons(){
       if(!alive())return;
       $('qtProduct').disabled=busy;$('qtBlock').disabled=busy;$('qtSearch').disabled=busy;
@@ -28974,9 +29176,10 @@ const quantityTransferUIFactory = (function createQuantityTransferUI({document,g
       if(busy)$('qtColumns').open=false;
       $('qtResult').querySelectorAll('[data-qt-level]').forEach(box=>box.disabled=busy||!report.levels.find(level=>level.key===box.dataset.qtLevel)?.eligible);
       $('qtCoordinator').disabled=busy||!transfer.selected(report,selection()).length;
-      let valid=false;try{transfer.templatePlan(report,selection());valid=true;}catch{}
-      $('qtTemplate').disabled=busy||!valid;
-      $('qtTemplate').title=valid?'Exporter une copie de mon classeur avec les quantités nettes':'Choisir un fini vinyle des logements et cocher au moins un niveau sans anomalie.';
+      preflight=null;try{transfer.templatePlan(report,selection());}catch(e){preflight=e;}
+      $('qtTemplate').disabled=busy||!!preflight;
+      $('qtWhy').hidden=busy||!preflight;
+      $('qtTemplate').title=preflight?.message||'Exporter une copie de mon classeur avec les quantités nettes';
     }
     function status(row,levelKey){return row.issues.length?row.issues.join(' · '):reviewed.has(levelKey)?'Vérifié pour transfert':'À vérifier';}
     function levelLabel(row){return row.level||'Étage à affecter · '+[...new Set(row.sources.map(source=>'p. '+source.page))].join(' / ');}
@@ -29074,6 +29277,7 @@ const quantityTransferUIFactory = (function createQuantityTransferUI({document,g
     function render(){
       const normalize=value=>String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(),query=normalize(search.trim());
       const levels=transfer.selected(report,selection()),unitKeys=new Set(levels.flatMap(level=>level.units)),units=report.units.filter(unit=>unitKeys.has(unit.key));
+      reviewProgress(levels);
       const finishes=finishGroups(levels,units);
       const totals=new Map(['pi²','pi','u'].map(unit=>[unit,{known:0,unknown:false}]));
       for(const row of units){const total=totals.get(row.product.quantityUnit);if(!total)continue;if(row.net===null)total.unknown=true;else total.known+=row.net;}
@@ -29105,15 +29309,25 @@ const quantityTransferUIFactory = (function createQuantityTransferUI({document,g
           identity=tab==='finishes'?finishes[sourceIndex].product.key:tab==='levels'?levels[sourceIndex].key:units[sourceIndex].key;
         return `<tr data-qt-row data-qt-key="${esc(identity)}" aria-describedby="${controlId}">`+ordered.map(key=>{
           const index=indexOf(key),cell=row[index],attributes=`id="${rowId+'-'+key}" data-qt-column="${key}" headers="${headId(key)}" ${columnVisible(key)?'':'hidden'}`;
-          if(key==='review')return `<td ${attributes}><input type="checkbox" data-qt-level="${esc(cell.key)}" aria-label="Niveau ${esc(cell.level)} vérifié pour transfert" aria-describedby="${controlId}" ${reviewed.has(cell.key)?'checked':''} ${cell.eligible?'':'disabled'}></td>`;
+          if(key==='review')return `<td ${attributes}><label class="qt-review-check"><input type="checkbox" data-qt-level="${esc(cell.key)}" aria-label="${esc(levelLabel(cell))} vérifié pour transfert" aria-describedby="${controlId}" ${reviewed.has(cell.key)?'checked':''} ${cell.eligible?'':'disabled'}><span aria-hidden="true">✓</span></label></td>`;
           return `<td ${attributes} ${key==='finish'?'title="'+esc(control)+'"':''} class="${numeric.includes(index)?'qt-amount':index>=heads.length-2?'qt-note':''}">${esc(cellText(cell))}</td>`;
         }).join('')+'</tr>';
       }).join('')+(!visibleRows.length?'<tr><td colspan="'+ordered.filter(columnVisible).length+'" class="qt-empty">Aucune ligne ne correspond à ce filtre d’affichage.</td></tr>':'')+'</tbody></table>';
       $('qtResult').querySelectorAll('[data-qt-sort]').forEach(button=>button.onclick=()=>{const column=Number(button.dataset.qtSort);sorting={column,direction:sorting.column===column?-sorting.direction:1};render();$('qtResult').querySelector('[data-qt-sort="'+column+'"]').focus({preventScroll:true});});
-      $('qtResult').querySelectorAll('[data-qt-level]').forEach(box=>box.onchange=()=>{box.checked?reviewed.add(box.dataset.qtLevel):reviewed.delete(box.dataset.qtLevel);const row=box.closest('tr'),control=row.querySelector('td[data-qt-column="control"]'),text=box.checked?'Vérifié pour transfert':'À vérifier';control.textContent=text;row.querySelector('td[data-qt-column="finish"]').title=text;buttons();});
+      $('qtResult').querySelectorAll('[data-qt-level]').forEach(box=>box.onchange=()=>{
+        const key=box.dataset.qtLevel;
+        try{
+          fresh();
+          if(review){storedReview=review.set(report,storedReview,key,box.checked);reviewed=review.checks(report,storedReview);persistReview();}
+          else if(box.checked)reviewed.add(key);else reviewed.delete(key);
+        }catch(e){box.checked=reviewed.has(key);$('qtError').textContent=e.message;return;}
+        hideIssue();const row=box.closest('tr'),text=box.checked?'Vérifié pour transfert':'À vérifier';
+        row.querySelector('td[data-qt-column="control"]').textContent=text;row.querySelector('td[data-qt-column="finish"]').title=text;
+        reviewProgress();buttons();
+      });
       bindColumnResizing();applyColumnWidths();buttons();
     }
-    $('qtProduct').onchange=()=>{reviewed.clear();render();};$('qtBlock').onchange=()=>{reviewed.clear();render();};$('qtSearch').oninput=event=>{search=event.target.value;render();};
+    $('qtProduct').onchange=$('qtBlock').onchange=()=>{hideIssue();render();};$('qtSearch').oninput=event=>{search=event.target.value;render();};
     const tabs=definitions.map(([,id])=>$(id));tabs.forEach((button,index)=>{button.onclick=()=>{tab=definitions[index][0];sorting={column:null,direction:1};render();};button.onkeydown=event=>{if(['ArrowLeft','ArrowRight','Home','End'].includes(event.key)){event.preventDefault();event.stopPropagation();const target=event.key==='Home'?0:event.key==='End'?tabs.length-1:(index+(event.key==='ArrowRight'?1:tabs.length-1))%tabs.length;tabs[target].click();tabs[target].focus();}};});
     $('qtClose').onclick=closeDialog;
     $('qtCoordinator').onclick=async()=>{try{
@@ -29121,7 +29335,7 @@ const quantityTransferUIFactory = (function createQuantityTransferUI({document,g
       const blob=await encodeWorkbook(transfer.coordinatorSheets(report,chosen));
       if(!alive())return;fresh();downloadBlob(blob,name);toast('Récapitulatif des quantités exporté.');
     }catch(e){if(alive())$('qtError').textContent=e.message;}finally{busy=false;buttons();}};
-    $('qtTemplate').onclick=()=>{$('qtError').textContent='';$('qtTemplateInput').click();};
+    $('qtTemplate').onclick=()=>{hideIssue();$('qtError').textContent='';$('qtTemplateInput').click();};
     $('qtTemplateInput').onchange=async event=>{
       const file=event.target.files[0];event.target.value='';if(!file)return;
       try{fresh();const chosen=selection(),product=transfer.templatePlan(report,chosen).product,name=filename(projectName())+'_'+filename(product.code)+'_JMC_vinyle.xlsx';
@@ -29130,7 +29344,7 @@ const quantityTransferUIFactory = (function createQuantityTransferUI({document,g
         const result=await transfer.fillTemplate(data,report,chosen);if(!alive())return;fresh();
         downloadBlob(result.blob,name);
         $('qtError').textContent='';toast(result.manualCalculation?'Copie remplie. Utilise F9 dans Excel pour recalculer tes formules.':'Copie du gabarit remplie. Excel recalculera ses formules à l’ouverture.');
-      }catch(e){if(alive())$('qtError').textContent=e.message;}finally{busy=false;buttons();}
+      }catch(e){if(alive()){$('qtError').textContent='';showIssue(e,$('qtTemplate'));}}finally{busy=false;buttons();}
     };
     document.querySelector('.quantity-transfer-dialog').addEventListener('keydown',event=>{
       if(event.key!=='Tab')return;
@@ -29138,6 +29352,7 @@ const quantityTransferUIFactory = (function createQuantityTransferUI({document,g
       if(event.shiftKey&&document.activeElement===first){event.preventDefault();last?.focus();}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first?.focus();}
     });
     render();
+    if(!error&&previousReview&&JSON.stringify(storedReview)!==JSON.stringify(previousReview))persistReview();
   }
   return {open};
 });
@@ -38147,6 +38362,7 @@ function validateWork(w,kind,data,estimation=S.estimation) {
 function validateEstimation(value) {
   if(!value||typeof value!=='object'||Array.isArray(value)||!['project','floor','unit','zone'].includes(value.group)||!value.catalog||typeof value.catalog!=='object'||Array.isArray(value.catalog))throw new Error('Catalogue d’assemblages invalide.');
   if(value.workspace)projects.validate(value.workspace);
+  quantityReview.validate(value.quantityReview);
   if(value.specifications!==undefined)specificationCatalog.validate(value.specifications);
   if(value.offcuts!==undefined)offcuts.available(value.offcuts,'import-validation');
   if(value.manualCosts!==undefined)orders.validateManualCosts(value.manualCosts);
@@ -39399,7 +39615,16 @@ const openDemo=async()=>{
 $('#demoBtn').onclick=openDemo;$('#emptyDemo').onclick=openDemo;
 $('#projectName').oninput=event=>{S.project=event.target.value;if(S.estimation.workspace?.project.dashboardVersion===1&&S.project.trim()&&S.project.length<=200)S.estimation.workspace=projects.update(S.estimation.workspace,'project',S.estimation.workspace.project.id,{name:S.project.trim()});$('#treeProject').textContent=S.project;save();};
 const quantityTransferUI=quantityTransferUIFactory({document,getReport:quantityTransferReport,transfer:quantityTransfer,
-  encodeWorkbook:sheets=>workbooks.encode(sheets),downloadBlob,openDialog,closeDialog,toast,projectName:()=>S.project});
+  review:quantityReview,getReview:()=>S.estimation.quantityReview,
+  saveReview:async value=>{S.estimation={...S.estimation,quantityReview:value};return saveReleveAndWait();},
+  openSource:async source=>{
+    const blocked=planTabNavigationBlock(source);if(blocked)throw new Error(blocked);
+    if(S.documentKey!==source.documentKey||S.page!==source.page){
+      const result=await navigatePlanTab(source,null);if(!result.ok)throw new Error(result.reason);
+      planTabsUI.sync();
+    }
+    return ()=>{if(source.id&&S.items.some(item=>item.id===source.id&&item.page===source.page))selectItem(source.id);canvas.focus({preventScroll:true});};
+  },encodeWorkbook:sheets=>workbooks.encode(sheets),downloadBlob,openDialog,closeDialog,toast,projectName:()=>S.project});
 $('#quantityTransferBtn').onclick=quantityTransferUI.open;
 $('#takeoffBtn').onclick=takeoffDrawer;$('#exportBtn').onclick=exportExcel;
 $('#aiAnalyze').onclick=analyzeAll;$('#aiReview').onclick=takeoffDrawer;
