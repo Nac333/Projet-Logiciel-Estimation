@@ -395,6 +395,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,[tabindex]:focus-v
 #releveSaveStatus[hidden]{display:none}
 .releve-save-dot{width:7px;height:7px;border-radius:50%;background:#16845e;box-shadow:0 0 0 1px currentColor}
 #releveSaveStatus[data-state="error"] .releve-save-dot{background:#dd4141}
+#releveSaveStatus[data-state="pending"] .releve-save-dot{background:#ac6919}
 .releve-audit-list{max-height:50dvh;overflow:auto}
 .releve-audit-entries{list-style:none;margin:0;padding:0;display:grid;gap:5px}
 .releve-audit-entry{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 10px;align-items:baseline;padding:6px 8px;border:1px solid var(--v7-line);border-radius:5px}
@@ -2272,8 +2273,8 @@ function recordWallSample(point) {
     remember();
     S.settings={...S.settings,wallSamples:{...S.settings.wallSamples,[S.page]:structuredClone(S.wallSampleDraft)},showWalls:true};
     S.wallSampleDraft=[];S.wallSamplingModel=null;S.detectorCache=null;S.tool='select';
-    if(save())toast('Guide terminé · 4 exemples de murs enregistrés.');
-    else toast('Les 4 exemples sont prêts dans cette session. Exportez le relevé JSON avant de fermer.');
+    const key=S.documentKey;
+    saveReleveAndWait().then(saved=>{if(S.documentKey===key)toast(saved?'Guide terminé · 4 exemples de murs enregistrés.':'Les 4 exemples sont prêts dans cette session. Exportez le relevé JSON avant de fermer.');});
   }
   refresh();
 }
@@ -3989,7 +3990,7 @@ async function detectionSource(pageNumber) {
   return {image:offscreen,info};
 }
 const LOCAL_ROOM_ENGINE_VERSION='local-rooms-40-physical-walls';
-const ROOM_WORKER_PLAN=/* BEGIN GENERATED ROOM WORKER */{"offset":2468748,"ranges":[[2233331,2233529],[2233530,2233653],[2233654,2234006],[2234007,2234881],[2235618,2235762],[2235763,2236102],[2236103,2236321],[2236322,2236581],[2236582,2236791],[2236792,2237034],[2237035,2237323],[2237324,2237930],[2237931,2238062],[2238063,2238343],[2243427,2244219],[2244220,2244843],[2244844,2245240],[2245241,2246194],[2246195,2248098],[2248099,2248672],[2248673,2250404],[2250405,2252320],[2252766,2253283],[2253689,2254663],[2254664,2257471],[2260641,2261334],[2261335,2261707],[2261708,2264590],[2264591,2265496],[2265498,2269733],[2269734,2271183],[2271184,2282224],[2282225,2287615],[2298146,2299053],[2299054,2299109],[2299110,2301396],[2301698,2304987],[2305218,2307442],[2307443,2309409],[2313279,2318548],[2318550,2320859],[2320860,2321894],[2321895,2322853],[2322854,2324035],[2324036,2330381],[2330545,2330791],[2343141,2343177],[2343178,2343930],[2343931,2344603],[2344604,2345021],[2469741,2471830],[2855196,2862060],[2862061,2881620],[2881621,2893691],[2893692,2899729],[3072279,3078132],[3078133,3140998],[3201451,3205968],[3290557,3324507],[3324508,3345241],[3345242,3402908],[3402909,3432547],[3432548,3441989],[3441990,3472890],[3472891,3506509],[3506510,3521124],[3530019,3559792],[3559793,3567085],[3590409,3599626],[3622854,3638675],[3638676,3656178],[3772969,3778537],[4406757,4407035],[4407065,4407484],[4409984,4410090],[4410091,4410144],[4410145,4410186],[4410187,4410477],[4735112,4735233],[4735328,4737250],[4738995,4739888],[4739889,4741687],[4741688,4741840],[4741841,4741931],[4741932,4742957],[4742958,4743957],[4743958,4744440],[4744633,4745886],[4745887,4746307],[4750131,4752664],[4752665,4753087],[4756545,4757378],[4757379,4757756],[4810209,4810308]],"handler":"self.onmessage = ({data:{context,input}}) => {\n      try {\n        S = {page:context.page,settings:input.settings,estimation:{materialLibrary:input.materialLibrary}};\n        if(input.wallInspection||input.wallSampling) {\n          const calculate = input.wallSampling ? calculateWallSampling : calculateWallInspection;\n          const result = calculate(input.image,input.info,input.scale,input.settings,input.dividers,input.bounds,context.page);\n          self.postMessage({result},input.wallSampling?[result.mask.buffer]:[]);\n          return;\n        }\n        const result = analyzeLocalRooms({context,input});\n        const model = result.diagnostics.model;\n        const buffers = [model.mask,model.wallMask,model.labels,model.structuralEnvelope?.mask,model.structuralEnvelope?.labels]\n          .filter(value => ArrayBuffer.isView(value)).map(value => value.buffer);\n        self.postMessage({result,sanitaryCache:input.info?.sanitaryCache},[...new Set(buffers)]);\n      } catch (error) {\n        self.postMessage({error:error.message});\n      } finally {input.image.close();}\n    };"}/* END GENERATED ROOM WORKER */;
+const ROOM_WORKER_PLAN=/* BEGIN GENERATED ROOM WORKER */{"offset":2468815,"ranges":[[2233331,2233529],[2233530,2233653],[2233654,2234006],[2234007,2234881],[2235618,2235762],[2235763,2236102],[2236103,2236321],[2236322,2236581],[2236582,2236791],[2236792,2237034],[2237035,2237323],[2237324,2237930],[2237931,2238062],[2238063,2238343],[2243427,2244219],[2244220,2244843],[2244844,2245240],[2245241,2246194],[2246195,2248098],[2248099,2248672],[2248673,2250404],[2250405,2252320],[2252766,2253283],[2253689,2254663],[2254664,2257471],[2260641,2261334],[2261335,2261707],[2261708,2264590],[2264591,2265496],[2265498,2269733],[2269734,2271183],[2271184,2282224],[2282225,2287615],[2298146,2299053],[2299054,2299109],[2299110,2301396],[2301698,2304987],[2305218,2307442],[2307443,2309409],[2313346,2318615],[2318617,2320926],[2320927,2321961],[2321962,2322920],[2322921,2324102],[2324103,2330448],[2330612,2330858],[2343208,2343244],[2343245,2343997],[2343998,2344670],[2344671,2345088],[2469808,2471897],[2861874,2868738],[2868739,2888298],[2888299,2900369],[2900370,2906407],[3079019,3084872],[3084873,3147738],[3208191,3212708],[3297311,3331261],[3331262,3351995],[3351996,3409662],[3409663,3439301],[3439302,3448743],[3448744,3479644],[3479645,3513263],[3513264,3527878],[3536773,3566546],[3566547,3573839],[3597163,3606380],[3629608,3645429],[3645430,3662932],[3779723,3785291],[4414074,4414352],[4414382,4414801],[4417332,4417438],[4417439,4417492],[4417493,4417534],[4417535,4417825],[4743318,4743439],[4743534,4745456],[4747201,4748094],[4748095,4749893],[4749894,4750046],[4750047,4750137],[4750138,4751163],[4751164,4752163],[4752164,4752646],[4752839,4754092],[4754093,4754513],[4758337,4760870],[4760871,4761293],[4764751,4765584],[4765585,4765962],[4818415,4818514]],"handler":"self.onmessage = ({data:{context,input}}) => {\n      try {\n        S = {page:context.page,settings:input.settings,estimation:{materialLibrary:input.materialLibrary}};\n        if(input.wallInspection||input.wallSampling) {\n          const calculate = input.wallSampling ? calculateWallSampling : calculateWallInspection;\n          const result = calculate(input.image,input.info,input.scale,input.settings,input.dividers,input.bounds,context.page);\n          self.postMessage({result},input.wallSampling?[result.mask.buffer]:[]);\n          return;\n        }\n        const result = analyzeLocalRooms({context,input});\n        const model = result.diagnostics.model;\n        const buffers = [model.mask,model.wallMask,model.labels,model.structuralEnvelope?.mask,model.structuralEnvelope?.labels]\n          .filter(value => ArrayBuffer.isView(value)).map(value => value.buffer);\n        self.postMessage({result,sanitaryCache:input.info?.sanitaryCache},[...new Set(buffers)]);\n      } catch (error) {\n        self.postMessage({error:error.message});\n      } finally {input.image.close();}\n    };"}/* END GENERATED ROOM WORKER */;
 let localRoomEngine=null;
 function localDetectionContext({page,image,info,requestId,generation,settings=S.settings,material=S.material,bounds=S.detectBounds[page]||null,dividers=S.dividers[page]||[],point=null}) {
   const meta=S.scaleMeta[page]||{},sheet=S.pageInfo[page]||info;
@@ -13232,6 +13233,181 @@ DEALINGS IN THE SOFTWARE.
 
 return module.exports;
 })();
+const releveStorage = (function createReleveStorage(getLocalStorage, getIndexedDB, openChannel = () => null) {
+  const databaseName = 'estimation-releves-v1';
+  const committed = new Map(), pending = new Map(), indexedKeys = new Set(), ownWrites = new Map();
+  let channel;
+  try { channel = openChannel(databaseName); } catch { /* Storage remains usable in a single tab. */ }
+  let opening, staged, last, queue = Promise.resolve();
+
+  function database() {
+    if (opening) return opening;
+    const next = new Promise((resolve, reject) => {
+      const request = getIndexedDB().open(databaseName, 1);
+      let blocked = false;
+      request.onupgradeneeded = () => request.result.createObjectStore('records');
+      request.onerror = () => reject(request.error);
+      request.onblocked = () => {
+        blocked = true;
+        reject(new Error('Stockage des relevés bloqué dans ce navigateur.'));
+      };
+      request.onsuccess = () => {
+        const db = request.result;
+        if (blocked) { db.close(); return; }
+        db.onversionchange = () => { db.close(); if (opening === next) opening = undefined; };
+        resolve(db);
+      };
+    });
+    opening = next;
+    next.catch(() => { if (opening === next) opening = undefined; });
+    return next;
+  }
+
+  async function transaction(mode, useStore) {
+    const db = await database();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction('records', mode);
+      tx.oncomplete = () => resolve();
+      tx.onabort = () => reject(tx.error ?? new Error('Enregistrement local annulé.'));
+      try { useStore(tx.objectStore('records')); }
+      catch (error) { tx.abort(); reject(error); }
+    });
+  }
+
+  async function restore(changedKeys) {
+    try {
+      const rows = new Map(), before = new Map(changedKeys?.map(key => [key, ownWrites.get(key)]));
+      await transaction('readonly', store => {
+        if (changedKeys) {
+          for (const key of changedKeys) {
+            const request = store.get(key);
+            request.onsuccess = () => { if (request.result !== undefined) rows.set(key, request.result); };
+          }
+          return;
+        }
+        const request = store.openCursor();
+        request.onsuccess = () => {
+          const cursor = request.result;
+          if (!cursor) return;
+          rows.set(cursor.key, cursor.value);
+          cursor.continue();
+        };
+      });
+      for (const [key, value] of rows) {
+        indexedKeys.add(key);
+        if (!pending.has(key) && (!changedKeys || before.get(key) === ownWrites.get(key))) committed.set(key, value);
+      }
+    } catch { /* Existing localStorage remains available if IndexedDB is denied. */ }
+  }
+
+  if (channel) channel.onmessage = ({data}) => {
+    if (!Array.isArray(data) || data.length > 4096 || data.some(key => typeof key !== 'string')) return;
+    for (const key of data) indexedKeys.add(key);
+    restore(data);
+  };
+
+  function getItem(key) {
+    if (staged?.has(key)) return staged.get(key);
+    if (pending.has(key)) return pending.get(key).value;
+    if (committed.has(key)) return committed.get(key);
+    try { return getLocalStorage().getItem(key); }
+    catch (error) { if (error?.name !== 'SecurityError') throw error; return null; }
+  }
+
+  function keys() {
+    const found = new Set();
+    try {
+      const storage = getLocalStorage();
+      for (let index = 0; index < storage.length; index++) {
+        const key = storage.key(index);
+        if (key !== null) found.add(key);
+      }
+    } catch { /* IndexedDB can still expose the records it holds. */ }
+    for (const changes of [committed, pending, staged]) {
+      for (const key of changes?.keys() ?? []) {
+        if (getItem(key) === null) found.delete(key); else found.add(key);
+      }
+    }
+    return [...found];
+  }
+
+  function useLocal(storage, key, value) {
+    if (value === null) storage.removeItem(key);
+    else storage.setItem(key, value);
+  }
+
+  function writeLocal(changes) {
+    const storage = getLocalStorage(), written = [];
+    try {
+      for (const [key, value] of changes) {
+        const previous = storage.getItem(key);
+        if (value === previous) continue;
+        useLocal(storage, key, value);
+        written.push([key, previous]);
+      }
+    } catch (error) {
+      for (const [key, previous] of written.reverse()) {
+        try { useLocal(storage, key, previous); } catch { /* Preserve the original write error. */ }
+      }
+      throw error;
+    }
+  }
+
+  function writeIndexed(changes) {
+    const entries = [...changes].map(([key, value]) => [key, { value }]);
+    for (const [key, entry] of entries) pending.set(key, entry);
+    const write = queue.then(async () => {
+      try {
+        await transaction('readwrite', store => {
+          for (const [key, entry] of entries) store.put(entry.value, key);
+        });
+        for (const [key, entry] of entries) {
+          indexedKeys.add(key);
+          committed.set(key, entry.value);
+          ownWrites.set(key, (ownWrites.get(key) ?? 0) + 1);
+        }
+        try { channel?.postMessage([...changes.keys()]); } catch { /* Refresh at the next opening. */ }
+      } finally {
+        for (const [key, entry] of entries) if (pending.get(key) === entry) pending.delete(key);
+      }
+    });
+    queue = write.catch(() => {});
+    last = write;
+    return write;
+  }
+
+  function write(changes) {
+    if ([...changes].every(([key, value]) => !pending.has(key) && committed.has(key) && committed.get(key) === value)) {
+      if (!pending.size) last = undefined;
+      return null;
+    }
+    if ([...changes.keys()].some(key => indexedKeys.has(key) || pending.has(key))) return writeIndexed(changes);
+    try { writeLocal(changes); if (!pending.size) last = undefined; return null; }
+    catch (error) {
+      if (!['QuotaExceededError', 'NS_ERROR_DOM_QUOTA_REACHED', 'SecurityError'].includes(error?.name)) throw error;
+      return writeIndexed(changes);
+    }
+  }
+
+  function batch(update) {
+    if (staged) { update(); return null; }
+    const changes = new Map();
+    staged = changes;
+    try { update(); } finally { staged = undefined; }
+    return write(changes);
+  }
+
+  function change(key, value) {
+    if (staged) staged.set(key, value);
+    else write(new Map([[key, value]]));
+  }
+
+  return {
+    restore, batch, wait: () => last, getItem,
+    setItem: (key, value) => change(key, String(value)), removeItem: key => change(key, null),
+    get length() { return keys().length; }, key: index => keys()[index] ?? null,
+  };
+})(() => localStorage,() => indexedDB,name => typeof BroadcastChannel === 'function' ? new BroadcastChannel(name) : null);
 const persistence = (function createPersistence(getStorage) {
   function readSaved(key, fallback) {
     try { return JSON.parse(getStorage().getItem(key)) ?? fallback; }
@@ -13267,7 +13443,7 @@ const persistence = (function createPersistence(getStorage) {
   }
 
   return { readSaved, save, record:recordOf };
-})(() => localStorage);
+})(() => releveStorage);
 const geometry = (function createGeometry() {
   const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 
@@ -15394,8 +15570,9 @@ const planLibraryUIFactory = (function createPlanLibraryUI(options) {
   const error=failure=>{const host=$('#planLibraryError');if(host)host.textContent=failure.message||String(failure);else toast(failure.message||String(failure));};
   function workspace() {return model()||projects.create({id:'project-'+uid(),name:getState().project||'Projet sans titre'});}
   function commit(next) {remember();getState().estimation.workspace=next;getState().project=next.project.name;save();refresh();}
-  function commitPageChange(next) {
+  async function commitPageChange(next) {
     if(!projectSession.saveWorkspace({...getState().estimation,workspace:next}))throw new Error('Stockage local indisponible. La feuille a été conservée dans son état précédent.');
+    await options.waitForStorage?.();
     commit(next);
   }
   function classificationFields() {
@@ -15544,7 +15721,7 @@ const planLibraryUIFactory = (function createPlanLibraryUI(options) {
     openDialog('Retirer le plan du projet',`<form id="retireSourceDocument"><p>Retirer « ${esc(doc.name)} » et ses ${doc.pageCount} page(s) du projet ?</p><p>Ses quantités ne seront plus incluses dans les totaux. La copie locale et les relevés sont conservés dans Plans retirés et dans la sauvegarde du projet.</p>${actions('Retirer le plan')}</form>`);
     $('#cancelPlanLibrary').onclick=closeDialog;$('#retireSourceDocument').onsubmit=async event=>{event.preventDefault();try{
       const active=doc.fingerprint===getState().documentKey,next=library.setExcluded(workspace(),id,true);commit(next);selection=null;updateToolbar();closeDialog();
-      if(active){const other=next.documents.find(d=>d.fingerprint&&library.activePages(d).length);if(!other||await openDocument(other.id)===false)closeCurrentPlan();}
+      if(active){const other=next.documents.find(d=>d.fingerprint&&library.activePages(d).length);if(!other||await openDocument(other.id)===false)await closeCurrentPlan();}
     }catch(f){error(f);}};
   }
   function selectedPage() {
@@ -15567,7 +15744,7 @@ const planLibraryUIFactory = (function createPlanLibraryUI(options) {
         const reference=doc||currentReference();
         const source=doc?workspace():library.capture(workspace(),reference,null,'other');
         const next=library.setPageExcluded(source,reference.id,page,true);
-        selection={kind:'document',id:reference.id};commitPageChange(next);closeDialog();
+        selection={kind:'document',id:reference.id};await commitPageChange(next);closeDialog();
         await options.ensureActiveSheet();
       } catch(failure){error(failure);}
     };
@@ -15583,7 +15760,7 @@ const planLibraryUIFactory = (function createPlanLibraryUI(options) {
     document.querySelectorAll('[data-restore-page]').forEach(b=>b.onclick=async()=>{try{
       const doc=model()?.documents.find(d=>d.id===b.dataset.restoreDocument),page=+b.dataset.restorePage;
       if(!doc||doc.excluded||!doc.excludedPages?.includes(page))throw new Error('Cette feuille n’est plus dans les feuilles retirées.');
-      commitPageChange(library.setPageExcluded(workspace(),doc.id,page,false));closeDialog();
+      await commitPageChange(library.setPageExcluded(workspace(),doc.id,page,false));closeDialog();
       if(!getState().plan)await openDocument(doc.id,page);
     }catch(f){error(f);}});
   }
@@ -18282,7 +18459,7 @@ const detectionDecisions = (function createDetectionDecisions() {
     return result;
   }
 
-  return { key, validate, set, apply };
+  return { key, validate, set, apply, maxKeyLength };
 })();
 const floorReview = (function createFloorReview(geometry, decisions) {
   const {area,netArea,getHoles,boundsOf,segmentsCross,areaContours,allAreaPoints}=geometry;
@@ -30445,7 +30622,7 @@ const workspaceUIFactory = (function createWorkspaceUI(options) {
     $('#wsRollForm').onchange = () => invalidateComparison();
     $('#wsRollAddCut').onclick = () => { invalidateComparison(); readCuts(); cuts.push({ id: 'le-' + uid(), x: 0, y: 0, width: 1, length: 1, direction: 0, marginStart: 0, marginEnd: 0, patternExtra: 0 }); renderCuts(); };
     $('#wsRollCheck').onclick = () => { try { showResult(rolls.evaluate(readPlan())); $('#wsRollError').textContent = ''; } catch (failure) { error('wsRollError', failure); } };
-    $('#wsRollForm').onsubmit = event => {
+    $('#wsRollForm').onsubmit = async event => {
       event.preventDefault();
       try {
         const plan = readPlan(), result = rolls.evaluate(plan), unitPrice = nullable($('#wsRollPrice'));
@@ -30460,6 +30637,8 @@ const workspaceUIFactory = (function createWorkspaceUI(options) {
           if (offcuts) state.estimation.offcuts = nextStock;
           state.estimation.rollPlans = { ...(state.estimation.rollPlans || {}), [item.id]: { plan, unitPrice, sourceSignature: signature(item), documentKey: state.documentKey, ...(manualReference === undefined ? {} : { manualReference }) } };
         });
+        await options.waitForSave?.();
+        if (!$('#wsRollForm')) return;
         invalidateComparison(state.storageWarning ? 'Calepinage mis à jour en mémoire. Exportez le relevé avant de fermer.' : 'Calepinage enregistré. Les deux instantanés restent consultables; recalculez pour proposer un autre rangement.');
         renderInventory(); renderReference();
         const storageMessage = state.storageWarning ? 'Sauvegarde locale non garantie : exportez le relevé avant de fermer. Le calepinage et sa référence éventuelle restent en mémoire.' : '';
@@ -30735,6 +30914,15 @@ const projectSession = (function createProjectSession(getStorage) {
     return saved;
   }
 
+  function writeProject(id, saved) {
+    const storage = getStorage();
+    const write = () => {
+      storage.setItem(prefix + id, JSON.stringify(saved));
+      storage.setItem(activeKey, id);
+    };
+    if (storage.batch) storage.batch(write); else write();
+  }
+
   function save(state) {
     const id = projectId(state?.estimation);
     if (!id || state?.documentKey === 'legacy') return true;
@@ -30747,8 +30935,7 @@ const projectSession = (function createProjectSession(getStorage) {
       if (index < 0) members.push(current);
       else members[index] = current;
       const saved = { version: 1, projectId: id, estimation: copy(state.estimation), members };
-      getStorage().setItem(prefix + id, JSON.stringify(saved));
-      getStorage().setItem(activeKey, id);
+      writeProject(id, saved);
       return true;
     } catch { return false; }
   }
@@ -30760,8 +30947,7 @@ const projectSession = (function createProjectSession(getStorage) {
     if(!validId(id))return false;
     try {
       const previous=readProject(id);
-      getStorage().setItem(prefix+id,JSON.stringify({version:1,projectId:id,estimation:copy(estimation),members:previous?.members||[]}));
-      getStorage().setItem(activeKey,id);
+      writeProject(id,{version:1,projectId:id,estimation:copy(estimation),members:previous?.members||[]});
       return true;
     } catch {return false;}
   }
@@ -30869,7 +31055,7 @@ const projectSession = (function createProjectSession(getStorage) {
   }
 
   return { save, saveWorkspace, attach, states, assertRestorable };
-})(() => localStorage);
+})(() => releveStorage);
 const projectDashboard = (function createProjectDashboard(getStorage, projects, options={}) {
   const prefix='estimation-project-v1:',activeKey='estimation-active-project-v1',viewPrefix='estimation-project-view-v1:';
   const now=options.now||(()=>new Date().toISOString());
@@ -30910,8 +31096,10 @@ const projectDashboard = (function createProjectDashboard(getStorage, projects, 
     return record;
   }
   function atomic(entries) {
-    const storage=getStorage(),before=entries.map(([key])=>[key,storage.getItem(key)]);
-    try{for(const [key,value] of entries)storage.setItem(key,value);}
+    const storage=getStorage();
+    const before=storage.batch?[]:entries.map(([key])=>[key,storage.getItem(key)]);
+    const write=()=>{for(const [key,value] of entries)storage.setItem(key,value);};
+    try{if(storage.batch)storage.batch(write);else write();}
     catch(error){for(const [key,value] of before)try{if(value===null)storage.removeItem(key);else storage.setItem(key,value);}catch{}throw new Error('Impossible d’enregistrer le projet. Libérez de l’espace ou exportez une sauvegarde.',{cause:error});}
   }
   function store(estimation,{activate=false,createOnly=false}={}) {
@@ -31001,7 +31189,7 @@ const projectDashboard = (function createProjectDashboard(getStorage, projects, 
     return read(projectId);
   }
   return {create,store,read,update,list,search,prepareSave,rememberView,view,validate,statuses,recovery,recover};
-})(() => localStorage,projects);
+})(() => releveStorage,projects);
 const projectDashboardUIFactory = (function createProjectDashboardUI(options) {
   const {model,getState,esc}=options;
   const $=selector=>host.querySelector(selector);
@@ -31199,8 +31387,8 @@ const projectDashboardControllerFactory = (function createProjectDashboardContro
   const {getState,model,save,loadFile,documents,refresh,planLibrary,uid,canNavigate,getStorage}=options;
   function allowed(){const reason=canNavigate({documentKey:''});if(reason)throw new Error(reason);}
   function bookmark(){const s=getState(),id=s.estimation?.workspace?.project.id;if(id&&s.plan&&!s.loading&&s.documentKey!=='legacy')model.rememberView(id,{...options.getBookmark().view,documentKey:s.documentKey,page:s.page});}
-  function persist(){const s=getState();if((s.plan||s.items.length||s.estimation?.workspace)&&save()===false)throw new Error('Le projet courant n’a pas pu être enregistré. Exportez une sauvegarde avant de changer de projet.');}
-  async function beforeShow(){allowed();const id=getState().estimation?.workspace?.project.id;if(id&&!model.read(id))await ensureRecord(id);allowed();persist();bookmark();}
+  async function persist(){const s=getState();if((s.plan||s.items.length||s.estimation?.workspace)&&await save()===false)throw new Error('Le projet courant n’a pas pu être enregistré. Exportez une sauvegarde avant de changer de projet.');}
+  async function beforeShow(){allowed();const id=getState().estimation?.workspace?.project.id;if(id&&!model.read(id))await ensureRecord(id);allowed();await persist();bookmark();await getStorage().wait?.();}
   function owner(key,expected){
     if(!expected)return;
     const raw=getStorage().getItem('quantif-document-v3:'+key);let record;
@@ -31228,7 +31416,7 @@ const projectDashboardControllerFactory = (function createProjectDashboardContro
       const original=await documents.get(key);if(!original)throw new Error('Original absent pour un ancien plan. Restaurez la sauvegarde du projet.');
       const descriptor=await options.describeDocument(original);references.push({key,fileName:original.name,pages:descriptor.pages});
     }
-    return model.recover(projectId,references);
+    const recovered=model.recover(projectId,references);await getStorage().wait?.();return recovered;
   }
   async function activate(projectId){
     allowed();const s=getState();
@@ -31245,16 +31433,16 @@ const projectDashboardControllerFactory = (function createProjectDashboardContro
       if(doc?.excluded)return undefined;
       return doc?.excludedPages?.length?planLibrary.activePages(doc).find(page=>page<=reference.pages):1;
     };
-    if(s.estimation?.workspace?.project.id===projectId&&s.plan&&available(s.documentKey,s.page,s.pages)){persist();return true;}
+    if(s.estimation?.workspace?.project.id===projectId&&s.plan&&available(s.documentKey,s.page,s.pages)){await persist();return true;}
     const members=record.members.filter(member=>firstPage(member)!==undefined),view=model.view(projectId);
     const reference=members.find(member=>member.key===view?.documentKey&&available(member.key,view.page,member.pages))||members[0];
     const bookmarked=reference&&view?.documentKey===reference.key&&available(reference.key,view.page,reference.pages);
     const original=reference?await documents.get(reference.key):null;
     if(reference&&!original)throw new Error('Copie locale absente pour '+reference.fileName+'. Rouvrez l’original ou restaurez une sauvegarde.');
     if(reference)owner(reference.key,projectId);
-    persist();bookmark();
+    await persist();bookmark();await getStorage().wait?.();
     const before={...s},activeBefore=getStorage().getItem('estimation-active-project-v1');
-    model.store(record.estimation,{activate:true});
+    model.store(record.estimation,{activate:true});await getStorage().wait?.();
     try{
       reset(record.estimation);refresh();
       if(original){
@@ -31269,13 +31457,13 @@ const projectDashboardControllerFactory = (function createProjectDashboardContro
       if(s.pdf&&s.pdf!==before.pdf)await s.pdf.destroy().catch(()=>{});
       const version={loadVersion:s.loadVersion+1,renderVersion:s.renderVersion+1,indexToken:s.indexToken+1};
       Object.assign(s,before,version);s.indexing=false;
-      try{if(activeBefore===null)getStorage().removeItem('estimation-active-project-v1');else getStorage().setItem('estimation-active-project-v1',activeBefore);}catch{}
+      try{if(activeBefore===null)getStorage().removeItem('estimation-active-project-v1');else getStorage().setItem('estimation-active-project-v1',activeBefore);await getStorage().wait?.();}catch{}
       refresh();throw error;
     }
   }
   async function create(data,files){
     allowed();const id='project-'+uid(),estimation=model.create(id,data);
-    model.store(estimation,{createOnly:true});
+    model.store(estimation,{createOnly:true});await getStorage().wait?.();
     try{
       await activate(id);
       for(const [index,entry] of files.entries()){
@@ -31285,13 +31473,13 @@ const projectDashboardControllerFactory = (function createProjectDashboardContro
         if(!ok||!getState().plan||getState().estimation.workspace?.project.id!==id)throw failure||new Error('Un plan n’a pas pu être ajouté. La fiche et les plans déjà ajoutés sont conservés.');
         const s=getState(),type=['architecture','design'].includes(entry.type)?entry.type:'other',folder=entry.type==='other'?null:entry.type;
         s.estimation.workspace=planLibrary.capture(s.estimation.workspace,{id:'doc-'+uid(),name:s.fileName,fileName:s.fileName,mediaType:s.pdf?'application/pdf':/\.png$/i.test(s.fileName)?'image/png':'image/jpeg',pageCount:s.pages,fingerprint:s.documentKey},folder,type);
-        if(save()===false)throw new Error('L’enregistrement du plan a échoué. Exportez une sauvegarde.');
+        if(await save()===false)throw new Error('L’enregistrement du plan a échoué. Exportez une sauvegarde.');
       }
       refresh();return {id};
     }catch(error){return {id,error:error.message};}
   }
   async function update(id,patch){
-    allowed();await ensureRecord(id);const next=model.update(id,patch),s=getState();
+    allowed();await ensureRecord(id);const next=model.update(id,patch),s=getState();await getStorage().wait?.();
     if(s.estimation?.workspace?.project.id===id){s.estimation={...s.estimation,workspace:{...s.estimation.workspace,project:next.workspace.project}};s.project=next.workspace.project.name;refresh();}
     return next;
   }
@@ -32944,6 +33132,7 @@ const MATERIALS = [
   ['LAM-01','Plancher laminé','#9b7cb2',7]
 ].map(([code,name,color,waste])=>({code,name,color,waste}));
 const TOOLS = [['select','mouse-pointer-2','Sélection','V'],['auto','wand-sparkles','Pièce au clic','A'],['area','pentagon','Surface polygonale','S'],['linear','ruler','Ligne / plinthe','L'],['calibrate','maximize','Calibrer','C'],['split','scissors','Fractionner','F']];
+await releveStorage.restore();
 const S = {plan:null,pdf:null,fileName:'Aucun plan',page:1,pages:1,tool:'select',zoom:.82,pan:{x:40,y:54},scale:null,draft:[],items:readSaved('quantif-items',[]),selected:null,selection:new Set(),material:'VP-01',history:[],redo:[],project:'Projet sans titre',scales:readSaved('quantif-scales',{}),scaleMeta:{},pageInfo:{},tileGrid:true,documentKey:'legacy',loadVersion:0,renderVersion:0,loading:false};
 let dashboardUI=null,dashboardController=null;
 let surfaceActionsHiddenByZoom=false;
@@ -33795,31 +33984,45 @@ async function ensureActiveSheet() {
   if(!excludedPlanPages().includes(page))return;
   const sheets=availableSheetNumbers(),neighbor=sheets.find(n=>n>page)??sheets.at(-1);
   if(neighbor!==undefined)await showPage(neighbor,{preserveQuantities:true});
-  if(S.loadVersion===load&&S.documentKey===key&&S.page===page)closeCurrentPlan();
+  if(S.loadVersion===load&&S.documentKey===key&&S.page===page)await closeCurrentPlan();
 }
+let releveSaveAttempt=0,releveSaveDone=null;
 function save() {
   const beforeDashboardEstimation=S.estimation;S.estimation=projectDashboard.prepareSave(S);
   if(S.items.some(item=>item.sanitarySource))refreshSanitarySpecifications();
   for(const item of S.items)if(item.overlapReview&&!pendingSurfaceOverlap(item))delete item.overlapReview;
   for(const item of S.items)if(item.status==='confirmée'&&confirmationIssues(item).length)item.status='à valider';
-  const saved=S.libraryEmpty?true:persistence.save(S);
-  const shared=S.documentKey==='legacy'&&S.estimation.workspace?.planLibrary?projectSession.saveWorkspace(S.estimation):projectSession.save(S);
-  if(!saved||!shared)S.estimation=beforeDashboardEstimation;
-  const complete=saved&&shared;
-  if(S.plan&&!S.libraryEmpty){
-    S.releveSaveState=complete?'local':'error';
-    if(complete)S.storageWarning=false;
-    renderReleveSaveStatus();
+  const attempt=++releveSaveAttempt,key=S.documentKey;
+  const report=state=>{
+    if(attempt!==releveSaveAttempt||S.documentKey!==key)return;
+    if(S.plan&&!S.libraryEmpty){S.releveSaveState=state;renderReleveSaveStatus();}
+    if(state==='local')S.storageWarning=false;
+    if(state==='error'&&!S.storageWarning){S.storageWarning=true;toast('Sauvegarde locale indisponible. Exportez le relevé JSON avant de fermer.');}
+  };
+  try {
+    const writing=releveStorage.batch(()=>{
+      if(!S.libraryEmpty&&!persistence.save(S))throw new Error('Relevé non enregistré.');
+      const shared=key==='legacy'&&S.estimation.workspace?.planLibrary?projectSession.saveWorkspace(S.estimation):projectSession.save(S);
+      if(!shared)throw new Error('Index du projet non enregistré.');
+    });
+    releveSaveDone=writing?.then(()=>{report('local');return true;},()=>{report('error');return false;})??null;
+    report(writing?'pending':'local');
+    return true;
+  } catch {
+    S.estimation=beforeDashboardEstimation;
+    releveSaveDone=null;
+    report('error');
+    return false;
   }
-  if (!complete && !S.storageWarning) {
-    S.storageWarning = true; toast('Sauvegarde locale indisponible. Exportez vos quantités avant de fermer.');
-  }
-  return complete;
+}
+async function saveReleveAndWait() {
+  if(!save())return false;
+  return (await releveSaveDone)??true;
 }
 function renderReleveSaveStatus() {
   const indicator=$('#releveSaveStatus');if(!indicator)return;
   const state=S.plan&&!S.libraryEmpty?S.releveSaveState||'idle':'idle';
-  const label=state==='local'?'Sauvegardé sur ce poste':state==='error'?'Échec de sauvegarde':'';
+  const label=state==='local'?'Sauvegardé sur ce poste':state==='pending'?'Sauvegarde en cours…':state==='error'?'Échec de sauvegarde':'';
   indicator.dataset.state=state;indicator.hidden=!label;
   const text=$('.releve-save-label',indicator);
   if(text.textContent!==label)text.textContent=label;
@@ -33872,7 +34075,7 @@ function restoreSnapshot(state,auditAction) {
       while(parent>S.pages)parent=priorCrops[parent].parentPage;
       const target=availableSheetNumbers().includes(parent)?parent:availableSheetNumbers()[0];
       if(target)return void showPage(target,{preserveQuantities:true});
-      save();closeCurrentPlan();return;
+      closeCurrentPlan();return;
     }
   }
   if(!materialsFor().some(material=>material.code===S.material))S.material='VP-01';
@@ -34017,7 +34220,6 @@ async function loadImage(src,name='Plan exemple') {
   const image = await decodeImage(src); S.plan = image; S.fileName = name; fitPlan(image); refresh();
 }
 function openDocument(key,name,pdf,pages,importProgress=null) {
-  save();
   cancelWallInspection();
   visibleWallInspections.clear();
   const record = readSaved('quantif-document-v3:'+key,{});
@@ -34077,6 +34279,8 @@ async function loadFile(file,options={}) {
   const progress={token,phase:'open',file:file.name,pdf:file.type==='application/pdf'||/\.pdf$/i.test(file.name)};
   S.importProgress=progress;S.analysisProgress=null;S.loading=true;refresh();
   try {
+    if(S.plan&&!(await saveReleveAndWait()))throw new Error('Le relevé ouvert est encore en mémoire. Exportez son JSON avant de changer de plan.');
+    if(token!==S.loadVersion)return false;
     if (file.size > documents.maxBytes) throw new Error('Le plan dépasse la limite de '+Math.round(documents.maxBytes/1024/1024)+' Mo.');
     const demo=file.type==='image/svg+xml';
     if (!(demo || file.type === 'application/pdf' || /^image\/(png|jpeg)$/.test(file.type) || /\.(pdf|png|jpe?g)$/i.test(file.name))) throw new Error('Formats acceptés : PDF, JPG et PNG.');
@@ -36647,10 +36851,10 @@ function exportProject() {
   const data={format:'quantif-plancher',version:projectRecordVersion(S.items,S.settings),documentKey:S.documentKey,fileName:S.fileName,pages:S.pdf?.numPages||S.pages,project:S.project,
     items:S.items,folders:S.folders||[],scales:S.scales,scaleMeta:S.scaleMeta,sheetNames:S.sheetNames,settings:S.settings,dividers:S.dividers,detectBounds:S.detectBounds,estimation:S.estimation};
   downloadBlob(new Blob([JSON.stringify(data)],{type:'application/json'}),S.project.replace(/[^a-z0-9_-]/gi,'_')+'.quantif.json');
-  toast('Relevé sauvegardé. Le PDF devra être rouvert pour le restaurer.');
+  toast('Relevé exporté en JSON. Rouvrez son plan original pour le restaurer.');
 }
 function validateAutomaticMetadata(item,documentKey) {
-  if(item.autoTakeoff!==undefined){const value=item.autoTakeoff;if(item.kind!=='area'||!value||value.documentKey!==documentKey||typeof value.key!=='string'||!value.key.trim()||value.key.length>100000)throw new Error('Provenance du relevé automatique invalide.');if(value.provenance!==undefined)getLocalRoomEngine().validateProvenance(value.provenance,{documentKey,page:item.page});}
+  if(item.autoTakeoff!==undefined){const value=item.autoTakeoff;if(item.kind!=='area'||!value||value.documentKey!==documentKey||typeof value.key!=='string'||!value.key.trim()||value.key.length>detectionDecisions.maxKeyLength)throw new Error('Provenance du relevé automatique invalide.');if(value.provenance!==undefined)getLocalRoomEngine().validateProvenance(value.provenance,{documentKey,page:item.page});}
   if(item.floorCorrection!==undefined){const correction=item.floorCorrection;
     if(item.kind!=='area'||item.geometryEdited!==true||!correction||Object.keys(correction).length!==5||correction.version!==1||typeof correction.sourceId!=='string'||!/^[a-z0-9_-]{1,60}$/i.test(correction.sourceId)||!Number.isSafeInteger(correction.sourcePage)||correction.sourcePage<1||correction.sourcePage===item.page||correction.method!=='translation'||correction.status!=='à valider')throw new Error('Le report de correction est invalide.');}
   if(item.takeoffFiling!==undefined){const value=item.takeoffFiling;if(!value||!['auto','manual'].includes(value.mode)||value.mode==='auto'&&(value.folderId!==item.folderId||!['vinyl','wood','laminate','ceramic','sanitary'].includes(value.category)))throw new Error('Classement automatique invalide.');}
@@ -37728,11 +37932,14 @@ async function navigatePlanTab(target,savedView) {
     return {ok:false,reason:error.message};
   }
 }
-function closeCurrentPlan() {
+async function closeCurrentPlan() {
+  const token=S.loadVersion;
+  if(S.plan&&!(await saveReleveAndWait()))return false;
+  if(token!==S.loadVersion)return false;
   const estimation=S.estimation,previous=S.pdf;++S.loadVersion;++S.renderVersion;
   openDocument('legacy','Aucun plan',null,1);
   Object.assign(S,{libraryEmpty:true,estimation,project:estimation.workspace?.project.name||S.project,items:[],folders:[],scales:{},scaleMeta:{},scale:null,pageInfo:{},sheetNames:{},settings:{doorInches:36,minArea:1,threshold:180,bathroomMaterial:'CER-12X24',surfaceDisplay:'materials',surfaceLabels:true},dividers:{},detectBounds:{},loading:false});
-  previous?.destroy().catch(()=>{});refresh();
+  previous?.destroy().catch(()=>{});refresh();return true;
 }
 async function readPlanImage(request={},maximumWidth=null) {
   const key=request.documentKey||S.documentKey,number=request.page||S.page,current=key===S.documentKey;
@@ -38796,6 +39003,8 @@ $$('[data-tool]').forEach(button=>button.onclick=()=>activateTool(button.dataset
 $('#uploadBtn').onclick=()=>$('#fileInput').click();$('#fileInput').onchange=event=>{loadFile(event.target.files[0]);event.target.value='';};
 const openDemo=async()=>{
   const token=++S.loadVersion;++S.renderVersion;++S.indexToken;S.loading=false;
+  if(S.plan&&!(await saveReleveAndWait()))return;
+  if(token!==S.loadVersion)return;
   openDocument('demo','Plan exemple',null,1);S.scales[1]=50/996;S.scaleMeta[1]={source:'example',label:'Exemple · cote 50 pi',verified:true};
   S.sheetNames[1]={code:'DÉMO',title:'Plan fictif de démonstration'};const image=await decodeImage(demoPlan());if(token!==S.loadVersion||S.documentKey!=='demo')return;S.plan=image;fitPlan(image);
   const demoLabels=[['BUREAU 101',290,200],['RÉCEPTION 102',650,200],['CHAMBRE 103',950,200],['BUREAU 104',290,500],['CORRIDOR',650,440],['SALLE DE BAIN',650,600],['CUISINE 106',950,510]];
@@ -38856,7 +39065,7 @@ $('#dismissPastePropertiesFeedback').onclick=()=>{
 };
 $('.canvas-wrap').after($('#takeoffSummary'));
 initEstimationUI();initV7();initManualUI();initFoldersUI();
-const workspaceUI=workspaceUIFactory({interfaceGeometry,getState:()=>S,remember,save,refresh,openDialog,closeDialog,toast,esc,uid,
+const workspaceUI=workspaceUIFactory({interfaceGeometry,getState:()=>S,remember,save,waitForSave:()=>releveSaveDone,waitForStorage:releveStorage.wait,refresh,openDialog,closeDialog,toast,esc,uid,
   planLibrary,planLibraryUIFactory,projectSession,openComparison:openPlanComparison,closeCurrentPlan,renamePage:renameSheet,pageName,cropPage:startPageCrop,folderIcon:measureFolders.folderIcon,
   compareRevisions:async target=>{const blocked=planTabNavigationBlock();if(blocked)return toast(blocked);if(target&&(target.documentKey!==S.documentKey||target.page!==S.page)){const result=await navigatePlanTab(target);if(!result.ok)return toast(result.reason);}return planOverlayUI?.compareRevisions();},
   registerSheetDecorator:decorate=>{decoratePlanSheets=decorate;},sheetFloorContext:page=>{
@@ -38895,7 +39104,7 @@ planOverlayUI=planOverlayFactory({document,canvas,revisions,getState:()=>S,
     return docs;
   },
   readImage:source=>readPlanImage(source),openComparison:config=>revisionUI.show(config),openDialog,closeDialog,requestDraw:draw,
-  persist:()=>{const saved=persistence.save(S),shared=projectSession.save(S);if(!saved||!shared)toast('Réglages de superposition non sauvegardés localement. Exportez le relevé pour les conserver.');},toast});
+  persist:save,toast});
 planOverlayUI.install();
 const legendUI=legendUIFactory({legends,getState:()=>S,remember,save,openDialog,toast,esc,uid});
 legendUI.install();
@@ -39030,7 +39239,7 @@ function projectArchiveDialog() {
   $('#createProjectArchive').onclick=async()=>{
     try {
       if(!S.plan&&!S.estimation.workspace)throw new Error('Ouvrez un document avant de sauvegarder le projet.');
-      const savedLocally=save(),states=projectStates({includeExcluded:true}),originals=[],records=[];
+      const savedLocally=await saveReleveAndWait(),states=projectStates({includeExcluded:true}),originals=[],records=[];
       if(states.some(state=>state.documentKey==='legacy'))throw new Error('Ajoutez un plan avant de sauvegarder le projet.');
       if(!states.length&&S.estimation.workspace?.documents.some(d=>d.fingerprint))throw new Error('Des relevés du projet sont absents. Restaurez leurs originaux avant de sauvegarder.');
       for(const state of states){
@@ -39049,7 +39258,7 @@ function projectArchiveDialog() {
     }catch(error){$('#projectArchiveError').textContent=error.message;}
   };
   $('#restoreProjectArchive').onsubmit=async event=>{
-    event.preventDefault();const added=[],before=new Map();let started=false;
+    event.preventDefault();const added=[],before=new Map();let recordsWritten=false;
     try {
       const file=$('#projectArchiveFile').files[0];if(!file)throw new Error('Choisissez une archive.');
       const decoded=await archives.decode(file), prepared=[];
@@ -39076,24 +39285,30 @@ function projectArchiveDialog() {
         if(identity!==original.id)throw new Error('L’identifiant du plan ne correspond pas à l’identité de son original : '+original.name+'.');
         const record=JSON.parse(entry.value);
         validateProject({format:'quantif-plancher',version:projectRecordVersion(record.items,record.settings),documentKey:original.id,pages,...record},original.id,pages);
-        const current=localStorage.getItem(entry.key);if(current!==null&&current!==entry.value)throw new Error('Un relevé différent existe déjà pour '+original.name+'. Utilisez un profil de restauration vierge.');
+        const current=releveStorage.getItem(entry.key);if(current!==null&&current!==entry.value)throw new Error('Un relevé différent existe déjà pour '+original.name+'. Utilisez un profil de restauration vierge.');
         const existing=await documents.get(original.id);if(existing&&(existing.bytes.byteLength!==original.bytes.byteLength||new Uint8Array(existing.bytes).some((byte,index)=>byte!==new Uint8Array(original.bytes)[index])))throw new Error('Un original différent porte le même identifiant.');
         prepared.push({original,entry,record,pages:pageCrops.total(pages,record.settings?.pageCrops),existing:!!existing});
       }
       if(prepared.length!==decoded.records.length)throw new Error('L’archive contient un relevé sans original correspondant.');
       if(decoded.project&&prepared.some(value=>value.record.estimation?.workspace?.project.id!==decoded.project.estimation.workspace.project.id))throw new Error('Les plans et la fiche n’appartiennent pas au même projet.');
       projectSession.assertRestorable([...prepared.map(value=>value.record),...(decoded.project?[{estimation:decoded.project.estimation}]:[])]);
-      for(let index=0;index<localStorage.length;index++){const key=localStorage.key(index);if(/^(quantif-document-v3:|estimation-project-v1:|estimation-project-view-v1:|estimation-active-project-v1$)/.test(key))before.set(key,localStorage.getItem(key));}
-      started=true;
+      const identities=[...prepared.map(value=>value.record.estimation?.workspace?.project.id),decoded.project?.estimation.workspace.project.id].filter(Boolean);
+      const keys=new Set(['estimation-active-project-v1',...prepared.map(value=>value.entry.key),...identities.flatMap(id=>['estimation-project-v1:'+id,'estimation-project-view-v1:'+id])]);
+      for(const key of keys)before.set(key,releveStorage.getItem(key));
       for(const value of prepared){
         await documents.put(value.original);if(!value.existing)added.push(value.original.id);
-        localStorage.setItem(value.entry.key,value.entry.value);
-        if(!projectSession.save({...value.record,documentKey:value.original.id,fileName:value.original.name,pages:value.pages}))throw new Error('Stockage local insuffisant pour restaurer le projet.');
       }
-      if(decoded.project){
-        if(!projectSession.saveWorkspace(decoded.project.estimation))throw new Error('Stockage local insuffisant pour restaurer la fiche.');
-        if(decoded.project.view)projectDashboard.rememberView(decoded.project.estimation.workspace.project.id,decoded.project.view);
-      }
+      await releveStorage.batch(()=>{
+        for(const value of prepared){
+          releveStorage.setItem(value.entry.key,value.entry.value);
+          if(!projectSession.save({...value.record,documentKey:value.original.id,fileName:value.original.name,pages:value.pages}))throw new Error('Stockage local insuffisant pour restaurer le projet.');
+        }
+        if(decoded.project){
+          if(!projectSession.saveWorkspace(decoded.project.estimation))throw new Error('Stockage local insuffisant pour restaurer la fiche.');
+          if(decoded.project.view)projectDashboard.rememberView(decoded.project.estimation.workspace.project.id,decoded.project.view);
+        }
+      });
+      recordsWritten=true;
       const available=prepared.filter(value=>excludedPlanPages(value.original.id,value.record.estimation?.workspace).length<value.pages);
       const active=available.find(value=>value.original.id===decoded.activeDocumentId)||available[0];
       if(!active&&prepared.length){
@@ -39109,20 +39324,21 @@ function projectArchiveDialog() {
       if(restoreView)restorePlanTabView(restoreView);
       closeDialog();toast('Projet restauré : plans, relevés et paramètres disponibles.');
     }catch(error){
-      if(started){
-        const keys=[];for(let index=0;index<localStorage.length;index++){const key=localStorage.key(index);if(/^(quantif-document-v3:|estimation-project-v1:|estimation-project-view-v1:|estimation-active-project-v1$)/.test(key))keys.push(key);}
-        for(const key of keys)if(!before.has(key))localStorage.removeItem(key);
-        for(const [key,value]of before)localStorage.setItem(key,value);
+      let message=error.message;
+      try{
+        if(recordsWritten)await releveStorage.batch(()=>{
+          for(const [key,value]of before)if(value===null)releveStorage.removeItem(key);else releveStorage.setItem(key,value);
+        });
         for(const id of added)await documents.remove(id,{confirmed:true});
-      }
-      const host=$('#projectArchiveError');if(host)host.textContent=error.message;else toast('Restauration interrompue : '+error.message);
+      }catch(rollback){message+=' Retour à l’état précédent interrompu : '+rollback.message;}
+      const host=$('#projectArchiveError');if(host)host.textContent=message;else toast('Restauration interrompue : '+message);
     }
   };
 }
 canvas.tabIndex=0;canvas.setAttribute('aria-label','Plan : zoom à la molette, sélection, détection et tracé des mesures');
 if(window.innerWidth<780){$('#inspector').hidden=true;$('#reopen').hidden=false;$('.app').classList.add('pages-folded');}
 lucide.createIcons({attrs:{width:18,height:18,'stroke-width':1.8}});refresh();
-dashboardController=projectDashboardControllerFactory({model:projectDashboard,getState:()=>S,getStorage:()=>localStorage,save,loadFile,documents,refresh,planLibrary,uid,
+dashboardController=projectDashboardControllerFactory({model:projectDashboard,getState:()=>S,getStorage:()=>releveStorage,save:saveReleveAndWait,loadFile,documents,refresh,planLibrary,uid,
   canNavigate:planTabNavigationBlock,getBookmark:planTabCurrent,restoreView:restorePlanTabView,validateEstimation,onProgress:text=>dashboardUI?.progress(text),
   describeDocument:async original=>{if(original.type!=='application/pdf')return {pages:1};const pdf=await pdfjsLib.getDocument({data:original.bytes.slice(0)}).promise;try{return {pages:pdf.numPages};}finally{await pdf.destroy();}}});
 dashboardUI=projectDashboardUIFactory({model:projectDashboard,getState:()=>S,esc,toast,brandMark:JMC_BRAND_MARK,
