@@ -397,6 +397,13 @@ button:focus-visible,input:focus-visible,select:focus-visible,[tabindex]:focus-v
 #releveSaveStatus[data-state="error"] .releve-save-dot{background:#dd4141}
 #releveSaveStatus[data-state="pending"] .releve-save-dot{background:#ac6919}
 #releveSaveStatus[data-state="folder-pending"] .releve-save-dot{background:#ac6919}
+#overlay .project-archive-zip{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px}
+#overlay .project-archive-zip #createProjectArchive{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:36px;padding:6px 12px;background:var(--aite-theme-blue,#2d5780);color:var(--aite-theme-on-accent,#fff);border:1px solid transparent;border-radius:5px}
+#overlay .project-archive-zip #createProjectArchive svg{flex:none;width:16px;height:16px}
+#overlay .project-archive-zip #createProjectArchive:not(:disabled):hover{background:var(--aite-theme-accent-hover,#233644)}
+#overlay .project-archive-zip #createProjectArchive:focus-visible{outline:2px solid var(--aite-theme-focus,#2d5780);outline-offset:2px}
+#overlay .project-archive-zip #createProjectArchive:disabled{opacity:.55;cursor:wait}
+#overlay .project-archive-zip #projectArchiveLastTime{margin:0;font-size:12px}
 .releve-audit-list{max-height:50dvh;overflow:auto}
 .releve-audit-entries{list-style:none;margin:0;padding:0;display:grid;gap:5px}
 .releve-audit-entry{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 10px;align-items:baseline;padding:6px 8px;border:1px solid var(--v7-line);border-radius:5px}
@@ -3996,7 +4003,7 @@ async function detectionSource(pageNumber) {
   return {image:offscreen,info};
 }
 const LOCAL_ROOM_ENGINE_VERSION='local-rooms-40-physical-walls';
-const ROOM_WORKER_PLAN=/* BEGIN GENERATED ROOM WORKER */{"offset":2469212,"ranges":[[2233331,2233529],[2233530,2233653],[2233654,2234006],[2234007,2234881],[2235618,2235762],[2235763,2236102],[2236103,2236321],[2236322,2236581],[2236582,2236791],[2236792,2237034],[2237035,2237323],[2237324,2237930],[2237931,2238062],[2238063,2238343],[2243427,2244219],[2244220,2244843],[2244844,2245240],[2245241,2246194],[2246195,2248098],[2248099,2248672],[2248673,2250404],[2250405,2252320],[2252766,2253283],[2253689,2254663],[2254664,2257471],[2260641,2261334],[2261335,2261707],[2261708,2264590],[2264591,2265496],[2265498,2269733],[2269734,2271183],[2271184,2282224],[2282225,2287615],[2298146,2299053],[2299054,2299109],[2299110,2301396],[2301698,2304987],[2305218,2307442],[2307443,2309409],[2313346,2318615],[2318617,2320926],[2320927,2321961],[2321962,2322920],[2322921,2324102],[2324103,2330448],[2330612,2330858],[2343208,2343244],[2343245,2343997],[2343998,2344670],[2344671,2345088],[2470205,2472294],[2871350,2878214],[2878215,2897774],[2897775,2909845],[2909846,2915883],[3088495,3094348],[3094349,3157214],[3217667,3222184],[3306787,3340737],[3340738,3361471],[3361472,3419138],[3419139,3448777],[3448778,3458219],[3458220,3489120],[3489121,3522739],[3522740,3537354],[3546249,3576022],[3576023,3583315],[3606639,3615856],[3639084,3654905],[3654906,3672408],[3789199,3794767],[4437010,4437288],[4437318,4437737],[4440351,4440457],[4440458,4440511],[4440512,4440553],[4440554,4440844],[4778981,4779102],[4779197,4781119],[4782864,4783757],[4783758,4785556],[4785557,4785709],[4785710,4785800],[4785801,4786826],[4786827,4787826],[4787827,4788309],[4788502,4789755],[4789756,4790176],[4794000,4796533],[4796534,4796956],[4800414,4801247],[4801248,4801625],[4854078,4854177]],"handler":"self.onmessage = ({data:{context,input}}) => {\n      try {\n        S = {page:context.page,settings:input.settings,estimation:{materialLibrary:input.materialLibrary}};\n        if(input.wallInspection||input.wallSampling) {\n          const calculate = input.wallSampling ? calculateWallSampling : calculateWallInspection;\n          const result = calculate(input.image,input.info,input.scale,input.settings,input.dividers,input.bounds,context.page);\n          self.postMessage({result},input.wallSampling?[result.mask.buffer]:[]);\n          return;\n        }\n        const result = analyzeLocalRooms({context,input});\n        const model = result.diagnostics.model;\n        const buffers = [model.mask,model.wallMask,model.labels,model.structuralEnvelope?.mask,model.structuralEnvelope?.labels]\n          .filter(value => ArrayBuffer.isView(value)).map(value => value.buffer);\n        self.postMessage({result,sanitaryCache:input.info?.sanitaryCache},[...new Set(buffers)]);\n      } catch (error) {\n        self.postMessage({error:error.message});\n      } finally {input.image.close();}\n    };"}/* END GENERATED ROOM WORKER */;
+const ROOM_WORKER_PLAN=/* BEGIN GENERATED ROOM WORKER */{"offset":2469212,"ranges":[[2233331,2233529],[2233530,2233653],[2233654,2234006],[2234007,2234881],[2235618,2235762],[2235763,2236102],[2236103,2236321],[2236322,2236581],[2236582,2236791],[2236792,2237034],[2237035,2237323],[2237324,2237930],[2237931,2238062],[2238063,2238343],[2243427,2244219],[2244220,2244843],[2244844,2245240],[2245241,2246194],[2246195,2248098],[2248099,2248672],[2248673,2250404],[2250405,2252320],[2252766,2253283],[2253689,2254663],[2254664,2257471],[2260641,2261334],[2261335,2261707],[2261708,2264590],[2264591,2265496],[2265498,2269733],[2269734,2271183],[2271184,2282224],[2282225,2287615],[2298146,2299053],[2299054,2299109],[2299110,2301396],[2301698,2304987],[2305218,2307442],[2307443,2309409],[2313346,2318615],[2318617,2320926],[2320927,2321961],[2321962,2322920],[2322921,2324102],[2324103,2330448],[2330612,2330858],[2343208,2343244],[2343245,2343997],[2343998,2344670],[2344671,2345088],[2470205,2472294],[2871350,2878214],[2878215,2897774],[2897775,2909845],[2909846,2915883],[3088495,3094348],[3094349,3157214],[3217667,3222184],[3306787,3340737],[3340738,3361471],[3361472,3419138],[3419139,3448777],[3448778,3458219],[3458220,3489120],[3489121,3522739],[3522740,3537354],[3546249,3576022],[3576023,3583315],[3606639,3615856],[3639084,3654905],[3654906,3672408],[3789199,3794767],[4439579,4439857],[4439887,4440306],[4442920,4443026],[4443027,4443080],[4443081,4443122],[4443123,4443413],[4781580,4781701],[4781796,4783718],[4785463,4786356],[4786357,4788155],[4788156,4788308],[4788309,4788399],[4788400,4789425],[4789426,4790425],[4790426,4790908],[4791101,4792354],[4792355,4792775],[4796599,4799132],[4799133,4799555],[4803013,4803846],[4803847,4804224],[4856677,4856776]],"handler":"self.onmessage = ({data:{context,input}}) => {\n      try {\n        S = {page:context.page,settings:input.settings,estimation:{materialLibrary:input.materialLibrary}};\n        if(input.wallInspection||input.wallSampling) {\n          const calculate = input.wallSampling ? calculateWallSampling : calculateWallInspection;\n          const result = calculate(input.image,input.info,input.scale,input.settings,input.dividers,input.bounds,context.page);\n          self.postMessage({result},input.wallSampling?[result.mask.buffer]:[]);\n          return;\n        }\n        const result = analyzeLocalRooms({context,input});\n        const model = result.diagnostics.model;\n        const buffers = [model.mask,model.wallMask,model.labels,model.structuralEnvelope?.mask,model.structuralEnvelope?.labels]\n          .filter(value => ArrayBuffer.isView(value)).map(value => value.buffer);\n        self.postMessage({result,sanitaryCache:input.info?.sanitaryCache},[...new Set(buffers)]);\n      } catch (error) {\n        self.postMessage({error:error.message});\n      } finally {input.image.close();}\n    };"}/* END GENERATED ROOM WORKER */;
 let localRoomEngine=null;
 function localDetectionContext({page,image,info,requestId,generation,settings=S.settings,material=S.material,bounds=S.detectBounds[page]||null,dividers=S.dividers[page]||[],point=null}) {
   const meta=S.scaleMeta[page]||{},sheet=S.pageInfo[page]||info;
@@ -31461,12 +31468,31 @@ const projectSession = (function createProjectSession(getStorage) {
 const projectDashboard = (function createProjectDashboard(getStorage, projects, options={}) {
   const prefix='estimation-project-v1:',activeKey='estimation-active-project-v1',viewPrefix='estimation-project-view-v1:';
   const now=options.now||(()=>new Date().toISOString());
+  const torontoDate=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Toronto',year:'numeric',month:'2-digit',day:'2-digit'});
+  const dayMilliseconds=86400000;
   const metadataEdits=new Map();
   const statuses={not_started:'À commencer',in_progress:'En cours',to_review:'À vérifier',done:'Terminé'};
   const copy=value=>JSON.parse(JSON.stringify(value));
   const fail=message=>{throw new Error('Projet : '+message);};
   const id=value=>{if(typeof value!=='string'||!/^[A-Za-z0-9][A-Za-z0-9._:-]{0,79}$/.test(value))fail('identifiant invalide.');return value;};
   const fields=['name','client','estimator','deadline','generalContractor','address','reference','notes','status','statusSource','favorite','archived'];
+  function deadlineTime(value) {
+    if(typeof value!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(value))return Infinity;
+    const date=new Date(value+'T00:00:00Z');
+    return Number.isFinite(+date)&&date.toISOString().slice(0,10)===value?+date:Infinity;
+  }
+  function priorityDay() {
+    const parts=Object.fromEntries(torontoDate.formatToParts(new Date(now())).map(({type,value})=>[type,value]));
+    return deadlineTime(`${parts.year.padStart(4,'0')}-${parts.month}-${parts.day}`);
+  }
+  function urgency(project,today=priorityDay()) {
+    if(project.archived||project.status==='done')return null;
+    const deadline=deadlineTime(project.deadline);
+    if(deadline===Infinity)return 'undated';
+    if(deadline<today)return 'overdue';
+    if(deadline===today)return 'today';
+    return deadline<=today+7*dayMilliseconds?'soon':'later';
+  }
   function metadata(input,required=false) {
     const result={};
     for(const field of fields)if(Object.hasOwn(input,field)) {
@@ -31478,8 +31504,7 @@ const projectDashboard = (function createProjectDashboard(getStorage, projects, 
     if(result.name!==undefined&&!result.name)fail('nom du projet requis.');
     if(result.status!==undefined&&!statuses[result.status])fail('état du dossier invalide.');
     if(result.statusSource!==undefined&&!['automatic','manual'].includes(result.statusSource))fail('origine de l’état invalide.');
-    if(result.deadline&&!/^\d{4}-\d{2}-\d{2}$/.test(result.deadline))fail('échéance invalide.');
-    if(result.deadline){const d=new Date(result.deadline+'T00:00:00Z');if(!Number.isFinite(+d)||d.toISOString().slice(0,10)!==result.deadline)fail('échéance invalide.');}
+    if(result.deadline&&deadlineTime(result.deadline)===Infinity)fail('échéance invalide.');
     return result;
   }
   function validate(estimation) {
@@ -31551,7 +31576,10 @@ const projectDashboard = (function createProjectDashboard(getStorage, projects, 
   }
   function search(entries,{query='',client='',estimator='',status='',filter='all'}={}) {
     const text=query.trim().toLocaleLowerCase('fr');
-    return entries.filter(p=>(filter==='archived'?p.archived:!p.archived)&&(filter!=='favorites'||p.favorite)&&(!client||p.client===client)&&(!estimator||p.estimator===estimator)&&(!status||p.status===status)&&(!text||[p.name,p.client,p.estimator,p.reference,p.address].some(s=>String(s||'').toLocaleLowerCase('fr').includes(text))));
+    const matches=entries.filter(p=>(filter==='archived'?p.archived:!p.archived)&&(filter!=='favorites'||p.favorite)&&(filter!=='priorities'||p.status!=='done')&&(!client||p.client===client)&&(!estimator||p.estimator===estimator)&&(!status||p.status===status)&&(!text||[p.name,p.client,p.estimator,p.reference,p.address].some(s=>String(s||'').toLocaleLowerCase('fr').includes(text))));
+    if(filter!=='priorities')return matches;
+    return matches.map(project=>({project,deadline:deadlineTime(project.deadline)}))
+      .sort((a,b)=>a.deadline===b.deadline?0:a.deadline-b.deadline).map(entry=>entry.project);
   }
   function prepareSave(state) {
     const e=state.estimation;let p=e?.workspace?.project;if(p?.dashboardVersion!==1)return e;
@@ -31590,7 +31618,7 @@ const projectDashboard = (function createProjectDashboard(getStorage, projects, 
     atomic([[prefix+projectId,JSON.stringify({version:1,projectId,estimation:recovered.estimation,members:references.map(m=>({key:m.key,fileName:m.fileName,pages:m.pages}))})]]);
     return read(projectId);
   }
-  return {create,store,read,update,list,search,prepareSave,rememberView,view,validate,statuses,recovery,recover};
+  return {create,store,read,update,list,search,priorityDay,urgency,prepareSave,rememberView,view,validate,statuses,recovery,recover};
 })(() => releveStorage,projects);
 const projectDashboardUIFactory = (function createProjectDashboardUI(options) {
   const {model,getState,esc}=options;
@@ -31629,6 +31657,7 @@ const projectDashboardUIFactory = (function createProjectDashboardUI(options) {
     logo.addEventListener('animationcancel',endIntro);
   }
   const button=(action,label,name='plus',extra='')=>`<button type="button" data-pd-action="${action}" class="pd-button ${extra}">${icon(name)}<span>${label}</span></button>`;
+  const urgencyLabels={overdue:'En retard',today:'Aujourd’hui',soon:'7 prochains jours',later:'À venir',undated:'Sans échéance'};
   const date=value=>{if(!value)return 'Aucune échéance';const parsed=new Date(value+'T12:00:00Z');return Number.isFinite(+parsed)?parsed.toLocaleDateString('fr-CA',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}):'Échéance à compléter';};
   const field=(name,label,value='',required=false,type='text')=>`<label class="pd-field"><span>${label}${required?' <b aria-hidden="true">*</b>':''}</span><input name="${name}" type="${type}" value="${esc(value)}" maxlength="200" ${required?'required':''}></label>`;
   function error(failure){const node=$('#pdError');if(node){node.textContent=failure?.message||String(failure);node.hidden=false;}}
@@ -31638,22 +31667,27 @@ const projectDashboardUIFactory = (function createProjectDashboardUI(options) {
   function sidebar(){return `<aside class="pd-sidebar"><div class="pd-brand">${brandMark}<strong>JMC<span>-BN</span></strong><small>V7</small></div><details id="pdNavMenu" ${window.innerWidth>900?'open':''}><summary>Clients et projets ${icon('chevron')}</summary><h2 class="pd-clients-title">Clients</h2><label class="pd-client-search">${icon('search')}<input type="search" id="pdClientSearch" value="${esc(clientQuery)}" placeholder="Rechercher un client…" aria-label="Rechercher un client"></label><nav id="pdNav" aria-label="Projets par client"></nav></details><p class="pd-sidebar-foot">Atelier de relevé<br><span>Revêtements de plancher</span></p></aside>`;}
   function nav() {
     const active=all.filter(p=>!p.archived),clients=[...new Set(active.map(p=>p.client).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'fr'));
-    $('#pdNav').innerHTML=`<button type="button" data-pd-filter="all" class="pd-nav-item ${filter.filter==='all'&&!filter.client?'pd-active':''}">${icon('grid')}Tous les projets <small>${active.length}</small></button><button type="button" data-pd-filter="favorites" class="pd-nav-item ${filter.filter==='favorites'?'pd-active':''}">${icon('star')}Favoris <small>${active.filter(p=>p.favorite).length}</small></button><p class="pd-nav-heading">Clients</p>${clients.filter(c=>c.toLocaleLowerCase('fr').includes(clientQuery.toLocaleLowerCase('fr'))).map(client=>`<details class="pd-client" ${client===filter.client?'open':''}><summary>${icon('folder')}<span>${esc(client)}</span><small>${active.filter(p=>p.client===client).length}</small></summary><button type="button" data-pd-client="${esc(client)}">Tous les projets de ce client</button>${active.filter(p=>p.client===client).map(p=>`<button type="button" data-pd-select="${esc(p.id)}" class="pd-leaf ${p.id===selected?'pd-current':''}">${esc(p.name)}</button>`).join('')}</details>`).join('')}${active.some(p=>!p.client)?'<p class="pd-nav-note">Des fiches restent à compléter.</p>':''}<button type="button" data-pd-filter="archived" class="pd-nav-item pd-archive-nav ${filter.filter==='archived'?'pd-active':''}">${icon('archive')}Archivés <small>${all.filter(p=>p.archived).length}</small></button>`;
+    $('#pdNav').innerHTML=`<button type="button" data-pd-filter="all" class="pd-nav-item ${filter.filter==='all'&&!filter.client?'pd-active':''}">${icon('grid')}Tous les projets <small>${active.length}</small></button><button type="button" data-pd-filter="priorities" aria-pressed="${filter.filter==='priorities'}" class="pd-nav-item ${filter.filter==='priorities'?'pd-active':''}">${icon('calendar')}Priorités du jour <small>${active.filter(p=>p.status!=='done').length}</small></button><button type="button" data-pd-filter="favorites" class="pd-nav-item ${filter.filter==='favorites'?'pd-active':''}">${icon('star')}Favoris <small>${active.filter(p=>p.favorite).length}</small></button><p class="pd-nav-heading">Clients</p>${clients.filter(c=>c.toLocaleLowerCase('fr').includes(clientQuery.toLocaleLowerCase('fr'))).map(client=>`<details class="pd-client" ${client===filter.client?'open':''}><summary>${icon('folder')}<span>${esc(client)}</span><small>${active.filter(p=>p.client===client).length}</small></summary><button type="button" data-pd-client="${esc(client)}">Tous les projets de ce client</button>${active.filter(p=>p.client===client).map(p=>`<button type="button" data-pd-select="${esc(p.id)}" class="pd-leaf ${p.id===selected?'pd-current':''}">${esc(p.name)}</button>`).join('')}</details>`).join('')}${active.some(p=>!p.client)?'<p class="pd-nav-note">Des fiches restent à compléter.</p>':''}<button type="button" data-pd-filter="archived" class="pd-nav-item pd-archive-nav ${filter.filter==='archived'?'pd-active':''}">${icon('archive')}Archivés <small>${all.filter(p=>p.archived).length}</small></button>`;
   }
   function renderCards(){
+    const today=model.priorityDay();
+    $('#pdHomeTitle').textContent=filter.filter==='priorities'?'Priorités du jour':'Vos projets';
     const overview=model.search(all,{...filter,query:'',status:'',estimator:''});
     $('#pdStats').innerHTML=[['',overview.length,filter.client?'Projets du client':filter.filter==='archived'?'Projets archivés':filter.filter==='favorites'?'Projets favoris':'Projets actifs'],['in_progress',overview.filter(p=>p.status==='in_progress').length,'En cours'],['to_review',overview.filter(p=>p.status==='to_review').length,'À vérifier']].map(([state,count,label])=>`<button type="button" class="pd-stat ${filter.status===state?'pd-stat-selected':''}" data-pd-state="${state}" aria-pressed="${filter.status===state}"><strong>${count.toLocaleString('fr-CA')}</strong><span>${label}</span></button>`).join('');
     const entries=model.search(all,filter);if(!entries.some(p=>p.id===selected))selected=entries[0]?.id||null;$('#pdResultCount').textContent=entries.length+' projet'+(entries.length>1?'s':'');
     $('#pdCards').innerHTML=entries.length?entries.map(p=>{
-      const isSelected=p.id===selected;
+      const isSelected=p.id===selected,urgency=model.urgency(p,today),deadlineId='pd-deadline-'+esc(p.id);
       const documents=p.documentCount?p.documentCount+' plan'+(p.documentCount>1?'s':'')+' · '+p.pageCount+' feuille'+(p.pageCount>1?'s':''):'Plans à ajouter';
       return `<article class="pd-card ${isSelected?'pd-selected':''}">
-        <button type="button" class="pd-card-main" data-pd-select="${esc(p.id)}" aria-label="Afficher le projet ${esc(p.name)}" aria-pressed="${isSelected}">
+        <button type="button" class="pd-card-main" data-pd-select="${esc(p.id)}" aria-label="Afficher le projet ${esc(p.name)}" aria-pressed="${isSelected}" aria-describedby="${deadlineId}">
           <span class="pd-card-top">
             <span class="pd-card-heading"><strong>${esc(p.name)}</strong><small>${esc(p.client||'Client à compléter')}</small></span>
             <span class="pd-badge pd-${p.status}">${model.statuses[p.status]||'État à préciser'}</span>
           </span>
-          <span class="pd-card-deadline">${icon('calendar')}<span>Échéance</span><strong>${esc(date(p.deadline))}</strong></span>
+          <span id="${deadlineId}" class="pd-card-deadline">${icon('calendar')}
+            ${urgency==='undated'?'':`<span>Échéance <strong>${esc(date(p.deadline))}</strong></span>`}
+            ${urgency?`<span class="pd-urgency-badge" data-pd-urgency="${urgency}">${urgencyLabels[urgency]}</span>`:''}
+          </span>
           <span class="pd-card-facts">
             <span class="pd-card-meta">${icon('user')}${esc(p.estimator||'Estimateur à compléter')}</span>
             <span class="pd-card-footer">${icon('file')}${documents}${p.incomplete?'<em>Fiche à compléter</em>':''}</span>
@@ -31687,7 +31721,7 @@ const projectDashboardUIFactory = (function createProjectDashboardUI(options) {
   function renderHome(){
     const issues=readList(),estimators=[...new Set(all.map(p=>p.estimator).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'fr'));
     editing=null;
-    host.innerHTML=`<div class="pd-shell">${sidebar()}<div class="pd-stage"><header class="pd-top"><span>Projets <b> / Atelier</b></span><div>${icon('drive')}<span>Sur cet appareil</span>${button('workbench','Ouvrir l’atelier','home','pd-quiet')}</div></header><main class="pd-home"><section class="pd-projects"><div class="pd-heading"><div><h1>Vos projets</h1><p>Vos clients, vos plans et vos relevés au même endroit.</p></div><div class="pd-actions">${button('new','Nouveau projet','plus','pd-primary')}${options.onFolder?button('folder','Ouvrir un dossier de projet','folder'):''}${button('import','Importer une sauvegarde','upload')}</div></div><p id="pdError" class="pd-error" role="alert" ${issues.length?'':'hidden'}>${esc(issues.join(' '))}</p><div id="pdStats" class="pd-stats" aria-label="Résumé des projets"></div><div class="pd-filters"><label class="pd-search">${icon('search')}<input id="pdSearch" type="search" value="${esc(filter.query)}" placeholder="Rechercher un projet ou un client…" aria-label="Rechercher un projet ou un client"></label><select id="pdStatusFilter" aria-label="Filtrer par état"><option value="">Tous les états</option>${Object.entries(model.statuses).map(([id,name])=>`<option value="${id}" ${id===filter.status?'selected':''}>${name}</option>`).join('')}</select><select id="pdEstimatorFilter" aria-label="Filtrer par estimateur"><option value="">Tous les estimateurs</option>${estimators.map(name=>`<option ${name===filter.estimator?'selected':''}>${esc(name)}</option>`).join('')}</select></div><div class="pd-results"><span id="pdResultCount" role="status" aria-live="polite"></span>${filter.client?`<button type="button" data-pd-action="reset">${esc(filter.client)} · Effacer</button>`:''}</div><div id="pdCards" class="pd-cards"></div><p class="pd-local-note">Les données sont conservées dans ce navigateur. Exportez une sauvegarde ZIP pour les transférer ou les protéger.</p></section><aside id="pdPreview" class="pd-preview" aria-label="Fiche du projet sélectionné"></aside></main></div></div>`;
+    host.innerHTML=`<div class="pd-shell">${sidebar()}<div class="pd-stage"><header class="pd-top"><span>Projets <b> / Atelier</b></span><div>${icon('drive')}<span>Sur cet appareil</span>${button('workbench','Ouvrir l’atelier','home','pd-quiet')}</div></header><main class="pd-home"><section class="pd-projects"><div class="pd-heading"><div><h1 id="pdHomeTitle">Vos projets</h1><p>Vos clients, vos plans et vos relevés au même endroit.</p></div><div class="pd-actions">${button('new','Nouveau projet','plus','pd-primary')}${options.onFolder?button('folder','Ouvrir un dossier de projet','folder'):''}${button('import','Importer une sauvegarde','upload')}</div></div><p id="pdError" class="pd-error" role="alert" ${issues.length?'':'hidden'}>${esc(issues.join(' '))}</p><div id="pdStats" class="pd-stats" aria-label="Résumé des projets"></div><div class="pd-filters"><label class="pd-search">${icon('search')}<input id="pdSearch" type="search" value="${esc(filter.query)}" placeholder="Rechercher un projet ou un client…" aria-label="Rechercher un projet ou un client"></label><select id="pdStatusFilter" aria-label="Filtrer par état"><option value="">Tous les états</option>${Object.entries(model.statuses).map(([id,name])=>`<option value="${id}" ${id===filter.status?'selected':''}>${name}</option>`).join('')}</select><select id="pdEstimatorFilter" aria-label="Filtrer par estimateur"><option value="">Tous les estimateurs</option>${estimators.map(name=>`<option ${name===filter.estimator?'selected':''}>${esc(name)}</option>`).join('')}</select></div><div class="pd-results"><span id="pdResultCount" role="status" aria-live="polite"></span>${filter.client?`<button type="button" data-pd-action="reset">${esc(filter.client)} · Effacer</button>`:''}</div><div id="pdCards" class="pd-cards"></div><p class="pd-local-note">Les données sont conservées dans ce navigateur. Exportez une sauvegarde ZIP pour les transférer ou les protéger.</p></section><aside id="pdPreview" class="pd-preview" aria-label="Fiche du projet sélectionné"></aside></main></div></div>`;
     nav();renderCards();
   }
   function renderQueue(){
@@ -31782,6 +31816,10 @@ const projectDashboardUIFactory = (function createProjectDashboardUI(options) {
 #projectDashboard .pd-sidebar :is(.pd-nav-item small,.pd-client small){color:inherit;font-variant-numeric:tabular-nums}
 #projectDashboard .pd-favorite .pd-icon path{fill:inherit;fill-opacity:1}
 #projectDashboard :is(.pd-preview,.pd-top){background-image:var(--aite-theme-grain,none)}
+.pd-urgency-badge{justify-self:start;padding:2px 6px;border:1px solid var(--pd-line);border-radius:5px;background:var(--aite-theme-chrome,#edf0f5);color:var(--pd-muted);font-size:11px;font-weight:600;line-height:1.4}
+.pd-urgency-badge[data-pd-urgency="overdue"]{background:var(--aite-theme-danger-bg,#fff0ee);color:var(--aite-theme-danger,#8d2d28)}
+.pd-urgency-badge[data-pd-urgency="today"]{background:var(--aite-theme-warning-bg,#fff4dc);color:var(--aite-theme-warning,#765000)}
+.pd-urgency-badge[data-pd-urgency="soon"]{background:var(--aite-theme-field,#fff);color:var(--aite-theme-info,#1d506f)}
 @media(prefers-reduced-motion:reduce){#projectDashboard *{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 \n  `;}
   return {install,show,hide,progress,isOpen:()=>visible,isBusy:()=>busy,error,refresh:()=>{if(visible&&!$('#pdProjectForm'))renderHome();}};
@@ -34443,6 +34481,7 @@ async function saveReleveAndWait(options) {
 }
 function renderReleveSaveStatus() {
   const indicator=$('#releveSaveStatus');if(!indicator)return;
+  renderProjectArchiveTime();
   const state=S.plan&&!S.libraryEmpty?S.releveSaveState||'idle':'idle';
   const label={local:'Sauvegardé sur ce poste',folder:'Enregistré dans le dossier',pending:'Sauvegarde en cours…','folder-pending':'Copie locale · dossier en attente',error:'Échec de sauvegarde'}[state]||'';
   indicator.dataset.state=state;indicator.hidden=!label;
@@ -39833,30 +39872,67 @@ function releveAuditDialog() {
   openDialog('Historique du relevé',`<div class="releve-audit-list"><ol class="releve-audit-entries" id="releveAuditEntries">${rows}</ol>${rows?'':'<p>Aucune correction enregistrée pour ce plan.</p>'}</div><div class="modal-actions"><button type="button" id="releveAuditClose">Fermer</button></div>`,'wide');
   $('#releveAuditClose').onclick=closeDialog;
 }
+function projectArchiveTimeKey() {
+  const projectId=S.estimation.workspace?.project.id;
+  if(projectId)return 'jmc-project-archive-time-v1:project:'+projectId;
+  return S.plan&&S.documentKey!=='legacy'?'jmc-project-archive-time-v1:document:'+S.documentKey:null;
+}
+function renderProjectArchiveTime() {
+  const key=projectArchiveTimeKey(),value=key?readSaved(key,null):null;
+  const time=Number.isSafeInteger(value)&&value>0&&value<=8640000000000000?value:null;
+  const button=$('#projectArchiveBtn'),detail=$('#projectArchiveLastTime');
+  if(button?.dataset.archiveTime===String(time)&&(!detail||detail.dataset.archiveTime===String(time)))return;
+  const formatted=time===null?'':new Date(time).toLocaleString('fr-CA',{dateStyle:'medium',timeStyle:'short',timeZone:'America/Toronto'});
+  const description=formatted?'Dernier ZIP généré sur ce poste · '+formatted:'';
+  if(button&&button.dataset.archiveTime!==String(time)){
+    button.dataset.archiveTime=String(time);
+    button.title=description?'Sauvegarde · '+description:'Sauvegarde';
+    if(description)button.setAttribute('aria-description',description);else button.removeAttribute('aria-description');
+  }
+  if(detail){
+    detail.dataset.archiveTime=String(time);
+    if(!formatted){detail.textContent='Aucun ZIP généré ici pour ce projet.';return;}
+    const tag=document.createElement('time');tag.id='projectArchiveLastTimeValue';tag.dateTime=new Date(time).toISOString();tag.textContent=formatted;
+    detail.replaceChildren(document.createTextNode('Dernier ZIP généré sur ce poste · '),tag);
+  }
+}
 function projectArchiveDialog() {
-  openDialog('Sauvegarder et restaurer les données du projet',`<p>L’archive contient les plans originaux conservés dans ce navigateur, les relevés, les paramètres et les instantanés. Conservez aussi la version du logiciel selon la procédure de sauvegarde du code.</p><p>La restauration refuse d’écraser un relevé différent déjà présent. Essayez-la dans un profil navigateur vierge.</p><h3>Projet complet · ZIP</h3><button type="button" id="createProjectArchive">Exporter les plans et relevés</button><p>Comprend les PDF originaux et les relevés.</p><h3>Relevé seul · JSON</h3><button type="button" id="exportProjectRecord">Exporter le relevé seul · JSON</button><p>Sans les plans originaux · Ctrl+S.</p><button type="button" id="openReleveAudit">Historique du relevé</button><form id="restoreProjectArchive"><label>Archive de projet<input id="projectArchiveFile" type="file" accept=".zip" required></label><button type="submit">Restaurer cette archive</button></form><p id="projectArchiveStatus" role="status"></p><p id="projectArchiveError" class="v4-error" role="alert"></p>`,'wide');
+  openDialog('Sauvegarder et restaurer les données du projet',`<p>L’archive contient les plans originaux conservés dans ce navigateur, les relevés, les paramètres et les instantanés. Conservez aussi la version du logiciel selon la procédure de sauvegarde du code.</p><p>La restauration refuse d’écraser un relevé différent déjà présent. Essayez-la dans un profil navigateur vierge.</p><h3>Projet complet · ZIP</h3><div class="project-archive-zip"><button type="button" id="createProjectArchive"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="4" width="18" height="4" rx="1"/><path d="M5 8v11a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8m-9 4h4"/></svg>Télécharger le ZIP</button><p id="projectArchiveLastTime"></p></div><p>Comprend les PDF originaux et les relevés.</p><h3>Relevé seul · JSON</h3><button type="button" id="exportProjectRecord">Exporter le relevé seul · JSON</button><p>Sans les plans originaux · Ctrl+S.</p><button type="button" id="openReleveAudit">Historique du relevé</button><form id="restoreProjectArchive"><label>Archive de projet<input id="projectArchiveFile" type="file" accept=".zip" required></label><button type="submit">Restaurer cette archive</button></form><p id="projectArchiveStatus" role="status"></p><p id="projectArchiveError" class="v4-error" role="alert"></p>`,'wide');
+  renderProjectArchiveTime();
   $('#exportProjectRecord').disabled=$('#saveProjectBtn').disabled;$('#exportProjectRecord').onclick=exportProject;
   $('#openReleveAudit').disabled=!S.plan||S.loading;$('#openReleveAudit').onclick=releveAuditDialog;
-  $('#createProjectArchive').onclick=async()=>{
+  const zipButton=$('#createProjectArchive'),zipStatus=$('#projectArchiveStatus'),zipError=$('#projectArchiveError');
+  zipButton.onclick=async()=>{
+    zipButton.disabled=true;zipStatus.textContent='Création du ZIP…';zipError.textContent='';
     try {
       if(!S.plan&&!S.estimation.workspace)throw new Error('Ouvrez un document avant de sauvegarder le projet.');
-      const savedLocally=await saveReleveAndWait(),states=projectStates({includeExcluded:true}),originals=[],records=[];
+      const zipKey=projectArchiveTimeKey(),documentKey=S.documentKey,savedLocally=await saveReleveAndWait();
+      if(zipKey!==projectArchiveTimeKey()||documentKey!==S.documentKey)throw new Error('Le projet ouvert a changé. Réessayez la sauvegarde.');
+      const states=projectStates({includeExcluded:true}),originals=[],records=[],estimation=structuredClone(S.estimation);
       if(states.some(state=>state.documentKey==='legacy'))throw new Error('Ajoutez un plan avant de sauvegarder le projet.');
-      if(!states.length&&S.estimation.workspace?.documents.some(d=>d.fingerprint))throw new Error('Des relevés du projet sont absents. Restaurez leurs originaux avant de sauvegarder.');
+      if(!states.length&&estimation.workspace?.documents.some(d=>d.fingerprint))throw new Error('Des relevés du projet sont absents. Restaurez leurs originaux avant de sauvegarder.');
+      const identity=estimation.workspace?.project,currentView=identity&&S.plan?{...planTabCurrent().view,documentKey,page:S.page}:identity?projectDashboard.view(identity.id):null;
+      const project=identity&&(identity.dashboardVersion===1||!states.length)?{estimation,view:currentView}:null;
       for(const state of states){
-        const original=state.documentKey==='demo'?builtInDemoOriginal():await documents.get(state.documentKey);
-        if(!original)throw new Error('Copie originale absente : '+state.fileName+'. Rouvrez le fichier original avant l’archive.');
-        originals.push(original);
-        const key='quantif-document-v3:'+state.documentKey,record=persistence.record(state);record.estimation=S.estimation;
+        const key='quantif-document-v3:'+state.documentKey,record=persistence.record(state);record.estimation=estimation;
         const physicalPages=state.pages-Object.keys(record.settings?.pageCrops||{}).length;
         validateProject({format:'quantif-plancher',version:projectRecordVersion(record.items,record.settings),documentKey:state.documentKey,pages:physicalPages,...record},state.documentKey,physicalPages);
         records.push({key,value:JSON.stringify(record)});
       }
-      const identity=S.estimation.workspace?.project,currentView=identity&&S.plan?{...planTabCurrent().view,documentKey:S.documentKey,page:S.page}:identity?projectDashboard.view(identity.id):null;
-      const project=identity&&(identity.dashboardVersion===1||!states.length)?{estimation:S.estimation,view:currentView}:null;
-      downloadBlob(await archives.encode({documents:originals,records,activeDocumentId:states.some(state=>state.documentKey===S.documentKey)?S.documentKey:states[0]?.documentKey??null,...(project?{project}:{})}),'estimation-projet.zip');
-      $('#projectArchiveStatus').textContent='Archive créée : '+originals.length+' document(s). '+(savedLocally?'Vérifiez la restauration sur une copie.':'Le stockage local est indisponible ; l’archive contient le relevé actuellement ouvert. Conservez ce fichier.');
-    }catch(error){$('#projectArchiveError').textContent=error.message;}
+      for(const state of states){
+        const original=state.documentKey==='demo'?builtInDemoOriginal():await documents.get(state.documentKey);
+        if(!original)throw new Error('Copie originale absente : '+state.fileName+'. Rouvrez le fichier original avant l’archive.');
+        originals.push(original);
+      }
+      const activeDocumentId=states.some(state=>state.documentKey===documentKey)?documentKey:states[0]?.documentKey??null;
+      downloadBlob(await archives.encode({documents:originals,records,activeDocumentId,...(project?{project}:{})}),'estimation-projet.zip');
+      zipStatus.textContent='Archive créée : '+originals.length+' document(s). '+(savedLocally?'Vérifiez la restauration sur une copie.':'Le stockage local est indisponible ; l’archive contient le relevé actuellement ouvert. Conservez ce fichier.');
+      if(zipKey){
+        try{await releveStorage.batch(()=>releveStorage.setItem(zipKey,Date.now()));renderProjectArchiveTime();}
+        catch{zipStatus.textContent+=' L’heure du ZIP n’a pas pu être mémorisée sur ce poste.';}
+      }
+    }catch(error){zipStatus.textContent='';zipError.textContent=error.message;}
+    finally{zipButton.disabled=false;}
   };
   $('#restoreProjectArchive').onsubmit=async event=>{
     event.preventDefault();const added=[],before=new Map();let recordsWritten=false;
