@@ -4127,7 +4127,7 @@ async function detectionSource(pageNumber) {
   return {image:offscreen,info};
 }
 const LOCAL_ROOM_ENGINE_VERSION='local-rooms-43-oblique-passages';
-const ROOM_WORKER_PLAN=/* BEGIN GENERATED ROOM WORKER */{"offset":2477583,"ranges":[[2233331,2233529],[2233530,2233653],[2233654,2234006],[2234007,2234881],[2235618,2235762],[2235763,2236134],[2236135,2236353],[2236354,2236613],[2236614,2236823],[2236824,2237066],[2237067,2237355],[2237356,2238078],[2238079,2238210],[2238211,2238491],[2243575,2244367],[2244368,2244991],[2244992,2245388],[2245389,2246342],[2246343,2248246],[2248247,2248820],[2248821,2250552],[2250553,2252468],[2252914,2253431],[2253837,2254811],[2254812,2257619],[2260789,2261512],[2261513,2261885],[2261886,2264768],[2264769,2265674],[2265676,2269911],[2269912,2271361],[2271362,2282928],[2282929,2288319],[2298850,2299757],[2299758,2299813],[2299814,2302100],[2302402,2305691],[2305922,2308146],[2308147,2310113],[2314050,2319319],[2319321,2321630],[2321631,2322665],[2322666,2323624],[2323625,2324806],[2324807,2331205],[2331369,2331615],[2344013,2344049],[2344050,2344802],[2344803,2345475],[2345476,2345893],[2478576,2480665],[2975482,2982346],[2984413,3003972],[3003973,3022277],[3022278,3028315],[3200927,3206780],[3206781,3270976],[3342610,3347127],[3431730,3465680],[3465681,3488374],[3488375,3546041],[3546042,3575680],[3575681,3585122],[3585123,3616023],[3616024,3649642],[3649643,3664257],[3673152,3702925],[3702926,3710218],[3733542,3742759],[3765987,3781808],[3781809,3799311],[3920970,3926566],[4574083,4574361],[4574391,4574918],[4577532,4577638],[4577639,4577692],[4577693,4577734],[4577735,4578025],[4923339,4923460],[4923555,4925477],[4927222,4928115],[4928116,4929914],[4929915,4930067],[4930068,4930158],[4930159,4931184],[4931185,4932184],[4932185,4932667],[4932860,4934113],[4934114,4934534],[4938358,4940891],[4940892,4941314],[4944772,4945605],[4945606,4945983],[5034242,5034341]],"handler":"self.onmessage = ({data:{context,input}}) => {\n      try {\n        S = {page:context.page,settings:input.settings,estimation:{materialLibrary:input.materialLibrary}};\n        if(input.wallInspection||input.wallSampling) {\n          const calculate = input.wallSampling ? calculateWallSampling : calculateWallInspection;\n          const result = calculate(input.image,input.info,input.scale,input.settings,input.dividers,input.bounds,context.page);\n          self.postMessage({result},input.wallSampling?[result.mask.buffer]:[]);\n          return;\n        }\n        const result = analyzeLocalRooms({context,input});\n        const model = result.diagnostics.model;\n        const buffers = [model.mask,model.wallMask,model.labels,model.structuralEnvelope?.mask,model.structuralEnvelope?.labels]\n          .filter(value => ArrayBuffer.isView(value)).map(value => value.buffer);\n        self.postMessage({result,sanitaryCache:input.info?.sanitaryCache},[...new Set(buffers)]);\n      } catch (error) {\n        self.postMessage({error:error.message});\n      } finally {input.image.close();}\n    };"}/* END GENERATED ROOM WORKER */;
+const ROOM_WORKER_PLAN=/* BEGIN GENERATED ROOM WORKER */{"offset":2477583,"ranges":[[2233331,2233529],[2233530,2233653],[2233654,2234006],[2234007,2234881],[2235618,2235762],[2235763,2236134],[2236135,2236353],[2236354,2236613],[2236614,2236823],[2236824,2237066],[2237067,2237355],[2237356,2238078],[2238079,2238210],[2238211,2238491],[2243575,2244367],[2244368,2244991],[2244992,2245388],[2245389,2246342],[2246343,2248246],[2248247,2248820],[2248821,2250552],[2250553,2252468],[2252914,2253431],[2253837,2254811],[2254812,2257619],[2260789,2261512],[2261513,2261885],[2261886,2264768],[2264769,2265674],[2265676,2269911],[2269912,2271361],[2271362,2282928],[2282929,2288319],[2298850,2299757],[2299758,2299813],[2299814,2302100],[2302402,2305691],[2305922,2308146],[2308147,2310113],[2314050,2319319],[2319321,2321630],[2321631,2322665],[2322666,2323624],[2323625,2324806],[2324807,2331205],[2331369,2331615],[2344013,2344049],[2344050,2344802],[2344803,2345475],[2345476,2345893],[2478576,2480665],[2975472,2982336],[2984403,3003962],[3003963,3022267],[3022268,3028305],[3200917,3206770],[3206771,3270966],[3344678,3349195],[3433798,3467748],[3467749,3490442],[3490443,3548109],[3548110,3577748],[3577749,3587190],[3587191,3618091],[3618092,3651710],[3651711,3666325],[3675220,3704993],[3704994,3712286],[3735610,3744827],[3768055,3783876],[3783877,3801379],[3923038,3928634],[4577402,4577680],[4577710,4578237],[4580851,4580957],[4580958,4581011],[4581012,4581053],[4581054,4581344],[4928632,4928753],[4928848,4930770],[4932515,4933408],[4933409,4935207],[4935208,4935360],[4935361,4935451],[4935452,4936477],[4936478,4937477],[4937478,4937960],[4938153,4939406],[4939407,4939827],[4943651,4946184],[4946185,4946607],[4950065,4950898],[4950899,4951276],[5039535,5039634]],"handler":"self.onmessage = ({data:{context,input}}) => {\n      try {\n        S = {page:context.page,settings:input.settings,estimation:{materialLibrary:input.materialLibrary}};\n        if(input.wallInspection||input.wallSampling) {\n          const calculate = input.wallSampling ? calculateWallSampling : calculateWallInspection;\n          const result = calculate(input.image,input.info,input.scale,input.settings,input.dividers,input.bounds,context.page);\n          self.postMessage({result},input.wallSampling?[result.mask.buffer]:[]);\n          return;\n        }\n        const result = analyzeLocalRooms({context,input});\n        const model = result.diagnostics.model;\n        const buffers = [model.mask,model.wallMask,model.labels,model.structuralEnvelope?.mask,model.structuralEnvelope?.labels]\n          .filter(value => ArrayBuffer.isView(value)).map(value => value.buffer);\n        self.postMessage({result,sanitaryCache:input.info?.sanitaryCache},[...new Set(buffers)]);\n      } catch (error) {\n        self.postMessage({error:error.message});\n      } finally {input.image.close();}\n    };"}/* END GENERATED ROOM WORKER */;
 let localRoomEngine=null;
 function localDetectionContext({page,image,info,requestId,generation,settings=S.settings,material=S.material,bounds=S.detectBounds[page]||null,dividers=S.dividers[page]||[],point=null}) {
   const meta=S.scaleMeta[page]||{},sheet=S.pageInfo[page]||info;
@@ -4773,7 +4773,7 @@ function refreshManualUI() {
   $('#deleteSelection').disabled=!canDelete;$('#deleteSelection').setAttribute('aria-disabled',String(!canDelete));$('#deleteSelection').classList.toggle('selection-ready',canDelete);
   $('#deleteSelection').title=busy?(!S.plan?'Ouvrez un plan avant de supprimer une mesure.':'Attendez la fin du chargement ou de l’analyse.'):S.tool==='interiorArea'?'Terminez ou annulez le tracé avant de supprimer une mesure.':!canDelete?'Sélectionnez une mesure ou une proposition à supprimer.':$('#deleteSelection').getAttribute('aria-label');
   $('#tileSettings').disabled=busy||!(S.selection.size===1&&S.items.some(item=>item.id===S.selected&&(item.kind==='area'||isWallTakeoff(item))));
-  $('#tileOriginBtn').disabled=busy||!canSetTileOrigin(measuredArea);
+  $('#tileOriginBtn').disabled=busy||!canSetSurfaceOrigin(measuredArea);
   $('#tileOriginBtn').setAttribute('aria-pressed',String(S.tool==='tileOrigin'));
   $('#toggleTileGrid').disabled=busy;
   $('#wallLayersToggle').disabled=busy||!S.scale;
@@ -4788,7 +4788,7 @@ function refreshManualUI() {
   $('#wallLayersToggle').setAttribute('aria-pressed',String(!!S.settings.showWalls));
   $('#traceWallBtn').setAttribute('aria-pressed',String(S.tool==='wallTrace'));
   $('#wallLayersToggle').title=busy?(!S.plan?'Ouvrez un plan pour examiner les murs.':'Attendez la fin du chargement ou de l’analyse.'):!S.scale?'Calibrez le plan avant d’examiner les murs.':$('#wallLayersToggle').getAttribute('aria-label');
-  for(const id of ['tileSettings','tileOriginBtn'])$('#'+id).title=busy?(!S.plan?'Ouvrez un plan pour régler le calepinage.':'Attendez la fin du chargement ou de l’analyse.'):!measuredArea?'Sélectionnez une surface ajoutée au relevé pour régler le calepinage.':id==='tileOriginBtn'&&!canSetTileOrigin(measuredArea)?'Sélectionnez une surface de céramique ou de tapis en dalles pour placer le départ.':$('#'+id).getAttribute('aria-label');
+  for(const id of ['tileSettings','tileOriginBtn'])$('#'+id).title=busy?(!S.plan?'Ouvrez un plan pour régler le calepinage.':'Attendez la fin du chargement ou de l’analyse.'):!measuredArea?'Sélectionnez une surface ajoutée au relevé pour régler le calepinage.':id==='tileOriginBtn'&&!canSetSurfaceOrigin(measuredArea)?'Sélectionnez une surface avec un calepinage pour placer le départ.':$('#'+id).getAttribute('aria-label');
   for(const id of ['wallTakeoffBtn','traceWallBtn']){$('#'+id).disabled=busy||!S.scale;$('#'+id).title=busy?(!S.plan?'Ouvrez un plan pour relever la céramique murale.':'Attendez la fin du chargement ou de l’analyse.'):!S.scale?'Calibrez le plan avant de calculer les surfaces murales.':$('#'+id).getAttribute('aria-label');}
   const interior=S.tool==='interiorArea',dragRectangle=interior&&interiorTrace.mode==='rectangle';
   const cropping=S.tool==='cropPage';
@@ -18503,9 +18503,23 @@ const rolls = (function createRolls(geometry, clipping) {
 
   // Proposition par bandes seulement, sans optimisation globale ni affectation
   // de stock. À 0° la longueur suit Y, à 90° elle suit X, comme cutRectangle.
+  function defaultContourDirection(points) {
+    if (!Array.isArray(points) || points.length < 3 || !points.every(point => Number.isFinite(point?.x) && Number.isFinite(point?.y))) {
+      throw new Error('Le contour doit contenir au moins trois points finis pour choisir le sens des lés.');
+    }
+    const box = polygonBounds([points.map(point => [point.x, point.y])]);
+    const width = box.right - box.x, height = box.bottom - box.y;
+    if (!Number.isFinite(width) || !Number.isFinite(height)) throw new Error('Les dimensions du contour dépassent les limites numériques.');
+    return height >= width ? 0 : 90;
+  }
+
   function suggestContourCuts(plan) {
     requireClipping();
     if (!plan?.zone) throw new Error('La zone à recouvrir est requise.');
+    const origin = plan.origin;
+    if (origin !== undefined && (!origin || typeof origin !== 'object' || Array.isArray(origin) || !Number.isFinite(origin.x) || !Number.isFinite(origin.y))) {
+      throw new Error('L’origine des lés doit contenir deux coordonnées finies x et y.');
+    }
     const outlines = [plan.zone.points, ...(Array.isArray(plan.zone.extraContours) ? plan.zone.extraContours : [])];
     const rings = [...outlines, ...(Array.isArray(plan.zone.holes) ? plan.zone.holes : [])];
     if (rings.some(ring => !Array.isArray(ring)) || rings.reduce((count, ring) => count + ring.length, 0) > 2000) {
@@ -18514,8 +18528,7 @@ const rolls = (function createRolls(geometry, clipping) {
     const base = evaluate({ ...plan, cuts: [] }), net = netContour(plan.zone), candidate = structuredClone(plan);
     candidate.cuts = [];
     if (!net.length) return candidate;
-    const sourceBounds = polygonBounds([outlines.flat().map(point => [point.x, point.y])]);
-    const direction = plan.expectedDirection ?? (sourceBounds.bottom - sourceBounds.y >= sourceBounds.right - sourceBounds.x ? 0 : 90);
+    const direction = plan.expectedDirection ?? defaultContourDirection(outlines.flat());
     const marginStart = nonnegative(plan.marginStart, 'Marge de début', 0), marginEnd = nonnegative(plan.marginEnd, 'Marge de fin', 0);
     const patternExtra = nonnegative(plan.patternExtra, 'Raccord manuel', 0), margins = marginStart + marginEnd + patternExtra;
     const usable = base.rollLength === null ? Infinity : base.rollLength - margins;
@@ -18531,7 +18544,22 @@ const rolls = (function createRolls(geometry, clipping) {
       if (!Number.isSafeInteger(count) || count < 1 || count > 1000) throw new Error('Limite de 1000 lés proposée : fractionnez la zone.');
       return count;
     };
-    const bandCount = countFor(crossEnd - crossStart, base.rollWidth);
+    let firstBoundary = null;
+    if (origin !== undefined) {
+      // Reduce each coordinate separately: a distant origin must not create
+      // billions of empty bands or overflow origin - crossStart.
+      const remainder = value => { const valueMod = value % base.rollWidth; return valueMod < 0 ? valueMod + base.rollWidth : valueMod; };
+      let phase = remainder(direction === 0 ? origin.x : origin.y) - remainder(crossStart);
+      if (phase < 0) phase += base.rollWidth;
+      if (phase > epsilon && base.rollWidth - phase > epsilon) {
+        firstBoundary = Math.min(crossEnd, crossStart + phase);
+        if (!(firstBoundary > crossStart)) throw new Error('L’origine des lés dépasse la précision disponible à ces coordonnées.');
+      }
+    }
+    const remaining = firstBoundary === null ? 0 : crossEnd - firstBoundary;
+    const bandCount = firstBoundary === null ? countFor(crossEnd - crossStart, base.rollWidth) :
+      1 + (remaining > epsilon ? countFor(remaining, base.rollWidth) : 0);
+    if (bandCount > 1000) throw new Error('Limite de 1000 lés proposée : fractionnez la zone.');
     const areaTolerance = Math.max(1e-12, base.netArea * Number.EPSILON * 16);
     const fragments = polygons => polygons.filter(polygon => clippedArea([polygon]) > areaTolerance).map(polygonBounds)
       .map(box => direction === 0 ? { cross: box.x, crossEnd: box.right, along: box.y, alongEnd: box.bottom } :
@@ -18552,7 +18580,13 @@ const rolls = (function createRolls(geometry, clipping) {
       [{ x: cross, y: along }, { x: crossEnd, y: along }, { x: crossEnd, y: alongEnd }, { x: cross, y: alongEnd }] :
       [{ x: along, y: cross }, { x: alongEnd, y: cross }, { x: alongEnd, y: crossEnd }, { x: along, y: crossEnd }]);
     for (let band = 0; band < bandCount; band++) {
-      const cross = crossStart + band * base.rollWidth, crossLimit = Math.min(crossEnd, crossStart + (band + 1) * base.rollWidth);
+      let cross, crossLimit;
+      if (firstBoundary === null) {
+        cross = crossStart + band * base.rollWidth; crossLimit = Math.min(crossEnd, crossStart + (band + 1) * base.rollWidth);
+      } else {
+        cross = band === 0 ? crossStart : firstBoundary + (band - 1) * base.rollWidth;
+        crossLimit = Math.min(crossEnd, firstBoundary + band * base.rollWidth);
+      }
       if (!(crossLimit > cross)) throw new Error('La largeur du lé dépasse la précision disponible à ces coordonnées.');
       const clipped = clipping.intersection(net, rectangle(cross, crossLimit, alongStart, alongEnd));
       for (const interval of intervals(clipped)) {
@@ -18580,7 +18614,7 @@ const rolls = (function createRolls(geometry, clipping) {
     return candidate;
   }
 
-  return { evaluate, optimize, manualReference, suggestStraightCuts, suggestContourCuts };
+  return { evaluate, optimize, manualReference, suggestStraightCuts, suggestContourCuts, defaultContourDirection };
 })(geometry, surfaceClipper);
 const wallHeights = (function createWallHeights() {
   const toleranceInches = 1e-7;
@@ -31375,6 +31409,14 @@ const workspaceUIFactory = (function createWorkspaceUI(options) {
     return { points: convert(item.points), holes: geometry.getHoles(item).map(convert) };
   }
 
+  function sportRollPose(item, state) {
+    if (item.material !== 'GYM-ROULEAU') return undefined;
+    const { origin, expectedDirection } = options.sportRollPose?.(item, state) || {};
+    return origin || expectedDirection !== undefined
+      ? { origin: origin ? { x: origin.x, y: origin.y } : undefined, expectedDirection }
+      : undefined;
+  }
+
   function signature(item, explicitState) {
     const state = measurementState(item, explicitState), work = measurementWork(item), product = assignedProduct(item, state);
     // Les prix restent volontairement hors signature : le courant utilise le
@@ -31385,6 +31427,7 @@ const workspaceUIFactory = (function createWorkspaceUI(options) {
       productId: work.productId || null,
       product: product ? { id: product.id, rollWidth: product.rollWidth ?? null, saleUnit: product.saleUnit, coverage: product.coverage ?? null, format: product.format || '', color: product.color || '', packaging: product.packaging || '', wastePercent: product.wastePercent ?? null } : null,
       sportFinish: item.material === 'GYM-ROULEAU' ? item.sportFinish : undefined,
+      sportPose: sportRollPose(item, state),
     });
   }
 
@@ -31492,17 +31535,25 @@ const workspaceUIFactory = (function createWorkspaceUI(options) {
     let zone, product;
     try { zone = physicalZone(item, undefined, sport); product = assignedProduct(item); } catch (failure) { return toast(failure.message); }
     const saved = getState().estimation.rollPlans?.[item.id], format = sport && item.sportFinish?.roll;
+    const pose = sportRollPose(item, measurementState(item)), poseKey = JSON.stringify(pose);
+    let previousPose;
+    if (sport && saved?.sourceSignature) {
+      try { previousPose = JSON.parse(saved.sourceSignature)?.sportPose; } catch {}
+    }
+    const poseChanged = sport && saved?.plan && JSON.stringify(previousPose) !== poseKey;
     const formatChanged = format && saved?.sourceSignature && signature(item) !== saved.sourceSignature &&
       ['rollWidth', 'saleMode', 'rollLength'].some(key => format[key] !== saved.plan[key]);
     const old = formatChanged ? null : saved?.plan;
     const initial = old || format;
+    const expectedDirection = !old || poseChanged && (pose?.expectedDirection !== undefined || previousPose?.expectedDirection !== undefined)
+      ? pose?.expectedDirection : old.expectedDirection;
     const width = geometry.boundsOf(zone.points).right, length = geometry.boundsOf(zone.points).bottom;
-    let cuts = old?.cuts ? structuredClone(old.cuts) : [{ id: 'le-' + uid(), x: 0, y: 0, width, length, direction: 0, marginStart: 0, marginEnd: 0, patternExtra: 0 }];
+    let cuts = poseChanged ? [] : old?.cuts ? structuredClone(old.cuts) : [{ id: 'le-' + uid(), x: 0, y: 0, width, length, direction: 0, marginStart: 0, marginEnd: 0, patternExtra: 0 }];
     let proposal = null, comparisonShown = false, reference = saved?.manualReference;
     openDialog(sport ? 'Calepinage du rouleau sportif' : 'Calepinage manuel des rouleaux', `<p><b>${esc(item.name)}</b> · ${number(geometry.netArea(zone))} pi² nets. Les dimensions et positions ci-dessous sont en pieds dans un repère local à la zone. Aucune perte surfacique n’est ajoutée aux coupes.</p>
       ${sport && (item.status !== 'confirmée' || !getState().scaleMeta[item.page]?.verified) ? '<p>Confirmez la surface et vérifiez l’échelle pour enregistrer ce calcul.</p>' : ''}
       ${product ? '<p>Largeur, mode de vente et prix proviennent du produit affecté. Modifiez ce produit dans le projet pour les changer.</p>' : ''}
-      <form id="wsRollForm"><div class="v4-fields">${field('wsRollWidth', 'Largeur du rouleau (pi)', product?.rollWidth ?? initial?.rollWidth ?? '', 'number', 'required min="0.000001" step="any"' + (product ? ' readonly' : ''))}${select('wsRollSale', 'Vente', [['length', 'Au pied linéaire'], ['full', 'Au rouleau complet']], product ? product.saleUnit === 'roll' ? 'full' : 'length' : initial?.saleMode || 'length')}${field('wsRollLength', sport ? 'Longueur disponible (pi)' : 'Longueur du rouleau complet (pi)', initial?.rollLength ?? '', 'number', 'min="0.000001" step="any"')}${field('wsRollIncrement', 'Incrément fournisseur (pi)', old?.increment ?? 0, 'number', 'min="0" step="any"')}${field('wsRollMinimum', 'Minimum fournisseur (pi)', old?.minOrder ?? 0, 'number', 'min="0" step="any"')}${select('wsRollDirection', 'Sens de pose', [['', 'Non imposé'], ['0', '0°'], ['90', '90°']], old?.expectedDirection === undefined ? '' : String(old.expectedDirection))}${field('wsRollPrice', 'Prix par pied linéaire ou rouleau complet — selon la vente', product ? product.price : saved?.unitPrice ?? '', 'number', 'min="0" step="any"' + (product ? ' readonly' : ''))}</div>
+      <form id="wsRollForm"><div class="v4-fields">${field('wsRollWidth', 'Largeur du rouleau (pi)', product?.rollWidth ?? initial?.rollWidth ?? '', 'number', 'required min="0.000001" step="any"' + (product ? ' readonly' : ''))}${select('wsRollSale', 'Vente', [['length', 'Au pied linéaire'], ['full', 'Au rouleau complet']], product ? product.saleUnit === 'roll' ? 'full' : 'length' : initial?.saleMode || 'length')}${field('wsRollLength', sport ? 'Longueur disponible (pi)' : 'Longueur du rouleau complet (pi)', initial?.rollLength ?? '', 'number', 'min="0.000001" step="any"')}${field('wsRollIncrement', 'Incrément fournisseur (pi)', old?.increment ?? 0, 'number', 'min="0" step="any"')}${field('wsRollMinimum', 'Minimum fournisseur (pi)', old?.minOrder ?? 0, 'number', 'min="0" step="any"')}${select('wsRollDirection', 'Sens de pose', [['', 'Non imposé'], ['0', '0°'], ['90', '90°']], expectedDirection === undefined ? '' : String(expectedDirection))}${field('wsRollPrice', 'Prix par pied linéaire ou rouleau complet — selon la vente', product ? product.price : saved?.unitPrice ?? '', 'number', 'min="0" step="any"' + (product ? ' readonly' : ''))}</div>
       <label><input type="checkbox" id="wsRollSeams" ${old?.seamsAllowed === false ? '' : 'checked'}> Coutures permises</label><h3>Lés</h3><div id="wsRollCuts"></div><button type="button" id="wsRollAddCut">Ajouter un lé</button><div id="wsRollDrawing"></div><div id="wsRollResult" role="status"></div>${alert('wsRollError')}
       <section id="wsRollComparison" role="region" aria-label="Comparaison du manuel et de la proposition" hidden><h3>Comparer avant d’accepter</h3><p id="wsRollComparisonStatus" role="status"></p><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px"><article id="wsRollManualComparison" style="border:1px solid #ccd3cf;border-radius:6px;padding:12px"></article><article id="wsRollProposalComparison" style="border:1px solid #ccd3cf;border-radius:6px;padding:12px"></article></div><p id="wsRollComparisonGain"></p><p><b>Limites à vérifier :</b> sens du velours et raccords droits ou décalés non modélisés; le raccord manuel est seulement une surlongueur saisie. Le placement en deux dimensions (2D) dans la largeur n’est pas optimisé. La couverture et les contraintes saisies sont contrôlées; elles ne prouvent pas la conformité à ces règles non modélisées. Aucun optimum global n’est garanti.</p></section>
       <section id="wsRollReference" aria-label="Référence manuelle conservée" hidden><h3>Référence manuelle conservée</h3><p id="wsRollReferenceStatus" role="status"></p><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px"><article id="wsRollReferenceCard" style="border:1px solid #ccd3cf;border-radius:6px;padding:12px"></article><article id="wsRollActiveReferenceCard" style="border:1px solid #ccd3cf;border-radius:6px;padding:12px"></article></div>${actions('<button type="button" id="wsRollRestoreReference">Replacer le manuel dans l’éditeur</button>')}</section>
@@ -31522,11 +31573,12 @@ const workspaceUIFactory = (function createWorkspaceUI(options) {
         return next;
       });
     };
-    const readPlan = () => {
-      readCuts();
+    const readPlan = (includeCuts = true) => {
+      if (includeCuts) readCuts();
       const expected = $('#wsRollDirection').value;
-      const plan = { zone: physicalZone(item, undefined, sport), cuts: structuredClone(cuts), rollWidth: Number($('#wsRollWidth').value), saleMode: $('#wsRollSale').value, rollLength: $('#wsRollLength').value === '' ? undefined : Number($('#wsRollLength').value), increment: Number($('#wsRollIncrement').value), minOrder: Number($('#wsRollMinimum').value), seamsAllowed: $('#wsRollSeams').checked, ...(expected === '' ? {} : { expectedDirection: Number(expected) }) };
       const state = measurementState(item);
+      if (sport && JSON.stringify(sportRollPose(item, state)) !== poseKey) throw new Error('Le départ ou le sens a changé. Rouvrez le calepinage pour appliquer la nouvelle pose.');
+      const plan = { zone: physicalZone(item, undefined, sport), cuts: includeCuts ? structuredClone(cuts) : [], rollWidth: Number($('#wsRollWidth').value), saleMode: $('#wsRollSale').value, rollLength: $('#wsRollLength').value === '' ? undefined : Number($('#wsRollLength').value), increment: Number($('#wsRollIncrement').value), minOrder: Number($('#wsRollMinimum').value), seamsAllowed: $('#wsRollSeams').checked, ...(pose?.origin ? { origin: pose.origin } : {}), ...(expected === '' ? {} : { expectedDirection: Number(expected) }) };
       checkRollProduct(item, state, plan);
       plan.offcuts = ledgerForPlan(item, state, plan, false);
       checkOffcutOrigins(item, state, plan);
@@ -31639,7 +31691,7 @@ const workspaceUIFactory = (function createWorkspaceUI(options) {
     if (sport) {
       const suggest = () => {
         try {
-          const plan = rolls.suggestContourCuts(readPlan());
+          const plan = rolls.suggestContourCuts(readPlan(false));
           invalidateComparison();
           cuts = plan.cuts;
           renderCuts();
@@ -31651,7 +31703,7 @@ const workspaceUIFactory = (function createWorkspaceUI(options) {
       cutsHeading.before($('#wsRollResult'));
       cutsHeading.insertAdjacentHTML('beforebegin', '<button type="button" id="wsSportSuggestCuts">Proposer les lés</button>');
       $('#wsSportSuggestCuts').onclick = suggest;
-      if (!old && Number($('#wsRollWidth').value) > 0) suggest();
+      if ((!old || poseChanged) && Number($('#wsRollWidth').value) > 0) suggest();
       else if (old) $('#wsRollCheck').onclick();
     }
     $('#wsRollForm').onsubmit = async event => {
@@ -34502,6 +34554,9 @@ function canSetTileOrigin(item) {
   return item?.kind==='area'&&visibleOnPlan(item)&&!item.measureOnly&&
     (!!gridFamily(item)||!!item.tiling&&tileTakeoff.eligible(item,S));
 }
+function canSetSurfaceOrigin(item) {
+  return canSetTileOrigin(item)||canEditSportRollLayout(item);
+}
 function usesTileCalculation(item,state=S) {
   return !!item?.tiling||!!(gridFamily(item,state)&&tileTakeoff.eligible(item,state));
 }
@@ -34774,21 +34829,21 @@ function renderSurfaceQuickActions(finishCopy) {
 }
 function canEditSportRollLayout(item) {
   return item?.material==='GYM-ROULEAU'&&canTraceInterior(item)&&S.scales[item.page]>0&&
-    !item.extraContours?.length&&(item.work?.repeat??1)===1;
+    !item.extraContours?.length&&(item.work?.repeat??1)===1&&
+    (item.sportFinish?.roll?.rollWidth>0||S.estimation.rollPlans?.[item.id]?.plan?.rollWidth>0);
 }
 function syncSurfacePoseButtons(action,mode) {
   const origin=action==='Origin',roll=mode==='roll',enabled=mode!=='unavailable';
-  const label=origin?(roll?'Position des lés':'Point de départ du calepinage'):
-    (roll?'Sens de pose des lés':'Tourner le sens de pose de 90°');
+  const label=origin?(roll?'Point de départ des lés':'Point de départ du calepinage'):
+    (roll?'Tourner le sens des lés de 90°':'Tourner le sens de pose de 90°');
   const align=!origin&&mode==='surface';
   const tip=!enabled?(origin?'Point de départ indisponible pour cette surface':'Sens de pose indisponible pour cette surface'):
-    align?'Clic pour tourner de 90° · Double-clic pour aligner sur deux points':origin&&!roll?label+' · T':label;
+    align?'Clic pour tourner de 90° · Double-clic pour aligner sur deux points':label+(origin?' · T':roll?' · O':'');
   for(const id of ['surface'+action+'Btn','ribbonSurface'+action+'Btn']){
     const button=$('#'+id);
     if(!button||button.dataset.actionMode===mode)continue;
     button.dataset.actionMode=mode;button.disabled=!enabled;
     button.setAttribute('aria-label',label);button.title=tip;
-    if(roll)button.setAttribute('aria-haspopup','dialog');else button.removeAttribute('aria-haspopup');
     if(align){
       button.setAttribute('aria-description','Double-cliquez ou appuyez sur Maj et Entrée pour aligner sur deux points.');
       button.setAttribute('aria-keyshortcuts','Shift+Enter');
@@ -36062,9 +36117,32 @@ function tileOriginPointerPoint(item,point,event) {
   }
   return corner;
 }
+function sportRollPose(item,state=S) {
+  if(item.material!=='GYM-ROULEAU'||!item.layout)return {};
+  const pose={},scale=state.scales[item.page],{origin,manualOrigin,rollDirection}=item.layout;
+  if(manualOrigin&&scale>0){
+    const bounds=boundsOf(item.points);
+    pose.origin={x:(origin.x-bounds.x)*scale,y:(origin.y-bounds.y)*scale};
+  }
+  if(rollDirection===0||rollDirection===90)pose.expectedDirection=rollDirection;
+  return pose;
+}
+function sportRollDirection(item) {
+  const direction=sportRollResult(item)?.cuts[0]?.direction??item.layout?.rollDirection;
+  if(direction===0||direction===90)return direction;
+  return rolls.defaultContourDirection(item.points);
+}
+function updateSportRollLayout(item,changes,record=true) {
+  if(record)remember();
+  item.layout={...tileLayout(item),...item.layout,...changes};
+  if(record){S.tileGrid=true;save();refresh();}
+  return true;
+}
 function setTileOrigin(id,point,record=true) {
-  const item=S.items.find(i=>i.id===id&&canSetTileOrigin(i));
+  const item=S.items.find(i=>i.id===id&&canSetSurfaceOrigin(i));
   if(!item||!Number.isFinite(point.x)||!Number.isFinite(point.y))return false;
+  if(item.material==='GYM-ROULEAU')return updateSportRollLayout(item,{origin:{x:point.x,y:point.y},manualOrigin:true,
+    rollDirection:sportRollDirection(item)},record);
   const layout=tileLayout(item),frames=finishFrames(item,gridFamily(item)),frame=frames.sections[0]?.frame;
   if(record)remember();
   item.layout={...layout,angle:frame?.angle??layout.angle,origin:{x:point.x,y:point.y},manualOrigin:true,
@@ -36073,13 +36151,14 @@ function setTileOrigin(id,point,record=true) {
   if(record){save();refresh();}return true;
 }
 function currentTileOrigin(item) {
+  if(item.material==='GYM-ROULEAU')return tileLayout(item).origin;
   return finishFrames(item,gridFamily(item)).sections[0]?.frame.origin||tileLayout(item).origin;
 }
 function activateOrigin() {
   if(S.loading||S.detectJob)return;
   if(S.draft.length)return toast('Terminez le tracé en cours avant de placer le départ.');
-  const item=S.selection.size===1&&S.items.find(i=>i.id===S.selected&&canSetTileOrigin(i));
-  if(!item)return toast('Sélectionnez une zone de céramique ou de tapis en dalles.');
+  const item=S.selection.size===1&&S.items.find(i=>i.id===S.selected&&canSetSurfaceOrigin(i));
+  if(!item)return toast('Sélectionnez une surface avec un calepinage pour placer le départ.');
   S.tool='tileOrigin';S.tileGrid=true;refresh();canvas.focus();
 }
 function rotatedFinishLayout(item,step,frames=finishFrames(item,floorFinishKind(item))) {
@@ -36089,7 +36168,9 @@ function rotatedFinishLayout(item,step,frames=finishFrames(item,floorFinishKind(
   return layout;
 }
 function rotateTile(step=90,id=S.selected) {
-  const item=S.items.find(i=>i.id===id),kind=floorFinishKind(item);
+  const item=S.items.find(i=>i.id===id);
+  if(canEditSportRollLayout(item))return updateSportRollLayout(item,{rollDirection:sportRollDirection(item)===0?90:0});
+  const kind=floorFinishKind(item);
   if(!item||!kind&&!item.tiling)return toast('Sélectionnez un fini de plancher.');
   return updateItem(item.id,{layout:rotatedFinishLayout(item,step,finishFrames(item,kind))});
 }
@@ -36229,6 +36310,13 @@ function drawTileCountMarks(context,item,layout,occupied) {
   }
   context.restore();
 }
+function drawFinishOrigin(context,origin,angle) {
+  context.save();context.translate(origin.x,origin.y);context.rotate(angle*Math.PI/180);
+  const r=10/S.zoom;context.strokeStyle='#b73f24';context.lineWidth=2/S.zoom;
+  context.fillStyle='#ffffff';context.beginPath();context.arc(0,0,5/S.zoom,0,Math.PI*2);context.fill();context.stroke();
+  context.beginPath();context.moveTo(-r,0);context.lineTo(3*r,0);context.moveTo(0,-r);context.lineTo(0,r);
+  context.moveTo(2.4*r,-.4*r);context.lineTo(3*r,0);context.lineTo(2.4*r,.4*r);context.stroke();context.restore();
+}
 function drawTileGrids(context) {
   const occupied=[];
   if(!S.scale)return occupied;
@@ -36274,11 +36362,7 @@ function drawTileGrids(context) {
     }
     if(S.selection.size===1&&S.selection.has(item.id)&&canSetTileOrigin(item)&&['select','tileOrigin'].includes(S.tool)) {
       const f=layout.sections[0]?.frame;if(!f)continue;
-      context.save();context.translate(f.origin.x,f.origin.y);context.rotate(f.angle*Math.PI/180);
-      const r=10/S.zoom;context.strokeStyle='#b73f24';context.lineWidth=2/S.zoom;
-      context.fillStyle='#ffffff';context.beginPath();context.arc(0,0,5/S.zoom,0,Math.PI*2);context.fill();context.stroke();
-      context.beginPath();context.moveTo(-r,0);context.lineTo(3*r,0);context.moveTo(0,-r);context.lineTo(0,r);
-      context.moveTo(2.4*r,-.4*r);context.lineTo(3*r,0);context.lineTo(2.4*r,.4*r);context.stroke();context.restore();
+      drawFinishOrigin(context,f.origin,f.angle);
     }
     if(gridVisible&&item.id)drawTileCountMarks(context,item,layout,occupied);
   }
@@ -36290,19 +36374,20 @@ function drawSportRollCuts(context) {
   if(!S.plan||S.loading||!S.tileGrid||!(scale>0))return;
   for(const item of S.items){
     if(item.kind!=='area'||item.material!=='GYM-ROULEAU'||offsetFinishPending(item)||!visibleOnPlan(item))continue;
-    if(drag?.id===item.id||drag?.originals?.some(original=>original.id===item.id))continue;
-    const saved=S.estimation.rollPlans?.[item.id],format=item.sportFinish?.roll;
-    if(!saved&&!format)continue;
+    if(drag?.id===item.id&&drag.type!=='origin'||drag?.originals?.some(original=>original.id===item.id))continue;
+    const saved=S.estimation.rollPlans?.[item.id],format=item.sportFinish?.roll||saved?.plan;
+    if(!format)continue;
     let layout=sportRollCutPaths.get(item);
     if(!layout||layout.revision!==releveSaveAttempt||layout.documentKey!==S.documentKey||
-      layout.scale!==scale||layout.saved!==saved||layout.format!==format){
+      layout.scale!==scale||layout.saved!==saved||layout.format!==format||layout.pose!==item.layout){
       const checked=saved?sportRollResult(item):null;
       const bounds=boundsOf(item.points);
       let cuts=checked?.cuts;
       if(!cuts&&format&&!item.extraContours?.length&&(item.work?.repeat??1)===1)try{
         const physical=ring=>ring.map(point=>({x:(point.x-bounds.x)*scale,y:(point.y-bounds.y)*scale}));
         const zone={points:physical(item.points),holes:getHoles(item).map(physical)};
-        cuts=rolls.suggestContourCuts({...format,zone})?.cuts;
+        const {rollWidth,saleMode,rollLength}=format;
+        cuts=rolls.suggestContourCuts({rollWidth,saleMode,rollLength,zone,...sportRollPose(item)})?.cuts;
       }catch{}
       const path=cuts?.length?new Path2D():null;
       if(path)for(const cut of cuts){
@@ -36315,15 +36400,20 @@ function drawSportRollCuts(context) {
         if(y>bounds.y+1e-6){path.moveTo(x,y);path.lineTo(right,y);}
         if(bottom<bounds.bottom-1e-6){path.moveTo(x,bottom);path.lineTo(right,bottom);}
       }
-      layout={revision:releveSaveAttempt,documentKey:S.documentKey,scale,saved,format,path,verified:!!checked};
+      layout={revision:releveSaveAttempt,documentKey:S.documentKey,scale,saved,format,pose:item.layout,path,
+        direction:cuts?.[0]?.direction,verified:!!checked};
       sportRollCutPaths.set(item,layout);
     }
-    if(!layout.path)continue;
-    context.save();clipItem(context,item);
-    if(!layout.verified)context.setLineDash([5/S.zoom,3/S.zoom]);
-    context.lineWidth=3/S.zoom;context.strokeStyle='rgba(255,255,255,.82)';context.stroke(layout.path);
-    context.lineWidth=1.35/S.zoom;context.strokeStyle='#23495b';context.stroke(layout.path);
-    context.restore();
+    if(layout.path){
+      context.save();clipItem(context,item);
+      if(!layout.verified)context.setLineDash([5/S.zoom,3/S.zoom]);
+      context.lineWidth=3/S.zoom;context.strokeStyle='rgba(255,255,255,.82)';context.stroke(layout.path);
+      context.lineWidth=1.35/S.zoom;context.strokeStyle='#23495b';context.stroke(layout.path);
+      context.restore();
+    }
+    if(S.selection.size===1&&S.selected===item.id&&(S.tool==='tileOrigin'||S.tool==='select'&&item.layout?.manualOrigin)){
+      drawFinishOrigin(context,currentTileOrigin(item),layout.direction===90?0:90);
+    }
   }
 }
 function tileModal(preferCalculated=false,returnToSurface=false) {
@@ -37546,7 +37636,7 @@ function keyboard(event) {
   if(key.startsWith('arrow')) {
     event.preventDefault();const dx=key==='arrowleft'?-1:key==='arrowright'?1:0,dy=key==='arrowup'?-1:key==='arrowdown'?1:0;
     if(S.tool==='tileOrigin') {
-      const item=S.items.find(i=>i.id===S.selected);if(!canSetTileOrigin(item)||!S.scale)return;
+      const item=S.items.find(i=>i.id===S.selected);if(!canSetSurfaceOrigin(item)||!S.scale)return;
       const origin=currentTileOrigin(item),step=(event.shiftKey?12:1)/12/S.scale;
       setTileOrigin(item.id,{x:origin.x+dx*step,y:origin.y+dy*step});
     }else {const step=event.shiftKey?150:40;S.pan={x:S.pan.x-dx*step,y:S.pan.y-dy*step};draw();}
@@ -38289,7 +38379,7 @@ function validateProject(data,documentKey=S.documentKey,physicalPages=S.pdf?.num
     if(item.tiling!==undefined)tileTakeoff.validate(item.tiling);
     if(item.sportFinish!==undefined)validateSportFinish(item.sportFinish,item.material);
     if(item.locationLabel!==undefined&&(item.kind!=='area'||!validSurfaceLocationLabel(item.locationLabel)))throw new Error('Localisation de surface invalide.');
-    if(item.layout&&(!points([item.layout.origin,item.layout.origin])||!Number.isFinite(item.layout.angle)||!Number.isFinite(item.layout.joint)||item.layout.joint<0||item.layout.joint>1||item.layout.autoRotation!==undefined&&(!Number.isFinite(item.layout.autoRotation)||item.layout.autoRotation<0||item.layout.autoRotation>=360)||item.layout.manualOrigin!==undefined&&typeof item.layout.manualOrigin!=='boolean'))throw new Error('Un départ de calepinage est invalide.');
+    if(item.layout&&(!points([item.layout.origin,item.layout.origin])||!Number.isFinite(item.layout.angle)||!Number.isFinite(item.layout.joint)||item.layout.joint<0||item.layout.joint>1||item.layout.autoRotation!==undefined&&(!Number.isFinite(item.layout.autoRotation)||item.layout.autoRotation<0||item.layout.autoRotation>=360)||item.layout.manualOrigin!==undefined&&typeof item.layout.manualOrigin!=='boolean'||item.layout.rollDirection!==undefined&&![0,90].includes(item.layout.rollDirection)))throw new Error('Un départ de calepinage est invalide.');
   }
   for(const [page,scale]of Object.entries(data.scales||{}))if(!/^\d+$/.test(page)||+page<1||+page>pages||!Number.isFinite(scale)||scale<=0)throw new Error('Une échelle est invalide.');
   for(const item of data.items)if(item.kind!=='count'&&!isMouldingPoint(item)&&!data.scales?.[item.page])throw new Error('L’échelle d’une mesure manque.');
@@ -40620,7 +40710,7 @@ const measurementContextMenu=measurementContextMenuFactory({
   openFinish:id=>{openItemEditor(id);$('#surfaceMaterial')?.focus();},
   openLocation:id=>{workDialog(id,true);$('#workBlock')?.focus();},
   openTileSettings:()=>{tileModal();$('#tileFormat')?.focus();},
-  activateOrigin,canSetOrigin:canSetTileOrigin,
+  activateOrigin,canSetOrigin:canSetSurfaceOrigin,
   additionalEntries:(item,point)=>{
     const entries=canResumeLine(item)?[{id:'custom-resume-line',label:'Reprendre le tracé',run:()=>resumeLine(item.id)}]:sanitaryMenuEntries(item,point);
     if(mouldingOf(item.material))entries.push({id:'custom-moulding-placement',label:'Dossier, localisation et fini…',run:()=>mouldingPlacementDialog(item)});
@@ -40741,16 +40831,7 @@ $('#surfaceCopyPropertiesBtn').onclick=copySurfaceProperties;
 $('#clearCopiedProperties').onclick=()=>{clearPropertyClipboard();renderSurfacePropertyPaste();canvas.focus({preventScroll:true});};
 $('#applyCopiedFinish').onclick=applyCopiedFloorFinish;
 $('#cancelCopiedFinish').onclick=()=>activateTool('select');
-function openRollLayoutAt(field) {
-  workspaceUI.rollDialog();
-  $(field)?.focus();
-}
-$('#surfaceOriginBtn').onclick=()=>{
-  const target=actionableSurface();
-  if(!target||target.preview)return;
-  if(canEditSportRollLayout(target.item))return openRollLayoutAt('#wsCut0-x');
-  if(canSetTileOrigin(target.item))activateOrigin();
-};
+$('#surfaceOriginBtn').onclick=activateOrigin;
 const surfaceRotateButton=$('#surfaceRotateBtn');
 let pendingFinishTurn;
 surfaceRotateButton.onclick=event=>{
@@ -40758,7 +40839,7 @@ surfaceRotateButton.onclick=event=>{
   if(event.detail>1)return;
   const target=actionableSurface();
   if(!target||target.preview)return;
-  if(canEditSportRollLayout(target.item))return openRollLayoutAt('#wsRollDirection');
+  if(canEditSportRollLayout(target.item))return rotateTile(90,target.item.id);
   if(!canOrientFinish(target.item))return;
   if(!event.detail)return rotateTile(90,target.item.id);
   pendingFinishTurn=setTimeout(()=>{
@@ -40773,7 +40854,7 @@ surfaceRotateButton.onkeydown=event=>{
   if(event.shiftKey&&event.key==='Enter'){
     event.preventDefault();clearTimeout(pendingFinishTurn);
     const target=actionableSurface();
-    if(target&&!target.preview&&canEditSportRollLayout(target.item))return openRollLayoutAt('#wsRollDirection');
+    if(target&&!target.preview&&canEditSportRollLayout(target.item))return rotateTile(90,target.item.id);
     startFinishAlignment();
   }
 };
@@ -40826,7 +40907,7 @@ canvas.onpointerdown=event=>{
       S.dragging={type:editable.preview?'previewVertex':'vertex',id:editable.item.id,contourIndex,index:midpoint?midpoint.index:index,insert:!!midpoint,indexInReview:editable.index,before:snapshot(),start:point};
       canvas.setPointerCapture?.(event.pointerId);event.preventDefault();break;
     }
-  }else if(S.tool==='tileOrigin'&&canSetTileOrigin(item)&&dist(currentTileOrigin(item),point)<=14/S.zoom) {
+  }else if(S.tool==='tileOrigin'&&canSetSurfaceOrigin(item)&&dist(currentTileOrigin(item),point)<=14/S.zoom) {
     S.dragging={type:'origin',id:item.id,before:snapshot(),start:point};canvas.setPointerCapture?.(event.pointerId);event.preventDefault();
   }
   if(S.tool==='select'&&!S.dragging) {
@@ -40976,6 +41057,7 @@ $('#dismissPastePropertiesFeedback').onclick=()=>{
 $('.canvas-wrap').after($('#takeoffSummary'));
 initEstimationUI();initV7();initManualUI();initFoldersUI();
 const workspaceUI=workspaceUIFactory({interfaceGeometry,getState:()=>S,remember,save,waitForSave:()=>releveSaveDone,waitForStorage:releveStorage.wait,refresh,openDialog,closeDialog,toast,esc,uid,
+  sportRollPose,
   sportNameForRoll:(item,finish)=>hasAutomaticSportName(item)?sportMeasurementName(item.material,finish):'',
   planLibrary,planLibraryUIFactory,projectSession,openComparison:openPlanComparison,closeCurrentPlan,renamePage:renameSheet,pageName,cropPage:startPageCrop,folderIcon:measureFolders.folderIcon,
   compareRevisions:async target=>{const blocked=planTabNavigationBlock();if(blocked)return toast(blocked);if(target&&(target.documentKey!==S.documentKey||target.page!==S.page)){const result=await navigatePlanTab(target);if(!result.ok)return toast(result.reason);}return planOverlayUI?.compareRevisions();},
