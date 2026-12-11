@@ -1176,19 +1176,21 @@ body[data-aite-theme="nuit"] .app.aite-workspace :is(.review-panel, .advanced-to
 #overlay .trace-compact .surface-qty-grid > :is(div,label) {padding:5px 6px}
 #overlay .trace-compact .surface-qty-grid :is(strong,#surfaceWaste) {font-size:15px;overflow-wrap:anywhere}
 #overlay .sport-floor-dialog .sport-format-field {grid-column:1/-1}
-#overlay .sport-floor-dialog .sport-color-controls {display:grid;grid-template-columns:minmax(0,1fr) 28px;gap:5px;align-items:center}
-#overlay .sport-floor-dialog .sport-color-controls :is(input,select) {min-width:0;width:100%;height:25px;margin:0;padding:0;border:0;background:transparent;box-shadow:none}
-#overlay .sport-floor-dialog .sport-color-choice {display:inline-flex;align-items:center;gap:4px;vertical-align:middle;max-width:75%;margin-inline-start:4px}
-#overlay .sport-floor-dialog .sport-color-choice span {min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#overlay .sport-floor-dialog .sport-color-choice i {width:11px;height:11px;flex:none;border:1px solid var(--form-line);border-radius:2px}
-#overlay .sport-floor-dialog .sport-palette {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin:5px 0}
-#overlay .sport-floor-dialog .sport-palette[hidden] {display:none}
-#overlay .sport-floor-dialog .sport-palette button {display:grid;justify-items:stretch;min-width:0;gap:1px;padding:2px;min-height:36px;font-size:10px;text-align:center}
-#overlay .sport-floor-dialog .sport-palette button[aria-pressed=true] {box-shadow:inset 0 0 0 1px var(--form-focus);border-color:var(--form-focus)}
-#overlay .sport-floor-dialog .sport-palette canvas {display:block;width:100%;height:22px;border-radius:2px}
+#overlay .sport-color-picker .sport-color-controls {display:grid;grid-template-columns:minmax(0,1fr) 28px;gap:5px;align-items:center}
+#overlay .sport-color-picker .sport-color-controls :is(input,select) {min-width:0;width:100%;height:25px;margin:0;padding:0;border:0;background:transparent;box-shadow:none}
+#overlay .sport-color-picker .sport-color-choice {display:inline-flex;align-items:center;gap:4px;vertical-align:middle;max-width:75%;margin-inline-start:4px}
+#overlay .sport-color-picker .sport-color-choice span {min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#overlay .sport-color-picker .sport-color-choice i {width:11px;height:11px;flex:none;border:1px solid var(--form-line);border-radius:2px}
+#overlay .sport-color-picker .sport-palette {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin:5px 0}
+#overlay .sport-color-picker .sport-palette[hidden] {display:none}
+#overlay .sport-color-picker .sport-palette button {display:grid;justify-items:stretch;min-width:0;gap:1px;padding:2px;min-height:36px;font-size:10px;text-align:center}
+#overlay .sport-color-picker .sport-palette button[aria-pressed=true] {box-shadow:inset 0 0 0 1px var(--form-focus);border-color:var(--form-focus)}
+#overlay .sport-color-picker .sport-palette canvas {display:block;width:100%;height:22px;border-radius:2px}
+#overlay .surface-editor .sport-color-picker {margin:5px 0 7px;border-top:1px solid var(--form-line)}
+#overlay .surface-editor .sport-color-picker > summary {padding:5px 2px;color:var(--form-accent);cursor:pointer}
 #overlay .sport-floor-dialog .trace-details .trace-field > :is(input,select) {min-height:25px;margin:0;padding:0}
 #overlay .sport-floor-dialog :is(.selection-help,#sportFloorCoverage) {margin:5px 0;font-size:11px;line-height:1.35}
-#overlay #sportFloorSample {margin:0;width:auto;min-height:24px;padding:2px 5px;font-size:11px}
+#overlay .sport-color-picker .sport-color-sample {margin:0;width:auto;min-height:24px;padding:2px 5px;font-size:11px}
 @media(max-width:359px){#overlay .trace-compact .surface-editor-primary > :is(.surface-editor-finish,.surface-editor-baseboard){grid-column:span 5}}
 @media(max-width:320px){#overlay .moulding-takeoff-dialog .material-color-palette {grid-template-columns:repeat(6,26px)}}
 #overlay .material-color-field {margin:12px 0;padding:0;border:0;min-width:0}
@@ -4128,7 +4130,7 @@ async function detectionSource(pageNumber) {
   return {image:offscreen,info};
 }
 const LOCAL_ROOM_ENGINE_VERSION='local-rooms-43-oblique-passages';
-const ROOM_WORKER_PLAN=/* BEGIN GENERATED ROOM WORKER */{"offset":2477583,"ranges":[[2233331,2233529],[2233530,2233653],[2233654,2234006],[2234007,2234881],[2235618,2235762],[2235763,2236134],[2236135,2236353],[2236354,2236613],[2236614,2236823],[2236824,2237066],[2237067,2237355],[2237356,2238078],[2238079,2238210],[2238211,2238491],[2243575,2244367],[2244368,2244991],[2244992,2245388],[2245389,2246342],[2246343,2248246],[2248247,2248820],[2248821,2250552],[2250553,2252468],[2252914,2253431],[2253837,2254811],[2254812,2257619],[2260789,2261512],[2261513,2261885],[2261886,2264768],[2264769,2265674],[2265676,2269911],[2269912,2271361],[2271362,2282928],[2282929,2288319],[2298850,2299757],[2299758,2299813],[2299814,2302100],[2302402,2305691],[2305922,2308146],[2308147,2310113],[2314050,2319319],[2319321,2321630],[2321631,2322665],[2322666,2323624],[2323625,2324806],[2324807,2331205],[2331369,2331615],[2344013,2344049],[2344050,2344802],[2344803,2345475],[2345476,2345893],[2478576,2480665],[2975472,2982336],[2984403,3003962],[3003963,3022267],[3022268,3028305],[3200917,3206770],[3206771,3270966],[3349289,3353806],[3438409,3472359],[3472360,3495053],[3495054,3552720],[3552721,3582359],[3582360,3591801],[3591802,3622702],[3622703,3656321],[3656322,3670936],[3679831,3709604],[3709605,3716897],[3740221,3749438],[3772666,3788487],[3788488,3805990],[3933485,3939081],[4593061,4593339],[4593369,4593896],[4596510,4596616],[4596617,4596670],[4596671,4596712],[4596713,4597003],[4949663,4949784],[4949879,4951801],[4953546,4954439],[4954440,4956238],[4956239,4956391],[4956392,4956482],[4956483,4957508],[4957509,4958508],[4958509,4958991],[4959184,4960437],[4960438,4960858],[4964682,4967215],[4967216,4967638],[4971096,4971929],[4971930,4972307],[5062154,5062253]],"handler":"self.onmessage = ({data:{context,input}}) => {\n      try {\n        S = {page:context.page,settings:input.settings,estimation:{materialLibrary:input.materialLibrary}};\n        if(input.wallInspection||input.wallSampling) {\n          const calculate = input.wallSampling ? calculateWallSampling : calculateWallInspection;\n          const result = calculate(input.image,input.info,input.scale,input.settings,input.dividers,input.bounds,context.page);\n          self.postMessage({result},input.wallSampling?[result.mask.buffer]:[]);\n          return;\n        }\n        const result = analyzeLocalRooms({context,input});\n        const model = result.diagnostics.model;\n        const buffers = [model.mask,model.wallMask,model.labels,model.structuralEnvelope?.mask,model.structuralEnvelope?.labels]\n          .filter(value => ArrayBuffer.isView(value)).map(value => value.buffer);\n        self.postMessage({result,sanitaryCache:input.info?.sanitaryCache},[...new Set(buffers)]);\n      } catch (error) {\n        self.postMessage({error:error.message});\n      } finally {input.image.close();}\n    };"}/* END GENERATED ROOM WORKER */;
+const ROOM_WORKER_PLAN=/* BEGIN GENERATED ROOM WORKER */{"offset":2477583,"ranges":[[2233331,2233529],[2233530,2233653],[2233654,2234006],[2234007,2234881],[2235618,2235762],[2235763,2236134],[2236135,2236353],[2236354,2236613],[2236614,2236823],[2236824,2237066],[2237067,2237355],[2237356,2238078],[2238079,2238210],[2238211,2238491],[2243575,2244367],[2244368,2244991],[2244992,2245388],[2245389,2246342],[2246343,2248246],[2248247,2248820],[2248821,2250552],[2250553,2252468],[2252914,2253431],[2253837,2254811],[2254812,2257619],[2260789,2261512],[2261513,2261885],[2261886,2264768],[2264769,2265674],[2265676,2269911],[2269912,2271361],[2271362,2282928],[2282929,2288319],[2298850,2299757],[2299758,2299813],[2299814,2302100],[2302402,2305691],[2305922,2308146],[2308147,2310113],[2314050,2319319],[2319321,2321630],[2321631,2322665],[2322666,2323624],[2323625,2324806],[2324807,2331205],[2331369,2331615],[2344013,2344049],[2344050,2344802],[2344803,2345475],[2345476,2345893],[2478576,2480665],[2975472,2982336],[2984403,3003962],[3003963,3022267],[3022268,3028305],[3200917,3206770],[3206771,3270966],[3349289,3353806],[3438409,3472359],[3472360,3495053],[3495054,3552720],[3552721,3582359],[3582360,3591801],[3591802,3622702],[3622703,3656321],[3656322,3670936],[3679831,3709604],[3709605,3716897],[3740221,3749438],[3772666,3788487],[3788488,3805990],[3933485,3939081],[4593061,4593339],[4593369,4593896],[4596510,4596616],[4596617,4596670],[4596671,4596712],[4596713,4597003],[4949663,4949784],[4949879,4951801],[4953546,4954439],[4954440,4956238],[4956239,4956391],[4956392,4956482],[4956483,4957508],[4957509,4958508],[4958509,4958991],[4959184,4960437],[4960438,4960858],[4964682,4967215],[4967216,4967638],[4971096,4971929],[4971930,4972307],[5064080,5064179]],"handler":"self.onmessage = ({data:{context,input}}) => {\n      try {\n        S = {page:context.page,settings:input.settings,estimation:{materialLibrary:input.materialLibrary}};\n        if(input.wallInspection||input.wallSampling) {\n          const calculate = input.wallSampling ? calculateWallSampling : calculateWallInspection;\n          const result = calculate(input.image,input.info,input.scale,input.settings,input.dividers,input.bounds,context.page);\n          self.postMessage({result},input.wallSampling?[result.mask.buffer]:[]);\n          return;\n        }\n        const result = analyzeLocalRooms({context,input});\n        const model = result.diagnostics.model;\n        const buffers = [model.mask,model.wallMask,model.labels,model.structuralEnvelope?.mask,model.structuralEnvelope?.labels]\n          .filter(value => ArrayBuffer.isView(value)).map(value => value.buffer);\n        self.postMessage({result,sanitaryCache:input.info?.sanitaryCache},[...new Set(buffers)]);\n      } catch (error) {\n        self.postMessage({error:error.message});\n      } finally {input.image.close();}\n    };"}/* END GENERATED ROOM WORKER */;
 let localRoomEngine=null;
 function localDetectionContext({page,image,info,requestId,generation,settings=S.settings,material=S.material,bounds=S.detectBounds[page]||null,dividers=S.dividers[page]||[],point=null}) {
   const meta=S.scaleMeta[page]||{},sheet=S.pageInfo[page]||info;
@@ -39458,6 +39460,80 @@ function validateSportFinish(value,material) {
       Object.keys(roll).some(key=>!['rollWidth','saleMode','rollLength'].includes(key))))throw new Error('Format ou couleur de revêtement sportif invalide.');
   return value;
 }
+function sportColorFields(prefix,title,color) {
+  return `<details id="${prefix}Colors" class="trace-details sport-color-picker">
+    <summary>${title} <span class="sport-color-choice"><i id="${prefix}ColorChip" aria-hidden="true"></i><span id="${prefix}ColorLabel"></span></span></summary>
+    <div class="trace-field-box">
+      <label id="${prefix}SwatchCaption" class="trace-caption" for="${prefix}Swatch">Couleur et texture sur le plan</label>
+      <div class="sport-color-controls"><select id="${prefix}Swatch"></select><input id="${prefix}Color" type="color" aria-label="Couleur sur le plan" value="${color}"></div>
+    </div>
+    <div id="${prefix}Palette" class="sport-palette" role="group" aria-label="Nuancier des revêtements sportifs"></div>
+    <button type="button" id="${prefix}Sample" class="selection-action sport-color-sample" hidden>Prélever une couleur à l’écran</button>
+  </details>`;
+}
+function bindSportColorPicker(prefix,errorId) {
+  const field=suffix=>$('#'+prefix+suffix),swatch=field('Swatch'),input=field('Color'),palette=field('Palette'),
+    label=field('ColorLabel'),chip=field('ColorChip'),sample=field('Sample'),
+    generic=Object.fromEntries(Object.entries(SPORT_COLORS).map(([hex,name])=>[hex,[name,hex]]));
+  let catalog={},colors={};
+  function refresh() {
+    label.title=label.textContent=swatch.selectedOptions[0]?.textContent||input.value;
+    chip.style.backgroundColor=input.value;
+    for(const button of palette.children)button.setAttribute('aria-pressed',String(button.dataset.code===swatch.value));
+  }
+  swatch.onchange=()=>{
+    if(swatch.value==='custom')input.focus();
+    else if(colors[swatch.value])input.value=colors[swatch.value][1];
+    refresh();
+  };
+  input.oninput=()=>{
+    swatch.value=Object.hasOwn(colors,input.value)?input.value:'custom';
+    refresh();
+  };
+  if(typeof window.EyeDropper==='function'){
+    sample.hidden=false;
+    sample.onclick=async()=>{
+      try{
+        const {sRGBHex}=await new window.EyeDropper().open();
+        if(input.isConnected){input.value=sRGBHex;input.oninput();}
+      }catch(error){if(error.name!=='AbortError'&&input.isConnected)$('#'+errorId).textContent='Choisissez la teinte dans le sélecteur de couleur.';}
+    };
+  }
+  function updateProduct(productKey,choice) {
+    const product=SPORT_PRODUCTS[productKey];
+    catalog=product?.colors||{};
+    const primary=Object.keys(catalog).length?catalog:generic;
+    colors={...SPORT_SHARED_COLORS,...primary};
+    const colorName=code=>Object.hasOwn(catalog,code)?sportColorName(product,code,colors[code][1]):
+      Object.hasOwn(SPORT_SHARED_COLORS,code)?sportColorName(product,null,colors[code][1],code):colors[code][0];
+    const options=[...Object.keys(primary),...Object.keys(SPORT_SHARED_COLORS).filter(code=>!Object.hasOwn(primary,code))];
+    swatch.replaceChildren(...options.map(code=>new Option(colorName(code),code)),new Option('Personnalisée','custom'));
+    swatch.value=choice===undefined?options[0]:Object.hasOwn(colors,choice)?choice:'custom';
+    if(colors[swatch.value])input.value=colors[swatch.value][1];
+    const ordered=[...SPORT_FAVORITE_COLORS,...Object.keys(colors).filter(code=>!SPORT_FAVORITE_COLORS.includes(code))];
+    palette.replaceChildren();
+    for(const code of ordered){
+      const texture=sportTextureSpec(productKey,code);
+      if(!texture)continue;
+      const button=document.createElement('button'),preview=document.createElement('canvas'),caption=document.createElement('span');
+      const name=colorName(code);
+      button.type='button';button.dataset.code=code;button.title=name;button.setAttribute('aria-label',name);
+      button.onclick=()=>{swatch.value=code;swatch.onchange();};
+      preview.width=64;preview.height=24;preview.setAttribute('aria-hidden','true');
+      const ctx=preview.getContext('2d'),tile=floorFinishRendering.sportSwatch(ctx,texture);
+      if(tile)ctx.drawImage(tile,0,0,192,72,0,0,preview.width,preview.height);
+      caption.textContent=code;button.append(preview,caption);palette.append(button);
+    }
+    refresh();
+  }
+  const sharedChoice=()=>Object.hasOwn(SPORT_SHARED_COLORS,swatch.value)?swatch.value:undefined;
+  function read() {
+    if(Object.hasOwn(catalog,swatch.value))return {color:input.value,colorCode:swatch.value};
+    if(sharedChoice())return {color:input.value,appearanceCode:swatch.value};
+    return {color:input.value};
+  }
+  return {updateProduct,sharedChoice,read};
+}
 function sportFloorDialog(item=null,previous=null) {
   if(!S.plan||S.loading||S.detectJob||S.draft.length)return;
   const context={plan:S.plan,documentKey:S.documentKey,page:S.page},initial=previous?.sportFinish||item?.sportFinish,
@@ -39492,11 +39568,7 @@ function sportFloorDialog(item=null,previous=null) {
       </div>
       <p class="selection-help" id="sportFloorProductNote"></p>
     </details>
-    <details id="sportFloorColors" class="trace-details"><summary>Couleurs <span class="sport-color-choice"><i id="sportFloorColorChip" aria-hidden="true"></i><span id="sportFloorColorLabel"></span></span></summary>
-      <div class="trace-field-box"><label id="sportFloorSwatchCaption" class="trace-caption" for="sportFloorSwatch">Couleur et texture sur le plan</label><div class="sport-color-controls"><select id="sportFloorSwatch"></select><input id="sportFloorColor" type="color" aria-label="Couleur sur le plan" value="${color}"></div></div>
-      <div id="sportFloorPalette" class="sport-palette" role="group" aria-label="Nuancier des revêtements sportifs"></div>
-      <button type="button" id="sportFloorSample" class="selection-action" hidden>Prélever une couleur à l’écran</button>
-    </details>
+    ${sportColorFields('sportFloor','Couleurs',color)}
     <details id="sportFloorCut" class="trace-details"><summary>Coupe</summary>
       <p class="selection-help" id="sportFloorCutNote"></p>
     </details>
@@ -39504,8 +39576,8 @@ function sportFloorDialog(item=null,previous=null) {
     <div class="modal-actions"><button type="button" id="sportFloorCancel">Annuler</button><button type="submit" class="primary">${item?'Appliquer':S.scale?'Commencer le tracé':'Régler l’échelle'}</button></div>
   </form>`,'trace-setup-dialog trace-compact sport-floor-dialog');
   const mode=$('#sportFloorMode'),product=$('#sportFloorProduct'),preset=$('#sportFloorPreset'),width=$('#sportFloorWidth'),length=$('#sportFloorLength'),
-    swatch=$('#sportFloorSwatch'),colorInput=$('#sportFloorColor'),shape=$('#sportFloorShape'),folder=$('#sportFloorFolder'),folderName=$('#sportFloorFolderName'),
-    nameInput=$('#sportFloorName'),otherProduct=$('#sportFloorOtherProduct'),palette=$('#sportFloorPalette'),
+    shape=$('#sportFloorShape'),folder=$('#sportFloorFolder'),folderName=$('#sportFloorFolderName'),
+    nameInput=$('#sportFloorName'),otherProduct=$('#sportFloorOtherProduct'),
     thicknessInput=$('#sportFloorThickness'),thicknessChoices=$('#sportFloorThicknessChoices');
   mode.value=initialMode;
   thicknessInput.value=sportThicknessText(sportThicknessOf(initial));
@@ -39586,46 +39658,8 @@ function sportFloorDialog(item=null,previous=null) {
       .map(([key,row])=>`<option value="${key}">${esc(row.label)}</option>`).join('')+'<option value="other">Autre produit…</option>';
     product.value=choice;
   }
-  const genericColors=Object.fromEntries(Object.entries(SPORT_COLORS).map(([hex,label])=>[hex,[label,hex]]));
-  const catalogColors=()=>SPORT_PRODUCTS[product.value]?.colors||{};
-  const sharedChoice=()=>Object.hasOwn(SPORT_SHARED_COLORS,swatch.value)?swatch.value:undefined;
-  let colors;
-  function refreshColorSummary() {
-    const label=swatch.selectedOptions[0]?.textContent||colorInput.value;
-    $('#sportFloorColorLabel').textContent=label;
-    $('#sportFloorColorLabel').title=label;
-    $('#sportFloorColorChip').style.backgroundColor=colorInput.value;
-    for(const button of palette.children)button.setAttribute('aria-pressed',String(button.dataset.code===swatch.value));
-  }
-  function renderSportPalette(colorLabel) {
-    const ordered=[...SPORT_FAVORITE_COLORS,...Object.keys(colors).filter(code=>!SPORT_FAVORITE_COLORS.includes(code))];
-    palette.replaceChildren();
-    for(const code of ordered){
-      const texture=sportTextureSpec(product.value,code);
-      if(!texture)continue;
-      const button=document.createElement('button'),preview=document.createElement('canvas'),caption=document.createElement('span');
-      const label=colorLabel(code);
-      button.type='button';button.dataset.code=code;button.title=label;button.setAttribute('aria-label',label);
-      button.onclick=()=>{swatch.value=code;swatch.onchange();};
-      preview.width=64;preview.height=24;preview.setAttribute('aria-hidden','true');
-      const ctx=preview.getContext('2d'),tile=floorFinishRendering.sportSwatch(ctx,texture);
-      if(tile)ctx.drawImage(tile,0,0,192,72,0,0,preview.width,preview.height);
-      caption.textContent=code;button.append(preview,caption);palette.append(button);
-    }
-  }
-  function updateColors(choice) {
-    const catalog=catalogColors(),currentProduct=SPORT_PRODUCTS[product.value],primary=Object.keys(catalog).length?catalog:genericColors;
-    colors={...SPORT_SHARED_COLORS,...primary};
-    const colorLabel=code=>Object.hasOwn(catalog,code)?sportColorName(currentProduct,code,colors[code][1]):
-      Object.hasOwn(SPORT_SHARED_COLORS,code)?sportColorName(currentProduct,null,colors[code][1],code):colors[code][0];
-    const options=[...Object.keys(primary),...Object.keys(SPORT_SHARED_COLORS).filter(code=>!Object.hasOwn(primary,code))];
-    swatch.innerHTML=options.map(code=>`<option value="${code}">${esc(colorLabel(code))}</option>`).join('')+
-      '<option value="custom">Personnalisée</option>';
-    swatch.value=choice===undefined?options[0]:Object.hasOwn(colors,choice)?choice:'custom';
-    if(colors[swatch.value])colorInput.value=colors[swatch.value][1];
-    renderSportPalette(colorLabel);
-    refreshColorSummary();
-  }
+  const colorPicker=bindSportColorPicker('sportFloor','sportFloorError');
+  const updateColors=choice=>colorPicker.updateProduct(product.value,choice);
   function updateProductNote() {
     const note=$('#sportFloorProductNote');
     note.textContent=SPORT_PRODUCTS[product.value]?.specification||'';
@@ -39633,34 +39667,22 @@ function sportFloorDialog(item=null,previous=null) {
     otherProduct.required=product.value==='other';
     $('#sportFloorOtherProductField').hidden=!otherProduct.required;
   }
-  mode.onchange=()=>{thicknessInput.value='';updateProducts();updatePresets();updateColors(sharedChoice());updateProductNote();};
+  mode.onchange=()=>{thicknessInput.value='';updateProducts();updatePresets();updateColors(colorPicker.sharedChoice());updateProductNote();};
   product.onchange=()=>{
     thicknessInput.value='';
     if(SPORT_PRODUCTS[product.value])updatePresets(undefined,preset.value);
     else updatePresets([width.valueAsNumber,length.value===''?null:length.valueAsNumber]);
-    updateColors(sharedChoice());updateProductNote();
+    updateColors(colorPicker.sharedChoice());updateProductNote();
   };
   preset.onchange=()=>{
     const key=preset.value,linked=!product.value&&linkedProduct(key);
     if(!linked){applyPreset();return;}
     product.value=linked;
-    updatePresets(undefined,key);updateColors(sharedChoice());updateProductNote();
+    updatePresets(undefined,key);updateColors(colorPicker.sharedChoice());updateProductNote();
   };
   width.oninput=length.oninput=refreshFields;
   otherProduct.oninput=thicknessInput.oninput=refreshFields;
   thicknessChoices.onchange=()=>{thicknessInput.value=thicknessChoices.value;refreshFields();};
-  swatch.onchange=()=>{if(swatch.value==='custom')colorInput.focus();else colorInput.value=colors[swatch.value][1];refreshColorSummary();};
-  colorInput.oninput=()=>{swatch.value=Object.hasOwn(colors,colorInput.value)?colorInput.value:'custom';refreshColorSummary();};
-  const sample=$('#sportFloorSample');
-  if(typeof window.EyeDropper==='function'){
-    sample.hidden=false;
-    sample.onclick=async()=>{
-      try{
-        const {sRGBHex}=await new window.EyeDropper().open();
-        if(colorInput.isConnected){colorInput.value=sRGBHex;colorInput.oninput();}
-      }catch(error){if(error.name!=='AbortError'&&colorInput.isConnected)$('#sportFloorError').textContent='Choisissez la teinte dans le sélecteur de couleur.';}
-    };
-  }
   updateProducts(initial?.product||(initial?.productLabel?'other':''));
   updateColors(initial?.colorCode||initial?.appearanceCode||color);
   updatePresets(initialSize,'',initial?.roll?.saleMode);
@@ -39672,13 +39694,12 @@ function sportFloorDialog(item=null,previous=null) {
     try{
       if(!sameSurfaceTraceSheet(context)||S.loading||S.detectJob)throw new Error('Rouvrez la fiche depuis la feuille à mesurer.');
       const tile=mode.value==='tile',finish=tile?'GYM-DALLES':'GYM-ROULEAU',tool=shape?.value||'rectangle',
-        locationLabel=$('#sportFloorLocation').value.trim(),sportFinish={color:colorInput.value};
+        locationLabel=$('#sportFloorLocation').value.trim(),{color,...colorCodes}=colorPicker.read(),sportFinish={color};
       if(!item&&(!shape||!['rectangle','area'].includes(shape.value)))throw new Error('Choisissez un contour rectangulaire ou polygonal.');
       if(!validSurfaceLocationLabel(locationLabel))throw new Error('Saisissez une localisation de 80 caractères maximum.');
       if(product.value==='other')sportFinish.productLabel=otherProduct.value.trim();
       else if(product.value)sportFinish.product=product.value;
-      if(Object.hasOwn(catalogColors(),swatch.value))sportFinish.colorCode=swatch.value;
-      else if(sharedChoice())sportFinish.appearanceCode=swatch.value;
+      Object.assign(sportFinish,colorCodes);
       let tiling;
       if(tile){
         const dimensions={width:width.valueAsNumber,height:length.valueAsNumber};
@@ -39779,6 +39800,15 @@ function surfaceEditor(id,showDetails=false) {
     keepFinish=work.specificationId&&![...documentFinishes.values()].some(entry=>entry.aliases.includes(work.specificationId)),detectedFinish=surfaceFinishOnPlan(item,documentFinishes),
     unitBoard=known&&scope!=='common'?unitBaseboards.select(specificationCatalog.entries(specificationData()),{bathroom,unit:known}):null,
     nameValue=suggestion&&/^(?:SALLE DE BAINS? PROPOSEE|PIECE DETECTEE|ZONE \d+\b)/.test(normalizeName(item.name))?suggestion.name:item.name;
+  let sportColorFinish=null;
+  if(!pendingFinish&&sportFloorMaterial(item.material)){
+    if(item.sportFinish||!sportRoll)sportColorFinish=item.sportFinish||{};
+    else if(rollResult){
+      const {rollWidth,saleMode,rollLength}=rollResult;
+      sportColorFinish={roll:{rollWidth,saleMode,...(rollLength==null?{}:{rollLength})}};
+    }
+  }
+  const sportColor=sportColorFinish?.color||'#373c46';
   openDialog('Modifier la surface',`<form id="surfaceEditForm" class="aite-surface-editor"><div class="surface-editor-body">
     <section class="surface-product-summary" aria-label="Produit et feuille"><div><strong>${esc(pendingFinish?'Fini à choisir':product?.name||entry?.label||mat(item.material).name)}</strong><p>${esc(productLine)}</p></div><span>${esc(pageName(item.page))}</span></section>
     <section class="surface-qty-grid${sportRoll?' surface-roll-qty-grid':''}" aria-label="Quantités de la surface">
@@ -39799,6 +39829,7 @@ function surfaceEditor(id,showDetails=false) {
       <label class="surface-editor-finish ${fieldClass}"><span class="${captionClass}">${compact?'Fini':'Fini de plancher'}</span><select id="surfaceMaterial" title="Fini de plancher">${pendingOption}${keepFinish?`<option value="__keep_surface_finish__" selected>${esc(specificationEntry(item)?.code||item.material)} · Référence actuelle</option>`:''}${finishMaterialOptions(keepFinish||pendingFinish?null:item.material,work.specificationId,documentFinishes)}</select></label>
       <label class="surface-editor-baseboard ${fieldClass}"><span class="${captionClass}">Plinthe</span><select id="surfaceBaseboard" title="Plinthe"><option value="">Sans plinthe</option>${baseboardOptions(baseCode)}</select></label>
     </div>
+    ${sportColorFinish?sportColorFields('surfaceSport','Couleur',sportColor):''}
     ${finishOnPlanNotice(detectedFinish,'surfaceUsePlanFinish')}
     ${tileSurface?`<section class="surface-editor-tiles" id="surfaceTileCalculation" aria-labelledby="surfaceTileHeading">
       <div class="surface-editor-section-heading"><h3 id="surfaceTileHeading">Calepinage et pertes</h3><button type="button" id="surfaceOpenTileCalculation">Ouvrir le calepinage</button></div>
@@ -39824,7 +39855,17 @@ function surfaceEditor(id,showDetails=false) {
     <section class="v6-edit-section surface-editor-geometry"><h3>Corriger la géométrie</h3><p>Ces actions ouvrent le plan. Enregistrez d’abord les propriétés modifiées.</p><div class="v6-action-row"><button type="button" id="surfaceEditOutline">${surfaceToolIcon('edit')}Modifier les coins du contour</button><button type="button" id="surfaceExcludeOther">Soustraire une zone</button><button type="button" id="surfacePoseSheet">Ouvrir la fiche de pose · F5</button></div></section>
     ${(item.holes||[]).length?`<section class="v6-edit-section"><h3>Autres exclusions</h3>${item.holes.map((ring,n)=>`<div class="v6-fixture-row"><span>Exclusion ${n+1} · ${fmt(area(ring)*S.scales[item.page]**2,2)} pi²</span><button type="button" id="removeOtherHole${n}">Supprimer cette exclusion</button></div>`).join('')}</section>`:''}
     </details></div><p id="surfaceEditError" class="v4-error" role="alert"></p><footer class="surface-editor-footer modal-actions"><button type="button" id="surfaceCancel">Fermer</button><button type="submit" class="primary">Enregistrer</button></footer></form>`,'wide surface-editor'+(compact?' trace-compact':''));
-  $('#surfaceMaterial').focus({preventScroll:true});
+  const finishField=$('#surfaceMaterial'),colorPicker=sportColorFinish?bindSportColorPicker('surfaceSport','surfaceEditError'):null;
+  let initialSportColor;
+  if(colorPicker){
+    colorPicker.updateProduct(sportColorFinish.product,sportColorFinish.colorCode||sportColorFinish.appearanceCode||sportColor);
+    initialSportColor=JSON.stringify(colorPicker.read());
+    finishField.addEventListener('change',()=>{
+      const choice=finishField.value==='__keep_surface_finish__'?item.material:readDetectionFinish(finishField.value,documentFinishes).material;
+      $('#surfaceSportColors').hidden=choice!==item.material;
+    });
+  }
+  finishField.focus({preventScroll:true});
   if(tileSurface){
     const fields=$$('#surfaceEditForm input,#surfaceEditForm select'),
       value=field=>field.type==='checkbox'?field.checked:field.value,initial=fields.map(value);
@@ -39887,9 +39928,21 @@ function surfaceEditor(id,showDetails=false) {
       if(error||S.folders.length>=200)throw new Error(error||'Le projet contient déjà 200 dossiers.');
       const created={id:uid(),name:newName,collapsed:false};folderEdit={id:created.id,created};
     }else if(selectedFolder!==folderId){if(selectedFolder&&!S.folders.some(folder=>folder.id===selectedFolder))throw new Error('Ce dossier n’existe plus.');folderEdit={id:selectedFolder};}
-    const patch={name,...(keepsPending?{}:{material}),status,bathroom:bath,...(wasteChanged?{waste}:{}),...(workChanged?{work:nextWork}:{}),...(changedFinish&&item.tiling?{tiling:null}:{})},issues=status==='confirmée'?confirmationIssues({...item,...patch,...(wasteChanged?{wasteConfirmed:true}:{}),materialNeedsReview:keepsPending}):[];
+    let sportColorPatch;
+    if(colorPicker&&material===item.material){
+      const appearance=colorPicker.read();
+      if(JSON.stringify(appearance)!==initialSportColor){
+        const {color,colorCode,appearanceCode,...finishProperties}=sportColorFinish;
+        sportColorPatch=validateSportFinish({...finishProperties,...appearance},material);
+      }
+    }
+    const patch={name,...(keepsPending?{}:{material}),status,bathroom:bath,...(wasteChanged?{waste}:{}),...(workChanged?{work:nextWork}:{}),...(changedFinish&&item.tiling?{tiling:null}:{}),
+      ...(sportColorPatch?{sportFinish:sportColorPatch}:{})},issues=status==='confirmée'?confirmationIssues({...item,...patch,...(wasteChanged?{wasteConfirmed:true}:{}),materialNeedsReview:keepsPending}):[];
     if(issues.length)throw new Error('Confirmation impossible. '+issues.join(' · ')+'.');
-    if(updateItem(id,patch,folderEdit)){closeDialog();toast('Propriétés enregistrées.');}
+    if(updateItem(id,patch,folderEdit)){
+      closeDialog();
+      toast(sportColorPatch&&verifiedRoll?'Couleur enregistrée. Vérifiez le calepinage avant de commander le rouleau.':'Propriétés enregistrées.');
+    }
   }catch(error){$('#surfaceEditError').textContent=error.message;}};
   $('#surfaceEditOutline').onclick=()=>{closeDialog();activateTool('edit');};$('#surfaceExcludeOther').onclick=()=>{closeDialog();activateTool('exclude');};$('#surfacePoseSheet').onclick=()=>workDialog(id);
   const shape=()=>$('#fixtureShape').value;
