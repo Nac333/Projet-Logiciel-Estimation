@@ -4127,7 +4127,7 @@ async function detectionSource(pageNumber) {
   return {image:offscreen,info};
 }
 const LOCAL_ROOM_ENGINE_VERSION='local-rooms-43-oblique-passages';
-const ROOM_WORKER_PLAN=/* BEGIN GENERATED ROOM WORKER */{"offset":2477583,"ranges":[[2233331,2233529],[2233530,2233653],[2233654,2234006],[2234007,2234881],[2235618,2235762],[2235763,2236134],[2236135,2236353],[2236354,2236613],[2236614,2236823],[2236824,2237066],[2237067,2237355],[2237356,2238078],[2238079,2238210],[2238211,2238491],[2243575,2244367],[2244368,2244991],[2244992,2245388],[2245389,2246342],[2246343,2248246],[2248247,2248820],[2248821,2250552],[2250553,2252468],[2252914,2253431],[2253837,2254811],[2254812,2257619],[2260789,2261512],[2261513,2261885],[2261886,2264768],[2264769,2265674],[2265676,2269911],[2269912,2271361],[2271362,2282928],[2282929,2288319],[2298850,2299757],[2299758,2299813],[2299814,2302100],[2302402,2305691],[2305922,2308146],[2308147,2310113],[2314050,2319319],[2319321,2321630],[2321631,2322665],[2322666,2323624],[2323625,2324806],[2324807,2331205],[2331369,2331615],[2344013,2344049],[2344050,2344802],[2344803,2345475],[2345476,2345893],[2478576,2480665],[2975482,2982346],[2984413,3003972],[3003973,3022277],[3022278,3028315],[3200927,3206780],[3206781,3270976],[3342610,3347127],[3431730,3465680],[3465681,3488374],[3488375,3546041],[3546042,3575680],[3575681,3585122],[3585123,3616023],[3616024,3649642],[3649643,3664257],[3673152,3702925],[3702926,3710218],[3733542,3742759],[3765987,3781808],[3781809,3799311],[3920970,3926566],[4574083,4574361],[4574391,4574918],[4577532,4577638],[4577639,4577692],[4577693,4577734],[4577735,4578025],[4921755,4921876],[4921971,4923893],[4925638,4926531],[4926532,4928330],[4928331,4928483],[4928484,4928574],[4928575,4929600],[4929601,4930600],[4930601,4931083],[4931276,4932529],[4932530,4932950],[4936774,4939307],[4939308,4939730],[4943188,4944021],[4944022,4944399],[5032658,5032757]],"handler":"self.onmessage = ({data:{context,input}}) => {\n      try {\n        S = {page:context.page,settings:input.settings,estimation:{materialLibrary:input.materialLibrary}};\n        if(input.wallInspection||input.wallSampling) {\n          const calculate = input.wallSampling ? calculateWallSampling : calculateWallInspection;\n          const result = calculate(input.image,input.info,input.scale,input.settings,input.dividers,input.bounds,context.page);\n          self.postMessage({result},input.wallSampling?[result.mask.buffer]:[]);\n          return;\n        }\n        const result = analyzeLocalRooms({context,input});\n        const model = result.diagnostics.model;\n        const buffers = [model.mask,model.wallMask,model.labels,model.structuralEnvelope?.mask,model.structuralEnvelope?.labels]\n          .filter(value => ArrayBuffer.isView(value)).map(value => value.buffer);\n        self.postMessage({result,sanitaryCache:input.info?.sanitaryCache},[...new Set(buffers)]);\n      } catch (error) {\n        self.postMessage({error:error.message});\n      } finally {input.image.close();}\n    };"}/* END GENERATED ROOM WORKER */;
+const ROOM_WORKER_PLAN=/* BEGIN GENERATED ROOM WORKER */{"offset":2477583,"ranges":[[2233331,2233529],[2233530,2233653],[2233654,2234006],[2234007,2234881],[2235618,2235762],[2235763,2236134],[2236135,2236353],[2236354,2236613],[2236614,2236823],[2236824,2237066],[2237067,2237355],[2237356,2238078],[2238079,2238210],[2238211,2238491],[2243575,2244367],[2244368,2244991],[2244992,2245388],[2245389,2246342],[2246343,2248246],[2248247,2248820],[2248821,2250552],[2250553,2252468],[2252914,2253431],[2253837,2254811],[2254812,2257619],[2260789,2261512],[2261513,2261885],[2261886,2264768],[2264769,2265674],[2265676,2269911],[2269912,2271361],[2271362,2282928],[2282929,2288319],[2298850,2299757],[2299758,2299813],[2299814,2302100],[2302402,2305691],[2305922,2308146],[2308147,2310113],[2314050,2319319],[2319321,2321630],[2321631,2322665],[2322666,2323624],[2323625,2324806],[2324807,2331205],[2331369,2331615],[2344013,2344049],[2344050,2344802],[2344803,2345475],[2345476,2345893],[2478576,2480665],[2975482,2982346],[2984413,3003972],[3003973,3022277],[3022278,3028315],[3200927,3206780],[3206781,3270976],[3342610,3347127],[3431730,3465680],[3465681,3488374],[3488375,3546041],[3546042,3575680],[3575681,3585122],[3585123,3616023],[3616024,3649642],[3649643,3664257],[3673152,3702925],[3702926,3710218],[3733542,3742759],[3765987,3781808],[3781809,3799311],[3920970,3926566],[4574083,4574361],[4574391,4574918],[4577532,4577638],[4577639,4577692],[4577693,4577734],[4577735,4578025],[4923339,4923460],[4923555,4925477],[4927222,4928115],[4928116,4929914],[4929915,4930067],[4930068,4930158],[4930159,4931184],[4931185,4932184],[4932185,4932667],[4932860,4934113],[4934114,4934534],[4938358,4940891],[4940892,4941314],[4944772,4945605],[4945606,4945983],[5034242,5034341]],"handler":"self.onmessage = ({data:{context,input}}) => {\n      try {\n        S = {page:context.page,settings:input.settings,estimation:{materialLibrary:input.materialLibrary}};\n        if(input.wallInspection||input.wallSampling) {\n          const calculate = input.wallSampling ? calculateWallSampling : calculateWallInspection;\n          const result = calculate(input.image,input.info,input.scale,input.settings,input.dividers,input.bounds,context.page);\n          self.postMessage({result},input.wallSampling?[result.mask.buffer]:[]);\n          return;\n        }\n        const result = analyzeLocalRooms({context,input});\n        const model = result.diagnostics.model;\n        const buffers = [model.mask,model.wallMask,model.labels,model.structuralEnvelope?.mask,model.structuralEnvelope?.labels]\n          .filter(value => ArrayBuffer.isView(value)).map(value => value.buffer);\n        self.postMessage({result,sanitaryCache:input.info?.sanitaryCache},[...new Set(buffers)]);\n      } catch (error) {\n        self.postMessage({error:error.message});\n      } finally {input.image.close();}\n    };"}/* END GENERATED ROOM WORKER */;
 let localRoomEngine=null;
 function localDetectionContext({page,image,info,requestId,generation,settings=S.settings,material=S.material,bounds=S.detectBounds[page]||null,dividers=S.dividers[page]||[],point=null}) {
   const meta=S.scaleMeta[page]||{},sheet=S.pageInfo[page]||info;
@@ -34737,10 +34737,12 @@ function renderSurfaceQuickActions(finishCopy) {
     copyButton.setAttribute('aria-label',label);
     copyButton.title=label;
   }
+  const measured=target&&!target.preview?target.item:null;
+  const roll=canEditSportRollLayout(measured);
+  syncSurfacePoseButtons('Origin',roll?'roll':canSetTileOrigin(measured)?'surface':'unavailable');
+  syncSurfacePoseButtons('Rotate',roll?'roll':canOrientFinish(measured)?'surface':'unavailable');
+  $('#surfaceInteriorBtn').disabled=!canTraceInterior(measured);
   if(!target||surfaceActionsHiddenByZoom){actions.hidden=true;return;}
-  $('#surfaceOriginBtn').hidden=target.preview||!canSetTileOrigin(target.item);
-  $('#surfaceRotateBtn').hidden=target.preview||!canOrientFinish(target.item);
-  $('#surfaceInteriorBtn').hidden=target.preview||!canTraceInterior(target.item);
   const transform={width:S.plan.width,height:S.plan.height,rotation:viewRotation(),zoom:S.zoom,pan:S.pan};
   const bounds=boundsOf(allAreaPoints(target.item).map(point=>view.planToScreen(point,transform)));
   const width=canvas.clientWidth,height=canvas.clientHeight;
@@ -34769,6 +34771,31 @@ function renderSurfaceQuickActions(finishCopy) {
     else if(rail.top-barHeight-6>=8)top=rail.top-barHeight-6;
   }
   actions.style.transform=`translate(${Math.round(left)}px,${Math.round(top)}px)`;
+}
+function canEditSportRollLayout(item) {
+  return item?.material==='GYM-ROULEAU'&&canTraceInterior(item)&&S.scales[item.page]>0&&
+    !item.extraContours?.length&&(item.work?.repeat??1)===1;
+}
+function syncSurfacePoseButtons(action,mode) {
+  const origin=action==='Origin',roll=mode==='roll',enabled=mode!=='unavailable';
+  const label=origin?(roll?'Position des lés':'Point de départ du calepinage'):
+    (roll?'Sens de pose des lés':'Tourner le sens de pose de 90°');
+  const align=!origin&&mode==='surface';
+  const tip=!enabled?(origin?'Point de départ indisponible pour cette surface':'Sens de pose indisponible pour cette surface'):
+    align?'Clic pour tourner de 90° · Double-clic pour aligner sur deux points':origin&&!roll?label+' · T':label;
+  for(const id of ['surface'+action+'Btn','ribbonSurface'+action+'Btn']){
+    const button=$('#'+id);
+    if(!button||button.dataset.actionMode===mode)continue;
+    button.dataset.actionMode=mode;button.disabled=!enabled;
+    button.setAttribute('aria-label',label);button.title=tip;
+    if(roll)button.setAttribute('aria-haspopup','dialog');else button.removeAttribute('aria-haspopup');
+    if(align){
+      button.setAttribute('aria-description','Double-cliquez ou appuyez sur Maj et Entrée pour aligner sur deux points.');
+      button.setAttribute('aria-keyshortcuts','Shift+Enter');
+    }else{
+      button.removeAttribute('aria-description');button.removeAttribute('aria-keyshortcuts');
+    }
+  }
 }
 draw();
 function itemQuantityText(item,withWaste=false) {
@@ -40623,10 +40650,10 @@ canvas.insertAdjacentHTML('afterend',`<div id="surfaceQuickActions" role="group"
     <button type="button" id="surfaceSubtractBtn" aria-label="Soustraire de la surface" title="Soustraire de la surface · X">${surfaceToolIcon('subtract')}</button>
     <button type="button" id="surfaceSplitBtn" aria-label="Couper la surface" title="Couper la surface · F">${surfaceToolIcon('split')}</button>
     <button type="button" id="surfaceMergeBtn" aria-label="Fusionner les surfaces" title="Fusionner avec une deuxième surface">${surfaceToolIcon('merge')}</button>
-    <button type="button" id="surfaceInteriorBtn" aria-label="Tracer une zone intérieure" title="Tracer une zone intérieure" hidden>${surfaceToolIcon('interior')}</button>
+    <button type="button" id="surfaceInteriorBtn" aria-label="Tracer une zone intérieure" title="Tracer une zone intérieure" disabled>${surfaceToolIcon('interior')}</button>
   </div>
-  <button type="button" id="surfaceOriginBtn" data-surface-action="origin" aria-label="Point de départ du calepinage" title="Point de départ du calepinage · T" hidden><i data-lucide="locate-fixed"></i></button>
-  <button type="button" id="surfaceRotateBtn" data-surface-action="rotate" aria-label="Tourner le sens de pose de 90°" aria-description="Double-cliquez ou appuyez sur Maj et Entrée pour aligner sur deux points." aria-keyshortcuts="Shift+Enter" title="Clic pour tourner de 90° · Double-clic pour aligner sur deux points" hidden>${surfaceToolIcon('direction')}</button>
+  <button type="button" id="surfaceOriginBtn" data-surface-action="origin" aria-label="Point de départ du calepinage" disabled><i data-lucide="locate-fixed"></i></button>
+  <button type="button" id="surfaceRotateBtn" data-surface-action="rotate" aria-label="Tourner le sens de pose de 90°" disabled>${surfaceToolIcon('direction')}</button>
   <button type="button" class="manual-button" id="surfaceCopyFinishBtn" aria-label="Copier le fini" title="Copier le fini" disabled>${finishCopyIcon}</button>
   <button type="button" class="manual-button" id="surfaceCopyPropertiesBtn" aria-label="Copier les propriétés" title="Copier les propriétés" disabled><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="3" width="8" height="4" rx="1"/><path d="M8 5H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2M8 11h8m-8 5h8"/></svg></button>
 </div><div id="finishAlignHint" role="status" hidden></div><div id="traceMeasurementPreview" aria-live="off" hidden><small data-trace-preview="label"></small><strong data-trace-preview="value"></strong></div>
@@ -40649,7 +40676,8 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 #surfaceQuickActions:not([hidden]){position:absolute;z-index:3;left:0;top:0;display:flex;gap:3px;padding:3px;background:var(--aite-paper,#fff);border:1px solid var(--aite-border,#7d8999);border-radius:9px;box-shadow:0 3px 12px #1f344326}
 #surfaceQuickActions .surface-shape-actions{display:flex;gap:3px;padding-left:3px;border-left:1px solid var(--aite-border,#7d8999)}
 #surfaceQuickActions button{display:grid;place-items:center;width:var(--aite-icon-button,34px);height:var(--aite-icon-button,34px);padding:0;border:0;background:transparent;color:var(--aite-blue,#2d5780);border-radius:7px;cursor:pointer}
-#surfaceQuickActions button:hover,#surfaceQuickActions button:focus-visible{background:var(--aite-selection,#e0e9f1)}
+#surfaceQuickActions button:enabled:hover,#surfaceQuickActions button:focus-visible{background:var(--aite-selection,#e0e9f1)}
+#surfaceQuickActions button:disabled{opacity:.45;cursor:default}
 #surfaceQuickActions svg{width:21px;height:21px}
 #surfaceRotateBtn{touch-action:manipulation}
 @media(max-width:430px){#surfaceQuickActions{gap:2px}#surfaceQuickActions .surface-shape-actions{gap:2px}#surfaceQuickActions button{width:26px}}
@@ -40713,14 +40741,25 @@ $('#surfaceCopyPropertiesBtn').onclick=copySurfaceProperties;
 $('#clearCopiedProperties').onclick=()=>{clearPropertyClipboard();renderSurfacePropertyPaste();canvas.focus({preventScroll:true});};
 $('#applyCopiedFinish').onclick=applyCopiedFloorFinish;
 $('#cancelCopiedFinish').onclick=()=>activateTool('select');
-$('#surfaceOriginBtn').onclick=activateOrigin;
+function openRollLayoutAt(field) {
+  workspaceUI.rollDialog();
+  $(field)?.focus();
+}
+$('#surfaceOriginBtn').onclick=()=>{
+  const target=actionableSurface();
+  if(!target||target.preview)return;
+  if(canEditSportRollLayout(target.item))return openRollLayoutAt('#wsCut0-x');
+  if(canSetTileOrigin(target.item))activateOrigin();
+};
 const surfaceRotateButton=$('#surfaceRotateBtn');
 let pendingFinishTurn;
 surfaceRotateButton.onclick=event=>{
   clearTimeout(pendingFinishTurn);
   if(event.detail>1)return;
   const target=actionableSurface();
-  if(!target||target.preview||!canOrientFinish(target.item))return;
+  if(!target||target.preview)return;
+  if(canEditSportRollLayout(target.item))return openRollLayoutAt('#wsRollDirection');
+  if(!canOrientFinish(target.item))return;
   if(!event.detail)return rotateTile(90,target.item.id);
   pendingFinishTurn=setTimeout(()=>{
     const current=actionableSurface();
@@ -40732,7 +40771,10 @@ surfaceRotateButton.ondblclick=()=>{
 };
 surfaceRotateButton.onkeydown=event=>{
   if(event.shiftKey&&event.key==='Enter'){
-    event.preventDefault();clearTimeout(pendingFinishTurn);startFinishAlignment();
+    event.preventDefault();clearTimeout(pendingFinishTurn);
+    const target=actionableSurface();
+    if(target&&!target.preview&&canEditSportRollLayout(target.item))return openRollLayoutAt('#wsRollDirection');
+    startFinishAlignment();
   }
 };
 lucide.createIcons();
@@ -41078,7 +41120,15 @@ workspaceAppearance=workspaceAppearanceFactory({document,window,interfaceGeometr
     $('#manualSelect').after(moveShortcut);
     $('#workspaceProjectBtn').after(...commands.map(id=>$('#'+id)));
     const corrections=ribbonOverflowState.entries.filter(entry=>['manualExclude','deleteSelection'].includes(entry.button.id)||['edit','split'].includes(entry.button.dataset.tool));
-    for(const entry of corrections)floatingPlanToolGroup(host,'correction','Corriger').append(entry.button);
+    const correctionGroup=floatingPlanToolGroup(host,'correction','Corriger');
+    for(const action of ['Origin','Rotate']){
+      const source=$('#surface'+action+'Btn'),shortcut=source.cloneNode(true);
+      shortcut.id='ribbonSurface'+action+'Btn';shortcut.className='manual-button';
+      delete shortcut.dataset.actionMode;
+      shortcut.onclick=source.onclick;shortcut.ondblclick=source.ondblclick;shortcut.onkeydown=source.onkeydown;
+      correctionGroup.append(shortcut);
+    }
+    for(const entry of corrections)correctionGroup.append(entry.button);
     $('#deleteSelection').before($('#surfaceCopyFinishBtn'),$('#surfaceCopyPropertiesBtn'));
     const parked=new Set(corrections.map(entry=>entry.button));
     ribbonOverflowState.entries=ribbonOverflowState.entries.filter(entry=>!ids.has(entry.button.id)&&!parked.has(entry.button));
