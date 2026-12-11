@@ -1180,6 +1180,11 @@ body[data-aite-theme="nuit"] .app.aite-workspace :is(.review-panel, .advanced-to
 #overlay .sport-floor-dialog .sport-color-choice {display:inline-flex;align-items:center;gap:4px;vertical-align:middle;max-width:75%;margin-inline-start:4px}
 #overlay .sport-floor-dialog .sport-color-choice span {min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #overlay .sport-floor-dialog .sport-color-choice i {width:11px;height:11px;flex:none;border:1px solid var(--form-line);border-radius:2px}
+#overlay .sport-floor-dialog .sport-palette {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin:5px 0}
+#overlay .sport-floor-dialog .sport-palette[hidden] {display:none}
+#overlay .sport-floor-dialog .sport-palette button {display:grid;justify-items:stretch;min-width:0;gap:1px;padding:2px;min-height:36px;font-size:10px;text-align:center}
+#overlay .sport-floor-dialog .sport-palette button[aria-pressed=true] {box-shadow:inset 0 0 0 1px var(--form-focus);border-color:var(--form-focus)}
+#overlay .sport-floor-dialog .sport-palette canvas {display:block;width:100%;height:22px;border-radius:2px}
 #overlay .sport-floor-dialog .trace-details .trace-field > :is(input,select) {min-height:25px;margin:0;padding:0}
 #overlay .sport-floor-dialog :is(.selection-help,#sportFloorCoverage) {margin:5px 0;font-size:11px;line-height:1.35}
 #overlay #sportFloorSample {margin:0;width:auto;min-height:24px;padding:2px 5px;font-size:11px}
@@ -4122,7 +4127,7 @@ async function detectionSource(pageNumber) {
   return {image:offscreen,info};
 }
 const LOCAL_ROOM_ENGINE_VERSION='local-rooms-43-oblique-passages';
-const ROOM_WORKER_PLAN=/* BEGIN GENERATED ROOM WORKER */{"offset":2477583,"ranges":[[2233331,2233529],[2233530,2233653],[2233654,2234006],[2234007,2234881],[2235618,2235762],[2235763,2236134],[2236135,2236353],[2236354,2236613],[2236614,2236823],[2236824,2237066],[2237067,2237355],[2237356,2238078],[2238079,2238210],[2238211,2238491],[2243575,2244367],[2244368,2244991],[2244992,2245388],[2245389,2246342],[2246343,2248246],[2248247,2248820],[2248821,2250552],[2250553,2252468],[2252914,2253431],[2253837,2254811],[2254812,2257619],[2260789,2261512],[2261513,2261885],[2261886,2264768],[2264769,2265674],[2265676,2269911],[2269912,2271361],[2271362,2282928],[2282929,2288319],[2298850,2299757],[2299758,2299813],[2299814,2302100],[2302402,2305691],[2305922,2308146],[2308147,2310113],[2314050,2319319],[2319321,2321630],[2321631,2322665],[2322666,2323624],[2323625,2324806],[2324807,2331205],[2331369,2331615],[2344013,2344049],[2344050,2344802],[2344803,2345475],[2345476,2345893],[2478576,2480665],[2975482,2982346],[2984413,3003972],[3003973,3022277],[3022278,3028315],[3200927,3206780],[3206781,3270976],[3334254,3338771],[3423374,3457324],[3457325,3480018],[3480019,3537685],[3537686,3567324],[3567325,3576766],[3576767,3607667],[3607668,3641286],[3641287,3655901],[3664796,3694569],[3694570,3701862],[3725186,3734403],[3757631,3773452],[3773453,3790955],[3907807,3913403],[4560532,4560810],[4560840,4561367],[4563981,4564087],[4564088,4564141],[4564142,4564183],[4564184,4564474],[4904845,4904966],[4905061,4906983],[4908728,4909621],[4909622,4911420],[4911421,4911573],[4911574,4911664],[4911665,4912690],[4912691,4913690],[4913691,4914173],[4914366,4915619],[4915620,4916040],[4919864,4922397],[4922398,4922820],[4926278,4927111],[4927112,4927489],[4999674,4999773]],"handler":"self.onmessage = ({data:{context,input}}) => {\n      try {\n        S = {page:context.page,settings:input.settings,estimation:{materialLibrary:input.materialLibrary}};\n        if(input.wallInspection||input.wallSampling) {\n          const calculate = input.wallSampling ? calculateWallSampling : calculateWallInspection;\n          const result = calculate(input.image,input.info,input.scale,input.settings,input.dividers,input.bounds,context.page);\n          self.postMessage({result},input.wallSampling?[result.mask.buffer]:[]);\n          return;\n        }\n        const result = analyzeLocalRooms({context,input});\n        const model = result.diagnostics.model;\n        const buffers = [model.mask,model.wallMask,model.labels,model.structuralEnvelope?.mask,model.structuralEnvelope?.labels]\n          .filter(value => ArrayBuffer.isView(value)).map(value => value.buffer);\n        self.postMessage({result,sanitaryCache:input.info?.sanitaryCache},[...new Set(buffers)]);\n      } catch (error) {\n        self.postMessage({error:error.message});\n      } finally {input.image.close();}\n    };"}/* END GENERATED ROOM WORKER */;
+const ROOM_WORKER_PLAN=/* BEGIN GENERATED ROOM WORKER */{"offset":2477583,"ranges":[[2233331,2233529],[2233530,2233653],[2233654,2234006],[2234007,2234881],[2235618,2235762],[2235763,2236134],[2236135,2236353],[2236354,2236613],[2236614,2236823],[2236824,2237066],[2237067,2237355],[2237356,2238078],[2238079,2238210],[2238211,2238491],[2243575,2244367],[2244368,2244991],[2244992,2245388],[2245389,2246342],[2246343,2248246],[2248247,2248820],[2248821,2250552],[2250553,2252468],[2252914,2253431],[2253837,2254811],[2254812,2257619],[2260789,2261512],[2261513,2261885],[2261886,2264768],[2264769,2265674],[2265676,2269911],[2269912,2271361],[2271362,2282928],[2282929,2288319],[2298850,2299757],[2299758,2299813],[2299814,2302100],[2302402,2305691],[2305922,2308146],[2308147,2310113],[2314050,2319319],[2319321,2321630],[2321631,2322665],[2322666,2323624],[2323625,2324806],[2324807,2331205],[2331369,2331615],[2344013,2344049],[2344050,2344802],[2344803,2345475],[2345476,2345893],[2478576,2480665],[2975482,2982346],[2984413,3003972],[3003973,3022277],[3022278,3028315],[3200927,3206780],[3206781,3270976],[3342610,3347127],[3431730,3465680],[3465681,3488374],[3488375,3546041],[3546042,3575680],[3575681,3585122],[3585123,3616023],[3616024,3649642],[3649643,3664257],[3673152,3702925],[3702926,3710218],[3733542,3742759],[3765987,3781808],[3781809,3799311],[3920970,3926566],[4574083,4574361],[4574391,4574918],[4577532,4577638],[4577639,4577692],[4577693,4577734],[4577735,4578025],[4921717,4921838],[4921933,4923855],[4925600,4926493],[4926494,4928292],[4928293,4928445],[4928446,4928536],[4928537,4929562],[4929563,4930562],[4930563,4931045],[4931238,4932491],[4932492,4932912],[4936736,4939269],[4939270,4939692],[4943150,4943983],[4943984,4944361],[5031755,5031854]],"handler":"self.onmessage = ({data:{context,input}}) => {\n      try {\n        S = {page:context.page,settings:input.settings,estimation:{materialLibrary:input.materialLibrary}};\n        if(input.wallInspection||input.wallSampling) {\n          const calculate = input.wallSampling ? calculateWallSampling : calculateWallInspection;\n          const result = calculate(input.image,input.info,input.scale,input.settings,input.dividers,input.bounds,context.page);\n          self.postMessage({result},input.wallSampling?[result.mask.buffer]:[]);\n          return;\n        }\n        const result = analyzeLocalRooms({context,input});\n        const model = result.diagnostics.model;\n        const buffers = [model.mask,model.wallMask,model.labels,model.structuralEnvelope?.mask,model.structuralEnvelope?.labels]\n          .filter(value => ArrayBuffer.isView(value)).map(value => value.buffer);\n        self.postMessage({result,sanitaryCache:input.info?.sanitaryCache},[...new Set(buffers)]);\n      } catch (error) {\n        self.postMessage({error:error.message});\n      } finally {input.image.close();}\n    };"}/* END GENERATED ROOM WORKER */;
 let localRoomEngine=null;
 function localDetectionContext({page,image,info,requestId,generation,settings=S.settings,material=S.material,bounds=S.detectBounds[page]||null,dividers=S.dividers[page]||[],point=null}) {
   const meta=S.scaleMeta[page]||{},sheet=S.pageInfo[page]||info;
@@ -18242,7 +18247,7 @@ const measureFolders = (function createMeasureFolderTree() {
   }
   return {validate,descendants,path,ordered,canParent,remove,totals,symbolFor,svg,folderIcon,measurementIcon};
 })();
-const rolls = (function createRolls(geometry) {
+const rolls = (function createRolls(geometry, clipping) {
   if (typeof geometry?.netArea !== 'function') throw new Error('Le moteur de géométrie est requis.');
 
   function nonnegative(value, name, fallback) {
@@ -18310,25 +18315,61 @@ const rolls = (function createRolls(geometry) {
     return rolls;
   }
 
+  function requireClipping() {
+    if (!clipping || !['union', 'difference', 'intersection'].every(method => typeof clipping[method] === 'function')) {
+      throw new Error('Le moteur de découpage polygonal est requis pour proposer les lés de ce contour.');
+    }
+  }
+  const clipPolygon = points => [[...points, points[0]].map(point => [point.x, point.y])];
+  function netContour(zone) {
+    requireClipping();
+    const outlines = [zone.points, ...(zone.extraContours || [])].map(clipPolygon);
+    const united = clipping.union(...outlines);
+    return zone.holes?.length ? clipping.difference(united, ...zone.holes.map(clipPolygon)) : united;
+  }
+  function clippedArea(polygons) {
+    return polygons.reduce((total, polygon) => total + polygon.reduce((sum, ring, index) => {
+      const origin = ring[0]; let twice = 0;
+      for (let i = 1; i < ring.length; i++) {
+        twice += (ring[i - 1][0] - origin[0]) * (ring[i][1] - origin[1]) - (ring[i][0] - origin[0]) * (ring[i - 1][1] - origin[1]);
+      }
+      return sum + (index ? -1 : 1) * Math.abs(twice) / 2;
+    }, 0), 0);
+  }
+  function polygonBounds(polygon) {
+    const result = { x: Infinity, y: Infinity, right: -Infinity, bottom: -Infinity };
+    for (const [x, y] of polygon[0]) {
+      result.x = Math.min(result.x, x); result.right = Math.max(result.right, x);
+      result.y = Math.min(result.y, y); result.bottom = Math.max(result.bottom, y);
+    }
+    return result;
+  }
+
   function evaluate(plan) {
     if (!plan || !plan.zone) throw new Error('La zone à recouvrir est requise.');
     validateRing(plan.zone.points, 'Le contour de la zone');
     const holes = plan.zone.holes ?? [];
     if (!Array.isArray(holes)) throw new Error('Les exclusions doivent être une liste de polygones.');
     holes.forEach((ring, i) => validateRing(ring, `Exclusion ${i + 1}`));
+    const extraContours = plan.zone.extraContours ?? [];
+    if (!Array.isArray(extraContours)) throw new Error('Les contours supplémentaires doivent former une liste.');
+    extraContours.forEach((ring, index) => validateRing(ring, `Contour supplémentaire ${index + 1}`));
     const rollWidth = positive(plan.rollWidth, 'Largeur du rouleau');
     const saleMode = plan.saleMode ?? 'length';
     if (!['length', 'full'].includes(saleMode)) throw new Error('Vente au pied linéaire ou au rouleau complet requise.');
-    const rollLength = saleMode === 'full' ? positive(plan.rollLength, 'Longueur du rouleau complet') : null;
+    const rollLength = saleMode === 'full' ? positive(plan.rollLength, 'Longueur du rouleau complet') :
+      plan.rollLength === undefined ? null : positive(plan.rollLength, 'Longueur maximale disponible par lé');
     const increment = nonnegative(plan.increment, 'Incrément fournisseur', 0), minOrder = nonnegative(plan.minOrder, 'Minimum fournisseur', 0);
     if (saleMode === 'full' && (increment > 0 || minOrder > 0)) throw new Error('Incrément et minimum en pieds linéaires réservés à la vente à la longueur.');
     if (plan.expectedDirection !== undefined && ![0, 90].includes(plan.expectedDirection)) throw new Error('Direction imposée invalide.');
     if (plan.seamsAllowed !== undefined && typeof plan.seamsAllowed !== 'boolean') throw new Error('Le réglage des coutures doit être explicite.');
     if (!Array.isArray(plan.cuts)) throw new Error('La liste des lés est requise.');
     const ids = new Set(), cuts = plan.cuts.map(cut => normalizeCut(cut, ids)), issues = [];
-    const netArea = geometry.netArea({ points: plan.zone.points, holes });
+    const net = extraContours.length ? netContour(plan.zone) : null;
+    const netArea = net ? clippedArea(net) : geometry.netArea({ points: plan.zone.points, holes });
     if (!Number.isFinite(netArea)) throw new Error('La superficie de la zone dépasse les limites numériques.');
-    const missingArea = geometry.netArea({ points: plan.zone.points, holes: [...holes, ...cuts.map(cutRectangle)] });
+    const missingArea = net ? clippedArea(cuts.length ? clipping.difference(net, ...cuts.map(cut => clipPolygon(cutRectangle(cut)))) : net) :
+      geometry.netArea({ points: plan.zone.points, holes: [...holes, ...cuts.map(cutRectangle)] });
     if (!Number.isFinite(missingArea)) throw new Error('Le contrôle de couverture dépasse les limites numériques.');
     const tolerance = Math.max(1e-7, netArea * 1e-9);
     if (missingArea > tolerance) issues.push('Les lés ne couvrent pas toute la surface nette.');
@@ -18359,6 +18400,9 @@ const rolls = (function createRolls(geometry) {
       }
     }
     const newCuts = cuts.filter(c => !c.offcutId);
+    if (saleMode === 'length' && rollLength !== null) for (const cut of newCuts) {
+      if (cut.finalLength > rollLength + 1e-10) issues.push(`Le lé ${cut.id} dépasse la longueur maximale disponible de ${rollLength} pi.`);
+    }
     const cutLength = cuts.reduce((sum, c) => sum + c.finalLength, 0), newCutLength = newCuts.reduce((sum, c) => sum + c.finalLength, 0);
     if (!Number.isFinite(cutLength)) throw new Error('La somme des coupes dépasse les limites numériques.');
     let rolls = [], orderedLength = 0;
@@ -18457,8 +18501,87 @@ const rolls = (function createRolls(geometry) {
     return candidate;
   }
 
-  return { evaluate, optimize, manualReference, suggestStraightCuts };
-})(geometry);
+  // Proposition par bandes seulement, sans optimisation globale ni affectation
+  // de stock. À 0° la longueur suit Y, à 90° elle suit X, comme cutRectangle.
+  function suggestContourCuts(plan) {
+    requireClipping();
+    if (!plan?.zone) throw new Error('La zone à recouvrir est requise.');
+    const outlines = [plan.zone.points, ...(Array.isArray(plan.zone.extraContours) ? plan.zone.extraContours : [])];
+    const rings = [...outlines, ...(Array.isArray(plan.zone.holes) ? plan.zone.holes : [])];
+    if (rings.some(ring => !Array.isArray(ring)) || rings.reduce((count, ring) => count + ring.length, 0) > 2000) {
+      throw new Error('Limite de 2000 sommets pour proposer les lés : fractionnez la zone.');
+    }
+    const base = evaluate({ ...plan, cuts: [] }), net = netContour(plan.zone), candidate = structuredClone(plan);
+    candidate.cuts = [];
+    if (!net.length) return candidate;
+    const sourceBounds = polygonBounds([outlines.flat().map(point => [point.x, point.y])]);
+    const direction = plan.expectedDirection ?? (sourceBounds.bottom - sourceBounds.y >= sourceBounds.right - sourceBounds.x ? 0 : 90);
+    const marginStart = nonnegative(plan.marginStart, 'Marge de début', 0), marginEnd = nonnegative(plan.marginEnd, 'Marge de fin', 0);
+    const patternExtra = nonnegative(plan.patternExtra, 'Raccord manuel', 0), margins = marginStart + marginEnd + patternExtra;
+    const usable = base.rollLength === null ? Infinity : base.rollLength - margins;
+    if (!(usable > 0) || !Number.isFinite(margins)) throw new Error('Les marges et le raccord ne laissent aucune longueur utile dans le lé disponible.');
+    const bounds = net.map(polygonBounds).reduce((result, box) => ({ x: Math.min(result.x, box.x), y: Math.min(result.y, box.y),
+      right: Math.max(result.right, box.right), bottom: Math.max(result.bottom, box.bottom) }));
+    const crossStart = direction === 0 ? bounds.x : bounds.y, crossEnd = direction === 0 ? bounds.right : bounds.bottom;
+    const alongStart = direction === 0 ? bounds.y : bounds.x, alongEnd = direction === 0 ? bounds.bottom : bounds.right;
+    const epsilon = Number.EPSILON * Math.max(Math.abs(crossStart), Math.abs(crossEnd), Math.abs(alongStart), Math.abs(alongEnd), base.rollWidth, 1) * 16;
+    const countFor = (span, step) => {
+      let count = Math.ceil(span / step);
+      if (count > 1 && span - (count - 1) * step <= epsilon) count--;
+      if (!Number.isSafeInteger(count) || count < 1 || count > 1000) throw new Error('Limite de 1000 lés proposée : fractionnez la zone.');
+      return count;
+    };
+    const bandCount = countFor(crossEnd - crossStart, base.rollWidth);
+    const areaTolerance = Math.max(1e-12, base.netArea * Number.EPSILON * 16);
+    const fragments = polygons => polygons.filter(polygon => clippedArea([polygon]) > areaTolerance).map(polygonBounds)
+      .map(box => direction === 0 ? { cross: box.x, crossEnd: box.right, along: box.y, alongEnd: box.bottom } :
+        { cross: box.y, crossEnd: box.bottom, along: box.x, alongEnd: box.right })
+      .sort((a, b) => a.along - b.along || a.cross - b.cross || a.alongEnd - b.alongEnd);
+    const intervals = polygons => {
+      const merged = [];
+      for (const box of fragments(polygons)) {
+        const previous = merged.at(-1);
+        if (previous && box.along <= previous.alongEnd + epsilon) {
+          previous.alongEnd = Math.max(previous.alongEnd, box.alongEnd);
+          previous.cross = Math.min(previous.cross, box.cross); previous.crossEnd = Math.max(previous.crossEnd, box.crossEnd);
+        } else merged.push({ ...box });
+      }
+      return merged;
+    };
+    const rectangle = (cross, crossEnd, along, alongEnd) => clipPolygon(direction === 0 ?
+      [{ x: cross, y: along }, { x: crossEnd, y: along }, { x: crossEnd, y: alongEnd }, { x: cross, y: alongEnd }] :
+      [{ x: along, y: cross }, { x: alongEnd, y: cross }, { x: alongEnd, y: crossEnd }, { x: along, y: crossEnd }]);
+    for (let band = 0; band < bandCount; band++) {
+      const cross = crossStart + band * base.rollWidth, crossLimit = Math.min(crossEnd, crossStart + (band + 1) * base.rollWidth);
+      if (!(crossLimit > cross)) throw new Error('La largeur du lé dépasse la précision disponible à ces coordonnées.');
+      const clipped = clipping.intersection(net, rectangle(cross, crossLimit, alongStart, alongEnd));
+      for (const interval of intervals(clipped)) {
+        const segments = usable === Infinity ? 1 : countFor(interval.alongEnd - interval.along, usable);
+        if (segments + candidate.cuts.length > 1000) throw new Error('Limite de 1000 lés proposée : fractionnez la zone.');
+        for (let segment = 0; segment < segments; segment++) {
+          const start = interval.along + (segments === 1 ? 0 : segment * usable);
+          const end = segments === 1 ? interval.alongEnd : Math.min(interval.alongEnd, interval.along + (segment + 1) * usable);
+          if (!(end > start)) throw new Error('La longueur du lé dépasse la précision disponible à ces coordonnées.');
+          const section = clipping.intersection(clipped, rectangle(cross, crossLimit, start, end));
+          for (const box of intervals(section)) {
+            if (candidate.cuts.length >= 1000) throw new Error('Limite de 1000 lés proposée : fractionnez la zone.');
+            candidate.cuts.push({ id: 'le-' + (candidate.cuts.length + 1), x: direction === 0 ? box.cross : box.along,
+              y: direction === 0 ? box.along : box.cross, width: Math.min(base.rollWidth, box.crossEnd - box.cross),
+              length: box.alongEnd - box.along, direction, marginStart, marginEnd, patternExtra });
+          }
+        }
+      }
+    }
+    const result = evaluate(candidate);
+    if (!result.valid) throw new Error('Proposition de lés impossible : ' + result.issues.join(' · '));
+    if (result.purchasedArea === null || result.purchasedArea + Math.max(1e-7, base.netArea * 1e-9) < base.netArea) {
+      throw new Error('La matière proposée est insuffisante pour le contour net.');
+    }
+    return candidate;
+  }
+
+  return { evaluate, optimize, manualReference, suggestStraightCuts, suggestContourCuts };
+})(geometry, surfaceClipper);
 const wallHeights = (function createWallHeights() {
   const toleranceInches = 1e-7;
 
@@ -26946,6 +27069,7 @@ const tileTakeoff = (function createTileTakeoff(geometry,tiles,corridors) {
 })(geometry,tileLayoutEngine,corridorFinishLayout);
 const floorFinishRendering = (function createFloorFinishRendering() {
   const textures=new Map(),maxTextures=8,maxGridSegments=12000,tau=Math.PI*2;
+  const sportTextures=new Map(),maxSportTextures=32,sportTextureSize=192,sportPlanSize=96;
   const axisHalfLength=12,axisWing=3.5,axisHead=4.5;
   const axisSize=zoom=>Math.min(1,Math.max(.45,zoom));
   const woodTones=[[212,177,135],[219,187,148],[195,152,109],[203,163,120],[209,173,129],[224,192,152]];
@@ -27013,6 +27137,92 @@ const floorFinishRendering = (function createFloorFinishRendering() {
       canvas=doc.createElement('canvas');canvas.width=width;canvas.height=height;
     }
     return canvas;
+  }
+  function sportSwatch(context,{id='',colors,grain='fleck'}={}) {
+    if(!context||!['fleck','fine'].includes(grain)||!Array.isArray(colors)||!colors.length)return null;
+    const palette=[];let total=0;
+    for(const row of colors){
+      if(!row||typeof row.color!=='string'||!/^#[\da-f]{6}$/i.test(row.color)||!finite(row.weight)||row.weight<0)return null;
+      if(row.weight===0)continue;
+      const hex=row.color.toLowerCase();
+      palette.push({hex,weight:row.weight,rgb:[1,3,5].map(index=>parseInt(hex.slice(index,index+2),16))});total+=row.weight;
+    }
+    if(!palette.length||!finite(total)||total<=0)return null;
+    const key=JSON.stringify([String(id),grain,palette.map(row=>[row.hex,row.weight])]);
+    if(sportTextures.has(key)){
+      const cached=sportTextures.get(key);sportTextures.delete(key);sportTextures.set(key,cached);return cached;
+    }
+    let seed=0x811c9dc5;
+    for(let index=0;index<key.length;index++)seed=Math.imul(seed^key.charCodeAt(index),0x01000193);
+    const random=randomSource(seed),size=sportTextureSize,canvas=canvasFor(context,size,size),target=canvas?.getContext('2d');
+    if(!target)return null;
+    const image=target.createImageData(size,size),base=palette[0].rgb;
+    for(let pixel=0;pixel<size*size;pixel++){
+      let tone=base;
+      if(grain==='fine'){
+        let value=random()*total;
+        for(const row of palette){value-=row.weight;if(value<=0){tone=row.rgb;break;}}
+      }
+      const noise=(random()+random()-1)*(grain==='fine'?4:9),offset=pixel*4;
+      for(let channel=0;channel<3;channel++)image.data[offset+channel]=tone[channel]+noise;
+      image.data[offset+3]=255;
+    }
+    target.putImageData(image,0,0);
+    if(grain==='fleck'){
+      let preceding=palette[0].weight,flakes=0;
+      for(const row of palette.slice(1)){
+        // Overlapping chips approximate the supplied coverage weights. Their
+        // wrapped copies keep both edges of the repeat free of cut-off chips.
+        const coverage=row.weight/(preceding+row.weight),budget=-Math.log1p(-coverage)*size*size;
+        preceding+=row.weight;target.fillStyle=row.hex;
+        let deposited=0;
+        while(deposited<budget&&flakes++<4096){
+          const x=random()*size,y=random()*size,radius=1.7+Math.pow(random(),1.7)*4;
+          const angle=random()*tau,count=5+Math.floor(random()*3),stretch=.65+random()*.8;
+          const vertices=[];
+          for(let vertex=0;vertex<count;vertex++){
+            const a=angle+vertex/count*tau,r=radius*(.58+random()*.42);
+            vertices.push({x:Math.cos(a)*r*stretch,y:Math.sin(a)*r});
+          }
+          let area=0;
+          for(let index=0;index<count;index++){const a=vertices[index],b=vertices[(index+1)%count];area+=a.x*b.y-b.x*a.y;}
+          deposited+=Math.abs(area)/2;
+          const box=bounds(vertices),xs=[0],ys=[0];
+          if(x+box.x<0)xs.push(size);if(x+box.right>size)xs.push(-size);
+          if(y+box.y<0)ys.push(size);if(y+box.bottom>size)ys.push(-size);
+          target.beginPath();
+          for(const dx of xs)for(const dy of ys){
+            vertices.forEach((point,index)=>{if(index)target.lineTo(x+dx+point.x,y+dy+point.y);else target.moveTo(x+dx+point.x,y+dy+point.y);});
+            target.closePath();
+          }
+          target.fill();
+        }
+      }
+    }
+    sportTextures.set(key,canvas);
+    if(sportTextures.size>maxSportTextures)sportTextures.delete(sportTextures.keys().next().value);
+    return canvas;
+  }
+  // Cosmetic granule size is fixed in plan coordinates, independent of zoom.
+  // The host applies the authoritative floor/hole clip before calling this.
+  function fillSport(context,{id,colors,grain='fleck',points,alpha=.45,zoom=1}={}) {
+    if(!context||!Array.isArray(points)||points.length<3||!points.every(validPoint)||!finite(alpha)||alpha<=0||!finite(zoom)||zoom<=0)return false;
+    let box=bounds(points);const visible=viewport(context);
+    if(visible){
+      if(!intersects(box,visible))return false;
+      box={x:Math.max(box.x,visible.x),y:Math.max(box.y,visible.y),right:Math.min(box.right,visible.right),bottom:Math.min(box.bottom,visible.bottom)};
+    }
+    if(box.right<=box.x||box.bottom<=box.y)return false;
+    const image=sportSwatch(context,{id,colors,grain});
+    const pattern=image&&context.createPattern(image,'repeat');if(!pattern)return false;
+    const scale=sportPlanSize/sportTextureSize;
+    pattern.setTransform({a:scale,b:0,c:0,d:scale,e:0,f:0});
+    context.save();
+    try{
+      context.globalAlpha*=Math.min(1,alpha);context.imageSmoothingEnabled=true;context.fillStyle=pattern;
+      context.fillRect(box.x,box.y,box.right-box.x,box.bottom-box.y);
+    }finally{context.restore();}
+    return true;
   }
   function woodTexture(context,longY) {
     const length=256,breadth=40,columns=3,rows=woodOffsets.length;
@@ -27138,7 +27348,7 @@ const floorFinishRendering = (function createFloorFinishRendering() {
     const distance=Math.abs(along);
     return distance<=axisHalfLength+3&&Math.abs(across)<=(distance<axisHalfLength-axisHead?3:axisWing+2);
   }
-  return {fill,arrows,hitAxis};
+  return {fill,arrows,hitAxis,sportSwatch,fillSport};
 })();
 const materialLibrary = (function createMaterialLibrary() {
   const defaults=[
@@ -31265,7 +31475,13 @@ const workspaceUIFactory = (function createWorkspaceUI(options) {
   function rollDrawing(zone, cuts) {
     const bounds = geometry.boundsOf(zone.points), width = Math.max(1, bounds.right), height = Math.max(1, bounds.bottom);
     const polygon = ring => ring.map(point => `${point.x},${point.y}`).join(' ');
-    return `<svg role="img" aria-label="Contour de la zone et disposition des lés" viewBox="-1 -1 ${width + 2} ${height + 2}" style="display:block;max-width:100%;height:260px;border:1px solid #ccd3cf;background:white"><polygon points="${polygon(zone.points)}" fill="#ecf2ef" stroke="#23664e" stroke-width=".08"/>${cuts.map((cut, index) => `<rect x="${cut.x}" y="${cut.y}" width="${cut.direction === 90 ? cut.length : cut.width}" height="${cut.direction === 90 ? cut.width : cut.length}" fill="${index % 2 ? '#76b2bd55' : '#dfba6455'}" stroke="#52786c" stroke-width=".06"/>`).join('')}${zone.holes.map(ring => `<polygon points="${polygon(ring)}" fill="white" stroke="#9c5040" stroke-width=".05"/>`).join('')}</svg>`;
+    const outline = polygon(zone.points);
+    const holes = zone.holes.map(polygon);
+    return `<svg role="img" aria-label="Contour de la zone et disposition des lés" viewBox="-1 -1 ${width + 2} ${height + 2}" style="display:block;max-width:100%;height:260px;border:1px solid #ccd3cf;background:white">
+      <defs><mask id="wsRollNetMask" maskUnits="userSpaceOnUse" x="-1" y="-1" width="${width + 2}" height="${height + 2}"><polygon points="${outline}" fill="white"/>${holes.map(points => `<polygon points="${points}" fill="black"/>`).join('')}</mask></defs>
+      <polygon points="${outline}" fill="#ecf2ef" stroke="#23664e" stroke-width=".08"/>
+      <g mask="url(#wsRollNetMask)">${cuts.map((cut, index) => `<rect x="${cut.x}" y="${cut.y}" width="${cut.direction === 90 ? cut.length : cut.width}" height="${cut.direction === 90 ? cut.width : cut.length}" fill="${index % 2 ? '#76b2bd55' : '#dfba6455'}" stroke="#52786c" stroke-width=".06"/>`).join('')}</g>
+      ${holes.map(points => `<polygon points="${points}" fill="white" stroke="#9c5040" stroke-width=".05"/>`).join('')}</svg>`;
   }
 
   function rollDialog() {
@@ -31286,7 +31502,7 @@ const workspaceUIFactory = (function createWorkspaceUI(options) {
     openDialog(sport ? 'Calepinage du rouleau sportif' : 'Calepinage manuel des rouleaux', `<p><b>${esc(item.name)}</b> · ${number(geometry.netArea(zone))} pi² nets. Les dimensions et positions ci-dessous sont en pieds dans un repère local à la zone. Aucune perte surfacique n’est ajoutée aux coupes.</p>
       ${sport && (item.status !== 'confirmée' || !getState().scaleMeta[item.page]?.verified) ? '<p>Confirmez la surface et vérifiez l’échelle pour enregistrer ce calcul.</p>' : ''}
       ${product ? '<p>Largeur, mode de vente et prix proviennent du produit affecté. Modifiez ce produit dans le projet pour les changer.</p>' : ''}
-      <form id="wsRollForm"><div class="v4-fields">${field('wsRollWidth', 'Largeur du rouleau (pi)', product?.rollWidth ?? initial?.rollWidth ?? '', 'number', 'required min="0.000001" step="any"' + (product ? ' readonly' : ''))}${select('wsRollSale', 'Vente', [['length', 'Au pied linéaire'], ['full', 'Au rouleau complet']], product ? product.saleUnit === 'roll' ? 'full' : 'length' : initial?.saleMode || 'length')}${field('wsRollLength', 'Longueur du rouleau complet (pi)', initial?.rollLength ?? '', 'number', 'min="0.000001" step="any"')}${field('wsRollIncrement', 'Incrément fournisseur (pi)', old?.increment ?? 0, 'number', 'min="0" step="any"')}${field('wsRollMinimum', 'Minimum fournisseur (pi)', old?.minOrder ?? 0, 'number', 'min="0" step="any"')}${select('wsRollDirection', 'Sens de pose', [['', 'Non imposé'], ['0', '0°'], ['90', '90°']], old?.expectedDirection === undefined ? '' : String(old.expectedDirection))}${field('wsRollPrice', 'Prix par pied linéaire ou rouleau complet — selon la vente', product ? product.price : saved?.unitPrice ?? '', 'number', 'min="0" step="any"' + (product ? ' readonly' : ''))}</div>
+      <form id="wsRollForm"><div class="v4-fields">${field('wsRollWidth', 'Largeur du rouleau (pi)', product?.rollWidth ?? initial?.rollWidth ?? '', 'number', 'required min="0.000001" step="any"' + (product ? ' readonly' : ''))}${select('wsRollSale', 'Vente', [['length', 'Au pied linéaire'], ['full', 'Au rouleau complet']], product ? product.saleUnit === 'roll' ? 'full' : 'length' : initial?.saleMode || 'length')}${field('wsRollLength', sport ? 'Longueur disponible (pi)' : 'Longueur du rouleau complet (pi)', initial?.rollLength ?? '', 'number', 'min="0.000001" step="any"')}${field('wsRollIncrement', 'Incrément fournisseur (pi)', old?.increment ?? 0, 'number', 'min="0" step="any"')}${field('wsRollMinimum', 'Minimum fournisseur (pi)', old?.minOrder ?? 0, 'number', 'min="0" step="any"')}${select('wsRollDirection', 'Sens de pose', [['', 'Non imposé'], ['0', '0°'], ['90', '90°']], old?.expectedDirection === undefined ? '' : String(old.expectedDirection))}${field('wsRollPrice', 'Prix par pied linéaire ou rouleau complet — selon la vente', product ? product.price : saved?.unitPrice ?? '', 'number', 'min="0" step="any"' + (product ? ' readonly' : ''))}</div>
       <label><input type="checkbox" id="wsRollSeams" ${old?.seamsAllowed === false ? '' : 'checked'}> Coutures permises</label><h3>Lés</h3><div id="wsRollCuts"></div><button type="button" id="wsRollAddCut">Ajouter un lé</button><div id="wsRollDrawing"></div><div id="wsRollResult" role="status"></div>${alert('wsRollError')}
       <section id="wsRollComparison" role="region" aria-label="Comparaison du manuel et de la proposition" hidden><h3>Comparer avant d’accepter</h3><p id="wsRollComparisonStatus" role="status"></p><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px"><article id="wsRollManualComparison" style="border:1px solid #ccd3cf;border-radius:6px;padding:12px"></article><article id="wsRollProposalComparison" style="border:1px solid #ccd3cf;border-radius:6px;padding:12px"></article></div><p id="wsRollComparisonGain"></p><p><b>Limites à vérifier :</b> sens du velours et raccords droits ou décalés non modélisés; le raccord manuel est seulement une surlongueur saisie. Le placement en deux dimensions (2D) dans la largeur n’est pas optimisé. La couverture et les contraintes saisies sont contrôlées; elles ne prouvent pas la conformité à ces règles non modélisées. Aucun optimum global n’est garanti.</p></section>
       <section id="wsRollReference" aria-label="Référence manuelle conservée" hidden><h3>Référence manuelle conservée</h3><p id="wsRollReferenceStatus" role="status"></p><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px"><article id="wsRollReferenceCard" style="border:1px solid #ccd3cf;border-radius:6px;padding:12px"></article><article id="wsRollActiveReferenceCard" style="border:1px solid #ccd3cf;border-radius:6px;padding:12px"></article></div>${actions('<button type="button" id="wsRollRestoreReference">Replacer le manuel dans l’éditeur</button>')}</section>
@@ -31423,8 +31639,7 @@ const workspaceUIFactory = (function createWorkspaceUI(options) {
     if (sport) {
       const suggest = () => {
         try {
-          const plan = rolls.suggestStraightCuts(readPlan());
-          if (!plan) throw new Error('Ce contour exige une disposition manuelle des lés. Utilisez « Ajouter un lé » et vérifiez la couverture.');
+          const plan = rolls.suggestContourCuts(readPlan());
           invalidateComparison();
           cuts = plan.cuts;
           renderCuts();
@@ -31447,7 +31662,7 @@ const workspaceUIFactory = (function createWorkspaceUI(options) {
         showResult(result);
         if (!result.valid) throw new Error('Corrigez les contraintes avant d’enregistrer ce calepinage.');
         if (unitPrice !== null && (!Number.isFinite(unitPrice) || unitPrice < 0)) throw new Error('Prix de rouleau invalide.');
-        if (sport && (plan.rollWidth < .01 || plan.rollWidth > 100 || plan.saleMode === 'full' && (plan.rollLength < .01 || plan.rollLength > 10000)))
+        if (sport && (plan.rollWidth < .01 || plan.rollWidth > 100 || plan.rollLength !== undefined && (plan.rollLength < .01 || plan.rollLength > 10000)))
           throw new Error('Les dimensions dépassent les limites du format sportif.');
         const state = getState(), owner = rollOwner(item, state);
         const manualReference = reference === undefined ? undefined : rolls.manualReference(reference);
@@ -31456,7 +31671,9 @@ const workspaceUIFactory = (function createWorkspaceUI(options) {
         change(() => {
           if (sport) {
             const { rollWidth, saleMode, rollLength } = plan;
-            item.sportFinish = { color: '#373c46', ...item.sportFinish, roll: { rollWidth, saleMode, ...(saleMode === 'full' ? { rollLength } : {}) } };
+            const finish = { color: '#373c46', ...item.sportFinish, roll: { rollWidth, saleMode, ...(rollLength === undefined ? {} : { rollLength }) } };
+            item.name = options.sportNameForRoll?.(item, finish) || item.name;
+            item.sportFinish = finish;
           }
           if (offcuts) state.estimation.offcuts = nextStock;
           state.estimation.rollPlans = { ...(state.estimation.rollPlans || {}), [item.id]: { plan, unitPrice, sourceSignature: signature(item), documentKey: state.documentKey, ...(manualReference === undefined ? {} : { manualReference }) } };
@@ -34469,6 +34686,7 @@ function renderPlanScene() {
     }
   }
   const tileMarks=drawTileGrids(ctx);
+  drawSportRollCuts(ctx);
   drawSurfaceOverlaps(ctx);
   drawOffsetPreview(ctx);
   if(forcedSurfaceLabel)drawSurfaceLabel(ctx,forcedSurfaceLabel,true,[],tileMarks);
@@ -35110,7 +35328,7 @@ function openDocument(key,name,pdf,pages,importProgress=null) {
   if($('#reviewPanel')){$('#reviewPanel').hidden=true;$('.app').classList.remove('review-open');}
   clearPageCropDrag();
   S.specificationJob=null;S.activeSpecification=null;S.documentKey = key; S.fileName = name; S.pdf = pdf; S.pages = logicalPages; S.page = 1;S.libraryEmpty=false;
-  S.items = Array.isArray(record.items) ? record.items : [];S.folders=Array.isArray(record.folders)?record.folders:[];
+  S.items = Array.isArray(record.items) ? record.items.map(item=>item.sportFinish?withLegacySportName(item):item) : [];S.folders=Array.isArray(record.folders)?record.folders:[];
   S.scales=record.scales||{};S.scaleMeta=record.scaleMeta||{};S.pageInfo={};S.sheetNames=record.sheetNames||{};S.settings={doorInches:36,minArea:1,threshold:180,bathroomMaterial:'CER-12X24',surfaceDisplay:'materials',surfaceLabels:true,...record.settings};S.dividers=record.dividers||{};S.detectBounds=record.detectBounds||{};S.estimation=record.estimation||{catalog:{},group:'project'};S.detectorCache=null;S.preview=null;S.indexedPages=0;S.indexing=false;++S.indexToken;
   S.estimation=projectSession.attach(record)||S.estimation;
   if(logicalPages>pages)syncCropSheetCount();
@@ -35774,13 +35992,16 @@ function finishFrames(item,kind) {
 }
 function drawFloorFill(context,item) {
   const pending=offsetFinishPending(item),kind=!pending&&S.settings.surfaceDisplay==='materials'?floorFinishKind(item):null;
+  const sample=!pending&&S.settings.surfaceDisplay==='materials'&&item.sportFinish&&sportTextureSpec(item.sportFinish.product,item.sportFinish.colorCode);
   context.save();clipItem(context,item);
-  const b=boundsOf(allAreaPoints(item));
+  const points=allAreaPoints(item),b=boundsOf(points);
   if((kind==='wood'||kind==='carpet')&&S.scales[item.page]>0) {
     context.globalCompositeOperation='multiply';
     for(const {frame,contours} of finishFrames(item,kind).sections)floorFinishRendering.fill(context,{
       ...frame,kind,contours,alpha:finishOpacity()/100,variant:carpetTexture(),showGrid:kind==='wood',zoom:S.zoom
     });
+  }else if(sample){
+    floorFinishRendering.fillSport(context,{...sample,points,alpha:finishOpacity()/100,zoom:S.zoom});
   }else{
     context.fillStyle=pending?'rgba(83,134,171,.14)':kind==='ceramic'?'rgba(67,143,198,.35)':surfaceFillForItem(item);
     context.fillRect(b.x,b.y,b.right-b.x,b.bottom-b.y);
@@ -36034,6 +36255,48 @@ function drawTileGrids(context) {
     if(gridVisible&&item.id)drawTileCountMarks(context,item,layout,occupied);
   }
   return occupied;
+}
+const sportRollCutPaths=new WeakMap();
+function drawSportRollCuts(context) {
+  const scale=S.scales[S.page],drag=S.dragging;
+  if(!S.plan||S.loading||!S.tileGrid||!(scale>0))return;
+  for(const item of S.items){
+    if(item.kind!=='area'||item.material!=='GYM-ROULEAU'||offsetFinishPending(item)||!visibleOnPlan(item))continue;
+    if(drag?.id===item.id||drag?.originals?.some(original=>original.id===item.id))continue;
+    const saved=S.estimation.rollPlans?.[item.id],format=item.sportFinish?.roll;
+    if(!saved&&!format)continue;
+    let layout=sportRollCutPaths.get(item);
+    if(!layout||layout.revision!==releveSaveAttempt||layout.documentKey!==S.documentKey||
+      layout.scale!==scale||layout.saved!==saved||layout.format!==format){
+      const checked=saved?sportRollResult(item):null;
+      const bounds=boundsOf(item.points);
+      let cuts=checked?.cuts;
+      if(!cuts&&format&&!item.extraContours?.length&&(item.work?.repeat??1)===1)try{
+        const physical=ring=>ring.map(point=>({x:(point.x-bounds.x)*scale,y:(point.y-bounds.y)*scale}));
+        const zone={points:physical(item.points),holes:getHoles(item).map(physical)};
+        cuts=rolls.suggestContourCuts({...format,zone})?.cuts;
+      }catch{}
+      const path=cuts?.length?new Path2D():null;
+      if(path)for(const cut of cuts){
+        const x=bounds.x+cut.x/scale,y=bounds.y+cut.y/scale;
+        const right=x+(cut.direction===90?cut.length:cut.width)/scale;
+        const bottom=y+(cut.direction===90?cut.width:cut.length)/scale;
+        // Le contour du relevé dessine déjà les rives de sa boîte englobante.
+        if(x>bounds.x+1e-6){path.moveTo(x,y);path.lineTo(x,bottom);}
+        if(right<bounds.right-1e-6){path.moveTo(right,y);path.lineTo(right,bottom);}
+        if(y>bounds.y+1e-6){path.moveTo(x,y);path.lineTo(right,y);}
+        if(bottom<bounds.bottom-1e-6){path.moveTo(x,bottom);path.lineTo(right,bottom);}
+      }
+      layout={revision:releveSaveAttempt,documentKey:S.documentKey,scale,saved,format,path,verified:!!checked};
+      sportRollCutPaths.set(item,layout);
+    }
+    if(!layout.path)continue;
+    context.save();clipItem(context,item);
+    if(!layout.verified)context.setLineDash([5/S.zoom,3/S.zoom]);
+    context.lineWidth=3/S.zoom;context.strokeStyle='rgba(255,255,255,.82)';context.stroke(layout.path);
+    context.lineWidth=1.35/S.zoom;context.strokeStyle='#23495b';context.stroke(layout.path);
+    context.restore();
+  }
 }
 function tileModal(preferCalculated=false,returnToSurface=false) {
   const item=S.items.find(i=>i.id===S.selected&&(i.kind==='area'||isWallTakeoff(i)));if(!item)return toast('Sélectionnez une surface ou un relevé mural.');
@@ -36397,6 +36660,9 @@ function withCopiedFloorFinish(item,finish) {
   const pattern=item.tiling?.pattern;
   if(finish.customFormat||pattern&&finish.format&&gridFamily(updated))updated.tiling=tileTakeoff.validate({version:1,...finish.format,reuse:item.tiling?.reuse||(updated.material==='GYM-DALLES'?'none':'zone'),
     rotateCuts:!!item.tiling?.rotateCuts,source:updated.layout?.manualOrigin?'manual':'proposed',...(pattern?{pattern}:{}),reviewedSignature:''});
+  if(updated.sportFinish&&item.sportFinish&&hasAutomaticSportName(item)){
+    updated.name=sportMeasurementName(updated.material,updated.sportFinish,updated.tiling)||updated.name;
+  }
   return updated;
 }
 function beginFinishCopy() {
@@ -36965,6 +37231,10 @@ function updateItem(id,patch,folderEdit=null) {
   if('material'in patch)patch={...patch,materialNeedsReview:false,...(!('work'in patch)&&(item.work?.productId||item.work?.specificationId)&&patch.material!==item.material?{work:{...workOf(item),productId:'',productSignature:'',specificationId:'',specificationUsage:'',specificationOrigin:''}}:{})};
   const changed=['material','waste','bathroom','points','holes','layout','tiling'].some(key=>key in patch&&patch[key]!==item[key]);
   const future={...item,...patch};
+  if(item.sportFinish&&('tiling'in patch||'sportFinish'in patch)&&future.name===item.name&&hasAutomaticSportName(item)){
+    const name=sportMeasurementName(future.material,future.sportFinish,future.tiling);
+    if(name){patch={...patch,name};future.name=name;}
+  }
   if(patch.status==='confirmée'&&confirmationIssues(future).length){toast('Confirmation impossible : '+confirmationIssues(future).join(' · ')+'.');return false;}
   const previousMaterial=item.material;
   remember();
@@ -38009,7 +38279,7 @@ async function importProject(file) {
     if(S.tool==='cropPage'){clearPageCropDrag();S.tool='select';}
     if(S.propertyClipboard)clearPropertyClipboard();
     if(S.tool==='linear'||S.tool==='mouldingPoint'||activeAreaTrace()||S.surfaceTraceSetup){S.tool='select';S.draft=[];S.linearTraceId=null;S.areaTraceId=null;S.unitBaseboardTrace=null;S.surfaceTraceSetup=null;}
-    S.items=data.items;S.folders=data.folders||[];S.scales=data.scales;S.scaleMeta=data.scaleMeta||{};S.sheetNames=data.sheetNames||{};
+    S.items=data.items.map(item=>item.sportFinish?withLegacySportName(item):item);S.folders=data.folders||[];S.scales=data.scales;S.scaleMeta=data.scaleMeta||{};S.sheetNames=data.sheetNames||{};
     S.dividers=data.dividers||{};S.detectBounds=data.detectBounds||{};S.estimation=data.version>=5?data.estimation:{catalog:{},group:'project'};
     if(data.settings&&[0,24,30,36,42,48].includes(data.settings.doorInches)&&['CER-01','CER-12X24'].includes(data.settings.bathroomMaterial)&&[135,180,215].includes(data.settings.threshold)&&data.settings.minArea>=1&&data.settings.minArea<=500)S.settings={surfaceDisplay:'materials',surfaceLabels:true,...data.settings};
     if(data.settings?.pageCrops)S.settings.pageCrops=data.settings.pageCrops;else delete S.settings.pageCrops;
@@ -38508,21 +38778,30 @@ function applySurfaceTraceSetup(item,fields) {
 }
 const SPORT_FORMATS={
   tile:{
-    tile24:['24 × 24 po · REGUPOL',24,24],
-    tile36:['36 × 36 po · Mondo',36,36]
+    tile24:['24 × 24 po',24,24],
+    tile36:['36 × 36 po',36,36]
   },
   roll:{
     roll25:['4 × 25 pi',4,25],
     roll50:['4 × 50 pi',4,50],
     rollCut:['4 pi de large · sur mesure',4,null],
-    mondo6:['6 pi 1 po × 42 pi 8 po · Mondo 6 mm (env.)',73/12,512/12],
-    mondo10:['6 pi 1 po × 29 pi 6 po · Mondo 10 mm (env.)',73/12,29.5]
+    mondo6:['6 pi 1 po × 42 pi 8 po · Sport Impact 6 mm (env.)',73/12,512/12,'6 mm'],
+    mondo10:['6 pi 1 po × 29 pi 6 po · Sport Impact 10 mm (env.)',73/12,29.5,'10 mm'],
+    sportflexCut:['6 pi · Sportflex M 6 mm · à la coupe',6,null,'6 mm'],
+    sportflex8:['6 × 59 pi · Sportflex M 8 mm (proposé)',6,59,'8 mm'],
+    sportflex10:['6 pi × 55 pi 9 po · Sportflex M 10 mm (proposé)',6,55.75,'10 mm'],
+    sportflex12:['6 pi × 52 pi 5 po · Sportflex M 12 mm (proposé)',6,629/12,'12 mm'],
+    sportflex135:['4 pi 11 po × 52 pi 5 po · Sportflex M 13,5 mm (proposé)',59/12,629/12,'13,5 mm']
   }
 };
 const SPORT_COLORS={'#373c46':'Anthracite','#181b20':'Noir','#697279':'Gris','#38577a':'Bleu','#49604d':'Vert','#7c4443':'Rouge'};
 const SPORT_PRODUCTS={
+  'regupol-aktivlok':{
+    mode:'tile',label:'REGUPOL aktivlok',presets:['tile24'],fixedThickness:'3/8 po',
+    specification:'Tuile emboîtable de 24 × 24 po · épaisseur ⅜ po.',colors:{}
+  },
   'regupol-aktivpro':{
-    mode:'tile',label:'REGUPOL aktivpro',presets:['tile24'],
+    mode:'tile',label:'REGUPOL aktivpro',presets:['tile24'],fixedThickness:'1 po',
     specification:'24 × 24 po · épaisseur 1 po',
     colors:{
       '10100':['Jet Black','#2f2f2f'],'10101':['Gray Hound','#332e30'],'10102':['Jayz Blue','#63788c'],
@@ -38534,20 +38813,127 @@ const SPORT_PRODUCTS={
     }
   },
   'regupol-aktiv':{
-    mode:'roll',label:'REGUPOL aktiv',presets:['roll25','roll50','rollCut'],
+    mode:'roll',label:'REGUPOL aktiv',presets:['roll25','roll50','rollCut'],thicknessChoices:['1/4 po','5/16 po','3/8 po'],
     specification:'48 po de large · Jet Black en ¼, 5/16 et ⅜ po',
     colors:{'10100':['Jet Black','#282828']}
   },
+  'mondo-ramflex':{
+    mode:'tile',label:'Mondo Ramflex',presets:['tile36'],
+    specification:'Tuile de 36 × 36 po selon le format transmis. Confirmez le conditionnement et l’épaisseur totale.',colors:{}
+  },
+  'mondo-sport-impact-tile':{
+    mode:'tile',label:'Mondo Sport Impact',presets:['tile36'],
+    specification:'Tuile de 36 × 36 po selon le format transmis. Confirmez le conditionnement et l’épaisseur totale.',colors:{}
+  },
+  'mondo-sport-impact':{
+    mode:'roll',label:'Mondo Sport Impact',presets:['mondo6','mondo10'],linkFromFormat:true,thicknessChoices:['6 mm','10 mm'],
+    specification:'Rouleaux indicatifs de 6 pi 1 po de large · 6 ou 10 mm. Confirmez les dimensions de vente.',
+    colors:{}
+  },
   'mondo-sportflex-m':{
-    mode:'roll',label:'Mondo Sportflex M',presets:[],
-    specification:'6 à 13,5 mm · largeur 0,92 à 1,83 m selon l’épaisseur, max. 1,50 m en 13,5 mm.',
+    mode:'roll',label:'Mondo Sportflex M',presets:['sportflexCut','sportflex8','sportflex10','sportflex12','sportflex135'],linkFromFormat:true,
+    thicknessChoices:['6 mm','8 mm','10 mm','12 mm','13,5 mm'],
+    specification:'Formats de calcul proposés dans les plages Mondo. Confirmez la largeur et la longueur du rouleau avant la commande.',
     colors:{
       P06:['','#646466'],P30:['','#972a14'],P58:['','#b1780c'],P10:['','#055d29'],
       P14:['','#083329'],P85:['','#046ea8'],P18:['','#04386f'],P31:['','#5d5b56']
     }
   }
 };
+// Palettes indicatives mesurées sur les échantillons des deux fiches techniques.
+const SPORT_TEXTURE_PALETTES={
+  'regupol-aktivpro':{
+    '10100':[{"color":"#2F2F2F","weight":0.75},{"color":"#262626","weight":0.125},{"color":"#383838","weight":0.125}],
+    '10101':[{"color":"#332E2F","weight":0.9389},{"color":"#9B9597","weight":0.0383},{"color":"#645E60","weight":0.0228}],
+    '10102':[{"color":"#332F31","weight":0.9667},{"color":"#4C525C","weight":0.0171},{"color":"#6F7F8F","weight":0.0162}],
+    '10103':[{"color":"#332F31","weight":0.9352},{"color":"#51535A","weight":0.0267},{"color":"#657D97","weight":0.0226},{"color":"#989394","weight":0.0155}],
+    '10104':[{"color":"#373334","weight":0.9622},{"color":"#C0A58F","weight":0.0237},{"color":"#796961","weight":0.0141}],
+    '10109':[{"color":"#302F2F","weight":0.9223},{"color":"#AE4E57","weight":0.0777}],
+    '35100':[{"color":"#383234","weight":0.6752},{"color":"#4F494B","weight":0.1452},{"color":"#A19B9C","weight":0.098},{"color":"#787273","weight":0.0816}],
+    '35105':[{"color":"#342F2F","weight":0.7425},{"color":"#A94D55","weight":0.1352},{"color":"#696261","weight":0.0743},{"color":"#AEA8A5","weight":0.048}],
+    '35107':[{"color":"#212327","weight":0.7121},{"color":"#3C3E41","weight":0.1851},{"color":"#77797A","weight":0.0521},{"color":"#B8B9BA","weight":0.0507}],
+    '35109':[{"color":"#212529","weight":0.7062},{"color":"#273F4A","weight":0.1653},{"color":"#656869","weight":0.0657},{"color":"#B3B5B4","weight":0.0628}],
+    '95102':[{"color":"#4B4A4D","weight":0.9737},{"color":"#8B888A","weight":0.0263}],
+    '95105':[{"color":"#9B9899","weight":0.6262},{"color":"#848182","weight":0.1753},{"color":"#656263","weight":0.1085},{"color":"#454243","weight":0.09}],
+    '95132':[{"color":"#999999","weight":0.6993},{"color":"#787878","weight":0.144},{"color":"#575758","weight":0.0898},{"color":"#383838","weight":0.0669}],
+    '95134':[{"color":"#575553","weight":0.7693},{"color":"#403E3C","weight":0.1321},{"color":"#7F7C79","weight":0.0726},{"color":"#BAB7B3","weight":0.026}],
+    '95135':[{"color":"#514746","weight":0.7909},{"color":"#392F2E","weight":0.116},{"color":"#7A7170","weight":0.0611},{"color":"#BDB3B2","weight":0.032}],
+    '95136':[{"color":"#938F84","weight":0.7523},{"color":"#6E695E","weight":0.1242},{"color":"#4A463C","weight":0.0792},{"color":"#C8C3B8","weight":0.0443}],
+    '95137':[{"color":"#9C7F64","weight":0.7275},{"color":"#7A624B","weight":0.1464},{"color":"#4E3B29","weight":0.0852},{"color":"#CCB8A3","weight":0.0409}],
+  },
+  'mondo-sportflex-m':{
+    'P06':[{"color":"#636365","weight":0.7501},{"color":"#4C4C4E","weight":0.1249},{"color":"#79797B","weight":0.125}],
+    'P10':[{"color":"#065C29","weight":0.75},{"color":"#005321","weight":0.125},{"color":"#106533","weight":0.125}],
+    'P14':[{"color":"#0A342A","weight":0.75},{"color":"#012B22","weight":0.125},{"color":"#153F35","weight":0.125}],
+    'P18':[{"color":"#05386F","weight":0.75},{"color":"#002F65","weight":0.125},{"color":"#0F4379","weight":0.125}],
+    'P30':[{"color":"#972A14","weight":0.75},{"color":"#891D08","weight":0.125},{"color":"#A43823","weight":0.125}],
+    'P31':[{"color":"#5D5B56","weight":0.75},{"color":"#53514C","weight":0.125},{"color":"#686560","weight":0.125}],
+    'P58':[{"color":"#B0770D","weight":0.75},{"color":"#A36B02","weight":0.125},{"color":"#BB821A","weight":0.125}],
+    'P85':[{"color":"#056DA8","weight":0.75},{"color":"#0065A0","weight":0.125},{"color":"#0D77B0","weight":0.125}],
+  },
+};
 function sportFloorMaterial(material) {return material==='GYM-DALLES'||material==='GYM-ROULEAU';}
+function sportProductLabel(finish) {return SPORT_PRODUCTS[finish?.product]?.label||finish?.productLabel||'';}
+function sportTextureSpec(product,code) {
+  const colors=SPORT_TEXTURE_PALETTES[product]?.[code];
+  return colors?{id:product+':'+code,colors,grain:product==='mondo-sportflex-m'?'fine':'fleck'}:null;
+}
+const sportSizeNumber=new Intl.NumberFormat('fr-CA',{maximumFractionDigits:4,useGrouping:false});
+function validSportThickness(thickness) {
+  if(!thickness||typeof thickness!=='object'||Object.keys(thickness).length!==2)return false;
+  return thickness.unit==='po'?finiteRange(thickness.value,.001,40):thickness.unit==='mm'&&finiteRange(thickness.value,.01,1000);
+}
+function parseSportThickness(input) {
+  const matched=input.trim().replace(',','.').match(/^(?:(\d+(?:\.\d+)?)|(?:(\d+)\s+)?(\d+)\/(\d+))\s*(po|mm)$/i);
+  if(!matched)return null;
+  const [,decimal,whole,numerator,denominator,unit]=matched;
+  const thickness={value:decimal===undefined?Number(whole||0)+Number(numerator)/Number(denominator):Number(decimal),unit:unit.toLowerCase()};
+  return validSportThickness(thickness)?thickness:null;
+}
+function sportThicknessText(thickness) {
+  if(!thickness)return '';
+  const {value,unit}=thickness,ticks=Math.round(value*64);
+  if(unit==='po'&&!Number.isInteger(value)&&Math.abs(value*64-ticks)<1e-8){
+    const whole=Math.floor(ticks/64);
+    let numerator=ticks%64,denominator=64;
+    while(numerator%2===0&&denominator>1){numerator/=2;denominator/=2;}
+    return (whole?whole+' ':'')+numerator+'/'+denominator+' po';
+  }
+  return sportSizeNumber.format(value)+' '+unit;
+}
+function sportThicknessOf(finish) {
+  const fixed=SPORT_PRODUCTS[finish?.product]?.fixedThickness;
+  return finish?.thickness||(fixed?parseSportThickness(fixed):null);
+}
+function sportRollDimension(feet) {
+  const inches=Math.round(feet*12);
+  if(Math.abs(feet*12-inches)>1e-7)return sportSizeNumber.format(feet)+' pi';
+  const remainder=inches%12,whole=(inches-remainder)/12;
+  return remainder?(whole?whole+' pi ':'')+remainder+' po':whole+' pi';
+}
+function sportMeasurementName(material,finish,tiling) {
+  if(!sportFloorMaterial(material)||!finish)return '';
+  const product=sportProductLabel(finish)||MATERIALS.find(entry=>entry.code===material).name;
+  const thickness=sportThicknessText(sportThicknessOf(finish)),suffix=thickness?' · '+thickness+' d’épaisseur':'';
+  if(material==='GYM-DALLES'){
+    if(!finiteRange(tiling?.width,.1,240)||!finiteRange(tiling?.height,.1,240))return '';
+    return product+' · '+sportSizeNumber.format(tiling.width)+' × '+sportSizeNumber.format(tiling.height)+' po'+suffix;
+  }
+  const roll=finish.roll;
+  if(!finiteRange(roll?.rollWidth,.01,100))return '';
+  if(!roll.rollLength&&roll.saleMode==='length')return product+' · '+sportRollDimension(roll.rollWidth)+' · à la coupe'+suffix;
+  if(!finiteRange(roll.rollLength,.01,10000))return '';
+  if(Number.isInteger(roll.rollWidth)&&Number.isInteger(roll.rollLength))return product+' · '+roll.rollWidth+' × '+roll.rollLength+' pi'+suffix;
+  return product+' · '+sportRollDimension(roll.rollWidth)+' × '+sportRollDimension(roll.rollLength)+suffix;
+}
+function hasAutomaticSportName(item) {
+  const generated=sportMeasurementName(item.material,item.sportFinish,item.tiling);
+  return item.name==='Gym'||item.name===generated||item.name===generated.replace(/ · [^·]+ d’épaisseur$/,'');
+}
+function withLegacySportName(item) {
+  const name=hasAutomaticSportName(item)?sportMeasurementName(item.material,item.sportFinish,item.tiling):'';
+  return name&&name!==item.name?{...item,name}:item;
+}
 function validSportColor(color) {return typeof color==='string'&&/^#[0-9a-f]{6}$/.test(color);}
 function sportFloorColor(item) {
   const color=item.sportFinish?.color;
@@ -38589,9 +38975,9 @@ function sportQuantityText(item) {
 }
 function appendSportFloorInspector(host,item) {
   const color=sportFloorColor(item),roll=item.material==='GYM-ROULEAU',
-    product=SPORT_PRODUCTS[item.sportFinish?.product];
+    product=SPORT_PRODUCTS[item.sportFinish?.product],productLabel=sportProductLabel(item.sportFinish);
   host.insertAdjacentHTML('beforeend',`<section class="v4-properties" id="sportFloorProperties"><h3>Revêtement de sport</h3>
-    ${product?`<p>${esc(product.label)}</p>`:''}
+    ${productLabel?`<p>${esc(productLabel)}</p>`:''}
     ${color?`<p><span aria-hidden="true" style="display:inline-block;width:.85em;height:.85em;border-radius:.2em;background:${color}"></span> ${esc(sportColorName(product,item.sportFinish?.colorCode,color))}</p>`:''}
     ${item.locationLabel?`<p id="sportFloorPlace">${esc(item.locationLabel)}</p>`:''}
     <p id="sportFloorQuantity">${esc(sportQuantityText(item))}</p>
@@ -38602,11 +38988,13 @@ function appendSportFloorInspector(host,item) {
 }
 function validateSportFinish(value,material) {
   const roll=value?.roll,product=value?.product!==undefined&&Object.hasOwn(SPORT_PRODUCTS,value.product)?SPORT_PRODUCTS[value.product]:null;
-  if(!value||!sportFloorMaterial(material)||!validSportColor(value.color)||Object.keys(value).some(key=>!['color','roll','product','colorCode'].includes(key))||
+  if(!value||!sportFloorMaterial(material)||!validSportColor(value.color)||Object.keys(value).some(key=>!['color','roll','product','productLabel','colorCode','thickness'].includes(key))||
     value.product!==undefined&&(!product||product.mode!==(material==='GYM-DALLES'?'tile':'roll'))||
+    value.productLabel!==undefined&&(value.product!==undefined||!value.productLabel||!validSurfaceLocationLabel(value.productLabel))||
+    value.thickness!==undefined&&!validSportThickness(value.thickness)||
     value.colorCode!==undefined&&(!product||!Object.hasOwn(product.colors,value.colorCode))||
     (material==='GYM-DALLES'?roll!==undefined:!roll||!finiteRange(roll.rollWidth,.01,100)||!['length','full'].includes(roll.saleMode)||
-      (roll.saleMode==='full'?!finiteRange(roll.rollLength,.01,10000):roll.rollLength!==undefined)||
+      ((roll.saleMode==='full'||roll.rollLength!==undefined)&&!finiteRange(roll.rollLength,.01,10000))||
       Object.keys(roll).some(key=>!['rollWidth','saleMode','rollLength'].includes(key))))throw new Error('Format ou couleur de revêtement sportif invalide.');
   return value;
 }
@@ -38616,13 +39004,21 @@ function sportFloorDialog(item=null,previous=null) {
     initialMode=(previous?.finish||item?.material)==='GYM-ROULEAU'?'roll':'tile',
     initialFormat=initialMode==='tile'?previous?.tiling||item&&tileFormatOf(item):initial?.roll,
     initialSize=initialMode==='tile'?[initialFormat?.width,initialFormat?.height]:[initialFormat?.rollWidth,initialFormat?.rollLength??null],
+    initialName=previous?.name??item?.name??'',
     color=initial?.color||'#373c46',initialFolder=previous?.folder??item?.folderId??'';
+  let automaticName=!initialName||hasAutomaticSportName({
+    name:initialName,material:initialMode==='tile'?'GYM-DALLES':'GYM-ROULEAU',sportFinish:initial,tiling:initialMode==='tile'?initialFormat:null
+  });
+  let saleMode=initial?.roll?.saleMode||'length';
   openDialog('Revêtement de sport',`<form id="sportFloorForm">
     <div class="trace-fields">
       <label class="trace-field"><span class="trace-caption">Type</span><select id="sportFloorMode"><option value="tile">Tuile</option><option value="roll">Rouleau</option></select></label>
       <label class="trace-field"><span class="trace-caption">Format</span><select id="sportFloorPreset"></select></label>
       <label class="trace-field"><span class="trace-caption" id="sportFloorWidthLabel">Largeur</span><input id="sportFloorWidth" type="number" min=".01" step="any" required></label>
       <label class="trace-field" id="sportFloorLengthField"><span class="trace-caption" id="sportFloorLengthLabel">Longueur</span><input id="sportFloorLength" type="number" min=".01" step="any" required></label>
+      <label class="trace-field"><span class="trace-caption">Épaisseur</span><input id="sportFloorThickness" maxlength="20" placeholder="Ex. 10 mm"></label>
+      <label class="trace-field" hidden><span class="trace-caption">Épaisseur</span><select id="sportFloorThicknessChoices"></select></label>
+      ${item?'':`<label class="trace-field"><span class="trace-caption">Contour</span><select id="sportFloorShape" required><option value="">Choisir</option><option value="rectangle">Rectangle</option><option value="area">Surface polygonale</option></select></label>`}
     </div>
     <p id="sportFloorCoverage" role="status"></p>
     <details id="sportFloorFiling" class="trace-details" open><summary>Dossier et finis</summary>
@@ -38630,93 +39026,169 @@ function sportFloorDialog(item=null,previous=null) {
         <label class="trace-field"><span class="trace-caption">Dossier</span><select id="sportFloorFolder">${folderOptions(initialFolder)}${S.folders.length<200?'<option value="__new_surface_folder__">Créer un dossier…</option>':''}</select></label>
         <label class="trace-field"><span class="trace-caption">Localisation</span><input id="sportFloorLocation" maxlength="80" placeholder="Selon le plan" value="${esc(previous?.locationLabel??item?.locationLabel??'')}"></label>
         <label class="trace-field sport-format-field" id="sportFloorFolderNameField" hidden><span class="trace-caption">Nom du dossier</span><input id="sportFloorFolderName" maxlength="80" value="${esc(previous?.folderName||'')}"></label>
-        <label class="trace-field"><span class="trace-caption">Fini associé</span><select id="sportFloorProduct"></select></label>
-        <label class="trace-field"><span class="trace-caption">Nom du relevé</span><input id="sportFloorName" maxlength="300" value="${esc(previous?.name||item?.name||'Gym')}"></label>
+        <label class="trace-field sport-format-field"><span class="trace-caption">Fini associé</span><select id="sportFloorProduct"></select></label>
+        <label class="trace-field sport-format-field" id="sportFloorOtherProductField" hidden><span class="trace-caption">Nom du produit</span><input id="sportFloorOtherProduct" maxlength="80" value="${esc(initial?.productLabel||'')}"></label>
+        <label class="trace-field sport-format-field"><span class="trace-caption">Nom du relevé</span><input id="sportFloorName" maxlength="300" value="${esc(initialName)}"></label>
       </div>
       <p class="selection-help" id="sportFloorProductNote"></p>
     </details>
     <details id="sportFloorColors" class="trace-details"><summary>Couleurs <span class="sport-color-choice"><i id="sportFloorColorChip" aria-hidden="true"></i><span id="sportFloorColorLabel"></span></span></summary>
-      <div class="trace-field-box"><label class="trace-caption" for="sportFloorSwatch">Couleur du produit</label><div class="sport-color-controls"><select id="sportFloorSwatch"></select><input id="sportFloorColor" type="color" aria-label="Couleur sur le plan" value="${color}"></div></div>
+      <div class="trace-field-box"><label id="sportFloorSwatchCaption" class="trace-caption" for="sportFloorSwatch">Couleur du produit</label><div class="sport-color-controls"><select id="sportFloorSwatch"></select><input id="sportFloorColor" type="color" aria-label="Couleur sur le plan" value="${color}"></div></div>
+      <div id="sportFloorPalette" class="sport-palette" role="group" aria-label="Textures indicatives du produit" hidden></div>
       <button type="button" id="sportFloorSample" class="selection-action" hidden>Prélever une couleur à l’écran</button>
     </details>
     <details id="sportFloorCut" class="trace-details"><summary>Coupe</summary>
-      <div class="trace-fields">
-        ${item?'':`<label class="trace-field"><span class="trace-caption">Contour</span><select id="sportFloorShape"><option value="rectangle">Rectangle</option><option value="area">Polygone</option></select></label>`}
-        <label class="trace-field" id="sportFloorSaleField" hidden><span class="trace-caption">Vente</span><select id="sportFloorSale"><option value="length">À la coupe</option><option value="full">Rouleau complet</option></select></label>
-      </div>
       <p class="selection-help" id="sportFloorCutNote"></p>
     </details>
     <p id="sportFloorError" class="v4-error" role="alert"></p>
     <div class="modal-actions"><button type="button" id="sportFloorCancel">Annuler</button><button type="submit" class="primary">${item?'Appliquer':S.scale?'Commencer le tracé':'Régler l’échelle'}</button></div>
   </form>`,'trace-setup-dialog trace-compact sport-floor-dialog');
-  const mode=$('#sportFloorMode'),product=$('#sportFloorProduct'),preset=$('#sportFloorPreset'),width=$('#sportFloorWidth'),length=$('#sportFloorLength'),sale=$('#sportFloorSale'),
-    swatch=$('#sportFloorSwatch'),colorInput=$('#sportFloorColor'),shape=$('#sportFloorShape'),folder=$('#sportFloorFolder'),folderName=$('#sportFloorFolderName');
+  const mode=$('#sportFloorMode'),product=$('#sportFloorProduct'),preset=$('#sportFloorPreset'),width=$('#sportFloorWidth'),length=$('#sportFloorLength'),
+    swatch=$('#sportFloorSwatch'),colorInput=$('#sportFloorColor'),shape=$('#sportFloorShape'),folder=$('#sportFloorFolder'),folderName=$('#sportFloorFolderName'),
+    nameInput=$('#sportFloorName'),otherProduct=$('#sportFloorOtherProduct'),palette=$('#sportFloorPalette'),
+    thicknessInput=$('#sportFloorThickness'),thicknessChoices=$('#sportFloorThicknessChoices');
   mode.value=initialMode;
-  if(shape)shape.value=previous?.tool||'rectangle';
+  thicknessInput.value=sportThicknessText(sportThicknessOf(initial));
+  if(shape)shape.value=previous?.tool||'';
   folder.value=initialFolder;
   folder.onchange=()=>{
     folderName.required=folder.value==='__new_surface_folder__';
     $('#sportFloorFolderNameField').hidden=!folderName.required;
   };
   folder.onchange();
+  nameInput.oninput=()=>{
+    automaticName=!nameInput.value.trim();
+    if(automaticName)nameInput.placeholder=proposedName();
+  };
+  function selectedRollFormat() {
+    return {rollWidth:width.valueAsNumber,saleMode,...(length.disabled||!length.value?{}:{rollLength:length.valueAsNumber})};
+  }
+  function proposedName() {
+    const tile=mode.value==='tile';
+    return sportMeasurementName(tile?'GYM-DALLES':'GYM-ROULEAU',{product:product.value,productLabel:product.value==='other'?otherProduct.value.trim():'',roll:tile?undefined:selectedRollFormat(),thickness:parseSportThickness(thicknessInput.value)},
+      tile?{width:width.valueAsNumber,height:length.valueAsNumber}:null);
+  }
   function refreshFields() {
-    const tile=mode.value==='tile',unit=tile?'po':'pi',custom=preset.value==='custom',hasLength=tile||sale.value==='full';
-    $('#sportFloorSaleField').hidden=tile;
+    const tile=mode.value==='tile',unit=tile?'po':'pi',custom=preset.value==='custom',hasLength=tile||custom||length.value!=='';
     $('#sportFloorLengthField').hidden=!hasLength;
-    width.readOnly=sale.disabled=length.readOnly=!custom;
+    width.readOnly=length.readOnly=!custom;
     length.disabled=!hasLength;
+    length.required=tile||saleMode==='full';
     width.min=length.min=tile?'.1':'.01';
     width.max=tile?'240':'100';length.max=tile?'240':'10000';
     $('#sportFloorWidthLabel').textContent=`Largeur utile (${unit})`;
-    $('#sportFloorLengthLabel').textContent=`Longueur utile (${unit})`;
-    $('#sportFloorCutNote').textContent=tile?'Le réglage du départ et les coupes de tuiles se vérifient sur le relevé.':'La disposition des lés se calcule après le tracé.';
+    $('#sportFloorLengthLabel').textContent=tile||saleMode==='full'?`Longueur utile (${unit})`:'Longueur max. du lé (pi)';
+    length.placeholder=custom&&!tile?'Calculée selon le contour':'';
+    $('#sportFloorCutNote').textContent=tile?'Le réglage du départ et les coupes de tuiles se vérifient sur le relevé.':'Les lés et leurs coupes apparaissent sur le plan après le tracé.';
     const area=width.valueAsNumber*length.valueAsNumber/(tile?144:1);
-    $('#sportFloorCoverage').textContent=area>0&&hasLength?`${fmt(area,2)} pi² par ${tile?'tuile':'rouleau complet'}`:!tile&&width.valueAsNumber>0?`${fmt(width.valueAsNumber,2)} pi² de matière par pied linéaire`:'';
+    let coverage='';
+    if(tile&&area>0)coverage=`${fmt(area,2)} pi² par tuile`;
+    if(!tile&&width.valueAsNumber>0){
+      if(saleMode==='full'&&area>0)coverage=`${fmt(area,2)} pi² par rouleau complet`;
+      else if(area>0)coverage=`Vente au pied linéaire · lés de ${sportRollDimension(length.valueAsNumber)} max.`;
+      else coverage=`${fmt(width.valueAsNumber,2)} pi² de matière par pied linéaire`;
+    }
+    $('#sportFloorCoverage').textContent=coverage;
+    if(automaticName)nameInput.value=proposedName();
   }
-  function applyPreset() {
+  function applyPreset(savedSaleMode) {
     const row=SPORT_FORMATS[mode.value][preset.value];
-    if(row){width.value=row[1];length.value=row[2]??'';sale.value=row[2]===null?'length':'full';}
+    if(row){width.value=row[1];length.value=row[2]??'';}
+    saleMode=savedSaleMode||(preset.value==='roll25'?'full':'length');
+    const catalog=SPORT_PRODUCTS[product.value],fixed=row?.[3]||catalog?.fixedThickness;
+    const choices=catalog?.thicknessChoices||[],selectThickness=!fixed&&choices.length>0;
+    thicknessInput.parentElement.hidden=selectThickness;
+    thicknessChoices.parentElement.hidden=!selectThickness;
+    thicknessInput.readOnly=!!fixed;
+    if(fixed)thicknessInput.value=fixed;
+    if(selectThickness){
+      const saved=thicknessInput.value;
+      thicknessChoices.replaceChildren(new Option('À préciser',''),...choices.map(value=>new Option(value,value)));
+      if(saved&&!choices.includes(saved))thicknessChoices.add(new Option(saved+' · enregistrée',saved));
+      thicknessChoices.value=saved;
+    }
     refreshFields();
   }
-  function updatePresets(size) {
+  function linkedProduct(presetKey) {
+    return Object.entries(SPORT_PRODUCTS).find(([,row])=>row.mode===mode.value&&row.linkFromFormat&&row.presets.includes(presetKey))?.[0];
+  }
+  function updatePresets(size,preferred='',savedSaleMode) {
     const catalog=SPORT_PRODUCTS[product.value];
-    const entries=Object.entries(SPORT_FORMATS[mode.value]).filter(([key])=>!catalog||catalog.presets.includes(key));
+    const entries=Object.entries(SPORT_FORMATS[mode.value]).filter(([key])=>catalog?catalog.presets.includes(key):product.value!=='other'||!linkedProduct(key));
     preset.innerHTML=entries.map(([id,[label]])=>`<option value="${id}">${catalog&&mode.value==='tile'?label.split(' · ')[0]:label}</option>`).join('')+'<option value="custom">Format personnalisé</option>';
-    preset.value=size?.[0]!==undefined?(entries.find(([,row])=>row[1]===size[0]&&row[2]===size[1])?.[0]||'custom'):entries[0]?.[0]||'custom';
-    if(preset.value==='custom'){width.value=size?.[0]??'';length.value=size?.[1]??'';sale.value=size?.[1]?'full':'length';}
-    applyPreset();
+    preset.value=entries.some(([id])=>id===preferred)?preferred:size?.[0]!==undefined?
+      (entries.find(([id,row])=>(catalog||!linkedProduct(id))&&row[1]===size[0]&&row[2]===size[1])?.[0]||'custom'):entries[0]?.[0]||'custom';
+    if(preset.value==='custom'){width.value=size?.[0]??'';length.value=size?.[1]??'';}
+    applyPreset(savedSaleMode);
   }
   function updateProducts(choice='') {
     product.innerHTML='<option value="">À préciser</option>'+Object.entries(SPORT_PRODUCTS).filter(([,row])=>row.mode===mode.value)
-      .map(([key,row])=>`<option value="${key}">${esc(row.label)}</option>`).join('');
+      .map(([key,row])=>`<option value="${key}">${esc(row.label)}</option>`).join('')+'<option value="other">Autre produit…</option>';
     product.value=choice;
   }
-  const activeColors=()=>SPORT_PRODUCTS[product.value]?.colors||Object.fromEntries(Object.entries(SPORT_COLORS).map(([hex,label])=>[hex,[label,hex]]));
+  const genericColors=Object.fromEntries(Object.entries(SPORT_COLORS).map(([hex,label])=>[hex,[label,hex]]));
+  const catalogColors=()=>SPORT_PRODUCTS[product.value]?.colors||{};
+  const activeColors=()=>Object.keys(catalogColors()).length?catalogColors():genericColors;
   function refreshColorSummary() {
     const label=swatch.selectedOptions[0]?.textContent||colorInput.value;
     $('#sportFloorColorLabel').textContent=label;
     $('#sportFloorColorLabel').title=label;
     $('#sportFloorColorChip').style.backgroundColor=colorInput.value;
+    for(const button of palette.children)button.setAttribute('aria-pressed',String(button.dataset.code===swatch.value));
+  }
+  function renderSportPalette() {
+    const colors=catalogColors(),favorite=product.value==='regupol-aktivpro'?['35105','95136','95137']:[],
+      ordered=[...favorite,...Object.keys(colors).filter(code=>!favorite.includes(code))];
+    palette.replaceChildren();
+    for(const code of ordered){
+      const texture=sportTextureSpec(product.value,code);
+      if(!texture)continue;
+      const button=document.createElement('button'),preview=document.createElement('canvas'),caption=document.createElement('span');
+      const label=sportColorName(SPORT_PRODUCTS[product.value],code,colors[code][1]);
+      button.type='button';button.dataset.code=code;button.title=label;button.setAttribute('aria-label',label);
+      button.onclick=()=>{swatch.value=code;swatch.onchange();};
+      preview.width=64;preview.height=24;preview.setAttribute('aria-hidden','true');
+      const ctx=preview.getContext('2d'),tile=floorFinishRendering.sportSwatch(ctx,texture);
+      if(tile)ctx.drawImage(tile,0,0,192,72,0,0,preview.width,preview.height);
+      caption.textContent=code;button.append(preview,caption);palette.append(button);
+    }
+    palette.hidden=!palette.childElementCount;
   }
   function updateColors(choice) {
-    const colors=activeColors();
-    swatch.innerHTML=Object.entries(colors).map(([code,[name]])=>`<option value="${code}">${esc(product.value?[name,code].filter(Boolean).join(' · '):name)}</option>`).join('')+
+    const catalog=catalogColors(),colors=activeColors();
+    $('#sportFloorSwatchCaption').textContent=Object.keys(catalog).length?'Couleur du produit':'Couleur indicative';
+    swatch.innerHTML=Object.entries(colors).map(([code,[name]])=>`<option value="${code}">${esc(Object.hasOwn(catalog,code)?[name,code].filter(Boolean).join(' · '):name)}</option>`).join('')+
       '<option value="custom">Personnalisée</option>';
     swatch.value=choice===undefined?Object.keys(colors)[0]:Object.hasOwn(colors,choice)?choice:'custom';
     if(colors[swatch.value])colorInput.value=colors[swatch.value][1];
+    renderSportPalette();
     refreshColorSummary();
   }
   function updateProductNote() {
     const note=$('#sportFloorProductNote');
     note.textContent=SPORT_PRODUCTS[product.value]?.specification||'';
     note.hidden=!note.textContent;
+    otherProduct.required=product.value==='other';
+    $('#sportFloorOtherProductField').hidden=!otherProduct.required;
   }
-  mode.onchange=()=>{updateProducts();updatePresets();updateColors();updateProductNote();};
-  product.onchange=()=>{updatePresets();updateColors();updateProductNote();};
-  preset.onchange=applyPreset;
-  width.oninput=length.oninput=sale.onchange=refreshFields;
+  mode.onchange=()=>{thicknessInput.value='';updateProducts();updatePresets();updateColors();updateProductNote();};
+  product.onchange=()=>{
+    thicknessInput.value='';
+    if(SPORT_PRODUCTS[product.value])updatePresets(undefined,preset.value);
+    else updatePresets([width.valueAsNumber,length.value===''?null:length.valueAsNumber]);
+    updateColors();updateProductNote();
+  };
+  preset.onchange=()=>{
+    const key=preset.value,linked=!product.value&&linkedProduct(key);
+    if(!linked){applyPreset();return;}
+    product.value=linked;
+    updatePresets(undefined,key);updateColors();updateProductNote();
+  };
+  width.oninput=length.oninput=refreshFields;
+  otherProduct.oninput=thicknessInput.oninput=refreshFields;
+  thicknessChoices.onchange=()=>{thicknessInput.value=thicknessChoices.value;refreshFields();};
   swatch.onchange=()=>{if(swatch.value==='custom')colorInput.focus();else colorInput.value=activeColors()[swatch.value][1];refreshColorSummary();};
-  colorInput.oninput=()=>{swatch.value=Object.hasOwn(SPORT_COLORS,colorInput.value)&&!product.value?colorInput.value:'custom';refreshColorSummary();};
+  colorInput.oninput=()=>{swatch.value=Object.hasOwn(activeColors(),colorInput.value)?colorInput.value:'custom';refreshColorSummary();};
   const sample=$('#sportFloorSample');
   if(typeof window.EyeDropper==='function'){
     sample.hidden=false;
@@ -38727,9 +39199,9 @@ function sportFloorDialog(item=null,previous=null) {
       }catch(error){if(error.name!=='AbortError'&&colorInput.isConnected)$('#sportFloorError').textContent='Choisissez la teinte dans le sélecteur de couleur.';}
     };
   }
-  updateProducts(initial?.product||'');
+  updateProducts(initial?.product||(initial?.productLabel?'other':''));
   updateColors(initial?.colorCode||color);
-  updatePresets(initialSize);
+  updatePresets(initialSize,'',initial?.roll?.saleMode);
   updateProductNote();
   $('#sportFloorCancel').onclick=closeDialog;
   $('#sportFloorForm').addEventListener('invalid',showInvalidWorkField,true);
@@ -38738,19 +39210,25 @@ function sportFloorDialog(item=null,previous=null) {
     try{
       if(!sameSurfaceTraceSheet(context)||S.loading||S.detectJob)throw new Error('Rouvrez la fiche depuis la feuille à mesurer.');
       const tile=mode.value==='tile',finish=tile?'GYM-DALLES':'GYM-ROULEAU',tool=shape?.value||'rectangle',
-        name=$('#sportFloorName').value.trim()||'Gym',locationLabel=$('#sportFloorLocation').value.trim(),sportFinish={color:colorInput.value};
+        locationLabel=$('#sportFloorLocation').value.trim(),sportFinish={color:colorInput.value};
+      if(!item&&(!shape||!['rectangle','area'].includes(shape.value)))throw new Error('Choisissez un contour rectangulaire ou polygonal.');
       if(!validSurfaceLocationLabel(locationLabel))throw new Error('Saisissez une localisation de 80 caractères maximum.');
-      if(product.value){
+      if(product.value==='other')sportFinish.productLabel=otherProduct.value.trim();
+      else if(product.value){
         sportFinish.product=product.value;
-        if(swatch.value!=='custom')sportFinish.colorCode=swatch.value;
+        if(Object.hasOwn(catalogColors(),swatch.value))sportFinish.colorCode=swatch.value;
       }
       let tiling;
       if(tile){
         const dimensions={width:width.valueAsNumber,height:length.valueAsNumber};
         tiling=item?.tiling&&dimensions.width===item.tiling.width&&dimensions.height===item.tiling.height?item.tiling:
           tileTakeoff.validate({version:1,...dimensions,reuse:'none',rotateCuts:false,source:'proposed',pattern:'straight',reviewedSignature:''});
-      }else sportFinish.roll={rollWidth:width.valueAsNumber,saleMode:sale.value,...(sale.value==='full'?{rollLength:length.valueAsNumber}:{})};
+      }else sportFinish.roll=selectedRollFormat();
+      const thickness=parseSportThickness(thicknessInput.value);
+      if(thicknessInput.value.trim()&&!thickness)throw new Error('Entrez une épaisseur comme 10 mm, 1 po ou 3/8 po.');
+      if(thickness)sportFinish.thickness=thickness;
       validateSportFinish(sportFinish,finish);
+      const name=automaticName||!nameInput.value.trim()?sportMeasurementName(finish,sportFinish,tiling):nameInput.value.trim();
       const fields={name,tool,finish,sportFinish,tiling,locationLabel,scope:'common',folder:folder.value,folderName:folderName.value.trim(),baseboard:'',waste:null};
       validateSurfaceTraceFields(fields,detectionDocumentFinishes());
       if(item){
@@ -39042,11 +39520,12 @@ function catalogDefaults(estimation=S.estimation) {
   return defs;
 }
 function profile(code) {
-  const sportColor=typeof code==='string'&&code.match(/^sport-color:([0-9a-f]{6}):((?:tile%3A)?GYM-(?:DALLES|ROULEAU)(?:%3A[\d.x]+)?)(?::([a-z0-9-]+):([A-Z0-9]+|custom))?$/);
+  const sportColor=typeof code==='string'&&code.match(/^sport-color:([0-9a-f]{6}):((?:tile%3A)?GYM-(?:DALLES|ROULEAU)(?:%3A[\d.x]+)?)(?::(?!label:|thickness:)([a-z0-9-]+):([A-Z0-9]+|custom))?(?::label:([^:]+))?(?::thickness:([^:]+))?$/);
   if(sportColor){
     const color='#'+sportColor[1],base=profile(decodeURIComponent(sportColor[2])),product=SPORT_PRODUCTS[sportColor[3]],
       description=sportColorName(product,sportColor[4],color);
-    return {...base,name:[base.name,product?.label,description].filter(Boolean).join(' · '),color};
+    return {...base,name:[base.name,product?.label||(sportColor[5]?decodeURIComponent(sportColor[5]):''),
+      sportColor[6]?decodeURIComponent(sportColor[6])+' d’épaisseur':'',description].filter(Boolean).join(' · '),color};
   }
   const rollPlinth=typeof code==='string'&&code.match(/^plinthe-rouleau:(\d+(?:\.\d+)?):([^:]*)$/);
   if(rollPlinth){
@@ -39195,8 +39674,10 @@ function estimateLines(state=S) {
       const reference=w.productId||specificationKeyForItem(item,'floor',state),color=!reference&&sportFloorColor(item);
       let code=tileProductCode(item,reference||item.material,state);
       if(color){
-        const {product,colorCode}=item.sportFinish;
-        code='sport-color:'+color.slice(1)+':'+encodeURIComponent(code)+(product?':'+product+':'+(colorCode||'custom'):'');
+        const {product,productLabel,colorCode}=item.sportFinish;
+        code='sport-color:'+color.slice(1)+':'+encodeURIComponent(code)+(product?':'+product+':'+(colorCode||'custom'):productLabel?':label:'+encodeURIComponent(productLabel):'');
+        const thickness=sportThicknessText(sportThicknessOf(item.sportFinish));
+        if(thickness)code+=':thickness:'+encodeURIComponent(thickness);
       }
       const roll=item.material==='GYM-ROULEAU',hasRoll=roll&&!!state.estimation?.rollPlans?.[item.id];
       emit(w.layer==='finish'?'Sol':'Couche '+w.layer,code,measured,roll?0:displayWasteForItem(item,state),
@@ -40445,6 +40926,7 @@ $('#dismissPastePropertiesFeedback').onclick=()=>{
 $('.canvas-wrap').after($('#takeoffSummary'));
 initEstimationUI();initV7();initManualUI();initFoldersUI();
 const workspaceUI=workspaceUIFactory({interfaceGeometry,getState:()=>S,remember,save,waitForSave:()=>releveSaveDone,waitForStorage:releveStorage.wait,refresh,openDialog,closeDialog,toast,esc,uid,
+  sportNameForRoll:(item,finish)=>hasAutomaticSportName(item)?sportMeasurementName(item.material,finish):'',
   planLibrary,planLibraryUIFactory,projectSession,openComparison:openPlanComparison,closeCurrentPlan,renamePage:renameSheet,pageName,cropPage:startPageCrop,folderIcon:measureFolders.folderIcon,
   compareRevisions:async target=>{const blocked=planTabNavigationBlock();if(blocked)return toast(blocked);if(target&&(target.documentKey!==S.documentKey||target.page!==S.page)){const result=await navigatePlanTab(target);if(!result.ok)return toast(result.reason);}return planOverlayUI?.compareRevisions();},
   registerSheetDecorator:decorate=>{decoratePlanSheets=decorate;},sheetFloorContext:page=>{
