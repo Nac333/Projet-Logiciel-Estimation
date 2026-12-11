@@ -393,6 +393,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,[tabindex]:focus-v
 .review-kitchen-status{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;background:#eaf5fd;font-size:12px}
 #releveSaveStatus{display:inline-flex;flex:0 0 auto;align-items:center;gap:5px;padding-inline:4px;font-size:11px;white-space:nowrap}
 #releveSaveStatus[hidden]{display:none}
+#releveSaveStatus:focus-visible{outline:2px solid var(--aite-focus,#2378b1);outline-offset:2px;border-radius:3px}
 .releve-save-dot{width:7px;height:7px;border-radius:50%;background:#16845e;box-shadow:0 0 0 1px currentColor}
 #releveSaveStatus[data-state="error"] .releve-save-dot{background:#dd4141}
 #releveSaveStatus[data-state="pending"] .releve-save-dot{background:#ac6919}
@@ -1208,6 +1209,37 @@ body[data-aite-theme="nuit"] .app.aite-workspace :is(.review-panel, .advanced-to
 .material-library .library-item i[data-stair-marker="triangle"] {border-radius:0;clip-path:polygon(50% 0,100% 100%,0 100%)}
 .material-library :is(button,summary):focus-visible {outline:2px solid var(--aite-theme-focus,#426a90);outline-offset:-2px}
 #libraryMaterialColor {width:100%;height:38px;padding:4px;cursor:pointer}
+</style>
+<style id="jmcTreePreviewStyles">
+.v4-dialog.project-directory-preview{width:min(480px,calc(100vw - 24px));min-width:0;max-height:calc(100dvh - 24px);overflow:auto;color:var(--aite-theme-ink,#263240);background:var(--aite-theme-paper,#fbfbfa)}
+#projectDirectoryForm{display:flex;flex-direction:column;gap:12px;margin:0;min-width:0}
+#projectDirectoryForm .project-directory-intro{margin:0;color:var(--aite-theme-muted,#647180);font-size:12px;line-height:1.5}
+#projectDirectoryForm .project-directory-tree{margin:0;max-height:42dvh;overflow:auto;border:1px solid var(--aite-theme-line,#dce1e7);border-radius:7px;background:var(--aite-theme-field,#fff)}
+#projectDirectoryForm .project-directory-tree>summary{display:flex;align-items:center;gap:8px;padding:10px;cursor:pointer;list-style:none;font-weight:600;min-width:0}
+#projectDirectoryForm .project-directory-tree>summary::-webkit-details-marker{display:none}
+#projectDirectoryForm .project-directory-tree>summary::before{content:'';width:6px;height:6px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(-45deg);margin:0 3px 0 1px;flex:none}
+#projectDirectoryForm .project-directory-tree[open]>summary::before{transform:rotate(45deg)}
+#projectDirectoryForm .project-directory-tree>summary small{margin-left:auto;font-size:11px;white-space:nowrap;font-weight:400;color:var(--aite-theme-muted,#647180)}
+#projectDirectoryForm #projectDirectoryFolders{margin:0 8px 8px 19px;padding:0 0 0 8px;min-inline-size:0;border:0;border-left:1px solid var(--aite-theme-line,#dce1e7)}
+#projectDirectoryForm .project-directory-row{display:flex;align-items:center;gap:8px;min-height:38px;padding:7px 9px;margin:3px 0;border:1px solid transparent;border-radius:5px;cursor:pointer;color:var(--aite-theme-ink,#263240);background:transparent;line-height:1.4}
+#projectDirectoryForm .project-directory-row:hover{background:var(--aite-theme-hover,#edf1f6)}
+#projectDirectoryForm .project-directory-row[data-selected=true]{background:var(--aite-theme-selection,#e5edf5);border-color:var(--aite-theme-blue,#236d95)}
+#projectDirectoryForm .project-directory-row:has(input:focus-visible),#projectDirectoryForm summary:focus-visible{outline:2px solid var(--aite-theme-focus,#236d95);outline-offset:2px}
+#projectDirectoryForm .project-directory-row input{appearance:auto;position:static;flex:none;display:block;width:14px;height:14px;min-height:0;margin:0;padding:0;accent-color:var(--aite-theme-focus,#236d95)}
+#projectDirectoryForm .project-directory-glyph{display:flex;flex:none;color:var(--aite-theme-muted,#647180)}
+#projectDirectoryForm .project-directory-name{min-width:0;overflow-wrap:anywhere;font-size:13px}
+#projectDirectoryForm .project-directory-check{visibility:hidden;margin-left:auto;color:var(--aite-theme-ink,#263240);font-size:14px;font-weight:600}
+#projectDirectoryForm .project-directory-row[data-selected=true] .project-directory-check{visibility:visible}
+#projectDirectoryForm .project-directory-path{padding:9px 11px;border-radius:5px;background:var(--aite-theme-chrome,#f1f2f4);line-height:1.5}
+#projectDirectoryForm .project-directory-path>span{display:block;font-size:10px;color:var(--aite-theme-muted,#647180)}
+#projectDirectoryForm #projectDirectorySelectedPath{display:block;font-size:12px;font-weight:600;overflow-wrap:anywhere}
+#projectDirectoryForm #projectDirectoryError{margin:0;min-height:0;font-size:12px}
+#projectDirectoryForm #projectDirectoryError:empty{display:none}
+#projectDirectoryForm .modal-actions{display:flex;justify-content:space-between;gap:8px;margin:0;padding-top:2px;flex-wrap:wrap}
+#projectDirectoryForm .modal-actions button{min-height:34px;padding:7px 14px;flex:none}
+#projectDirectoryForm #projectDirectoryFolders:disabled{opacity:.65}
+#projectDirectoryForm .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media(max-width:430px){.v4-dialog.project-directory-preview{width:calc(100vw - 20px)}#projectDirectoryForm .project-directory-row{min-height:42px;gap:6px;padding-inline:7px}#projectDirectoryForm .project-directory-tree>summary small{font-size:10px}}
 </style>
 </head>
 <body><div id="root"></div>
@@ -4112,8 +4144,8 @@ async function detectionSource(pageNumber) {
   const [,info]=await Promise.all([page.render({canvasContext:offscreen.getContext('2d'),viewport}).promise,inspectPdfScale(page,!isCrop)]);
   return {image:offscreen,info};
 }
-const LOCAL_ROOM_ENGINE_VERSION='local-rooms-42-terminal-threshold';
-const ROOM_WORKER_PLAN=/* BEGIN GENERATED ROOM WORKER */{"offset":2477506,"ranges":[[2233331,2233529],[2233530,2233653],[2233654,2234006],[2234007,2234881],[2235618,2235762],[2235763,2236134],[2236135,2236353],[2236354,2236613],[2236614,2236823],[2236824,2237066],[2237067,2237355],[2237356,2238078],[2238079,2238210],[2238211,2238491],[2243575,2244367],[2244368,2244991],[2244992,2245388],[2245389,2246342],[2246343,2248246],[2248247,2248820],[2248821,2250552],[2250553,2252468],[2252914,2253431],[2253837,2254811],[2254812,2257619],[2260789,2261512],[2261513,2261885],[2261886,2264768],[2264769,2265674],[2265676,2269911],[2269912,2271361],[2271362,2282928],[2282929,2288319],[2298850,2299757],[2299758,2299813],[2299814,2302100],[2302402,2305691],[2305922,2308146],[2308147,2310113],[2314050,2319319],[2319321,2321630],[2321631,2322665],[2322666,2323624],[2323625,2324806],[2324807,2331205],[2331369,2331615],[2343965,2344001],[2344002,2344754],[2344755,2345427],[2345428,2345845],[2478499,2480588],[2974944,2981808],[2983875,3003434],[3003435,3021739],[3021740,3027777],[3200389,3206242],[3206243,3270438],[3330891,3335408],[3420011,3453961],[3453962,3476682],[3476683,3534349],[3534350,3563988],[3563989,3573430],[3573431,3604331],[3604332,3637950],[3637951,3652565],[3661460,3691233],[3691234,3698526],[3721850,3731067],[3754295,3770116],[3770117,3787619],[3904410,3909978],[4554790,4555068],[4555098,4555517],[4558131,4558237],[4558238,4558291],[4558292,4558333],[4558334,4558624],[4896791,4896912],[4897007,4898929],[4900674,4901567],[4901568,4903366],[4903367,4903519],[4903520,4903610],[4903611,4904636],[4904637,4905636],[4905637,4906119],[4906312,4907565],[4907566,4907986],[4911810,4914343],[4914344,4914766],[4918224,4919057],[4919058,4919435],[4971888,4971987]],"handler":"self.onmessage = ({data:{context,input}}) => {\n      try {\n        S = {page:context.page,settings:input.settings,estimation:{materialLibrary:input.materialLibrary}};\n        if(input.wallInspection||input.wallSampling) {\n          const calculate = input.wallSampling ? calculateWallSampling : calculateWallInspection;\n          const result = calculate(input.image,input.info,input.scale,input.settings,input.dividers,input.bounds,context.page);\n          self.postMessage({result},input.wallSampling?[result.mask.buffer]:[]);\n          return;\n        }\n        const result = analyzeLocalRooms({context,input});\n        const model = result.diagnostics.model;\n        const buffers = [model.mask,model.wallMask,model.labels,model.structuralEnvelope?.mask,model.structuralEnvelope?.labels]\n          .filter(value => ArrayBuffer.isView(value)).map(value => value.buffer);\n        self.postMessage({result,sanitaryCache:input.info?.sanitaryCache},[...new Set(buffers)]);\n      } catch (error) {\n        self.postMessage({error:error.message});\n      } finally {input.image.close();}\n    };"}/* END GENERATED ROOM WORKER */;
+const LOCAL_ROOM_ENGINE_VERSION='local-rooms-43-oblique-passages';
+const ROOM_WORKER_PLAN=/* BEGIN GENERATED ROOM WORKER */{"offset":2477504,"ranges":[[2233331,2233529],[2233530,2233653],[2233654,2234006],[2234007,2234881],[2235618,2235762],[2235763,2236134],[2236135,2236353],[2236354,2236613],[2236614,2236823],[2236824,2237066],[2237067,2237355],[2237356,2238078],[2238079,2238210],[2238211,2238491],[2243575,2244367],[2244368,2244991],[2244992,2245388],[2245389,2246342],[2246343,2248246],[2248247,2248820],[2248821,2250552],[2250553,2252468],[2252914,2253431],[2253837,2254811],[2254812,2257619],[2260789,2261512],[2261513,2261885],[2261886,2264768],[2264769,2265674],[2265676,2269911],[2269912,2271361],[2271362,2282928],[2282929,2288319],[2298850,2299757],[2299758,2299813],[2299814,2302100],[2302402,2305691],[2305922,2308146],[2308147,2310113],[2314050,2319319],[2319321,2321630],[2321631,2322665],[2322666,2323624],[2323625,2324806],[2324807,2331205],[2331369,2331615],[2343965,2344001],[2344002,2344754],[2344755,2345427],[2345428,2345845],[2478497,2480586],[2974942,2981806],[2983873,3003432],[3003433,3021737],[3021738,3027775],[3200387,3206240],[3206241,3270436],[3330889,3335406],[3420009,3453959],[3453960,3476653],[3476654,3534320],[3534321,3563959],[3563960,3573401],[3573402,3604302],[3604303,3637921],[3637922,3652536],[3661431,3691204],[3691205,3698497],[3721821,3731038],[3754266,3770087],[3770088,3787590],[3904381,3909949],[4554761,4555039],[4555069,4555488],[4558102,4558208],[4558209,4558262],[4558263,4558304],[4558305,4558595],[4896762,4896883],[4896978,4898900],[4900645,4901538],[4901539,4903337],[4903338,4903490],[4903491,4903581],[4903582,4904607],[4904608,4905607],[4905608,4906090],[4906283,4907536],[4907537,4907957],[4911781,4914314],[4914315,4914737],[4918195,4919028],[4919029,4919406],[4971859,4971958]],"handler":"self.onmessage = ({data:{context,input}}) => {\n      try {\n        S = {page:context.page,settings:input.settings,estimation:{materialLibrary:input.materialLibrary}};\n        if(input.wallInspection||input.wallSampling) {\n          const calculate = input.wallSampling ? calculateWallSampling : calculateWallInspection;\n          const result = calculate(input.image,input.info,input.scale,input.settings,input.dividers,input.bounds,context.page);\n          self.postMessage({result},input.wallSampling?[result.mask.buffer]:[]);\n          return;\n        }\n        const result = analyzeLocalRooms({context,input});\n        const model = result.diagnostics.model;\n        const buffers = [model.mask,model.wallMask,model.labels,model.structuralEnvelope?.mask,model.structuralEnvelope?.labels]\n          .filter(value => ArrayBuffer.isView(value)).map(value => value.buffer);\n        self.postMessage({result,sanitaryCache:input.info?.sanitaryCache},[...new Set(buffers)]);\n      } catch (error) {\n        self.postMessage({error:error.message});\n      } finally {input.image.close();}\n    };"}/* END GENERATED ROOM WORKER */;
 let localRoomEngine=null;
 function localDetectionContext({page,image,info,requestId,generation,settings=S.settings,material=S.material,bounds=S.detectBounds[page]||null,dividers=S.dividers[page]||[],point=null}) {
   const meta=S.scaleMeta[page]||{},sheet=S.pageInfo[page]||info;
@@ -20574,7 +20606,7 @@ const doorThresholds = (function createDoorThresholds() {
         return{s,lo:Math.min(u(s.a),u(s.b)),hi:Math.max(u(s.a),u(s.b)),low:Math.min(v(s.a),v(s.b)),high:Math.max(v(s.a),v(s.b))};
       };
       function obliqueAxes(local,tag) {
-        if(tag.textIndex===undefined||local.length>512)return [];
+        if(local.length>512)return [];
         const groups=[];
         for(const line of local){
           const dx=line.b.x-line.a.x,dy=line.b.y-line.a.y,length=Math.hypot(dx,dy)*scale;
@@ -30625,7 +30657,7 @@ const workspaceTooltipsFactory = (function createWorkspaceTooltips(options={}) {
   const geometry=options.interfaceGeometry;
   const boundsOf=element=>geometry?.box(element)??element.getBoundingClientRect();
   const id='workspaceTooltip',styleId='workspaceTooltipStyle';
-  const controls='button,a[href],[role="button"]';
+  const controls='button,a[href],[role="button"],[data-workspace-tooltip]';
   const bars='#manualRibbon,#floatingPlanNavigation,#surfaceQuickActions,.atelier-command-rail,.atelier-command-panel,.plan-library-toolbar,.layout-panel-actions,[role="toolbar"]';
   // Plan tabs keep the document title, and PDF markers have their own previews.
   const excluded='#pdfMarkers,#pdfReferenceCard,#pdfSourceHighlight,.pdf-reference-marker,[role="tab"],[role="tooltip"],[data-workspace-tooltip-ignore]';
@@ -30640,6 +30672,8 @@ const workspaceTooltipsFactory = (function createWorkspaceTooltips(options={}) {
     if(!target||target.closest(excluded))return null;
     const control=target.closest(controls);
     if(!control||control===dismissed||!visible(control))return null;
+    const provided=control.getAttribute('data-workspace-tooltip')?.trim();
+    if(provided)return {control,source:control,target,text:provided};
     let source=target.closest('[title]');
     if(!source||!control.contains(source)||!title(source)?.trim())source=control;
     const text=title(source)?.trim()||(control.closest(bars)?control.getAttribute('aria-label')?.trim():'');
@@ -30663,7 +30697,7 @@ const workspaceTooltipsFactory = (function createWorkspaceTooltips(options={}) {
     for(let node=active.target;node&&node!==doc.body;node=node.parentElement)nodes.add(node);
     nodes.add(active.control);
     for(const node of nodes)observer.observe(node,{attributes:true,attributeFilter:
-      node===active.control||active.titles.has(node)?[...filters,'title','aria-label','aria-labelledby','aria-description','aria-describedby']:filters});
+      node===active.control||active.titles.has(node)?[...filters,'title','aria-label','aria-labelledby','aria-description','aria-describedby','data-workspace-tooltip']:filters});
     observer.observe(doc.body,{attributes:true,attributeFilter:filters});
     treeObserver?.observe(doc.body,{subtree:true,childList:true});
   }
@@ -34758,9 +34792,13 @@ function save(options={}) {
   for(const item of S.items)if(item.overlapReview&&!pendingSurfaceOverlap(item))delete item.overlapReview;
   for(const item of S.items)if(item.status==='confirmée'&&confirmationIssues(item).length)item.status='à valider';
   const attempt=++releveSaveAttempt,key=S.documentKey;
-  const report=state=>{
+  const report=(state,detail='')=>{
     if(attempt!==releveSaveAttempt||S.documentKey!==key)return;
-    if(S.plan&&!S.libraryEmpty){S.releveSaveState=state;renderReleveSaveStatus();}
+    if(S.plan&&!S.libraryEmpty){
+      S.releveSaveState=state;
+      S.releveSaveDetail=detail;
+      renderReleveSaveStatus();
+    }
     if(['local','folder','folder-pending'].includes(state))S.storageWarning=false;
     if(state==='error'&&!S.storageWarning){S.storageWarning=true;toast('Sauvegarde locale indisponible. Exportez le relevé JSON avant de fermer.');}
   };
@@ -34779,8 +34817,7 @@ function save(options={}) {
       releveSaveDone=Promise.allSettled([writing,folderWriting]).then(([local,folder])=>{
         if(folder.status==='fulfilled'){report('folder');return true;}
         if(local.status==='fulfilled'){
-          report('folder-pending');
-          if(attempt===releveSaveAttempt&&S.documentKey===key)$('#releveSaveStatus').title=folder.reason.message;
+          report('folder-pending',folder.reason?.message||'Écriture dans le dossier à réessayer.');
           return true;
         }
         report('error');return false;
@@ -34805,7 +34842,15 @@ function renderReleveSaveStatus() {
   const state=S.plan&&!S.libraryEmpty?S.releveSaveState||'idle':'idle';
   const label={local:'Sauvegardé sur ce poste',folder:'Enregistré dans le dossier',pending:'Sauvegarde en cours…','folder-pending':'Copie locale · dossier en attente',error:'Échec de sauvegarde'}[state]||'';
   indicator.dataset.state=state;indicator.hidden=!label;
-  if(state!=='folder-pending')indicator.removeAttribute('title');
+  const root=state==='folder'?folderLinks.get(S.estimation.workspace?.project.id)?.plans.get(S.documentKey)?.root:null;
+  const help={
+    local:'Le relevé est enregistré sur ce poste. Exporter une copie JSON · Ctrl/Cmd+S',
+    folder:root?.name?'Écriture confirmée dans le dossier '+root.name+'.':'Écriture confirmée dans le dossier du projet.',
+    pending:'Enregistrement du relevé en cours.',
+    'folder-pending':'Copie locale disponible. '+(S.releveSaveDetail||'Écriture dans le dossier en attente.')+' Exporter une copie JSON · Ctrl/Cmd+S',
+    error:'L’écriture a échoué. Exporter une copie JSON · Ctrl/Cmd+S'
+  }[state]||'';
+  if(indicator.getAttribute('data-workspace-tooltip')!==help)indicator.setAttribute('data-workspace-tooltip',help);
   const text=$('.releve-save-label',indicator);
   if(text.textContent!==label)text.textContent=label;
 }
@@ -37789,12 +37834,42 @@ async function chooseProjectFolder() {
   if(!projects.length)throw new Error('Aucun projet dans le dossier Relevés.');
   if(projects.length===1)return openProjectFolder(projects[0],root);
   dashboardUI.hide();
-  openDialog('Ouvrir un dossier de projet',`<form id="projectDirectoryForm"><label>Projet<select id="projectDirectoryChoice">${projects.map(({name},index)=>`<option value="${index}">${esc(name)}</option>`).join('')}</select></label><div class="modal-actions"><button type="submit">Ouvrir</button></div><p id="projectDirectoryError" class="v4-error" role="alert"></p></form>`);
-  $('#projectDirectoryForm').onsubmit=async event=>{
-    event.preventDefault();const form=event.currentTarget,button=form.querySelector('button[type=submit]');button.disabled=true;
-    try{await openProjectFolder(projects[Number($('#projectDirectoryChoice').value)],root);closeDialog();}
-    catch(error){if(form.isConnected){$('#projectDirectoryError').textContent=error.message;button.disabled=false;}}
+  const folderGlyph='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.6 7V5.2h6.1l2 2h8.7v12.7H3.6ZM3.6 9.8h16.8M7 15.1h5.2"/></svg>';
+  openDialog('Ouvrir un dossier de projet',`<form id="projectDirectoryForm"><p class="project-directory-intro">Choisissez le projet à ouvrir dans votre dossier de relevés.</p><select id="projectDirectoryChoice" aria-label="Projet" hidden tabindex="-1">${projects.map(({name},index)=>`<option value="${index}">${esc(name)}</option>`).join('')}</select><details class="project-directory-tree" open><summary>${folderGlyph}<span>${esc(root.name)}</span><small>${projects.length} projets</small></summary><fieldset id="projectDirectoryFolders"><legend class="sr-only">Projet à ouvrir</legend>${projects.map(({name},index)=>`<label class="project-directory-row" data-selected="${index===0}"><input type="radio" name="projectDirectoryRadio" value="${index}" ${index===0?'checked':''}><span class="project-directory-glyph">${folderGlyph}</span><span class="project-directory-name">${esc(name)}</span><span class="project-directory-check" aria-hidden="true">✓</span></label>`).join('')}</fieldset></details><div class="project-directory-path"><span>Dossier sélectionné</span><output id="projectDirectorySelectedPath" role="status" aria-live="polite" aria-atomic="true"></output></div><p id="projectDirectoryError" class="v4-error" role="alert"></p><div class="modal-actions"><button type="button" id="projectDirectoryCancel">Annuler</button><button type="submit" class="primary">Ouvrir</button></div></form>`);
+  const form=$('#projectDirectoryForm'),dialog=form.closest('.v4-dialog'),choice=$('#projectDirectoryChoice'),folders=$('#projectDirectoryFolders'),submit=form.querySelector('button[type=submit]');
+  dialog.classList.add('project-directory-preview');
+  let opening=false;
+  const updateChoice=()=>{
+    const index=Number(choice.value);
+    $('#projectDirectorySelectedPath').textContent=root.name+' / '+projects[index].name;
+    for(const radio of folders.querySelectorAll('input[type=radio]')){
+      radio.checked=radio.value===choice.value;
+      radio.closest('label').dataset.selected=String(radio.checked);
+    }
   };
+  folders.addEventListener('change',event=>{
+    if(event.target.matches('input[name=projectDirectoryRadio]')&&!opening){choice.value=event.target.value;updateChoice();}
+  });
+  choice.addEventListener('change',updateChoice);
+  const cancel=()=>{
+    if(opening)return;
+    closeDialog();dashboardUI.show();
+    document.querySelector('#projectDashboard [data-pd-action="folder"]')?.focus({preventScroll:true});
+  };
+  $('#projectDirectoryCancel').onclick=cancel;
+  $('#closeV4Dialog').onclick=cancel;
+  dialog.addEventListener('keydown',event=>{
+    if(event.key==='Escape'){event.preventDefault();event.stopPropagation();cancel();}
+  },true);
+  form.onsubmit=async event=>{
+    event.preventDefault();if(opening)return;
+    opening=true;submit.disabled=true;folders.disabled=true;$('#projectDirectoryCancel').disabled=true;$('#closeV4Dialog').disabled=true;form.setAttribute('aria-busy','true');
+    try{await openProjectFolder(projects[Number(choice.value)],root);closeDialog();}
+    catch(error){if(form.isConnected){
+      $('#projectDirectoryError').textContent=error.message;opening=false;submit.disabled=false;folders.disabled=false;$('#projectDirectoryCancel').disabled=false;$('#closeV4Dialog').disabled=false;form.removeAttribute('aria-busy');submit.focus({preventScroll:true});
+    }}
+  };
+  updateChoice();folders.querySelector('input:checked').focus({preventScroll:true});
   return false;
 }
 window.addEventListener('online',()=>{if(S.plan&&S.releveSaveState==='folder-pending')save();});
@@ -40106,7 +40181,7 @@ function installCompactProjectTools() {
   const title=$('.project-title'),tools=$('#workspaceTools'),count=$('#zoneCount'),layer=$('#measurementLayer').closest('label');
   title.insertAdjacentHTML('afterend','<div class="project-command-bar" aria-label="Commandes du projet"><span class="project-measure-count" title="Mesures du plan">Mesures </span></div>');
   const host=$('.project-command-bar');host.querySelector('.project-measure-count').append(count);host.append(tools);
-  host.insertAdjacentHTML('beforeend','<span id="releveSaveStatus" role="status" data-state="idle" hidden><span class="releve-save-dot" aria-hidden="true"></span><span class="releve-save-label"></span></span>');
+  host.insertAdjacentHTML('beforeend','<span id="releveSaveStatus" role="status" tabindex="0" data-workspace-tooltip="" data-state="idle" hidden><span class="releve-save-dot" aria-hidden="true"></span><span class="releve-save-label"></span></span>');
   const icons={workspaceProjectBtn:'folder-cog',workspaceRollsBtn:'scroll-text',workspaceQuoteBtn:'file-text',revisionToolsBtn:'history',legendToolBtn:'list',projectArchiveBtn:'archive'};
   for(const [id,icon] of Object.entries(icons)){
     const button=$('#'+id),label=button.textContent.trim();button.title=label;button.setAttribute('aria-label',label);button.innerHTML=`<i data-lucide="${icon}" aria-hidden="true"></i><span class="sr-only">${esc(label)}</span>`;
