@@ -4128,7 +4128,7 @@ async function detectionSource(pageNumber) {
   return {image:offscreen,info};
 }
 const LOCAL_ROOM_ENGINE_VERSION='local-rooms-43-oblique-passages';
-const ROOM_WORKER_PLAN=/* BEGIN GENERATED ROOM WORKER */{"offset":2477583,"ranges":[[2233331,2233529],[2233530,2233653],[2233654,2234006],[2234007,2234881],[2235618,2235762],[2235763,2236134],[2236135,2236353],[2236354,2236613],[2236614,2236823],[2236824,2237066],[2237067,2237355],[2237356,2238078],[2238079,2238210],[2238211,2238491],[2243575,2244367],[2244368,2244991],[2244992,2245388],[2245389,2246342],[2246343,2248246],[2248247,2248820],[2248821,2250552],[2250553,2252468],[2252914,2253431],[2253837,2254811],[2254812,2257619],[2260789,2261512],[2261513,2261885],[2261886,2264768],[2264769,2265674],[2265676,2269911],[2269912,2271361],[2271362,2282928],[2282929,2288319],[2298850,2299757],[2299758,2299813],[2299814,2302100],[2302402,2305691],[2305922,2308146],[2308147,2310113],[2314050,2319319],[2319321,2321630],[2321631,2322665],[2322666,2323624],[2323625,2324806],[2324807,2331205],[2331369,2331615],[2344013,2344049],[2344050,2344802],[2344803,2345475],[2345476,2345893],[2478576,2480665],[2975472,2982336],[2984403,3003962],[3003963,3022267],[3022268,3028305],[3200917,3206770],[3206771,3270966],[3347766,3352283],[3436886,3470836],[3470837,3493530],[3493531,3551197],[3551198,3580836],[3580837,3590278],[3590279,3621179],[3621180,3654798],[3654799,3669413],[3678308,3708081],[3708082,3715374],[3738698,3747915],[3771143,3786964],[3786965,3804467],[3926126,3931722],[4582907,4583185],[4583215,4583742],[4586356,4586462],[4586463,4586516],[4586517,4586558],[4586559,4586849],[4935595,4935716],[4935811,4937733],[4939478,4940371],[4940372,4942170],[4942171,4942323],[4942324,4942414],[4942415,4943440],[4943441,4944440],[4944441,4944923],[4945116,4946369],[4946370,4946790],[4950614,4953147],[4953148,4953570],[4957028,4957861],[4957862,4958239],[5047747,5047846]],"handler":"self.onmessage = ({data:{context,input}}) => {\n      try {\n        S = {page:context.page,settings:input.settings,estimation:{materialLibrary:input.materialLibrary}};\n        if(input.wallInspection||input.wallSampling) {\n          const calculate = input.wallSampling ? calculateWallSampling : calculateWallInspection;\n          const result = calculate(input.image,input.info,input.scale,input.settings,input.dividers,input.bounds,context.page);\n          self.postMessage({result},input.wallSampling?[result.mask.buffer]:[]);\n          return;\n        }\n        const result = analyzeLocalRooms({context,input});\n        const model = result.diagnostics.model;\n        const buffers = [model.mask,model.wallMask,model.labels,model.structuralEnvelope?.mask,model.structuralEnvelope?.labels]\n          .filter(value => ArrayBuffer.isView(value)).map(value => value.buffer);\n        self.postMessage({result,sanitaryCache:input.info?.sanitaryCache},[...new Set(buffers)]);\n      } catch (error) {\n        self.postMessage({error:error.message});\n      } finally {input.image.close();}\n    };"}/* END GENERATED ROOM WORKER */;
+const ROOM_WORKER_PLAN=/* BEGIN GENERATED ROOM WORKER */{"offset":2477583,"ranges":[[2233331,2233529],[2233530,2233653],[2233654,2234006],[2234007,2234881],[2235618,2235762],[2235763,2236134],[2236135,2236353],[2236354,2236613],[2236614,2236823],[2236824,2237066],[2237067,2237355],[2237356,2238078],[2238079,2238210],[2238211,2238491],[2243575,2244367],[2244368,2244991],[2244992,2245388],[2245389,2246342],[2246343,2248246],[2248247,2248820],[2248821,2250552],[2250553,2252468],[2252914,2253431],[2253837,2254811],[2254812,2257619],[2260789,2261512],[2261513,2261885],[2261886,2264768],[2264769,2265674],[2265676,2269911],[2269912,2271361],[2271362,2282928],[2282929,2288319],[2298850,2299757],[2299758,2299813],[2299814,2302100],[2302402,2305691],[2305922,2308146],[2308147,2310113],[2314050,2319319],[2319321,2321630],[2321631,2322665],[2322666,2323624],[2323625,2324806],[2324807,2331205],[2331369,2331615],[2344013,2344049],[2344050,2344802],[2344803,2345475],[2345476,2345893],[2478576,2480665],[2975472,2982336],[2984403,3003962],[3003963,3022267],[3022268,3028305],[3200917,3206770],[3206771,3270966],[3349289,3353806],[3438409,3472359],[3472360,3495053],[3495054,3552720],[3552721,3582359],[3582360,3591801],[3591802,3622702],[3622703,3656321],[3656322,3670936],[3679831,3709604],[3709605,3716897],[3740221,3749438],[3772666,3788487],[3788488,3805990],[3927649,3933245],[4587225,4587503],[4587533,4588060],[4590674,4590780],[4590781,4590834],[4590835,4590876],[4590877,4591167],[4940095,4940216],[4940311,4942233],[4943978,4944871],[4944872,4946670],[4946671,4946823],[4946824,4946914],[4946915,4947940],[4947941,4948940],[4948941,4949423],[4949616,4950869],[4950870,4951290],[4955114,4957647],[4957648,4958070],[4961528,4962361],[4962362,4962739],[5052586,5052685]],"handler":"self.onmessage = ({data:{context,input}}) => {\n      try {\n        S = {page:context.page,settings:input.settings,estimation:{materialLibrary:input.materialLibrary}};\n        if(input.wallInspection||input.wallSampling) {\n          const calculate = input.wallSampling ? calculateWallSampling : calculateWallInspection;\n          const result = calculate(input.image,input.info,input.scale,input.settings,input.dividers,input.bounds,context.page);\n          self.postMessage({result},input.wallSampling?[result.mask.buffer]:[]);\n          return;\n        }\n        const result = analyzeLocalRooms({context,input});\n        const model = result.diagnostics.model;\n        const buffers = [model.mask,model.wallMask,model.labels,model.structuralEnvelope?.mask,model.structuralEnvelope?.labels]\n          .filter(value => ArrayBuffer.isView(value)).map(value => value.buffer);\n        self.postMessage({result,sanitaryCache:input.info?.sanitaryCache},[...new Set(buffers)]);\n      } catch (error) {\n        self.postMessage({error:error.message});\n      } finally {input.image.close();}\n    };"}/* END GENERATED ROOM WORKER */;
 let localRoomEngine=null;
 function localDetectionContext({page,image,info,requestId,generation,settings=S.settings,material=S.material,bounds=S.detectBounds[page]||null,dividers=S.dividers[page]||[],point=null}) {
   const meta=S.scaleMeta[page]||{},sheet=S.pageInfo[page]||info;
@@ -18263,6 +18263,22 @@ const rolls = (function createRolls(geometry, clipping) {
     return result;
   }
 
+  function readMinimumOrder(value, saleMode) {
+    if (value === undefined) return undefined;
+    if (saleMode !== 'length') throw new Error('Le minimum de commande en pi² est réservé à la vente à la longueur.');
+    const fields = ['area', 'confirmed'];
+    if (!value || typeof value !== 'object' || ![Object.prototype, null].includes(Object.getPrototypeOf(value)) ||
+      Reflect.ownKeys(value).length !== fields.length || Reflect.ownKeys(value).some(key => !fields.includes(key)) ||
+      fields.some(key => !Object.getOwnPropertyDescriptor(value, key)?.enumerable || !Object.hasOwn(Object.getOwnPropertyDescriptor(value, key), 'value'))) {
+      throw new Error('Le minimum de commande en pi² exige uniquement une superficie area et un état confirmed.');
+    }
+    if (typeof value.area !== 'number' || !Number.isFinite(value.area) || value.area < 0) {
+      throw new Error('Le minimum de commande doit être une superficie en pi² positive ou nulle.');
+    }
+    if (typeof value.confirmed !== 'boolean') throw new Error('La confirmation du minimum de commande doit être booléenne.');
+    return { area: value.area, confirmed: value.confirmed };
+  }
+
   function validateRing(ring, name) {
     if (!Array.isArray(ring) || ring.length < 3 || !ring.every(p => Number.isFinite(p?.x) && Number.isFinite(p?.y))) {
       throw new Error(`${name} doit être un polygone fini comportant au moins trois points.`);
@@ -18362,6 +18378,7 @@ const rolls = (function createRolls(geometry, clipping) {
       plan.rollLength === undefined ? null : positive(plan.rollLength, 'Longueur maximale disponible par lé');
     const increment = nonnegative(plan.increment, 'Incrément fournisseur', 0), minOrder = nonnegative(plan.minOrder, 'Minimum fournisseur', 0);
     if (saleMode === 'full' && (increment > 0 || minOrder > 0)) throw new Error('Incrément et minimum en pieds linéaires réservés à la vente à la longueur.');
+    const minimumOrder = readMinimumOrder(plan.minimumOrder, saleMode);
     if (plan.expectedDirection !== undefined && ![0, 90].includes(plan.expectedDirection)) throw new Error('Direction imposée invalide.');
     if (plan.seamsAllowed !== undefined && typeof plan.seamsAllowed !== 'boolean') throw new Error('Le réglage des coutures doit être explicite.');
     if (!Array.isArray(plan.cuts)) throw new Error('La liste des lés est requise.');
@@ -18413,7 +18430,9 @@ const rolls = (function createRolls(geometry, clipping) {
       if (!oversized.length) rolls = allocateRolls(newCuts, rollLength);
       orderedLength = oversized.length ? null : rolls.length * rollLength;
     } else if (newCutLength > 0) {
-      orderedLength = Math.max(newCutLength, minOrder);
+      const areaMinimumLength = minimumOrder === undefined ? 0 : minimumOrder.area / rollWidth;
+      if (!Number.isFinite(areaMinimumLength)) throw new Error('Le minimum de commande dépasse les limites numériques.');
+      orderedLength = Math.max(newCutLength, minOrder, areaMinimumLength);
       if (increment > 0) orderedLength = Math.ceil(orderedLength / increment - 1e-10) * increment;
     }
     const purchasedArea = orderedLength === null ? null : orderedLength * rollWidth;
@@ -18423,7 +18442,7 @@ const rolls = (function createRolls(geometry, clipping) {
     return { valid: issues.length === 0, issues, netArea, coveredArea: Math.max(0, netArea - missingArea), missingArea,
       rollWidth, rollLength, saleMode, cutLength, newCutLength, orderedLength, purchasedArea,
       extraPercent,
-      cuts, rolls, offcutAllocations };
+      cuts, rolls, offcutAllocations, ...(minimumOrder === undefined ? {} : { minimumOrder }) };
   }
 
   function manualReference(value) {
@@ -31496,6 +31515,13 @@ const workspaceUIFactory = (function createWorkspaceUI(options) {
     return product;
   }
 
+  function sportMinimumOrder(plan) {
+    if (plan?.minimumOrder) return plan.minimumOrder;
+    if (!plan || plan.saleMode === 'full') return { area: 150, confirmed: false };
+    const legacyLength = plan.minOrder ?? 0;
+    return { area: legacyLength * plan.rollWidth, confirmed: legacyLength > 0 };
+  }
+
   function rollSetup(item, state) {
     const sport = item.material === 'GYM-ROULEAU', product = assignedProduct(item, state);
     const saved = state.estimation.rollPlans?.[item.id], format = sport && item.sportFinish?.roll;
@@ -31516,7 +31542,8 @@ const workspaceUIFactory = (function createWorkspaceUI(options) {
     const expectedDirection = !old || poseChanged && (pose?.expectedDirection !== undefined || previousPose?.expectedDirection !== undefined)
       ? pose?.expectedDirection : old.expectedDirection;
     return { product, saved, old, pose, poseKey, poseChanged, rollWidth, saleMode, rollLength,
-      increment: constraints?.increment ?? 0, minOrder: constraints?.minOrder ?? 0,
+      increment: constraints?.increment ?? 0, minOrder: sport ? 0 : constraints?.minOrder ?? 0,
+      minimumOrder: sport && saleMode === 'length' ? sportMinimumOrder(constraints) : undefined,
       seamsAllowed: constraints?.seamsAllowed !== false, expectedDirection };
   }
 
@@ -31529,8 +31556,8 @@ const workspaceUIFactory = (function createWorkspaceUI(options) {
   function suggestSportRoll(item, explicitState) {
     if (item?.kind !== 'area' || item.material !== 'GYM-ROULEAU') throw new Error('Une surface en rouleau sportif est requise.');
     const state = measurementState(item, explicitState), zone = physicalZone(item, state, true);
-    const { rollWidth, saleMode, rollLength, increment, minOrder, seamsAllowed, expectedDirection, pose } = rollSetup(item, state);
-    const plan = { zone, rollWidth, saleMode, rollLength, increment, minOrder, seamsAllowed, expectedDirection, ...(pose?.origin ? { origin: pose.origin } : {}) };
+    const { rollWidth, saleMode, rollLength, increment, minOrder, minimumOrder, seamsAllowed, expectedDirection, pose } = rollSetup(item, state);
+    const plan = { zone, rollWidth, saleMode, rollLength, increment, minOrder, minimumOrder, seamsAllowed, expectedDirection, ...(pose?.origin ? { origin: pose.origin } : {}) };
     checkRollProduct(item, state, plan);
     return proposedSportRoll(plan);
   }
@@ -31630,7 +31657,8 @@ const workspaceUIFactory = (function createWorkspaceUI(options) {
     const sport = item.material === 'GYM-ROULEAU';
     let zone, setup;
     try { zone = physicalZone(item, undefined, sport); setup = rollSetup(item, measurementState(item)); } catch (failure) { return toast(failure.message); }
-    const { product, saved, old, pose, poseKey, poseChanged, rollWidth, saleMode, rollLength, increment, minOrder, seamsAllowed, expectedDirection } = setup;
+    const { product, saved, old, pose, poseKey, poseChanged, rollWidth, saleMode, rollLength, increment, minOrder, minimumOrder, seamsAllowed, expectedDirection } = setup;
+    const shownMinimum = sport ? minimumOrder || sportMinimumOrder() : null;
     const oblique = pose?.angle !== undefined;
     const cutDirections = oblique ? [['0', '0° · perpendiculaire à l’alignement'], ['90', '90° · le long de l’alignement']] : [['0', '0°'], ['90', '90°']];
     const directionLabel = oblique ? 'Direction locale' : 'Direction';
@@ -31642,7 +31670,8 @@ const workspaceUIFactory = (function createWorkspaceUI(options) {
       ${oblique ? `<p id="wsRollPoseNote">Alignement à ${number(pose.angle)}° dans le sens horaire sur le plan. Les positions X et Y suivent ce repère.</p>` : ''}
       ${sport && (item.status !== 'confirmée' || !getState().scaleMeta[item.page]?.verified) ? '<p>Confirmez la surface et vérifiez l’échelle pour enregistrer ce calcul.</p>' : ''}
       ${product ? '<p>Largeur, mode de vente et prix proviennent du produit affecté. Modifiez ce produit dans le projet pour les changer.</p>' : ''}
-      <form id="wsRollForm"><div class="v4-fields">${field('wsRollWidth', 'Largeur du rouleau (pi)', rollWidth ?? '', 'number', 'required min="0.000001" step="any"' + (product ? ' readonly' : ''))}${select('wsRollSale', 'Vente', [['length', 'Au pied linéaire'], ['full', 'Au rouleau complet']], saleMode)}${field('wsRollLength', sport ? 'Longueur disponible (pi)' : 'Longueur du rouleau complet (pi)', rollLength ?? '', 'number', 'min="0.000001" step="any"')}${field('wsRollIncrement', 'Incrément fournisseur (pi)', increment, 'number', 'min="0" step="any"')}${field('wsRollMinimum', 'Minimum fournisseur (pi)', minOrder, 'number', 'min="0" step="any"')}${select('wsRollDirection', oblique ? 'Sens de pose local' : 'Sens de pose', [['', 'Non imposé'], ...cutDirections], expectedDirection === undefined ? '' : String(expectedDirection))}${field('wsRollPrice', 'Prix par pied linéaire ou rouleau complet — selon la vente', product ? product.price : saved?.unitPrice ?? '', 'number', 'min="0" step="any"' + (product ? ' readonly' : ''))}</div>
+      <form id="wsRollForm"><div class="v4-fields">${field('wsRollWidth', 'Largeur du rouleau (pi)', rollWidth ?? '', 'number', 'required min="0.000001" step="any"' + (product ? ' readonly' : ''))}${select('wsRollSale', 'Vente', [['length', 'Au pied linéaire'], ['full', 'Au rouleau complet']], saleMode)}${field('wsRollLength', sport ? 'Longueur disponible (pi)' : 'Longueur du rouleau complet (pi)', rollLength ?? '', 'number', 'min="0.000001" step="any"')}${field('wsRollIncrement', 'Incrément fournisseur (pi)', increment, 'number', 'min="0" step="any"')}${field('wsRollMinimum', sport ? 'Minimum fournisseur (pi²)' : 'Minimum fournisseur (pi)', shownMinimum?.area ?? minOrder, 'number', 'min="0" step="any"' + (sport ? ' required' : ''))}${select('wsRollDirection', oblique ? 'Sens de pose local' : 'Sens de pose', [['', 'Non imposé'], ...cutDirections], expectedDirection === undefined ? '' : String(expectedDirection))}${field('wsRollPrice', 'Prix par pied linéaire ou rouleau complet — selon la vente', product ? product.price : saved?.unitPrice ?? '', 'number', 'min="0" step="any"' + (product ? ' readonly' : ''))}</div>
+      ${sport ? `<label id="wsRollMinimumStatus"><input type="checkbox" id="wsRollMinimumConfirmed" ${shownMinimum.confirmed ? 'checked' : ''}> Minimum confirmé par le fournisseur</label>` : ''}
       <label><input type="checkbox" id="wsRollSeams" ${seamsAllowed ? 'checked' : ''}> Coutures permises</label><h3>Lés</h3><div id="wsRollCuts"></div><button type="button" id="wsRollAddCut">Ajouter un lé</button><div id="wsRollDrawing"></div><div id="wsRollResult" role="status"></div>${alert('wsRollError')}
       <section id="wsRollComparison" role="region" aria-label="Comparaison du manuel et de la proposition" hidden><h3>Comparer avant d’accepter</h3><p id="wsRollComparisonStatus" role="status"></p><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px"><article id="wsRollManualComparison" style="border:1px solid #ccd3cf;border-radius:6px;padding:12px"></article><article id="wsRollProposalComparison" style="border:1px solid #ccd3cf;border-radius:6px;padding:12px"></article></div><p id="wsRollComparisonGain"></p><p><b>Limites à vérifier :</b> sens du velours et raccords droits ou décalés non modélisés; le raccord manuel est seulement une surlongueur saisie. Le placement en deux dimensions (2D) dans la largeur n’est pas optimisé. La couverture et les contraintes saisies sont contrôlées; elles ne prouvent pas la conformité à ces règles non modélisées. Aucun optimum global n’est garanti.</p></section>
       <section id="wsRollReference" aria-label="Référence manuelle conservée" hidden><h3>Référence manuelle conservée</h3><p id="wsRollReferenceStatus" role="status"></p><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px"><article id="wsRollReferenceCard" style="border:1px solid #ccd3cf;border-radius:6px;padding:12px"></article><article id="wsRollActiveReferenceCard" style="border:1px solid #ccd3cf;border-radius:6px;padding:12px"></article></div>${actions('<button type="button" id="wsRollRestoreReference">Replacer le manuel dans l’éditeur</button>')}</section>
@@ -31667,7 +31696,12 @@ const workspaceUIFactory = (function createWorkspaceUI(options) {
       const expected = $('#wsRollDirection').value;
       const state = measurementState(item);
       if (sport && JSON.stringify(sportRollPose(item, state)) !== poseKey) throw new Error('Le départ ou le sens a changé. Rouvrez le calepinage pour appliquer la nouvelle pose.');
-      const plan = { zone: physicalZone(item, undefined, sport), cuts: includeCuts ? structuredClone(cuts) : [], rollWidth: Number($('#wsRollWidth').value), saleMode: $('#wsRollSale').value, rollLength: $('#wsRollLength').value === '' ? undefined : Number($('#wsRollLength').value), increment: Number($('#wsRollIncrement').value), minOrder: Number($('#wsRollMinimum').value), seamsAllowed: $('#wsRollSeams').checked, ...(pose?.origin ? { origin: pose.origin } : {}), ...(expected === '' ? {} : { expectedDirection: Number(expected) }) };
+      const saleMode = $('#wsRollSale').value, minimum = $('#wsRollMinimum');
+      const plan = { zone: physicalZone(item, undefined, sport), cuts: includeCuts ? structuredClone(cuts) : [], rollWidth: Number($('#wsRollWidth').value), saleMode, rollLength: $('#wsRollLength').value === '' ? undefined : Number($('#wsRollLength').value), increment: sport && saleMode === 'full' ? 0 : Number($('#wsRollIncrement').value), minOrder: sport ? 0 : Number(minimum.value), seamsAllowed: $('#wsRollSeams').checked, ...(pose?.origin ? { origin: pose.origin } : {}), ...(expected === '' ? {} : { expectedDirection: Number(expected) }) };
+      if (sport && saleMode === 'length') {
+        if (minimum.value === '') throw new Error('Indiquez le minimum en pi². Saisissez 0 pour estimer sans minimum.');
+        plan.minimumOrder = { area: Number(minimum.value), confirmed: $('#wsRollMinimumConfirmed').checked };
+      }
       checkRollProduct(item, state, plan);
       plan.offcuts = ledgerForPlan(item, state, plan, false);
       checkOffcutOrigins(item, state, plan);
@@ -31676,9 +31710,21 @@ const workspaceUIFactory = (function createWorkspaceUI(options) {
     function purchaseExtra(result) {
       return `<p><b>Écart nouvel achat / net : ${result.extraPercent === null ? 'non applicable' : number(result.extraPercent) + ' %'}</b><br><small>Ce ratio compare le nouvel achat au net. Il peut être négatif avec des chutes déjà achetées; ce n’est pas automatiquement une perte.</small></p>`;
     }
+    const syncSportMinimum = () => {
+      if (!sport) return;
+      const whole = $('#wsRollSale').value === 'full';
+      for (const id of ['wsRollMinimum', 'wsRollIncrement']) {
+        const input = $('#' + id);
+        input.disabled = whole; input.parentElement.hidden = whole;
+      }
+      $('#wsRollMinimumStatus').hidden = whole;
+      $('#wsRollMinimumConfirmed').disabled = whole || !(Number($('#wsRollMinimum').value) > 0);
+    };
     const showResult = result => {
       $('#wsRollDrawing').innerHTML = rollDrawing(zone, result.cuts);
-      $('#wsRollResult').innerHTML = `<p><b>${result.valid ? 'Couverture vérifiée' : 'Calepinage à corriger'}</b> · net ${number(result.netArea)} pi² · manque ${number(result.missingArea)} pi² · achat ${result.purchasedArea === null ? 'impossible' : number(result.purchasedArea) + ' pi²'} · ${result.orderedLength === null ? '—' : number(result.orderedLength)} pi linéaires${result.saleMode === 'full' ? ' · ' + result.rolls.length + ' rouleau(x)' : ''}</p>${purchaseExtra(result)}${result.issues.length ? '<ul>' + result.issues.map(issue => `<li>${esc(issue)}</li>`).join('') + '</ul>' : ''}`;
+      const minimum = result.minimumOrder;
+      $('#wsRollResult').innerHTML = `<p><b>${result.valid ? 'Couverture vérifiée' : 'Calepinage à corriger'}</b> · net ${number(result.netArea)} pi² · manque ${number(result.missingArea)} pi² · achat ${result.purchasedArea === null ? 'impossible' : number(result.purchasedArea) + ' pi²'} · ${result.orderedLength === null ? '—' : number(result.orderedLength)} pi linéaires${result.saleMode === 'full' ? ' · ' + result.rolls.length + ' rouleau(x)' : ''}</p>
+      ${minimum?.area>0 ? `<p>Minimum fournisseur · ${number(minimum.area)} pi² · ${minimum.confirmed?'confirmé':'à confirmer'}</p>` : ''}${purchaseExtra(result)}${result.issues.length ? '<ul>' + result.issues.map(issue => `<li>${esc(issue)}</li>`).join('') + '</ul>' : ''}`;
     };
     function invalidateComparison(message = 'Comparaison périmée après modification. Recalculez une nouvelle proposition avant d’accepter.') {
       proposal = null;
@@ -31778,6 +31824,10 @@ const workspaceUIFactory = (function createWorkspaceUI(options) {
     $('#wsRollAddCut').onclick = () => { invalidateComparison(); readCuts(); cuts.push({ id: 'le-' + uid(), x: 0, y: 0, width: 1, length: 1, direction: 0, marginStart: 0, marginEnd: 0, patternExtra: 0 }); renderCuts(); };
     $('#wsRollCheck').onclick = () => { try { showResult(rolls.evaluate(readPlan())); $('#wsRollError').textContent = ''; } catch (failure) { error('wsRollError', failure); } };
     if (sport) {
+      syncSportMinimum();
+      $('#wsRollSale').onchange = syncSportMinimum;
+      $('#wsRollMinimum').oninput = () => { $('#wsRollMinimumConfirmed').checked = false; syncSportMinimum(); };
+      $('#wsRollMinimum').onchange = $('#wsRollMinimumConfirmed').onchange = $('#wsRollCheck').onclick;
       const suggest = () => {
         try {
           const { plan, result } = proposedSportRoll(readPlan(false));
@@ -31861,6 +31911,12 @@ const workspaceUIFactory = (function createWorkspaceUI(options) {
       try {
         const plan = referenceForEditor();
         for (const [id, value] of Object.entries({ wsRollWidth: plan.rollWidth, wsRollSale: plan.saleMode, wsRollLength: plan.rollLength ?? '', wsRollIncrement: plan.increment ?? 0, wsRollMinimum: plan.minOrder ?? 0, wsRollDirection: plan.expectedDirection ?? '' })) $('#' + id).value = String(value);
+        if (sport) {
+          const minimum = sportMinimumOrder(plan);
+          $('#wsRollMinimum').value = String(minimum.area);
+          $('#wsRollMinimumConfirmed').checked = minimum.confirmed;
+          syncSportMinimum();
+        }
         $('#wsRollSeams').checked = plan.seamsAllowed !== false;
         cuts = structuredClone(plan.cuts); renderCuts(); showResult(rolls.evaluate(plan));
         invalidateComparison('Manuel replacé dans l’éditeur. Enregistrer reste nécessaire.');
@@ -31922,6 +31978,9 @@ const workspaceUIFactory = (function createWorkspaceUI(options) {
         const { result, unitPrice } = validateSavedRoll(item, measurementState(item), saved);
         lines.push({ id: 'roll-' + index, label: item.name + ' · achat rouleau', quantity: result.saleMode === 'full' ? result.rolls.length : result.orderedLength, unit: result.saleMode === 'full' ? 'rouleau' : 'pi lin.', unitPrice, kind: 'material', sourceIds: [id] });
         lines.push({ id: 'roll-labor-' + index, label: item.name + ' · pose', quantity: result.netArea, unit: 'pi²', unitPrice: source?.laborRate ?? null, kind: 'labor', sourceIds: [id] });
+        if (result.orderedLength > 0 && result.minimumOrder?.area > 0 && !result.minimumOrder.confirmed) {
+          lines.push({ id: 'roll-review-' + index, label: item.name + ' · Minimum fournisseur à confirmer', quantity: 1, unit: 'contrôle', unitPrice: null, kind: 'review', sourceIds: [id] });
+        }
       } catch (failure) { lines.push({ id: 'roll-review-' + index, label: item.name + ' · ' + failure.message, quantity: 1, unit: 'contrôle', unitPrice: null, kind: 'review', sourceIds: [id] }); }
     });
     const manualCosts = manualCostsOverride ?? state.estimation.manualCosts ?? [];
@@ -32783,6 +32842,7 @@ const orders = (function createOrders({ purchasing, quotation } = {}) {
         pack: full ? 'rouleau' : 'pi lin.', price, laborRate,
         materialCost: price === null ? null : quotation.lineCostCents(packs, price) / 100,
         laborCost: laborRate === null ? null : quotation.lineCostCents(net, laborRate) / 100 });
+      if (packs > 0 && result.minimumOrder?.area > 0 && !result.minimumOrder.confirmed) issues.push('Minimum fournisseur à confirmer');
       if (row.materialCost !== null && !Number.isFinite(row.materialCost) || row.laborCost !== null && !Number.isFinite(row.laborCost)) throw new Error('Coût du rouleau hors limites numériques.');
       if (price === null) issues.push('Prix matière à saisir');
       if (laborRate === null) issues.push('Prix de pose à saisir');
@@ -35117,6 +35177,7 @@ function renderInspectorBase() {
       ${item.kind==='area'?`<label>Type d’espace<select id="itemSpaceType">${Object.entries(SPACE_STYLES).map(([type,style])=>`<option value="${type}" ${surfaceSpaceType(item)===type?'selected':''}>${style.label}</option>`).join('')}</select></label><label>Fini<select id="itemMaterial">${pendingOption}${keepFinish?`<option value="__keep_surface_finish__" selected>${esc(displayCodeForItem(item))} · Référence actuelle</option>`:''}${finishMaterialOptions(keepFinish||pendingFinish?null:item.material,finishId,finishes)}</select></label>${finishOnPlanNotice(suggestion,'takeoffUsePlanFinish')}`:''}
       <div class="quantity"><span>${item.kind==='count'?'NOMBRE D’ÉLÉMENTS':isWallTakeoff(item)?'SURFACE MURALE NETTE':'QUANTITÉ NETTE'}</span><strong>${hasPendingFixtures(item)?'À délimiter':displayQuantityForItem(item)===null?'À compléter':item.kind==='linear'&&!isWallTakeoff(item)?formatFeet(displayQuantityForItem(item)):fmt(displayQuantityForItem(item),item.kind==='count'?0:1)} <small>${item.kind==='linear'&&!isWallTakeoff(item)?'':unitForItem(item)}</small></strong></div>
       ${sportRoll?`<div class="total-line"><span>À commander</span><b id="inspectorRollOrder">${rollEstimate?fmt(rollEstimate.purchasedArea,2)+' pi²'+(verifiedRoll?'':' · à valider'):'À compléter'}</b></div>
+        ${sportRollMinimumPending(rollEstimate)?`<div class="total-line"><span>Minimum fournisseur</span><b>${fmt(rollEstimate.minimumOrder.area,2)} pi² · à confirmer</b></div>`:''}
         ${rollEstimate?.extraPercent!=null?`<div class="total-line"><span>Écart achat / net</span><b>${fmt(rollEstimate.extraPercent,2)} %</b></div>`:''}`:
         item.kind!=='count'&&!item.measureOnly&&!isWallTakeoff(item)?`<label>Perte<div class="input-unit"><input id="itemWaste" type="number" min="0" max="1000" value="${loss===null?'':calculated?Number(loss.toFixed(4)):loss}" ${calculated?'readonly title="Part de la surface des dalles consommées perdue à la coupe"':''}><span>%</span></div></label><div class="total-line"><span>Total avec perte</span><b>${itemQuantityText(item,true)}</b></div>`:''}
       ${item.kind==='area'?`<div class="total-line"><span>Périmètre indicatif</span><b>${esc(formatFeet(outerPerimeter(item)*S.scales[item.page]))}</b></div>`:''}
@@ -39199,6 +39260,9 @@ function sportRollProposal(item) {
 function sportRollOrderText(result) {
   return result.saleMode==='full'?result.rolls.length+' rouleau'+(result.rolls.length===1?'':'x'):fmt(result.orderedLength,2)+' pi lin.';
 }
+function sportRollMinimumPending(result) {
+  return result?.orderedLength>0&&result.minimumOrder?.area>0&&!result.minimumOrder.confirmed;
+}
 function dropSportRollOnFinishChange(item,nextMaterial) {
   if(item.material!=='GYM-ROULEAU'||nextMaterial===item.material||!S.estimation.rollPlans?.[item.id])return;
   delete S.estimation.rollPlans[item.id];
@@ -39214,7 +39278,8 @@ function sportQuantityText(item) {
   if(item.material==='GYM-ROULEAU'){
     const verified=sportRollResult(item),result=verified||sportRollProposal(item);
     if(!result)return measured+' · achat à calculer';
-    return measured+' · '+sportRollOrderText(result)+' · '+fmt(result.purchasedArea,2)+' pi² à commander'+(verified?'':' · proposition à valider');
+    return measured+' · '+sportRollOrderText(result)+' · '+fmt(result.purchasedArea,2)+' pi² à commander'+(verified?'':' · proposition à valider')+
+      (sportRollMinimumPending(result)?' · minimum à confirmer':'');
   }
   const result=tileCalculation(item);
   if(!result?.complete)return measured+' · débit à calculer';
@@ -39577,6 +39642,7 @@ function surfaceEditor(id,showDetails=false) {
       <label ${sportRoll?'hidden':''}><span id="surfaceLossLabel">${calculated?'Perte calculée':defaultLoss===null?'Perte saisie':'Perte par défaut'}</span><span class="surface-loss-input"><input id="surfaceWaste" type="number" min="0" max="1000" step="any" ${calculated||sportRoll?'readonly':''} value="${loss===null?'':calculated?Number(loss.toFixed(4)):loss}" placeholder="À saisir"><small>%</small></span></label>
       <div><span>${sportRoll?'À commander':compact?'Avec perte':'Quantité avec perte'}</span><strong id="surfaceNeed">${need===null?'À compléter':fmt(need,2)+' pi²'}</strong>
         ${sportRoll&&need!==null?`<span id="surfaceRollEstimate">${esc(sportRollOrderText(rollResult))}${verifiedRoll?'':' · à valider'}</span>
+        ${sportRollMinimumPending(rollResult)?`<span>Minimum ${fmt(rollResult.minimumOrder.area,2)} pi² · à confirmer</span>`:''}
         ${rollResult.extraPercent===null?'':`<span>Écart sur le net ${fmt(rollResult.extraPercent,2)} %</span>`}`:''}
       </div>
     </section>
