@@ -4128,7 +4128,7 @@ async function detectionSource(pageNumber) {
   return {image:offscreen,info};
 }
 const LOCAL_ROOM_ENGINE_VERSION='local-rooms-43-oblique-passages';
-const ROOM_WORKER_PLAN=/* BEGIN GENERATED ROOM WORKER */{"offset":2477583,"ranges":[[2233331,2233529],[2233530,2233653],[2233654,2234006],[2234007,2234881],[2235618,2235762],[2235763,2236134],[2236135,2236353],[2236354,2236613],[2236614,2236823],[2236824,2237066],[2237067,2237355],[2237356,2238078],[2238079,2238210],[2238211,2238491],[2243575,2244367],[2244368,2244991],[2244992,2245388],[2245389,2246342],[2246343,2248246],[2248247,2248820],[2248821,2250552],[2250553,2252468],[2252914,2253431],[2253837,2254811],[2254812,2257619],[2260789,2261512],[2261513,2261885],[2261886,2264768],[2264769,2265674],[2265676,2269911],[2269912,2271361],[2271362,2282928],[2282929,2288319],[2298850,2299757],[2299758,2299813],[2299814,2302100],[2302402,2305691],[2305922,2308146],[2308147,2310113],[2314050,2319319],[2319321,2321630],[2321631,2322665],[2322666,2323624],[2323625,2324806],[2324807,2331205],[2331369,2331615],[2344013,2344049],[2344050,2344802],[2344803,2345475],[2345476,2345893],[2478576,2480665],[2975472,2982336],[2984403,3003962],[3003963,3022267],[3022268,3028305],[3200917,3206770],[3206771,3270966],[3349289,3353806],[3438409,3472359],[3472360,3495053],[3495054,3552720],[3552721,3582359],[3582360,3591801],[3591802,3622702],[3622703,3656321],[3656322,3670936],[3679831,3709604],[3709605,3716897],[3740221,3749438],[3772666,3788487],[3788488,3805990],[3927649,3933245],[4587225,4587503],[4587533,4588060],[4590674,4590780],[4590781,4590834],[4590835,4590876],[4590877,4591167],[4940095,4940216],[4940311,4942233],[4943978,4944871],[4944872,4946670],[4946671,4946823],[4946824,4946914],[4946915,4947940],[4947941,4948940],[4948941,4949423],[4949616,4950869],[4950870,4951290],[4955114,4957647],[4957648,4958070],[4961528,4962361],[4962362,4962739],[5052586,5052685]],"handler":"self.onmessage = ({data:{context,input}}) => {\n      try {\n        S = {page:context.page,settings:input.settings,estimation:{materialLibrary:input.materialLibrary}};\n        if(input.wallInspection||input.wallSampling) {\n          const calculate = input.wallSampling ? calculateWallSampling : calculateWallInspection;\n          const result = calculate(input.image,input.info,input.scale,input.settings,input.dividers,input.bounds,context.page);\n          self.postMessage({result},input.wallSampling?[result.mask.buffer]:[]);\n          return;\n        }\n        const result = analyzeLocalRooms({context,input});\n        const model = result.diagnostics.model;\n        const buffers = [model.mask,model.wallMask,model.labels,model.structuralEnvelope?.mask,model.structuralEnvelope?.labels]\n          .filter(value => ArrayBuffer.isView(value)).map(value => value.buffer);\n        self.postMessage({result,sanitaryCache:input.info?.sanitaryCache},[...new Set(buffers)]);\n      } catch (error) {\n        self.postMessage({error:error.message});\n      } finally {input.image.close();}\n    };"}/* END GENERATED ROOM WORKER */;
+const ROOM_WORKER_PLAN=/* BEGIN GENERATED ROOM WORKER */{"offset":2477583,"ranges":[[2233331,2233529],[2233530,2233653],[2233654,2234006],[2234007,2234881],[2235618,2235762],[2235763,2236134],[2236135,2236353],[2236354,2236613],[2236614,2236823],[2236824,2237066],[2237067,2237355],[2237356,2238078],[2238079,2238210],[2238211,2238491],[2243575,2244367],[2244368,2244991],[2244992,2245388],[2245389,2246342],[2246343,2248246],[2248247,2248820],[2248821,2250552],[2250553,2252468],[2252914,2253431],[2253837,2254811],[2254812,2257619],[2260789,2261512],[2261513,2261885],[2261886,2264768],[2264769,2265674],[2265676,2269911],[2269912,2271361],[2271362,2282928],[2282929,2288319],[2298850,2299757],[2299758,2299813],[2299814,2302100],[2302402,2305691],[2305922,2308146],[2308147,2310113],[2314050,2319319],[2319321,2321630],[2321631,2322665],[2322666,2323624],[2323625,2324806],[2324807,2331205],[2331369,2331615],[2344013,2344049],[2344050,2344802],[2344803,2345475],[2345476,2345893],[2478576,2480665],[2975472,2982336],[2984403,3003962],[3003963,3022267],[3022268,3028305],[3200917,3206770],[3206771,3270966],[3349289,3353806],[3438409,3472359],[3472360,3495053],[3495054,3552720],[3552721,3582359],[3582360,3591801],[3591802,3622702],[3622703,3656321],[3656322,3670936],[3679831,3709604],[3709605,3716897],[3740221,3749438],[3772666,3788487],[3788488,3805990],[3933485,3939081],[4593061,4593339],[4593369,4593896],[4596510,4596616],[4596617,4596670],[4596671,4596712],[4596713,4597003],[4949663,4949784],[4949879,4951801],[4953546,4954439],[4954440,4956238],[4956239,4956391],[4956392,4956482],[4956483,4957508],[4957509,4958508],[4958509,4958991],[4959184,4960437],[4960438,4960858],[4964682,4967215],[4967216,4967638],[4971096,4971929],[4971930,4972307],[5062154,5062253]],"handler":"self.onmessage = ({data:{context,input}}) => {\n      try {\n        S = {page:context.page,settings:input.settings,estimation:{materialLibrary:input.materialLibrary}};\n        if(input.wallInspection||input.wallSampling) {\n          const calculate = input.wallSampling ? calculateWallSampling : calculateWallInspection;\n          const result = calculate(input.image,input.info,input.scale,input.settings,input.dividers,input.bounds,context.page);\n          self.postMessage({result},input.wallSampling?[result.mask.buffer]:[]);\n          return;\n        }\n        const result = analyzeLocalRooms({context,input});\n        const model = result.diagnostics.model;\n        const buffers = [model.mask,model.wallMask,model.labels,model.structuralEnvelope?.mask,model.structuralEnvelope?.labels]\n          .filter(value => ArrayBuffer.isView(value)).map(value => value.buffer);\n        self.postMessage({result,sanitaryCache:input.info?.sanitaryCache},[...new Set(buffers)]);\n      } catch (error) {\n        self.postMessage({error:error.message});\n      } finally {input.image.close();}\n    };"}/* END GENERATED ROOM WORKER */;
 let localRoomEngine=null;
 function localDetectionContext({page,image,info,requestId,generation,settings=S.settings,material=S.material,bounds=S.detectBounds[page]||null,dividers=S.dividers[page]||[],point=null}) {
   const meta=S.scaleMeta[page]||{},sheet=S.pageInfo[page]||info;
@@ -27172,7 +27172,88 @@ const tileTakeoff = (function createTileTakeoff(geometry,tiles,corridors) {
       return {enabled:true,complete:true,reviewed:config.reviewedSignature===signature,signature,issues:config.reviewedSignature===signature?[]:['départ, coupes et réemploi à vérifier'],...saved.result};
     }catch(error){return {enabled:true,complete:false,reviewed:false,issues:[error.message]};}
   }
-  return {version:1,parseFormat,brickAxis,patternFor,staggerAxisFor,validate,eligible,plane,evaluate,fingerprint,corridorPose};
+
+  // Recherche finie à angle fixe, sans appliquer ni confirmer le résultat.
+  // La largeur annoncée ne porte que sur des morceaux rectangulaires prouvés.
+  function suggestOrigin(item,state,options={}) {
+    const minimum=options?.minCutInches===undefined?0:options.minCutInches;
+    if(!finite(minimum,0,240))fail('minimum de rive entre 0 et 240 po requis.');
+    if(!item||item.kind!=='area'||!eligible(item,state))fail('sélectionnez une surface admissible à trame unique.');
+    if(!item.tiling)fail('choisissez le format et la méthode de calepinage en tuiles.');
+    const config=validate(item.tiling),p=plane(item,state);
+    if(config.source.startsWith('architectural-'))fail('le départ architectural doit être conservé.');
+    if(corridorPose(item,config,p.factor))fail('la pose automatique de corridor ou fractionnée doit être réglée séparément.');
+    const measured=result=>{
+      const cuts=result.placements.filter(piece=>!piece.full);
+      const cutsMeasurable=cuts.every(piece=>piece.rectangular===true&&Number.isFinite(piece.width)&&Number.isFinite(piece.height));
+      return {...result,cutsMeasurable,minCutWidthInches:cuts.length&&cutsMeasurable?Math.min(...cuts.map(piece=>Math.min(piece.width,piece.height))):null};
+    };
+    const initial=evaluate(item,state);
+    if(!initial.complete)fail(initial.issues.join(' · ')||'calcul du départ courant indisponible.');
+    const before=measured(initial),bounds=geometry.boundsOf(p.points),layout=item.layout||{};
+    const current=layout.origin||{x:bounds.x,y:bounds.y},angle=(layout.angle||0)*Math.PI/180,c=Math.cos(angle),s=Math.sin(angle);
+    const local=point=>({x:((point.x-current.x)*c+(point.y-current.y)*s)*p.factor,
+      y:(-(point.x-current.x)*s+(point.y-current.y)*c)*p.factor});
+    const rings=[p.points,...(p.extraContours||[])].map(ring=>ring.map(local)),boxes=rings.map(ring=>geometry.boundsOf(ring));
+    const box={x:Math.min(...boxes.map(b=>b.x)),y:Math.min(...boxes.map(b=>b.y)),
+      right:Math.max(...boxes.map(b=>b.right)),bottom:Math.max(...boxes.map(b=>b.bottom))};
+    // Un décalage peut ajouter une rangée et une colonne de chaque côté.
+    // Le budget borne le travail cumulé, même sur une grande surface.
+    const cells=boxes.reduce((sum,b)=>sum+(Math.ceil((b.right-b.x)/config.width)+3)*(Math.ceil((b.bottom-b.y)/config.height)+3),0);
+    const limit=Math.min(100,Math.floor(200000/cells));
+    if(!Number.isFinite(cells)||limit<9)fail('surface trop grande pour la recherche bornée du départ; fractionnez la zone.');
+    const stagger=staggerAxisFor(item,config),periodX=config.width*(stagger==='y'?2:1),periodY=config.height*(stagger==='x'?2:1),epsilon=1e-7;
+    const phase=(value,low,period)=>{
+      let offset=(value-low)%period;if(offset<0)offset+=period;
+      return offset<epsilon||period-offset<epsilon?0:offset;
+    };
+    const points=[...rings.flat(),...p.holes.flatMap(ring=>ring.map(local))];
+    function phases(axis,low,high,size,period) {
+      const raw=[low,high,(low+high)/2,(low+high-size)/2,0];
+      if(minimum>0)raw.push(low+minimum,high-minimum);
+      const coordinates=[...new Set(points.map(point=>point[axis]))].sort((a,b)=>a-b);
+      // Les principales rives et les centres gardent la priorité; les autres
+      // sommets enrichissent seulement la liste bornée de phases candidates.
+      for(const value of coordinates)raw.push(value,...(minimum>0?[value+minimum,value-minimum]:[]));
+      const result=[];
+      for(const value of raw){const next=low+phase(value,low,period);if(!result.some(prior=>Math.abs(prior-next)<epsilon))result.push(next);if(result.length===10)break;}
+      return result;
+    }
+    const xs=phases('x',box.x,box.right,config.width,periodX),ys=phases('y',box.y,box.bottom,config.height,periodY);
+    const candidates=[],seen=new Set();
+    function add(x,y,original=false) {
+      const key=[Math.round(phase(x,box.x,periodX)/epsilon),Math.round(phase(y,box.y,periodY)/epsilon)].join(':');
+      if(seen.has(key))return;seen.add(key);
+      candidates.push({original,origin:original?{x:current.x,y:current.y}:
+        {x:current.x+(x*c-y*s)/p.factor,y:current.y+(x*s+y*c)/p.factor}});
+    }
+    add(0,0,true);add(box.x,box.y);add(box.right,box.bottom);
+    add((box.x+box.right)/2,(box.y+box.bottom)/2);
+    add((box.x+box.right-config.width)/2,(box.y+box.bottom-config.height)/2);
+    if(minimum>0){add(box.x+minimum,box.y);add(box.x,box.y+minimum);add(box.x+minimum,box.y+minimum);}
+    for(const x of xs)for(const y of ys)add(x,y);
+    const allowed=result=>minimum===0||result.cutsMeasurable&&(result.minCutWidthInches===null||result.minCutWidthInches+epsilon>=minimum);
+    const width=result=>result.cutsMeasurable?(result.minCutWidthInches??Infinity):-Infinity;
+    function better(next,best) {
+      if(!best)return true;
+      if(next.result.consumedTiles!==best.result.consumedTiles)return next.result.consumedTiles<best.result.consumedTiles;
+      const a=width(next.result),b=width(best.result);
+      if(a!==b&&Math.abs(a-b)>epsilon)return a>b;
+      if(next.result.cutPieces!==best.result.cutPieces)return next.result.cutPieces<best.result.cutPieces;
+      return next.original&&!best.original;
+    }
+    let best=null,tested=0;
+    for(const candidate of candidates.slice(0,limit)) {
+      tested++;
+      const result=candidate.original?before:evaluate({...item,layout:{...layout,origin:candidate.origin}},state);
+      if(!result.complete)continue;
+      const choice={...candidate,result:candidate.original?result:measured(result)};
+      if(allowed(choice.result)&&better(choice,best))best=choice;
+    }
+    if(!best)fail('aucun départ testé ne respecte une rive minimale vérifiable; coupes irrégulières ou trop étroites.');
+    return {origin:best.origin,before,after:best.result,tested,changed:!best.original,minCutInches:minimum};
+  }
+  return {version:1,parseFormat,brickAxis,patternFor,staggerAxisFor,validate,eligible,plane,evaluate,suggestOrigin,fingerprint,corridorPose};
 })(geometry,tileLayoutEngine,corridorFinishLayout);
 const floorFinishRendering = (function createFloorFinishRendering() {
   const textures=new Map(),maxTextures=8,maxGridSegments=12000,tau=Math.PI*2;
@@ -36599,7 +36680,22 @@ function tileModal(preferCalculated=false,returnToSurface=false) {
   const automaticPose=tileTakeoff.corridorPose({...item,layout:undefined},format,plane.factor),followsCorridor=!!tileTakeoff.corridorPose(item,format,plane.factor),
     automaticFloor=!!gridFamily(item),countTiles=automaticFloor||!!c||preferCalculated===true;
   const refs=specificationData()?.documents||[],documents=[{key:S.documentKey,name:S.fileName,pages:S.pages},...refs.filter(d=>d.key!==S.documentKey)];
-  openDialog('Calepinage et pertes par tuiles',`<form id="tileForm"><p id="tileFormulaHint" class="tile-loss-rule">Surface avec perte = dalles consommées × surface d’une dalle.<br>Perte (%) = 100 × (1 − surface nette ÷ surface avec perte)</p><p id="tilePreview" role="status"></p>${item.kind==='area'?`<div id="tileEquivalentBlock" hidden><p id="tileEquivalentPreview" class="tile-count-summary" role="status"></p>${tileCountLegend}</div>`:''}<div class="v4-fields"><label>Méthode<select id="tileMode">${automaticFloor?'':`<option value="percent" ${!countTiles?'selected':''}>Taux saisi · historique</option>`}<option value="tiles" ${countTiles?'selected':''}>Tuiles consommées et coupes</option></select></label><label>Format nominal<select id="tileFormat">${tilePresetOptions(preset)}</select></label><label>Largeur nominale (po)<input id="tileWidth" type="number" min="0.1" max="240" step="any" value="${format.width}" required></label><label>Longueur nominale (po)<input id="tileHeight" type="number" min="0.1" max="240" step="any" value="${format.height}" required></label><label>Angle de pose (°)<input id="tileAngle" type="number" min="-360" max="360" step="any" value="${angle}"></label><label>Décalage horizontal (po)<input id="tileOffsetX" type="number" step="any" value="${(origin.x-b.x)*plane.factor}"></label><label>Décalage vertical (po)<input id="tileOffsetY" type="number" step="any" value="${(origin.y-b.y)*plane.factor}"></label><label>Réutiliser les coupes<select id="tileReuse"><option value="zone" ${c?.reuse!=='none'?'selected':''}>Dans cette zone seulement</option><option value="none" ${c?.reuse==='none'?'selected':''}>Aucun réemploi</option></select></label><label>Départ de pose<select id="tileStartSource">${[['proposed','Proposition au coin · à vérifier'],['manual','Choisi par l’estimateur'],['architectural-point','Point indiqué dans le plan'],['architectural-grid','Grille dessinée dans le plan']].map(([v,t])=>`<option value="${v}" ${(c?.source||(layout.manualOrigin?'manual':'proposed'))===v?'selected':''}>${t}</option>`).join('')}</select></label></div><div id="tileSourceFields" class="v4-fields"><label>Document source<select id="tileSourceDocument">${documents.map(d=>`<option value="${esc(d.key)}" ${(c?.sourceRef?.documentKey||S.documentKey)===d.key?'selected':''}>${esc(d.name)}</option>`).join('')}</select></label><label>Page source<input id="tileSourcePage" type="number" min="1" step="1" value="${c?.sourceRef?.page||item.page}"></label><label>Détail / repère<input id="tileSourceLabel" maxlength="500" value="${esc(c?.sourceRef?.label||'')}" placeholder="Ex. repère de départ, détail 3"></label></div><label class="check-label" ${automaticPose?'':'hidden'}><input id="tileFollowCorridor" type="checkbox" ${followsCorridor?'checked':''}> Suivre le sens du corridor${automaticPose?.seams.length?' et son joint de fractionnement':''}</label><label class="check-label"><input id="tileRotateCuts" type="checkbox" ${c?.rotateCuts?'checked':''}> Autoriser la rotation des coupes de 90° · seulement si le sens le permet</label><label class="check-label"><input id="tileReviewed" type="checkbox" ${c&&tileEvaluation(item).reviewed?'checked':''}> Départ, contours, coupes et réemploi vérifiés</label><p>Le point de départ architectural prime, puis la grille dessinée. À défaut, le coin est une proposition. Le calcul standard utilise les dimensions nominales sans ajouter les joints. La perte calculée est la part de la surface des tuiles consommées qui dépasse la surface nette.</p><p id="tileError" class="v4-error" role="alert" hidden></p><div class="modal-actions"><button type="button" id="tileReset">Remettre le départ au coin</button><button type="submit" class="primary">Appliquer</button></div></form>`);
+  const referenceEdge=item.kind==='area'?plane.points.reduce((best,point,index)=>{
+    const end=plane.points[(index+1)%plane.points.length],length=dist(point,end);
+    return length>(best?.length||0)?{point,end,length}:best;
+  },null):null;
+  const optimizationFields=referenceEdge?`
+    <div class="v4-fields" id="tileOptimization">
+      <label>Sens à respecter<select id="tileOptimizeDirection">
+        <option value="current" ${item.layout?'selected':''}>Angle de pose actuel</option>
+        <option value="parallel" ${item.layout?'':'selected'}>Parallèle à la rive la plus longue</option>
+        <option value="perpendicular">Perpendiculaire à la rive la plus longue</option>
+      </select></label>
+      <label>Coupe minimale pour la recherche (po)<input id="tileMinCut" type="number" min="0" max="240" step="any" placeholder="Facultatif"></label>
+      <div><button type="button" id="tileOptimizeOrigin">Optimiser le départ</button></div>
+    </div>
+    <p id="tileOptimizationResult" role="status"></p>`:'';
+  openDialog('Calepinage et pertes par tuiles',`<form id="tileForm"><p id="tileFormulaHint" class="tile-loss-rule">Surface avec perte = dalles consommées × surface d’une dalle.<br>Perte (%) = 100 × (1 − surface nette ÷ surface avec perte)</p><p id="tilePreview" role="status"></p>${item.kind==='area'?`<div id="tileEquivalentBlock" hidden><p id="tileEquivalentPreview" class="tile-count-summary" role="status"></p>${tileCountLegend}</div>`:''}<div class="v4-fields"><label>Méthode<select id="tileMode">${automaticFloor?'':`<option value="percent" ${!countTiles?'selected':''}>Taux saisi · historique</option>`}<option value="tiles" ${countTiles?'selected':''}>Tuiles consommées et coupes</option></select></label><label>Format nominal<select id="tileFormat">${tilePresetOptions(preset)}</select></label><label>Largeur nominale (po)<input id="tileWidth" type="number" min="0.1" max="240" step="any" value="${format.width}" required></label><label>Longueur nominale (po)<input id="tileHeight" type="number" min="0.1" max="240" step="any" value="${format.height}" required></label><label>Angle de pose (°)<input id="tileAngle" type="number" min="-360" max="360" step="any" value="${angle}"></label><label>Décalage horizontal (po)<input id="tileOffsetX" type="number" step="any" value="${(origin.x-b.x)*plane.factor}"></label><label>Décalage vertical (po)<input id="tileOffsetY" type="number" step="any" value="${(origin.y-b.y)*plane.factor}"></label><label>Réutiliser les coupes<select id="tileReuse"><option value="zone" ${c?.reuse!=='none'?'selected':''}>Dans cette zone seulement</option><option value="none" ${c?.reuse==='none'?'selected':''}>Aucun réemploi</option></select></label><label>Départ de pose<select id="tileStartSource">${[['proposed','Proposition · à vérifier'],['manual','Choisi par l’estimateur'],['architectural-point','Point indiqué dans le plan'],['architectural-grid','Grille dessinée dans le plan']].map(([v,t])=>`<option value="${v}" ${(c?.source||(layout.manualOrigin?'manual':'proposed'))===v?'selected':''}>${t}</option>`).join('')}</select></label></div>${optimizationFields}<div id="tileSourceFields" class="v4-fields"><label>Document source<select id="tileSourceDocument">${documents.map(d=>`<option value="${esc(d.key)}" ${(c?.sourceRef?.documentKey||S.documentKey)===d.key?'selected':''}>${esc(d.name)}</option>`).join('')}</select></label><label>Page source<input id="tileSourcePage" type="number" min="1" step="1" value="${c?.sourceRef?.page||item.page}"></label><label>Détail / repère<input id="tileSourceLabel" maxlength="500" value="${esc(c?.sourceRef?.label||'')}" placeholder="Ex. repère de départ, détail 3"></label></div><label class="check-label" ${automaticPose?'':'hidden'}><input id="tileFollowCorridor" type="checkbox" ${followsCorridor?'checked':''}> Suivre le sens du corridor${automaticPose?.seams.length?' et son joint de fractionnement':''}</label><label class="check-label"><input id="tileRotateCuts" type="checkbox" ${c?.rotateCuts?'checked':''}> Autoriser la rotation des coupes de 90° · seulement si le sens le permet</label><label class="check-label"><input id="tileReviewed" type="checkbox" ${c&&tileEvaluation(item).reviewed?'checked':''}> Départ, contours, coupes et réemploi vérifiés</label><p>Le point de départ architectural prime, puis la grille dessinée. Le calcul standard utilise les dimensions nominales sans ajouter les joints. La perte calculée est la part de la surface des tuiles consommées qui dépasse la surface nette.</p><p id="tileError" class="v4-error" role="alert" hidden></p><div class="modal-actions"><button type="button" id="tileReset">Remettre le départ au coin</button><button type="submit" class="primary">Appliquer</button></div></form>`);
   const configuration=()=>{
     const source=$('#tileStartSource').value,ref=source.startsWith('architectural-')?{documentKey:$('#tileSourceDocument').value,page:Number($('#tileSourcePage').value),label:$('#tileSourceLabel').value.trim()}:undefined;
     if(ref){const doc=documents.find(d=>d.key===ref.documentKey);if(!doc||ref.page>doc.pages)throw new Error('Page source hors du document.');}
@@ -36614,6 +36710,8 @@ function tileModal(preferCalculated=false,returnToSurface=false) {
     const follow=automaticPose&&material.startsWith('TAP')&&$('#tileFollowCorridor').checked&&!config.source.startsWith('architectural-');
     return {...item,material,tiling:config,layout:{origin:{x:b.x+dx/plane.factor,y:b.y+dy/plane.factor},angle:(angle%360+360)%360,joint:0,...(follow?{autoRotation:layout.autoRotation||0}:{}),...(layout.manualOrigin&&config.source==='manual'?{manualOrigin:true}:{})}};
   };
+  const optimizationResult=$('#tileOptimizationResult'),optimizeOrigin=$('#tileOptimizeOrigin');
+  const clearOptimization=()=>{if(optimizationResult)optimizationResult.textContent='';};
   const preview=()=>{
     const documented=$('#tileStartSource').value.startsWith('architectural-'),carpet=$('#tileFormat').value.startsWith('TAP')||item.material.startsWith('TAP')&&$('#tileFormat').value==='CUSTOM';
     const equivalentBlock=$('#tileEquivalentBlock');
@@ -36622,6 +36720,10 @@ function tileModal(preferCalculated=false,returnToSurface=false) {
     $('#tileFollowCorridor').disabled=documented||!automaticPose||!carpet;
     const follow=$('#tileFollowCorridor').checked&&!$('#tileFollowCorridor').disabled;
     for(const id of ['tileAngle','tileOffsetX','tileOffsetY'])$('#'+id).disabled=follow;
+    if(optimizeOrigin){
+      const locked=documented||follow||$('#tileMode').value!=='tiles';
+      for(const field of [optimizeOrigin,$('#tileMinCut'),$('#tileOptimizeDirection')])field.disabled=locked;
+    }
     if($('#tileMode').value==='percent'){$('#tilePreview').textContent='Taux de perte saisi conservé. Le nombre de tuiles n’est pas calculé par cette méthode.';return;}
     try{
       const f=future(),r=tileEvaluation(f);
@@ -36643,11 +36745,53 @@ function tileModal(preferCalculated=false,returnToSurface=false) {
   $('#tileFormat').onchange=()=>{
     const key=$('#tileFormat').value,size=sport?SPORT_FORMATS.tile[key]?.slice(1):TILE_PRESETS[key]?.size;
     if(size)[$('#tileWidth').value,$('#tileHeight').value]=size;
-    preview();
+    clearOptimization();preview();
   };
-  for(const id of ['tileWidth','tileHeight'])$('#'+id).oninput=()=>{$('#tileFormat').value='CUSTOM';preview();};
-  for(const id of ['tileMode','tileAngle','tileOffsetX','tileOffsetY','tileReuse','tileRotateCuts','tileFollowCorridor','tileStartSource','tileSourceDocument','tileSourcePage','tileSourceLabel'])$('#'+id).oninput=preview;
-  $('#tileReset').onclick=()=>{$('#tileOffsetX').value='0';$('#tileOffsetY').value='0';$('#tileStartSource').value='proposed';$('#tileReviewed').checked=false;preview();};
+  for(const id of ['tileWidth','tileHeight'])$('#'+id).oninput=()=>{$('#tileFormat').value='CUSTOM';clearOptimization();preview();};
+  for(const id of ['tileMode','tileAngle','tileOffsetX','tileOffsetY','tileReuse','tileRotateCuts','tileFollowCorridor','tileStartSource','tileSourceDocument','tileSourcePage','tileSourceLabel']){
+    $('#'+id).oninput=()=>{
+      if(id==='tileAngle'&&optimizeOrigin)$('#tileOptimizeDirection').value='current';
+      clearOptimization();preview();
+    };
+  }
+  if(optimizeOrigin){
+    const direction=$('#tileOptimizeDirection'),minimum=$('#tileMinCut');
+    direction.oninput=minimum.oninput=clearOptimization;
+    optimizeOrigin.onclick=()=>{
+      if(!minimum.reportValidity())return;
+      try{
+        const current=future(),candidate={...current,layout:{...current.layout}};
+        if(direction.value!=='current'){
+          const edgeAngle=Math.atan2(referenceEdge.end.y-referenceEdge.point.y,referenceEdge.end.x-referenceEdge.point.x)*180/Math.PI;
+          const turn=direction.value==='perpendicular'?90:0;
+          const longSide=current.tiling.height>current.tiling.width?90:0;
+          candidate.layout.angle=normalizeFinishAngle(edgeAngle+turn-longSide)%180;
+        }
+        const proposal=tileTakeoff.suggestOrigin(candidate,S,{minCutInches:Number(minimum.value)});
+        const before=candidate.layout.angle===current.layout.angle?proposal.before:tileEvaluation(current);
+        const after=proposal.after;
+        const changed=proposal.changed||candidate.layout.angle!==current.layout.angle;
+        if(changed){
+          const dx=(proposal.origin.x-b.x)*plane.factor,dy=(proposal.origin.y-b.y)*plane.factor;
+          if(Math.abs(dx)>12000||Math.abs(dy)>12000)throw new Error('Le départ proposé dépasse le décalage pris en charge.');
+          $('#tileAngle').value=String(candidate.layout.angle);
+          $('#tileOffsetX').value=String(dx);
+          $('#tileOffsetY').value=String(dy);
+          $('#tileStartSource').value='proposed';
+          $('#tileReviewed').checked=false;
+          preview();
+        }
+        const result=before.complete&&before.consumedTiles!==after.consumedTiles
+          ?before.consumedTiles+' → '+after.consumedTiles+' dalles consommées'
+          :after.consumedTiles+' dalles consommées';
+        const cut=after.minCutWidthInches;
+        optimizationResult.textContent=(changed?'Départ proposé':'Départ actuel retenu')+' · '+result
+          +(cut===null?'':' · plus petite coupe '+fmt(cut,2)+' po')
+          +' · '+proposal.tested+' départs calculés';
+      }catch(error){optimizationResult.textContent=error.message;}
+    };
+  }
+  $('#tileReset').onclick=()=>{$('#tileOffsetX').value='0';$('#tileOffsetY').value='0';$('#tileStartSource').value='proposed';$('#tileReviewed').checked=false;clearOptimization();preview();};
   if(returnToSurface){
     $('#tileReset').insertAdjacentHTML('beforebegin','<button type="button" id="tileReturnSurface">Retour à la surface</button>');
     $('#tileReturnSurface').onclick=()=>surfaceEditor(item.id);
