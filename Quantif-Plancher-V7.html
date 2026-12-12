@@ -4215,7 +4215,7 @@ async function detectionSource(pageNumber) {
   return {image:offscreen,info};
 }
 const LOCAL_ROOM_ENGINE_VERSION='local-rooms-43-oblique-passages';
-const ROOM_WORKER_PLAN=/* BEGIN GENERATED ROOM WORKER */{"offset":2477744,"ranges":[[2233331,2233529],[2233530,2233653],[2233654,2234006],[2234007,2234881],[2235618,2235762],[2235763,2236134],[2236135,2236353],[2236354,2236613],[2236614,2236823],[2236824,2237066],[2237067,2237355],[2237356,2238078],[2238079,2238210],[2238211,2238491],[2243575,2244367],[2244368,2244991],[2244992,2245388],[2245389,2246342],[2246343,2248246],[2248247,2248820],[2248821,2250552],[2250553,2252468],[2252914,2253431],[2253837,2254811],[2254812,2257619],[2260789,2261512],[2261513,2261885],[2261886,2264768],[2264769,2265674],[2265676,2269911],[2269912,2271361],[2271362,2282928],[2282929,2288319],[2298850,2299757],[2299758,2299813],[2299814,2302100],[2302402,2305691],[2305922,2308146],[2308147,2310113],[2314050,2319319],[2319321,2321630],[2321631,2322665],[2322666,2323624],[2323625,2324806],[2324807,2331205],[2331369,2331615],[2344108,2344144],[2344145,2344897],[2344898,2345570],[2345571,2345988],[2478737,2480826],[2986189,2993053],[2995120,3014679],[3014680,3032984],[3032985,3039022],[3224319,3230172],[3230173,3294368],[3372691,3377208],[3461811,3495761],[3495762,3518455],[3518456,3576122],[3576123,3605761],[3605762,3615203],[3615204,3646104],[3646105,3679723],[3679724,3694338],[3703233,3733006],[3733007,3740299],[3763623,3772840],[3796068,3811889],[3811890,3829392],[3956887,3962483],[4616866,4617144],[4617174,4617701],[4620315,4620421],[4620422,4620475],[4620476,4620517],[4620518,4620808],[4988602,4988723],[4988818,4990740],[4992485,4993378],[4993379,4995177],[4995178,4995330],[4995331,4995421],[4995422,4996447],[4996448,4997447],[4997448,4997930],[4998123,4999376],[4999377,4999797],[5003621,5006154],[5006155,5006577],[5010035,5010868],[5010869,5011246],[5103453,5103552]],"handler":"self.onmessage = ({data:{context,input}}) => {\n      try {\n        S = {page:context.page,settings:input.settings,estimation:{materialLibrary:input.materialLibrary}};\n        if(input.wallInspection||input.wallSampling) {\n          const calculate = input.wallSampling ? calculateWallSampling : calculateWallInspection;\n          const result = calculate(input.image,input.info,input.scale,input.settings,input.dividers,input.bounds,context.page);\n          self.postMessage({result},input.wallSampling?[result.mask.buffer]:[]);\n          return;\n        }\n        const result = analyzeLocalRooms({context,input});\n        const model = result.diagnostics.model;\n        const buffers = [model.mask,model.wallMask,model.labels,model.structuralEnvelope?.mask,model.structuralEnvelope?.labels]\n          .filter(value => ArrayBuffer.isView(value)).map(value => value.buffer);\n        self.postMessage({result,sanitaryCache:input.info?.sanitaryCache},[...new Set(buffers)]);\n      } catch (error) {\n        self.postMessage({error:error.message});\n      } finally {input.image.close();}\n    };"}/* END GENERATED ROOM WORKER */;
+const ROOM_WORKER_PLAN=/* BEGIN GENERATED ROOM WORKER */{"offset":2477744,"ranges":[[2233331,2233529],[2233530,2233653],[2233654,2234006],[2234007,2234881],[2235618,2235762],[2235763,2236134],[2236135,2236353],[2236354,2236613],[2236614,2236823],[2236824,2237066],[2237067,2237355],[2237356,2238078],[2238079,2238210],[2238211,2238491],[2243575,2244367],[2244368,2244991],[2244992,2245388],[2245389,2246342],[2246343,2248246],[2248247,2248820],[2248821,2250552],[2250553,2252468],[2252914,2253431],[2253837,2254811],[2254812,2257619],[2260789,2261512],[2261513,2261885],[2261886,2264768],[2264769,2265674],[2265676,2269911],[2269912,2271361],[2271362,2282928],[2282929,2288319],[2298850,2299757],[2299758,2299813],[2299814,2302100],[2302402,2305691],[2305922,2308146],[2308147,2310113],[2314050,2319319],[2319321,2321630],[2321631,2322665],[2322666,2323624],[2323625,2324806],[2324807,2331205],[2331369,2331615],[2344108,2344144],[2344145,2344897],[2344898,2345570],[2345571,2345988],[2478737,2480826],[2986768,2993632],[2995699,3019704],[3019705,3038009],[3038010,3044047],[3229344,3235197],[3235198,3300406],[3378729,3383246],[3467849,3501799],[3501800,3524493],[3524494,3582160],[3582161,3611799],[3611800,3621241],[3621242,3652142],[3652143,3685761],[3685762,3700376],[3709271,3739044],[3739045,3746337],[3769661,3778878],[3802106,3817927],[3817928,3835430],[3962925,3968521],[4622904,4623182],[4623212,4623739],[4626353,4626459],[4626460,4626513],[4626514,4626555],[4626556,4626846],[5000562,5000683],[5000778,5002700],[5004445,5005338],[5005339,5007137],[5007138,5007290],[5007291,5007381],[5007382,5008407],[5008408,5009407],[5009408,5009890],[5010083,5011336],[5011337,5011757],[5015581,5018114],[5018115,5018537],[5021995,5022828],[5022829,5023206],[5115413,5115512]],"handler":"self.onmessage = ({data:{context,input}}) => {\n      try {\n        S = {page:context.page,settings:input.settings,estimation:{materialLibrary:input.materialLibrary}};\n        if(input.wallInspection||input.wallSampling) {\n          const calculate = input.wallSampling ? calculateWallSampling : calculateWallInspection;\n          const result = calculate(input.image,input.info,input.scale,input.settings,input.dividers,input.bounds,context.page);\n          self.postMessage({result},input.wallSampling?[result.mask.buffer]:[]);\n          return;\n        }\n        const result = analyzeLocalRooms({context,input});\n        const model = result.diagnostics.model;\n        const buffers = [model.mask,model.wallMask,model.labels,model.structuralEnvelope?.mask,model.structuralEnvelope?.labels]\n          .filter(value => ArrayBuffer.isView(value)).map(value => value.buffer);\n        self.postMessage({result,sanitaryCache:input.info?.sanitaryCache},[...new Set(buffers)]);\n      } catch (error) {\n        self.postMessage({error:error.message});\n      } finally {input.image.close();}\n    };"}/* END GENERATED ROOM WORKER */;
 let localRoomEngine=null;
 function localDetectionContext({page,image,info,requestId,generation,settings=S.settings,material=S.material,bounds=S.detectBounds[page]||null,dividers=S.dividers[page]||[],point=null}) {
   const meta=S.scaleMeta[page]||{},sheet=S.pageInfo[page]||info;
@@ -4999,7 +4999,12 @@ function refreshManualUI() {
     else button.title=button.getAttribute('aria-label');
   });
   for(const id of ['manualFit','manualZoomIn','manualZoomOut'])$('#'+id).disabled=busy;
-  $('#manualUndo').disabled=busy||!S.history.length;$('#manualRedo').disabled=busy||!S.redo.length;
+  const undo=$('#manualUndo'),redo=$('#manualRedo'),pointRedo=pendingPointRedo();
+  undo.disabled=busy||(!S.draft.length&&!S.history.length);
+  redo.disabled=busy||(!pointRedo&&(!!S.draft.length||!S.redo.length));
+  undo.title=S.draft.length?'Retirer le dernier point · Ctrl+Z':'Annuler la dernière modification · Ctrl+Z';
+  redo.title=pointRedo?'Rétablir le dernier point · Ctrl+Y ou Ctrl+Maj+Z':'Rétablir la modification · Ctrl+Y ou Ctrl+Maj+Z';
+  undo.setAttribute('aria-label',undo.title);redo.setAttribute('aria-label',redo.title);
   $$('[data-tool]',ribbon).forEach(button=>{
     const requiresArea=['edit','split','moveSurface'].includes(button.dataset.tool);
     const tracing=button.dataset.tool==='moveSurface'&&S.draft.length>0;
@@ -5009,6 +5014,7 @@ function refreshManualUI() {
   });
   const canDelete=!busy&&!['interiorArea','copyFinish'].includes(S.tool)&&(typeof hasDeletableSelection==='function'?hasDeletableSelection():S.selection.size>0);
   $('#deleteSelection').disabled=!canDelete;$('#deleteSelection').setAttribute('aria-disabled',String(!canDelete));$('#deleteSelection').classList.toggle('selection-ready',canDelete);
+  $('#deleteSelection').setAttribute('aria-label',S.holeSelection?'Supprimer le trou · Suppr':'Supprimer les mesures sélectionnées · Suppr');
   $('#deleteSelection').title=busy?(!S.plan?'Ouvrez un plan avant de supprimer une mesure.':'Attendez la fin du chargement ou de l’analyse.'):S.tool==='interiorArea'?'Terminez ou annulez le tracé avant de supprimer une mesure.':!canDelete?'Sélectionnez une mesure ou une proposition à supprimer.':$('#deleteSelection').getAttribute('aria-label');
   $('#tileSettings').disabled=busy||!(S.selection.size===1&&S.items.some(item=>item.id===S.selected&&(item.kind==='area'||isWallTakeoff(item))));
   $('#tileOriginBtn').disabled=busy||!canSetSurfaceOrigin(measuredArea);
@@ -14251,8 +14257,65 @@ const corridorWalls = (function createCorridorWalls() {
       const row = { ...face, index, pathIndices: Number.isSafeInteger(face.pathIndex) ? [face.pathIndex] : [] };
       seen.set(key, row); walls.push(row);
     }
+    function continuousFaces() {
+      // Only coordinate roundoff may separate two parts of a drawn face.
+      // Retain every original stroke as provenance. The same continuous
+      // faces support rails and obstacles, so tiny CAD parts cannot erase a
+      // real crossing wall. Never bridge an opening or choose a branch.
+      const tolerance = 1e-5, bins = new Map(), links = new Map(), visited = new Set(), result = [];
+      const bucket = p => [Math.floor(p.x * scale / tolerance), Math.floor(p.y * scale / tolerance)];
+      const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y) * scale;
+      const compatible = (a, b) => !!a.nativeWallFace === !!b.nativeWallFace && !!a.strongWallFace === !!b.strongWallFace &&
+        a.source === b.source && a.brightness === b.brightness && (a.width === b.width ||
+          Number.isFinite(a.width) && Number.isFinite(b.width) && Math.abs(a.width - b.width) <= EPS * Math.max(1, a.width, b.width));
+      for (const wall of walls) for (const [end, p] of [wall.a, wall.b].entries()) {
+        spend(); const coordinates = bucket(p);
+        if (coordinates.some(value => !Number.isSafeInteger(value))) return walls;
+        const key = coordinates.join(','), entries = bins.get(key) || [];
+        entries.push({ wall, end, p }); bins.set(key, entries);
+      }
+      for (const wall of walls) for (const [end, p] of [wall.a, wall.b].entries()) {
+        const [x, y] = bucket(p); let next = null, ambiguous = false;
+        search: for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) {
+          spend();
+          for (const entry of bins.get((x + dx) + ',' + (y + dy)) || []) {
+            spend(); if (entry.wall === wall || distance(entry.p, p) > tolerance) continue;
+            if (next) { ambiguous = true; break search; }
+            next = entry;
+          }
+        }
+        if (!next || ambiguous || !compatible(wall, next.wall)) continue;
+        const far = end ? wall.a : wall.b, other = next.end ? next.wall.a : next.wall.b;
+        const ux = (far.x - p.x) * scale, uy = (far.y - p.y) * scale,
+          vx = (other.x - p.x) * scale, vy = (other.y - p.y) * scale, size = Math.hypot(ux, uy);
+        if (size <= tolerance || Math.hypot(vx, vy) <= tolerance || ux * vx + uy * vy >= 0 ||
+            Math.abs(ux * vy - uy * vx) > tolerance * size) continue;
+        links.set(wall.index + ':' + end, next);
+      }
+      let changed = false;
+      for (const wall of walls) {
+        spend(); if (visited.has(wall)) continue;
+        visited.add(wall); const members = [wall], dx = wall.b.x - wall.a.x, dy = wall.b.y - wall.a.y, size = Math.hypot(dx, dy);
+        const extend = end => {
+          let current = wall, tip = end, p = end ? wall.b : wall.a;
+          for (;;) {
+            spend(); const next = links.get(current.index + ':' + tip);
+            if (!next || visited.has(next.wall)) return p;
+            const reverse = links.get(next.wall.index + ':' + next.end), other = next.end ? next.wall.a : next.wall.b;
+            if (reverse?.wall !== current || reverse.end !== tip || size <= 0 ||
+                Math.abs(dx * (other.y - wall.a.y) - dy * (other.x - wall.a.x)) * scale > tolerance * size) return p;
+            visited.add(next.wall); members.push(next.wall); current = next.wall; tip = 1 - next.end; p = other;
+          }
+        };
+        const a = extend(0), b = extend(1);
+        if (members.length === 1) result.push(wall);
+        else { changed = true; result.push({ ...wall, a, b, members, memberIndices: members.map(member => member.index) }); }
+      }
+      return changed ? result : walls;
+    }
     const output = [], byGeometry = new Map();
     try {
+      const supportWalls = continuousFaces();
       for (let thresholdIndex = 0; thresholdIndex < thresholds.length; thresholdIndex++) {
         spend(); const threshold = thresholds[thresholdIndex], unit = units.get(threshold?.unitCode);
         if (!unit || ambiguous.has(threshold.unitCode) || threshold.source !== 'native-door-jambs' || threshold.status !== 'proposed' ||
@@ -14282,12 +14345,14 @@ const corridorWalls = (function createCorridorWalls() {
         const project = p => ({ u: ((p.x - origin.x) * ux + (p.y - origin.y) * uy) * scale,
           v: ((p.x - origin.x) * nx + (p.y - origin.y) * ny) * scale });
         const native = (u, v) => ({ x: origin.x + (ux * u + nx * v) / scale, y: origin.y + (uy * u + ny * v) / scale });
-        const all = walls.map(face => {
+        const projected = face => {
           spend(); const p = project(face.a), q = project(face.b), du = q.u - p.u, dv = q.v - p.v;
-          return { index: face.index, pathIndices: face.pathIndices, strong: face.strongWallFace === true, p, q, lo: Math.min(p.u, q.u), hi: Math.max(p.u, q.u),
+          const members = face.members?.map(member => { spend(); return { pathIndices: member.pathIndices, p: project(member.a), q: project(member.b) }; });
+          return { index: face.index, pathIndices: face.pathIndices, memberIndices: face.memberIndices, members, strong: face.strongWallFace === true, p, q, lo: Math.min(p.u, q.u), hi: Math.max(p.u, q.u),
             slope: Math.abs(du) > EPS ? dv / du : Infinity, offset: Math.abs(du) > EPS ? p.v - dv / du * p.u : Infinity,
             parallel: Math.abs(du) >= 4 && Math.abs(dv) <= (profileProved ? .035 : .0125) && Math.abs(dv / du) <= .001 };
-        });
+        };
+        const all = supportWalls.map(projected);
         const bins = new Map(), large = [], counterCache = new Map();
         for (const face of all) {
           const left = Math.floor(face.lo / 4), right = Math.floor(face.hi / 4),
@@ -14315,8 +14380,10 @@ const corridorWalls = (function createCorridorWalls() {
         };
         const at = (face, u) => face.offset + face.slope * u;
         const atSamePoint = (a, b) => Math.hypot(a.u - b.u, a.v - b.v) <= .0005;
-        const matchesAnchor = (face, anchor) => anchor !== null && face.pathIndices.includes(anchor.pathIndex) &&
-          (atSamePoint(face.p, anchor.p) && atSamePoint(face.q, anchor.q) || atSamePoint(face.p, anchor.q) && atSamePoint(face.q, anchor.p));
+        const matchesAnchor = (face, anchor) => anchor !== null && (face.members || [face]).some(member => {
+          spend(); return member.pathIndices.includes(anchor.pathIndex) &&
+            (atSamePoint(member.p, anchor.p) && atSamePoint(member.q, anchor.q) || atSamePoint(member.p, anchor.q) && atSamePoint(member.q, anchor.p));
+        });
         const anchors = profileProved ? profileAnchors.map(pair => pair.map(anchor =>
           anchor && seen.get(faceKey(anchor))?.pathIndices.includes(anchor.pathIndex) ?
             { pathIndex: anchor.pathIndex, p: project(anchor.a), q: project(anchor.b) } : null)) : [];
@@ -14338,7 +14405,8 @@ const corridorWalls = (function createCorridorWalls() {
             if (hi - lo < 4) continue;
             const start = at(first, lo), slope = (at(second, hi) - start) / (hi - lo), offset = start - slope * lo;
             const straight = [first, second].every(face => [face.p, face.q].every(point => Math.abs(point.v - offset - slope * point.u) <= .004));
-            if (straight) facing.push({ index: first.index, joinedIndex: second.index, lo, hi, slope, offset });
+            if (straight) facing.push({ index: first.index, joinedIndex: second.index, lo, hi, slope, offset,
+              memberIndices: [...(first.memberIndices || [first.index]), ...(second.memberIndices || [second.index])] });
           }
         }
         if (facing.length > MAX_LOCAL) continue;
@@ -14434,7 +14502,9 @@ const corridorWalls = (function createCorridorWalls() {
                   const area = Math.abs(ring.reduce((sum, p, index) => { const q = ring[(index + 1) % ring.length]; return sum + p.u * q.v - q.u * p.v; }, 0));
                   if (area <= EPS) continue;
                   blocked.push([Math.min(...ring.map(p => p.u)), Math.max(...ring.map(p => p.u))]);
-                  obstacleIndices.add(face.index); obstacleIndices.add(other.index); proved = true;
+                  for (const index of face.memberIndices || [face.index]) obstacleIndices.add(index);
+                  for (const index of other.memberIndices || [other.index]) obstacleIndices.add(index);
+                  proved = true;
                 }
                 // A native line without a plausible back face may still be
                 // annotation ink. A strong physical wall without a usable
@@ -14462,8 +14532,9 @@ const corridorWalls = (function createCorridorWalls() {
                 doorCodes: [threshold.doorCode], source: 'opposed-native-walls', status: 'proposed', ends: 'support-overlap',
                 evidence: { faceIndices: [near.index, back.index, far.index, outer.index], thresholdIndices: [thresholdIndex],
                   ...(profileProved ? { nativeJambProfile: true } : {}),
-                  ...(far.joinedIndex !== undefined || outer.joinedIndex !== undefined ?
-                    { continuedFaceIndices: [far.joinedIndex, outer.joinedIndex].filter(Number.isSafeInteger) } : {}),
+                  ...([near, back, far, outer].some(face => face.memberIndices || face.joinedIndex !== undefined) ?
+                    { continuedFaceIndices: [...new Set([near, back, far, outer].flatMap(face =>
+                      [...(face.memberIndices || []), face.joinedIndex].filter(index => Number.isSafeInteger(index) && index !== face.index)))].sort((a, b) => a - b) } : {}),
                   wallThicknessFeet: [thickness, farThickness], obstacleFaceIndices: [...obstacleIndices].sort((a, b) => a - b) } };
               output.push(row); byGeometry.set(key, row);
               if (output.length > 256) return [];
@@ -17791,19 +17862,27 @@ const planAnnotations = (function createPlanAnnotations() {
     const typedFrames=[];
     let capsuleWork=0;
     const reserveCapsule=amount=>(capsuleWork+=amount)<=500000;
-    for(const t of words.filter(t=>typedFrameKind(t.text)).slice(0,256)){
-      const h=t.height,eps=h*.025,box=[t.x-h,t.y-h,t.x+t.width+h,t.y+2*h],nearby=query(lineEndpoints,...box),closed=query(rectangleEndpoints,...box);
-      if(!nearby||!closed)continue;
+    // Les codes courts ont un budget distinct pour ne pas évincer le traitement
+    // des références complètes, des cotes et de leurs renvois.
+    let shortWork=0;
+    const reserveShort=amount=>(shortWork+=amount)<=500000;
+    const shortTags=words.filter(t=>/^P[1-9]\d$/.test(norm(t.text))).slice(0,256);
+    for(const t of [...words.filter(t=>typedFrameKind(t.text)).slice(0,256),...shortTags]){
+      const kind=typedFrameKind(t.text),spend=kind?reserve:reserveShort;
+      const h=t.height,eps=h*.025,box=[t.x-h,t.y-h,t.x+t.width+h,t.y+2*h],closed=query(rectangleEndpoints,...box,spend);
+      if(!closed||(!kind&&!closed.length))continue;
+      const nearby=query(lineEndpoints,...box,spend);
+      if(!nearby)continue;
       const candidates=[...nearby,...closed].filter(l=>l.orientation&&l.width<=h*.065&&l.brightness<=60&&
         l.minX>=t.x-h&&l.maxX<=t.x+t.width+h&&l.minY>=t.y-h&&l.maxY<=t.y+2*h),local=[];
-      if(candidates.length>128||!reserve(candidates.length**2))continue;
+      if(candidates.length>128||!spend(candidates.length**2))continue;
       // Opposite-direction overprints are one geometric side. A nearby
       // parallel side is still a competing frame, never a duplicate.
       for(const line of candidates){
         const duplicate=local.find(other=>sameStyle(line,other)&&['minX','maxX','minY','maxY'].every(key=>Math.abs(line[key]-other[key])<h*1e-7));
         if(duplicate)duplicate.overprints.push(line);else local.push({...line,overprints:[line]});
       }
-      if(local.length>64||!reserve(local.length**3))continue;
+      if(local.length>64||!spend(local.length**3))continue;
       const matches=[];
       for(const top of local.filter(l=>l.orientation==='h'&&l.minY>=t.y-h*.8&&l.minY<=t.y+h*.15)){
         const width=top.maxX-top.minX;
@@ -17818,9 +17897,20 @@ const planAnnotations = (function createPlanAnnotations() {
           matches.push(group);
         }
       }
+      // P13 seul est ambigu. Chacune des quatre faces doit provenir du
+      // même rectangle PDF autonome, y compris pour chaque surimpression.
+      // Ne jamais prolonger cette preuve aux traits ou renvois voisins.
+      if(!kind){
+        if(matches.length!==1)continue;
+        const edges=matches[0].flatMap(side=>side.overprints);
+        const counts=new Map();
+        for(const edge of edges)counts.set(edge.id,(counts.get(edge.id)||0)+1);
+        if([...counts.values()].every(count=>count===4))mark('door-reference-frame',edges,t.text);
+        continue;
+      }
       // Some room masks still need a doorway closure at an overprinted tag.
       // The wall inspection can exclude the complete graphic.
-      const kind=typedFrameKind(t.text),rounded=matches.length===0&&kind==='door-reference-frame'&&
+      const rounded=matches.length===0&&kind==='door-reference-frame'&&
         (!roomMask||/^P\d{1,2}-\d{2}$/.test(norm(t.text)))&&doorCapsule(t,roomMask?reserveCapsule:reserve);
       if(rounded){
         const pathIndices=[...new Set(rounded.map(line=>line.id))];
@@ -35474,6 +35564,12 @@ function renderPlanScene() {
   if(cursor?.guide)drawSurfaceTraceGuide(ctx,cursor.guide);
   drawWallSampleFeedback(ctx);
   drawPageCrop(ctx);
+  const hole=selectedSurfaceHole();
+  if(hole){
+    ctx.save();ctx.beginPath();traceRing(ctx,hole.ring);
+    ctx.fillStyle='rgba(32,119,199,.22)';ctx.fill();
+    ctx.lineWidth=2.5/S.zoom;ctx.strokeStyle='#165c9f';ctx.setLineDash([]);ctx.stroke();ctx.restore();
+  }
   ctx.restore();
   drawSelectionBox(ctx);
   renderFinishCopy(finishCopy);
@@ -35482,8 +35578,8 @@ function renderPlanScene() {
   if(!S.plan){ctx.fillStyle=planAppearance.ink;ctx.font='600 17px Arial';ctx.textAlign='center';ctx.fillText('Ouvrez un plan PDF ou une image pour commencer',w/2,h/2-10);ctx.font='14px Arial';ctx.fillStyle=planAppearance.muted;ctx.fillText('ou ouvrez le plan d’exemple',w/2,h/2+18);}
   if(!planOverlayUI?.aligning())pdfIntelligenceUI?.paint();
 }
-function surfaceActionsByClick(point,barWidth,barHeight,maxLeft,maxTop,rail) {
-  const gap=22,center=point.x-barWidth/2;
+function surfaceActionsByClick(point,barWidth,barHeight,maxLeft,maxTop,rail,gap=22) {
+  const center=point.x-barWidth/2;
   const above=point.y-gap-barHeight,below=point.y+gap,middle=point.y-barHeight/2;
   const positions=[[center,above],[center,below],[point.x+gap,middle],[point.x-gap-barWidth,middle]];
   if(rail){
@@ -35501,8 +35597,13 @@ function surfaceActionsByClick(point,barWidth,barHeight,maxLeft,maxTop,rail) {
   return closest;
 }
 function renderSurfaceQuickActions(finishCopy) {
-  const actions=$('#surfaceQuickActions');
+  const actions=$('#surfaceQuickActions'),fill=$('#fillHoleBtn');
   if(!actions)return;
+  const hole=selectedSurfaceHole();
+  fill.hidden=true;
+  if(hole&&!S.loading&&!S.detectJob&&!S.dragging&&!S.panning&&!S.selectionBox?.moved&&!planOverlayUI?.aligning()){
+    positionPlanActions(fill,hole.ring,hole.point);
+  }
   const target=S.plan&&!S.loading&&!S.detectJob&&!S.dragging&&!S.panning&&!S.selectionBox?.moved&&!planOverlayUI?.aligning()&&
     ['select','edit'].includes(S.tool)&&actionableSurface();
   const copyButton=$('#surfaceCopyFinishBtn'),propertiesButton=$('#surfaceCopyPropertiesBtn');
@@ -35522,8 +35623,13 @@ function renderSurfaceQuickActions(finishCopy) {
   syncSurfacePoseButtons('Rotate',roll?'roll':canOrientFinish(measured)?'surface':'unavailable');
   $('#surfaceInteriorBtn').disabled=!canTraceInterior(measured);
   if(!target||surfaceActionsHiddenByZoom){actions.hidden=true;return;}
+  const anchor=surfaceActionAnchor;
+  const point=anchor?.item===target.item&&anchor.page===S.page&&anchor.documentKey===S.documentKey?anchor.point:null;
+  positionPlanActions(actions,allAreaPoints(target.item),point);
+}
+function positionPlanActions(actions,points,anchorPoint) {
   const transform={width:S.plan.width,height:S.plan.height,rotation:viewRotation(),zoom:S.zoom,pan:S.pan};
-  const bounds=boundsOf(allAreaPoints(target.item).map(point=>view.planToScreen(point,transform)));
+  const bounds=boundsOf(points.map(point=>view.planToScreen(point,transform)));
   const width=canvas.clientWidth,height=canvas.clientHeight;
   if(bounds.right<0||bounds.x>width||bounds.bottom<0||bounds.y>height){actions.hidden=true;return;}
   actions.hidden=false;
@@ -35532,11 +35638,12 @@ function renderSurfaceQuickActions(finishCopy) {
   const nav=$('#floatingPlanNavigation'),navigation=nav&&interfaceGeometry.box(nav),viewer=interfaceGeometry.box(canvas);
   const rail=navigation?.width&&navigation.height?{left:navigation.left-viewer.left,right:navigation.right-viewer.left,
     top:navigation.top-viewer.top,bottom:navigation.bottom-viewer.top}:null;
-  const anchor=surfaceActionAnchor;
-  const point=anchor?.item===target.item&&anchor.page===S.page&&anchor.documentKey===S.documentKey?view.planToScreen(anchor.point,transform):null;
+  const point=anchorPoint?view.planToScreen(anchorPoint,transform):null;
   if(point&&point.x>=Math.max(0,bounds.x-8)&&point.x<=Math.min(width,bounds.right+8)&&
      point.y>=Math.max(0,bounds.y-8)&&point.y<=Math.min(height,bounds.bottom+8)){
-    const position=surfaceActionsByClick(point,barWidth,barHeight,maxLeft,maxTop,rail);
+    const gap=actions.id==='fillHoleBtn'?Math.max(22,Math.min(96,point.y-bounds.y+8)):22;
+    const position=surfaceActionsByClick(point,barWidth,barHeight,maxLeft,maxTop,rail,gap)||
+      (gap>22&&surfaceActionsByClick(point,barWidth,barHeight,maxLeft,maxTop,rail));
     if(!position){actions.hidden=true;return;}
     actions.style.transform=`translate(${Math.round(position.left)}px,${Math.round(position.top)}px)`;
     return;
@@ -35649,10 +35756,10 @@ function planFilingDetails(prefix,existingItem=null,includeName=true) {
       <label class="trace-field"><span class="trace-caption">Dossier</span><select id="${prefix}Folder">${folderOptions(existingItem?.folderId)}${S.folders.length<200?'<option value="__new_surface_folder__">Créer un dossier…</option>':''}</select></label>
       <label class="trace-field"><span class="trace-caption">Localisation</span><select id="${prefix}Scope">${[['auto','Selon le plan'],['unit','Logement'],['common','Espace commun']].map(([key,label])=>`<option value="${key}" ${context?.scope===key?'selected':''}>${label}</option>`).join('')}</select></label>
       <label class="trace-field" hidden><span class="trace-caption">Nom du dossier</span><input id="${prefix}FolderName" maxlength="80" autocomplete="off"></label>
-      <label class="trace-field" hidden><span class="trace-caption">N° unité</span><input id="${prefix}Unit" list="${prefix}Units" maxlength="80" value="${esc(context?.known||'')}"></label>
+      <label class="trace-field" hidden><span class="trace-caption">N° unité</span><input id="${prefix}Unit" list="${prefix}UnitSuggestions" maxlength="80" value="${esc(context?.known||'')}"></label>
       ${includeName?`<label class="trace-field plan-full-row"><span class="trace-caption">Nom du relevé</span><input id="${prefix}Name" maxlength="300" value="${esc(existingItem?.name||'')}" placeholder="Automatique"></label>`:''}
     </div>
-    <datalist id="${prefix}Units">${rows.map(row=>`<option value="${esc(row.code)}" label="${esc(row.type||'')}"></option>`).join('')}</datalist>
+    <datalist id="${prefix}UnitSuggestions">${rows.map(row=>`<option value="${esc(row.code)}" label="${esc(row.type||'')}"></option>`).join('')}</datalist>
   </details>`;
 }
 function bindPlanFiling(form,prefix) {
@@ -36110,9 +36217,11 @@ function snapshot() {
     previewSelection:[...(S.previewSelection||[])],previewSelectionPage:S.previewSelectionPage});
 }
 function remember() {
+  S.pointRedo=null;
   S.history.push(snapshot()); S.history = S.history.slice(-40); S.redo = [];
 }
 function restoreSnapshot(state,auditAction) {
+  S.holeSelection=null;
   cancelPageVision();
   rapidTrace=null;
   const priorCrops=S.settings.pageCrops,currentAudit=S.settings.releveAudit;
@@ -36147,8 +36256,29 @@ function restoreSnapshot(state,auditAction) {
   if(!materialsFor().some(material=>material.code===S.material))S.material='VP-01';
   S.detectorCache=null;save();refresh();ensureActiveSheet();
 }
+// Les points restent propres au tracé en cours. L’historique du projet ne
+// reçoit qu’une opération à la validation, quelle que soit sa longueur.
+function pendingPointRedo() {
+  const state=S.pointRedo;
+  if(state&&(state.draft!==S.draft||state.tool!==S.tool||state.page!==S.page||
+    state.key!==S.documentKey||state.length!==S.draft.length))S.pointRedo=null;
+  return S.pointRedo;
+}
+function undoDraftPoint() {
+  if(!S.draft.length)return;
+  if(S.tool==='interiorArea'&&interiorTrace?.pointer!=null){
+    cancelInteriorDrag();refreshManualUI();return;
+  }
+  const state=pendingPointRedo()||{draft:S.draft,tool:S.tool,page:S.page,key:S.documentKey,points:[]};
+  state.points.push(S.draft.pop());
+  state.length=S.draft.length;
+  S.pointRedo=state;
+  refreshManualUI();
+}
 function undoChange() {
+  if(S.draft?.length)return undoDraftPoint();
   if (!S.history.length) return;
+  S.pointRedo=null;
   if(S.propertyPasteFeedback?.history===S.history.at(-1)){
     S.propertyPasteFeedback={...S.propertyPasteFeedback,history:null,undone:true};
   }else S.propertyPasteFeedback=null;
@@ -36157,7 +36287,14 @@ function undoChange() {
   S.redo.push(next);restoreSnapshot(previous,'annulation');
 }
 function redoChange() {
-  if (!S.redo.length) return;
+  const state=S.pointRedo&&pendingPointRedo();
+  if(state){
+    S.draft.push(state.points.pop());
+    state.length=S.draft.length;
+    if(!state.points.length)S.pointRedo=null;
+    refreshManualUI();return;
+  }
+  if(S.draft?.length||!S.redo.length)return;
   S.propertyPasteFeedback=null;
   const next=S.redo.pop(),previous=snapshot();
   if(next.releveAuditChange)previous.releveAuditChange=next.releveAuditChange;
@@ -36171,6 +36308,7 @@ function pushItems(items,createdFolder=null) {
   S.items=items;save();refresh();
 }
 function setSelection(ids) {
+  S.holeSelection=null;
   if(S.tool==='finishAlign'){S.tool='select';S.draft=[];}
   surfaceActionsHiddenByZoom=false;
   surfaceActionAnchor=null;
@@ -38352,6 +38490,7 @@ function forgetAutomaticMeasures(ids) {
   });
 }
 function deleteSelection() {
+  if(S.holeSelection)return fillSelectedHole();
   if(S.tool==='copyFinish')return toast('Terminez ou annulez la copie du fini.');
   const previews=selectedPreviewIndices();
   if(previews.length) {
@@ -38447,6 +38586,7 @@ function zoomSelection() {
 }
 function activateTool(tool,resumeId=null,gridTrace=null,moulding=null) {
   if(S.loading)return;
+  S.holeSelection=null;
   rapidTrace=null;
   clearPageCropDrag();
   if(tool!=='offset')offsetTrace=null;
@@ -38563,7 +38703,7 @@ function helpDialog() {
     ['Clic droit en mode Ligne','Enregistrer une nouvelle section ou arrêter le tracé'],
     ['Clic sur une ligne enregistrée','Reprendre le tracé avec une autre section'],
     ['Maj pendant un tracé','En Main levée, aligner à l’horizontale ou à la verticale. En Ortho, suivre temporairement l’angle du pointeur.'],['Échap','Annuler l’outil ou fermer la fenêtre'],
-    ['Double-clic / F6 / Entrée','Modifier une surface ou une ligne sélectionnée'],['F4 / F5','Estimation et commandes / fiche de pose sélectionnée'],['Ctrl/Cmd + Z / Y','Annuler / rétablir'],['Ctrl/Cmd + O','Ouvrir un plan'],['Ctrl/Cmd + S','Sauvegarder le relevé dans un fichier'],
+    ['Double-clic / F6 / Entrée','Modifier une surface ou une ligne sélectionnée'],['F4 / F5','Estimation et commandes / fiche de pose sélectionnée'],['Ctrl/Cmd + Z','Retirer le dernier point du tracé en cours ou annuler la dernière modification'],['Ctrl/Cmd + Y ou Ctrl/Cmd + Maj + Z','Rétablir le point ou la modification'],['Ctrl/Cmd + O','Ouvrir un plan'],['Ctrl/Cmd + S','Sauvegarder le relevé dans un fichier'],
     ['Ctrl/Cmd + I','Restaurer un relevé sauvegardé'],['Ctrl/Cmd + E','Exporter les quantités en Excel'],['? / F1','Afficher cette aide']
   ];
   openDialog('Souris et raccourcis clavier',`<p>Les raccourcis du logiciel sont suspendus pendant la saisie dans les champs.</p><div class="shortcut-list">${rows.map(([key,description])=>`<div><kbd>${esc(key)}</kbd><span>${esc(description)}</span></div>`).join('')}</div>`,'wide');
@@ -38627,13 +38767,14 @@ function keyboard(event) {
   if((S.tool==='finishAlign'||S.tool==='interiorArea')&&['escape','delete','backspace'].includes(key)){
     event.preventDefault();
     if(key==='escape')activateTool('select');
-    else if(S.tool==='interiorArea'){cancelInteriorDrag();S.draft.pop();refreshManualUI();}
+    else if(S.tool==='interiorArea')undoDraftPoint();
     else {S.draft=[];refreshManualUI();}
     return;
   }
   if(key==='delete'||key==='backspace') {
-    event.preventDefault();if(S.draft.length){S.draft.pop();refresh();}else if(S.tool!=='linear'&&!activeAreaTrace())deleteSelection();return;
+    event.preventDefault();if(S.draft.length)undoDraftPoint();else if(S.tool!=='linear'&&!activeAreaTrace())deleteSelection();return;
   }
+  if(key==='escape'&&S.holeSelection){event.preventDefault();S.holeSelection=null;refresh();canvas.focus({preventScroll:true});return;}
   if(key==='escape'&&pageVisionJob){event.preventDefault();cancelPageVision(true);return;}
   if(key==='escape'&&wallInspectionView.selection){
     event.preventDefault();
@@ -38833,7 +38974,7 @@ function drawGuides(context,pointer=S.mouseWorld) {
   const editable=focusedSurfaceEdit();
   if(editable) {
     for(const p of allAreaPoints(editable.item)){const r=4/S.zoom;context.fillStyle='#ffffff';context.fillRect(p.x-r,p.y-r,r*2,r*2);context.strokeStyle='#256d54';context.lineWidth=1.5/S.zoom;context.strokeRect(p.x-r,p.y-r,r*2,r*2);}
-    for(const ring of editable.item.holes||[])for(const p of ring){
+    for(const ring of editableExclusionRings(editable.item))for(const p of ring){
       const r=4/S.zoom;context.fillStyle='#fff7e8';context.strokeStyle='#a05a19';context.lineWidth=1.5/S.zoom;
       context.fillRect(p.x-r,p.y-r,r*2,r*2);context.strokeRect(p.x-r,p.y-r,r*2,r*2);
     }
@@ -38965,8 +39106,12 @@ function focusedSurfaceEdit() {
   const kitchen=S.items.find(item=>S.selection.size===1&&S.selection.has(item.id)&&visibleOnPlan(item)&&isKitchenElevation(item));if(kitchen)return {item:kitchen,preview:false};
   return actionableSurface();
 }
+// Une exclusion ne doit jamais intercepter un clic quand ses poignées sont masquées.
+function editableExclusionRings(item) {
+  return S.tool==='edit'&&item?.holes ? item.holes : [];
+}
 function exclusionVertex(item,point) {
-  const holes=item?.holes||[];
+  const holes=editableExclusionRings(item);
   let closest=null,limit=8/S.zoom;
   for(let holeIndex=0;holeIndex<holes.length;holeIndex++){
     const ring=holes[holeIndex];
@@ -38993,7 +39138,65 @@ function actionableSurface() {
   const item=S.selection.size===1?S.items.find(item=>item.id===S.selected&&visibleOnPlan(item)&&item.kind==='area'):null;
   return item?{item,preview:false}:null;
 }
+// La sélection d’un trou est indépendante de celle des mesures. Elle reste
+// éphémère et vise le contour lui-même, jamais son ancien numéro dans la liste.
+function selectedSurfaceHole() {
+  const hit=S.holeSelection;
+  if(!hit)return null;
+  const {item,ring,page,key,index}=hit;
+  if(S.tool!=='select'||S.selection.size||S.previewFocus!=null||S.draft.length||
+    S.page!==page||S.documentKey!==key||!item.holes?.includes(ring)||
+    (index==null?!S.items.includes(item)||!visibleOnPlan(item):
+      !S.reviewOpen||S.reviewByPage[page]?.items[index]!==item||item.autoSavedId||item.duplicate)){
+    S.holeSelection=null;return null;
+  }
+  return hit;
+}
+function selectSurfaceHoleAt(point) {
+  const candidates=S.reviewOpen?S.reviewByPage[S.page]?.items||[]:[];
+  const contains=ring=>inside(point,ring)||onRing(point,ring);
+  const hitHole=item=>item.holes?.find(contains);
+  const measured=S.items.findLast(item=>item.kind==='area'&&visibleOnPlan(item)&&getHoles(item).some(contains));
+  const index=measured?-1:candidates.findLastIndex(item=>!item.duplicate&&!item.autoSavedId&&hitHole(item));
+  const item=measured||candidates[index];
+  // Une vraie mesure à cet endroit (p. ex. une zone intérieure) reste cliquable.
+  if(!item)return false;
+  const occupied=hitItem(point);
+  if((occupied&&occupied!==item)||candidates.some(other=>other!==item&&!other.duplicate&&!other.autoSavedId&&insideItem(point,other)))return false;
+  const ring=hitHole(item);
+  setSelection([]);S.previewFocus=null;S.previewSelection=new Set();S.tool='select';
+  if(ring)S.holeSelection={item,ring,point,page:S.page,key:S.documentKey,index:measured?null:index};
+  refresh();canvas.focus({preventScroll:true});
+  if(!ring)toast('Cette découpe est liée à une zone ou à un équipement. Modifiez cet élément dans sa fiche.');
+  return true;
+}
+function fillSelectedHole() {
+  const hit=selectedSurfaceHole();
+  if(!hit||S.loading||S.detectJob||S.dragging)return;
+  const {item,ring,index}=hit,preview=index!=null;
+  const scale=S.scales[S.page];
+  if(!(scale>0))return toast('Calibrez la feuille avant de supprimer le trou.');
+  const candidate={...item,holes:item.holes.filter(other=>other!==ring)};
+  const patch={...item,kind:'area',page:S.page,points:ring,holes:[],extraContours:undefined,subzones:undefined,fixtureCuts:undefined};
+  // Vérifier seulement le morceau ajouté, pour ne pas compter deux fois
+  // un autre fini déjà mesuré, y compris si son calque est masqué.
+  if(!validEditedItem(candidate,[])||findSurfaceOverlap(patch)||
+    (S.reviewOpen&&S.reviewByPage[S.page]?.items.some(other=>other!==item&&other.selected&&!other.duplicate&&
+      !other.autoSavedId&&overlapItems(patch,other)))){
+    return toast('Ce trou recoupe une autre surface ou une zone liée. Vérifiez les contours avant de le supprimer.');
+  }
+  const previous={qty:item.qty},added=(netArea(candidate)-netArea(item))*scale**2;
+  if(!(added>0))return toast('Cette ouverture est déjà couverte par une autre exclusion.');
+  remember();S.holeSelection=null;
+  item.holes=candidate.holes;syncEditedSurface(item);
+  if(preview)item.method='Contour détecté corrigé';
+  else syncEditedParent(item);
+  recordContourAudit(item,previous);
+  save();refresh();canvas.focus({preventScroll:true});
+  toast('Trou supprimé · +'+fmt(added,2)+' pi² · Surface nette '+fmt(item.qty,2)+' pi² · Ctrl+Z pour annuler.');
+}
 function hasDeletableSelection() {
+  if(S.holeSelection&&selectedSurfaceHole())return true;
   return !!(selectedPreviewIndices().length||S.items.some(item=>item.page===S.page&&S.selection.has(item.id))||S.reviewOpen&&S.previewFocus!==null&&S.reviewByPage[S.page]?.items[S.previewFocus]&&!S.reviewByPage[S.page].items[S.previewFocus].duplicate);
 }
 function selectedPreviewIndices() {
@@ -42071,6 +42274,7 @@ canvas.onclick=event=>{
   if(S.tool==='finishAlign')return acceptFinishAlignment(snapPoint(canvasPoint(event),event));
   if(exclusionVertex(focusedSurfaceEdit()?.item,canvasPoint(event)))return;
   if(planOverlayUI?.pick(canvasPoint(event)))return;
+  if(['select','edit'].includes(S.tool)&&!event.ctrlKey&&!event.metaKey&&!event.shiftKey&&!event.altKey&&selectSurfaceHoleAt(canvasPoint(event)))return;
   if(S.tool==='mergeSurface')return finishSurfaceMerge(canvasPoint(event));
   if(S.tool==='mouldingPoint')return placeMouldingPoint(canvasPoint(event));
   const point=snapPoint(canvasPoint(event),event);
@@ -42108,6 +42312,7 @@ canvas.onclick=event=>{
 canvas.ondblclick=event=>{
   event.preventDefault();if(S.loading||S.detectJob||planOverlayUI?.aligning())return;
   if(S.tool==='copyFinish')return;
+  if(S.holeSelection)return;
   if(S.tool==='select'&&wallInspectionView.selection&&wallInspectionHit(canvasPoint(event)))return;
   if(S.tool==='exclude'){
     const point=snapPoint(canvasPoint(event),event),last=S.draft.at(-1),first=S.draft[0];
@@ -42132,7 +42337,7 @@ const measurementContextMenu=measurementContextMenuFactory({
   canvas,interfaceGeometry,getState:()=>S,pointFromEvent:canvasPoint,hitTest:surfaceForEdit,isVisible:visibleOnPlan,
   isBlocked:()=>!!S.detectJob||!!$('#overlay').innerHTML.trim()||!!planOverlayUI?.aligning(),
   selectSurface:id=>{S.tool='select';S.fixtureDrawing=null;S.fixtureEditing=null;selectItem(id);},
-  removeLastPoint:()=>{S.draft.pop();refresh();},resetTool:()=>{S.tool='select';refresh();},
+  removeLastPoint:undoDraftPoint,resetTool:()=>{S.tool='select';refresh();},
   openFinish:id=>{openItemEditor(id);$('#surfaceMaterial')?.focus();},
   openLocation:id=>{workDialog(id,true);$('#workBlock')?.focus();},
   openTileSettings:()=>{tileModal();$('#tileFormat')?.focus();},
@@ -42172,7 +42377,9 @@ canvas.insertAdjacentHTML('afterend',`<div id="surfaceQuickActions" role="group"
   <button type="button" id="surfaceRotateBtn" data-surface-action="rotate" aria-label="Tourner le sens de pose de 90°" disabled>${surfaceToolIcon('direction')}</button>
   <button type="button" class="manual-button" id="surfaceCopyFinishBtn" aria-label="Copier le fini" title="Copier le fini" disabled>${finishCopyIcon}</button>
   <button type="button" class="manual-button" id="surfaceCopyPropertiesBtn" aria-label="Copier les propriétés" title="Copier les propriétés" disabled><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="3" width="8" height="4" rx="1"/><path d="M8 5H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2M8 11h8m-8 5h8"/></svg></button>
-</div><div id="finishAlignHint" role="status" hidden></div><div id="traceMeasurementPreview" aria-live="off" hidden><small data-trace-preview="label"></small><strong data-trace-preview="value"></strong></div>
+</div>
+<button type="button" id="fillHoleBtn" title="Reboucher cette ouverture et recalculer la surface · Suppr" aria-keyshortcuts="Delete" hidden><i data-lucide="trash-2" aria-hidden="true"></i>Supprimer le trou</button>
+<div id="finishAlignHint" role="status" hidden></div><div id="traceMeasurementPreview" aria-live="off" hidden><small data-trace-preview="label"></small><strong data-trace-preview="value"></strong></div>
 <div id="copyFinishBar" role="group" aria-label="Copier le fini" hidden>
   <span class="copy-finish-symbol">${finishCopyIcon}</span>
   <div class="copy-finish-summary" role="status"><strong id="copyFinishTitle"></strong><span id="copyFinishSource"></span><small id="copyFinishHint">Cliquez sur les surfaces cibles.</small></div>
@@ -42199,6 +42406,9 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 #offsetTracePanel header button,#rapidTracePanel header button,:is(#offsetTracePanel,#rapidTracePanel) button.primary{min-height:26px;padding:2px 8px;font:inherit;border:1px solid var(--aite-border,#a7b6c5);border-radius:5px;background:var(--aite-field,#fff);color:inherit;cursor:pointer}
 :is(#offsetTracePanel,#rapidTracePanel) button.primary{width:100%;background:var(--aite-blue,#285986);color:var(--aite-on-accent,#fff);border-color:transparent}
 #offsetTracePanel button:disabled{opacity:.5;cursor:default}
+#fillHoleBtn:not([hidden]){position:absolute;left:0;top:0;z-index:3;display:inline-flex;gap:6px;align-items:center;padding:6px 10px;border:1px solid #165c9f;border-radius:6px;background:#165c9f;color:#fff;box-shadow:0 2px 7px #112b4940;white-space:nowrap;font-size:13px;font-weight:600;cursor:pointer}
+#fillHoleBtn:is(:hover,:focus-visible){background:#104779;outline:2px solid white}
+#fillHoleBtn svg{width:16px;height:16px}
 #surfaceQuickActions:not([hidden]){position:absolute;z-index:3;left:0;top:0;display:flex;gap:3px;padding:3px;background:var(--aite-paper,#fff);border:1px solid var(--aite-border,#7d8999);border-radius:9px;box-shadow:0 3px 12px #1f344326}
 #surfaceQuickActions .surface-shape-actions{display:flex;gap:3px;padding-left:3px;border-left:1px solid var(--aite-border,#7d8999)}
 #surfaceQuickActions button{display:grid;place-items:center;width:var(--aite-icon-button,34px);height:var(--aite-icon-button,34px);padding:0;border:0;background:transparent;color:var(--aite-blue,#2d5780);border-radius:7px;cursor:pointer}
@@ -42452,6 +42662,7 @@ $('#quantityTransferBtn').onclick=quantityTransferUI.open;
 $('#takeoffBtn').onclick=takeoffDrawer;$('#exportBtn').onclick=exportExcel;
 $('#aiAnalyze').onclick=analyzeAll;$('#aiReview').onclick=takeoffDrawer;
 $('#prevPage').onclick=()=>goAdjacentSheet(-1);$('#nextPage').onclick=()=>goAdjacentSheet(1);
+$('#fillHoleBtn').onclick=fillSelectedHole;
 $('#undo').onclick=undoChange;$('#redo').onclick=redoChange;$('#deleteSelection').onclick=deleteSelection;
 $('#scaleStatus').onclick=()=>calibrationModal();
 $('#scaleStatus').onkeydown=event=>{if(['Enter',' '].includes(event.key)){event.preventDefault();event.stopPropagation();calibrationModal();}};
