@@ -312,6 +312,11 @@ button:focus-visible,input:focus-visible,select:focus-visible,[tabindex]:focus-v
 .ribbon-overflow-buttons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;min-width:0}
 .manual-ribbon .advanced-tools .manual-button{flex-direction:row;justify-content:flex-start;gap:8px;width:100%;min-width:0;min-height:40px;padding:6px;border-color:var(--manual-divider);text-align:left;font-size:11px;font-weight:500}
 .advanced-tools .manual-button svg{width:20px;height:20px}.advanced-tools .manual-button span{min-width:0;flex:1}.advanced-tools .manual-button kbd{margin-left:auto;padding:2px;border:0;background:var(--manual-paper);color:var(--manual-muted);font:10px/1.2 Arial,sans-serif}
+#baseboardToolsMenu{width:230px;max-width:calc(100% - 16px);padding:6px;overflow:auto;background:var(--aite-field,var(--manual-white));color:var(--aite-ink,var(--manual-ink));border-color:var(--aite-line,var(--manual-border))}
+#baseboardToolsMenu .manual-button{display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:9px;width:100%;min-width:0;min-height:36px;margin:0;padding:7px 9px;border:1px solid transparent;border-radius:5px;background:transparent;color:inherit;text-align:left;font:12px/1.3 'Segoe UI',Arial,sans-serif;cursor:pointer}
+#baseboardToolsMenu .manual-button svg{width:18px;height:18px;flex:none;color:inherit}#baseboardToolsMenu .manual-button span{display:block;white-space:normal}
+#baseboardToolsMenu .manual-button:hover:not(:disabled){background:var(--aite-hover,var(--manual-paper))}#baseboardToolsMenu .manual-button:focus-visible{outline:2px solid var(--aite-focus,var(--manual-focus));outline-offset:-2px}#baseboardToolsMenu .manual-button:disabled{opacity:.55;cursor:default}
+#baseboardToolsBtn[aria-expanded=true]{background:var(--aite-selection,var(--manual-active));border-color:var(--aite-blue,var(--manual-area))}
 .manual-ribbon #reviewCount{position:absolute;top:0;right:0;min-width:15px;height:15px;padding:1px 3px;border-radius:3px;background:var(--manual-active);color:var(--manual-ink);font:700 9px/13px Arial,sans-serif}
 .manual-group-label{display:block;text-align:center;margin-top:3px;font-size:8px;font-weight:700;line-height:1.3;letter-spacing:.06em;text-transform:uppercase;color:var(--manual-muted)}
 .manual-status-line{display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0;min-height:28px;padding:3px 12px;border-top:1px solid var(--manual-divider);background:var(--manual-white)}
@@ -1078,49 +1083,49 @@ body[data-aite-theme="nuit"] .app.aite-workspace :is(.review-panel, .advanced-to
 #overlay .v4-dialog.ceramic-baseboard-dialog {width:min(295px,calc(var(--jmc-viewport-width) - 24px));padding:8px}
 #overlay .ceramic-baseboard-dialog > header {min-height:30px;margin-bottom:6px;padding:2px 6px}
 #overlay .ceramic-baseboard-dialog > header button {min-height:24px;height:24px;width:24px}
-#overlay #ceramicBaseboardForm .baseboard-fields {display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
-#overlay #ceramicBaseboardForm .baseboard-field {grid-column:span 3;display:flex;flex-direction:column;min-width:0;margin:0;padding:2px 5px;border:1px solid var(--aite-theme-line,var(--line));border-radius:5px;background:var(--aite-theme-field,#fff)}
-#overlay #ceramicBaseboardForm .baseboard-field[hidden] {display:none}
-#overlay #ceramicBaseboardForm .baseboard-field-wide {grid-column:1/-1;flex-direction:row;align-items:center;gap:5px}
-#overlay #ceramicBaseboardForm .baseboard-field-third {grid-column:span 2}
-#overlay #ceramicBaseboardForm .baseboard-caption {flex:none;font-size:10px;font-weight:650;line-height:1.15;color:var(--aite-theme-muted,var(--muted))}
-#overlay #ceramicBaseboardForm .baseboard-field output {min-height:20px;font-size:12px;font-variant-numeric:tabular-nums;line-height:20px}
-#overlay #ceramicBaseboardForm .baseboard-inch-value {display:flex;align-items:center;gap:3px}
-#overlay #ceramicBaseboardForm .baseboard-inch-value small {font-size:10px;color:var(--aite-theme-muted,var(--muted))}
-#overlay #ceramicBaseboardForm .baseboard-field :is(input,select) {width:100%;min-width:0;height:auto;min-height:20px;margin:0;border:0;padding:0;background:transparent;box-shadow:none;font-size:12px;text-overflow:ellipsis}
-#overlay #ceramicBaseboardForm .baseboard-field :is(input,select):focus-visible {outline:none}
-#overlay #ceramicBaseboardForm .baseboard-field:focus-within {outline:2px solid var(--aite-theme-focus,#426a90);outline-offset:-1px}
-#overlay #ceramicBaseboardForm .baseboard-reference {display:grid;grid-template-columns:max-content minmax(0,1fr);align-items:start}
-#overlay #ceramicBaseboardForm .baseboard-reference > .baseboard-caption {padding-block:4px}
-#overlay #ceramicBaseboardForm .baseboard-reference select[hidden] {display:none}
-#overlay #ceramicBaseboardForm .baseboard-reference .finish-search > input {padding-inline-end:14px;text-overflow:ellipsis}
-#overlay #ceramicBaseboardForm .baseboard-reference .finish-search > input::-webkit-search-cancel-button {appearance:none}
-#overlay #ceramicBaseboardForm .baseboard-reference .finish-search::after {content:'';position:absolute;top:6px;right:3px;width:5px;height:5px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg);pointer-events:none}
-#overlay #ceramicBaseboardForm .baseboard-reference .finish-search:has(input[aria-expanded="true"])::after {top:9px;transform:rotate(225deg)}
-#overlay #ceramicBaseboardForm .baseboard-reference .finish-search-list {position:static;max-height:138px;margin:2px 0 3px;box-shadow:none}
-#overlay #ceramicBaseboardForm .baseboard-reference .finish-search-list [role=option] {min-height:23px;padding:3px 5px;font-size:11px}
-#overlay #ceramicBaseboardForm .baseboard-options {display:flex;align-items:center;flex-wrap:wrap;gap:2px 8px;margin:3px 0}
-#overlay #ceramicBaseboardForm .baseboard-options button {display:inline-flex;align-items:center;gap:4px;min-height:24px;padding:0 3px;border:0;background:transparent;color:inherit;font-size:11px}
-#overlay #ceramicBaseboardForm .baseboard-options button::before {content:'';border-left:4px solid currentColor;border-top:3px solid transparent;border-bottom:3px solid transparent}
-#overlay #ceramicBaseboardForm .baseboard-options button[aria-expanded="true"]::before {transform:rotate(90deg)}
-#overlay #ceramicBaseboardForm .baseboard-options button:hover {background:var(--aite-theme-hover,#eceef1)}
-#overlay #ceramicBaseboardForm .baseboard-options button:focus-visible {outline:2px solid var(--aite-theme-focus,#426a90);outline-offset:-1px}
-#overlay #ceramicBaseboardForm .baseboard-order {margin:0;border-block-start:1px solid var(--aite-theme-line,var(--line))}
-#overlay #ceramicBaseboardForm .baseboard-order > div {display:flex;justify-content:space-between;align-items:center;gap:6px;padding:4px 3px;border-block-end:1px solid var(--aite-theme-line,var(--line))}
-#overlay #ceramicBaseboardForm .baseboard-order > div[hidden] {display:none}
-#overlay #ceramicBaseboardForm .baseboard-order dt {min-width:0;font-size:11px;font-weight:650;overflow-wrap:anywhere}
-#overlay #ceramicBaseboardForm .baseboard-order dd {flex:none;margin:0;text-align:right;font-size:11px;line-height:1.16}
-#overlay #ceramicBaseboardForm .baseboard-order strong {font-size:16px;font-variant-numeric:tabular-nums}
-#overlay #ceramicBaseboardForm .baseboard-order .baseboard-order-note {display:block;color:var(--aite-theme-muted,var(--muted));font-size:10px;font-weight:400}
-#overlay #ceramicBaseboardForm .baseboard-order .baseboard-order-note[hidden] {display:none}
-#overlay #ceramicBaseboardForm .baseboard-breakdown dt {font-size:11px;color:var(--aite-theme-muted,var(--muted))}
-#overlay #ceramicBaseboardForm .baseboard-breakdown {margin:0}
-#overlay #ceramicBaseboardForm .baseboard-breakdown > div {display:flex;justify-content:space-between;align-items:baseline;gap:6px;padding:2px 0;border-block-end:1px solid var(--aite-theme-line,var(--line))}
-#overlay #ceramicBaseboardForm .baseboard-breakdown > div[hidden] {display:none}
-#overlay #ceramicBaseboardForm .baseboard-breakdown dd {margin:0;text-align:right;font-size:11px;font-weight:650}
-#overlay #ceramicBaseboardForm details > summary {width:fit-content;min-height:22px;padding:3px 0;font-size:11px;cursor:pointer}
-#overlay #ceramicBaseboardForm .baseboard-detail-options {display:flex;flex-wrap:wrap;gap:0 8px;margin-top:3px}
-#overlay #ceramicBaseboardForm .baseboard-detail-options details[open] {flex-basis:100%}
+#overlay :is(#ceramicBaseboardForm,#vinylBaseboardForm) .baseboard-fields {display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
+#overlay :is(#ceramicBaseboardForm,#vinylBaseboardForm) .baseboard-field {grid-column:span 3;display:flex;flex-direction:column;min-width:0;margin:0;padding:2px 5px;border:1px solid var(--aite-theme-line,var(--line));border-radius:5px;background:var(--aite-theme-field,#fff)}
+#overlay :is(#ceramicBaseboardForm,#vinylBaseboardForm) .baseboard-field[hidden] {display:none}
+#overlay :is(#ceramicBaseboardForm,#vinylBaseboardForm) .baseboard-field-wide {grid-column:1/-1;flex-direction:row;align-items:center;gap:5px}
+#overlay :is(#ceramicBaseboardForm,#vinylBaseboardForm) .baseboard-field-third {grid-column:span 2}
+#overlay :is(#ceramicBaseboardForm,#vinylBaseboardForm) .baseboard-caption {flex:none;font-size:10px;font-weight:650;line-height:1.15;color:var(--aite-theme-muted,var(--muted))}
+#overlay :is(#ceramicBaseboardForm,#vinylBaseboardForm) .baseboard-field output {min-height:20px;font-size:12px;font-variant-numeric:tabular-nums;line-height:20px}
+#overlay :is(#ceramicBaseboardForm,#vinylBaseboardForm) .baseboard-inch-value {display:flex;align-items:center;gap:3px}
+#overlay :is(#ceramicBaseboardForm,#vinylBaseboardForm) .baseboard-inch-value small {font-size:10px;color:var(--aite-theme-muted,var(--muted))}
+#overlay :is(#ceramicBaseboardForm,#vinylBaseboardForm) .baseboard-field :is(input,select) {width:100%;min-width:0;height:auto;min-height:20px;margin:0;border:0;padding:0;background:transparent;box-shadow:none;font-size:12px;text-overflow:ellipsis}
+#overlay :is(#ceramicBaseboardForm,#vinylBaseboardForm) .baseboard-field :is(input,select):focus-visible {outline:none}
+#overlay :is(#ceramicBaseboardForm,#vinylBaseboardForm) .baseboard-field:focus-within {outline:2px solid var(--aite-theme-focus,#426a90);outline-offset:-1px}
+#overlay :is(#ceramicBaseboardForm,#vinylBaseboardForm) .baseboard-reference {display:grid;grid-template-columns:max-content minmax(0,1fr);align-items:start}
+#overlay :is(#ceramicBaseboardForm,#vinylBaseboardForm) .baseboard-reference > .baseboard-caption {padding-block:4px}
+#overlay :is(#ceramicBaseboardForm,#vinylBaseboardForm) .baseboard-reference select[hidden] {display:none}
+#overlay :is(#ceramicBaseboardForm,#vinylBaseboardForm) .baseboard-reference .finish-search > input {padding-inline-end:14px;text-overflow:ellipsis}
+#overlay :is(#ceramicBaseboardForm,#vinylBaseboardForm) .baseboard-reference .finish-search > input::-webkit-search-cancel-button {appearance:none}
+#overlay :is(#ceramicBaseboardForm,#vinylBaseboardForm) .baseboard-reference .finish-search::after {content:'';position:absolute;top:6px;right:3px;width:5px;height:5px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg);pointer-events:none}
+#overlay :is(#ceramicBaseboardForm,#vinylBaseboardForm) .baseboard-reference .finish-search:has(input[aria-expanded="true"])::after {top:9px;transform:rotate(225deg)}
+#overlay :is(#ceramicBaseboardForm,#vinylBaseboardForm) .baseboard-reference .finish-search-list {position:static;max-height:138px;margin:2px 0 3px;box-shadow:none}
+#overlay :is(#ceramicBaseboardForm,#vinylBaseboardForm) .baseboard-reference .finish-search-list [role=option] {min-height:23px;padding:3px 5px;font-size:11px}
+#overlay :is(#ceramicBaseboardForm,#vinylBaseboardForm) .baseboard-options {display:flex;align-items:center;flex-wrap:wrap;gap:2px 8px;margin:3px 0}
+#overlay :is(#ceramicBaseboardForm,#vinylBaseboardForm) .baseboard-options button {display:inline-flex;align-items:center;gap:4px;min-height:24px;padding:0 3px;border:0;background:transparent;color:inherit;font-size:11px}
+#overlay :is(#ceramicBaseboardForm,#vinylBaseboardForm) .baseboard-options button::before {content:'';border-left:4px solid currentColor;border-top:3px solid transparent;border-bottom:3px solid transparent}
+#overlay :is(#ceramicBaseboardForm,#vinylBaseboardForm) .baseboard-options button[aria-expanded="true"]::before {transform:rotate(90deg)}
+#overlay :is(#ceramicBaseboardForm,#vinylBaseboardForm) .baseboard-options button:hover {background:var(--aite-theme-hover,#eceef1)}
+#overlay :is(#ceramicBaseboardForm,#vinylBaseboardForm) .baseboard-options button:focus-visible {outline:2px solid var(--aite-theme-focus,#426a90);outline-offset:-1px}
+#overlay :is(#ceramicBaseboardForm,#vinylBaseboardForm) .baseboard-order {margin:0;border-block-start:1px solid var(--aite-theme-line,var(--line))}
+#overlay :is(#ceramicBaseboardForm,#vinylBaseboardForm) .baseboard-order > div {display:flex;justify-content:space-between;align-items:center;gap:6px;padding:4px 3px;border-block-end:1px solid var(--aite-theme-line,var(--line))}
+#overlay :is(#ceramicBaseboardForm,#vinylBaseboardForm) .baseboard-order > div[hidden] {display:none}
+#overlay :is(#ceramicBaseboardForm,#vinylBaseboardForm) .baseboard-order dt {min-width:0;font-size:11px;font-weight:650;overflow-wrap:anywhere}
+#overlay :is(#ceramicBaseboardForm,#vinylBaseboardForm) .baseboard-order dd {flex:none;margin:0;text-align:right;font-size:11px;line-height:1.16}
+#overlay :is(#ceramicBaseboardForm,#vinylBaseboardForm) .baseboard-order strong {font-size:16px;font-variant-numeric:tabular-nums}
+#overlay :is(#ceramicBaseboardForm,#vinylBaseboardForm) .baseboard-order .baseboard-order-note {display:block;color:var(--aite-theme-muted,var(--muted));font-size:10px;font-weight:400}
+#overlay :is(#ceramicBaseboardForm,#vinylBaseboardForm) .baseboard-order .baseboard-order-note[hidden] {display:none}
+#overlay :is(#ceramicBaseboardForm,#vinylBaseboardForm) .baseboard-breakdown dt {font-size:11px;color:var(--aite-theme-muted,var(--muted))}
+#overlay :is(#ceramicBaseboardForm,#vinylBaseboardForm) .baseboard-breakdown {margin:0}
+#overlay :is(#ceramicBaseboardForm,#vinylBaseboardForm) .baseboard-breakdown > div {display:flex;justify-content:space-between;align-items:baseline;gap:6px;padding:2px 0;border-block-end:1px solid var(--aite-theme-line,var(--line))}
+#overlay :is(#ceramicBaseboardForm,#vinylBaseboardForm) .baseboard-breakdown > div[hidden] {display:none}
+#overlay :is(#ceramicBaseboardForm,#vinylBaseboardForm) .baseboard-breakdown dd {margin:0;text-align:right;font-size:11px;font-weight:650}
+#overlay :is(#ceramicBaseboardForm,#vinylBaseboardForm) details > summary {width:fit-content;min-height:22px;padding:3px 0;font-size:11px;cursor:pointer}
+#overlay :is(#ceramicBaseboardForm,#vinylBaseboardForm) .baseboard-detail-options {display:flex;flex-wrap:wrap;gap:0 8px;margin-top:3px}
+#overlay :is(#ceramicBaseboardForm,#vinylBaseboardForm) .baseboard-detail-options details[open] {flex-basis:100%}
 #overlay #ceramicBaseboardForm .modal-actions {display:flex;flex-direction:row;flex-wrap:wrap;justify-content:flex-end;margin:4px 0 0;gap:4px}
 #overlay #ceramicBaseboardForm .modal-actions button {width:auto;min-height:27px;padding:3px 7px}
 #overlay .v4-dialog.trace-compact {width:min(350px,calc(var(--jmc-viewport-width) - 24px))}
@@ -3303,6 +3308,7 @@ function specificationEntry(item,state=S) {
 function specificationSignature(entry) {return JSON.stringify([entry.code,entry.family,entry.scope,entry.usages,entry.manufacturer,entry.model,entry.color,entry.formatText]);}
 function visibleEstimateCode(code) {return profile(code).reference||code;}
 function specificationUsage(item,entry=null) {
+  if(item.vinylBaseboard)return 'baseboard';
   if(item.carpetBaseboard)return entry?carpetBaseboardReferenceUsage(entry):item.work?.specificationUsage||'baseboard';
   if(item.ceramicBaseboard)return entry?ceramicBaseboardReferenceUsage(entry):item.work?.specificationUsage||'baseboard';
   return item.kind==='area'?'floor':isWallTakeoff(item)?item.wallTakeoff?.type==='backsplash'?'backsplash':'wall':item.kind==='linear'?(entry?.usages.find(usage=>['baseboard','moulding','threshold'].includes(usage))||item.work?.specificationUsage||mouldingOf(item.material)?.usage||'baseboard'):item.kind==='count'&&!item.sanitarySource?'threshold':null;
@@ -3310,7 +3316,7 @@ function specificationUsage(item,entry=null) {
 function specificationUnit(item) {return item.kind==='count'?'u':item.kind==='linear'&&!isWallTakeoff(item)?'pi':'pi²';}
 function specificationKeyForItem(item,usage=specificationUsage(item),state=S) {const e=specificationEntry(item,state);return e&&usage&&e.usages.includes(usage)?specificationCatalog.profileKey(e.id,usage,specificationUnit(item)):null;}
 function specificationScope(item) {const w=workOf(item);return w.locationScope==='common'?'common':w.unit||w.unitId||item.detectedUnit||item.unitId?'units':surfaceSpaceType(item)==='circulation'||isSharedSpaceName(item.name)?'common':'unspecified';}
-function specificationFamily(item) {return item.ceramicBaseboard||item.material?.startsWith('CER')?'ceramic':item.material?.startsWith('VP-')?'vinyl':item.material?.startsWith('BOI-')?'wood':item.material?.startsWith('LAM-')?'laminate':item.carpetBaseboard||item.material?.startsWith('TAP-')?'carpet':item.kind==='linear'?(mouldingOf(item.material)?.usage||'baseboard'):null;}
+function specificationFamily(item) {return item.ceramicBaseboard||item.material?.startsWith('CER')?'ceramic':item.vinylBaseboard||item.material?.startsWith('VP-')?'vinyl':item.material?.startsWith('BOI-')?'wood':item.material?.startsWith('LAM-')?'laminate':item.carpetBaseboard||item.material?.startsWith('TAP-')?'carpet':item.kind==='linear'?(mouldingOf(item.material)?.usage||'baseboard'):null;}
 function specificationMaterial(entry) {
   if(entry.family==='vinyl'){
     const rate=vinylTextRate([entry.label,entry.model]);
@@ -4130,7 +4136,7 @@ async function detectionSource(pageNumber) {
   return {image:offscreen,info};
 }
 const LOCAL_ROOM_ENGINE_VERSION='local-rooms-43-oblique-passages';
-const ROOM_WORKER_PLAN=/* BEGIN GENERATED ROOM WORKER */{"offset":2477583,"ranges":[[2233331,2233529],[2233530,2233653],[2233654,2234006],[2234007,2234881],[2235618,2235762],[2235763,2236134],[2236135,2236353],[2236354,2236613],[2236614,2236823],[2236824,2237066],[2237067,2237355],[2237356,2238078],[2238079,2238210],[2238211,2238491],[2243575,2244367],[2244368,2244991],[2244992,2245388],[2245389,2246342],[2246343,2248246],[2248247,2248820],[2248821,2250552],[2250553,2252468],[2252914,2253431],[2253837,2254811],[2254812,2257619],[2260789,2261512],[2261513,2261885],[2261886,2264768],[2264769,2265674],[2265676,2269911],[2269912,2271361],[2271362,2282928],[2282929,2288319],[2298850,2299757],[2299758,2299813],[2299814,2302100],[2302402,2305691],[2305922,2308146],[2308147,2310113],[2314050,2319319],[2319321,2321630],[2321631,2322665],[2322666,2323624],[2323625,2324806],[2324807,2331205],[2331369,2331615],[2344013,2344049],[2344050,2344802],[2344803,2345475],[2345476,2345893],[2478576,2480665],[2975472,2982336],[2984403,3003962],[3003963,3022267],[3022268,3028305],[3200917,3206770],[3206771,3270966],[3349289,3353806],[3438409,3472359],[3472360,3495053],[3495054,3552720],[3552721,3582359],[3582360,3591801],[3591802,3622702],[3622703,3656321],[3656322,3670936],[3679831,3709604],[3709605,3716897],[3740221,3749438],[3772666,3788487],[3788488,3805990],[3933485,3939081],[4593061,4593339],[4593369,4593896],[4596510,4596616],[4596617,4596670],[4596671,4596712],[4596713,4597003],[4949663,4949784],[4949879,4951801],[4953546,4954439],[4954440,4956238],[4956239,4956391],[4956392,4956482],[4956483,4957508],[4957509,4958508],[4958509,4958991],[4959184,4960437],[4960438,4960858],[4964682,4967215],[4967216,4967638],[4971096,4971929],[4971930,4972307],[5064080,5064179]],"handler":"self.onmessage = ({data:{context,input}}) => {\n      try {\n        S = {page:context.page,settings:input.settings,estimation:{materialLibrary:input.materialLibrary}};\n        if(input.wallInspection||input.wallSampling) {\n          const calculate = input.wallSampling ? calculateWallSampling : calculateWallInspection;\n          const result = calculate(input.image,input.info,input.scale,input.settings,input.dividers,input.bounds,context.page);\n          self.postMessage({result},input.wallSampling?[result.mask.buffer]:[]);\n          return;\n        }\n        const result = analyzeLocalRooms({context,input});\n        const model = result.diagnostics.model;\n        const buffers = [model.mask,model.wallMask,model.labels,model.structuralEnvelope?.mask,model.structuralEnvelope?.labels]\n          .filter(value => ArrayBuffer.isView(value)).map(value => value.buffer);\n        self.postMessage({result,sanitaryCache:input.info?.sanitaryCache},[...new Set(buffers)]);\n      } catch (error) {\n        self.postMessage({error:error.message});\n      } finally {input.image.close();}\n    };"}/* END GENERATED ROOM WORKER */;
+const ROOM_WORKER_PLAN=/* BEGIN GENERATED ROOM WORKER */{"offset":2477649,"ranges":[[2233331,2233529],[2233530,2233653],[2233654,2234006],[2234007,2234881],[2235618,2235762],[2235763,2236134],[2236135,2236353],[2236354,2236613],[2236614,2236823],[2236824,2237066],[2237067,2237355],[2237356,2238078],[2238079,2238210],[2238211,2238491],[2243575,2244367],[2244368,2244991],[2244992,2245388],[2245389,2246342],[2246343,2248246],[2248247,2248820],[2248821,2250552],[2250553,2252468],[2252914,2253431],[2253837,2254811],[2254812,2257619],[2260789,2261512],[2261513,2261885],[2261886,2264768],[2264769,2265674],[2265676,2269911],[2269912,2271361],[2271362,2282928],[2282929,2288319],[2298850,2299757],[2299758,2299813],[2299814,2302100],[2302402,2305691],[2305922,2308146],[2308147,2310113],[2314050,2319319],[2319321,2321630],[2321631,2322665],[2322666,2323624],[2323625,2324806],[2324807,2331205],[2331369,2331615],[2344013,2344049],[2344050,2344802],[2344803,2345475],[2345476,2345893],[2478642,2480731],[2980044,2986908],[2988975,3008534],[3008535,3026839],[3026840,3032877],[3218174,3224027],[3224028,3288223],[3366546,3371063],[3455666,3489616],[3489617,3512310],[3512311,3569977],[3569978,3599616],[3599617,3609058],[3609059,3639959],[3639960,3673578],[3673579,3688193],[3697088,3726861],[3726862,3734154],[3757478,3766695],[3789923,3805744],[3805745,3823247],[3950742,3956338],[4610721,4610999],[4611029,4611556],[4614170,4614276],[4614277,4614330],[4614331,4614372],[4614373,4614663],[4968870,4968991],[4969086,4971008],[4972753,4973646],[4973647,4975445],[4975446,4975598],[4975599,4975689],[4975690,4976715],[4976716,4977715],[4977716,4978198],[4978391,4979644],[4979645,4980065],[4983889,4986422],[4986423,4986845],[4990303,4991136],[4991137,4991514],[5083541,5083640]],"handler":"self.onmessage = ({data:{context,input}}) => {\n      try {\n        S = {page:context.page,settings:input.settings,estimation:{materialLibrary:input.materialLibrary}};\n        if(input.wallInspection||input.wallSampling) {\n          const calculate = input.wallSampling ? calculateWallSampling : calculateWallInspection;\n          const result = calculate(input.image,input.info,input.scale,input.settings,input.dividers,input.bounds,context.page);\n          self.postMessage({result},input.wallSampling?[result.mask.buffer]:[]);\n          return;\n        }\n        const result = analyzeLocalRooms({context,input});\n        const model = result.diagnostics.model;\n        const buffers = [model.mask,model.wallMask,model.labels,model.structuralEnvelope?.mask,model.structuralEnvelope?.labels]\n          .filter(value => ArrayBuffer.isView(value)).map(value => value.buffer);\n        self.postMessage({result,sanitaryCache:input.info?.sanitaryCache},[...new Set(buffers)]);\n      } catch (error) {\n        self.postMessage({error:error.message});\n      } finally {input.image.close();}\n    };"}/* END GENERATED ROOM WORKER */;
 let localRoomEngine=null;
 function localDetectionContext({page,image,info,requestId,generation,settings=S.settings,material=S.material,bounds=S.detectBounds[page]||null,dividers=S.dividers[page]||[],point=null}) {
   const meta=S.scaleMeta[page]||{},sheet=S.pageInfo[page]||info;
@@ -4399,6 +4405,7 @@ function labelForItem(item) {
   if(offsetFinishPending(item))return 'Fini à choisir';
   if(item.work?.productId)return S.estimation?.workspace?.products.find(product=>product.id===item.work.productId)?.name||'Produit à réaffecter';
   const specification=specificationEntry(item);if(specification)return specificationCatalog.displayLabel(specification,specificationUsage(item));
+  if(item.vinylBaseboard)return 'Plinthe de vinyle';
   if(item.ceramicBaseboard||item.carpetBaseboard)return baseboardTitle(!!item.carpetBaseboard);
   if(typeof isWallTakeoff==='function'&&isWallTakeoff(item))return wallTakeoffLabel(item);
   return item.kind==='count'?'Comptage':item.measureOnly?'Cote de référence':item.kind==='area'?mat(item.material).name:mouldingOf(item.material)?.name||'Plinthe / moulure';
@@ -4425,6 +4432,8 @@ function surfaceToolIcon(tool) {
     offset:'<path d="M22 11.1H17.5V5.6L14.7 2.9H9.6L6.8 5.6V11.1H4.3L2 13.5V18.7L4.4 21.1H22 M22 13.5H15.1V6.4L14.1 5.3H10.2L9.25 6.4V13.5H5.6L4.4 14.8V17.5L5.55 18.7H22" stroke-width="1.45"/>',
     'ceramic-baseboard':'<rect x="3.5" y="4" width="17" height="11" rx="1.2"/><path d="M3.5 9.5h17"/><rect x="3.5" y="18" width="17" height="3" rx="1"/>',
     'carpet-baseboard':'<path d="M17 4H7a3.5 3.5 0 0 0 0 7h10M17 11v4H7a3.5 3.5 0 0 0 0 7h10"/><circle cx="17" cy="7.5" r="3.5"/><path d="M17 7.5h.01M7 18.5h10"/>',
+    'vinyl-baseboard':'<path d="M5 3.5h4v13h11v4H5Z"/><path d="M9 16.5 5 20.5m4-14H5"/>',
+    baseboards:'<g stroke="#7e8c97" stroke-width="1.1"><path d="m3.5 5.5 8.5 3.5v10.5l-8.5-3.5Z" fill="#c6ced5"/><path d="m12 9 8.5-3.5V16L12 19.5Z" fill="#e3e7eb"/></g><path d="m3.5 13.5 8.5 3.5 8.5-3.5V16L12 19.5l-8.5-3.5Z" fill="#3179b0" stroke="#2d6389" stroke-width="1.1"/>',
     sport:'<rect x="3.8" y="3.8" width="16.4" height="16.4" rx="1.2"/><path d="M12 3.8v16.4M3.8 8.8h3.1v6.4H3.8m16.4-6.4h-3.1v6.4h3.1"/><circle cx="12" cy="12" r="2.5"/>'
   };
   return `<svg data-surface-icon="${tool}" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${shapes[tool]}</svg>`;
@@ -4468,8 +4477,7 @@ function initManualUI() {
     manualButton('sportsFloorBtn','surface-sport','Revêtement de sport','Revêtement de sport · Tracer et calculer les tuiles ou les rouleaux','','manual-area'),
     manualButton('manualLinear','ruler','Ligne','Mesurer une ligne ou une plinthe · L','linear','manual-line'),
     manualButton('manualOffset','surface-offset','Décaler','Décaler un tracé','offset'),
-    manualButton('ceramicBaseboardBtn','surface-ceramic-baseboard','Plinthe céramique','Plinthe céramique · relever une bordure et calculer les tuiles'),
-    manualButton('carpetBaseboardBtn','surface-carpet-baseboard','Plinthe tapis rouleau','Plinthe de tapis en rouleau · tracer et calculer les bandes à couper'),
+    manualButton('baseboardToolsBtn','surface-baseboards','Plinthes','Plinthes · choisir céramique, tapis ou vinyle'),
     manualButton('traceWallBtn','panel-left','Tracer un mur','Tracer un mur'),
     manualButton('manualMoulding','corner-up-right','Moulures','Moulures','','manual-line'),
     manualButton('manualCount','list-ordered','Comptage','Compter des éléments par clic, sans échelle · Q','count','manual-count'),
@@ -4555,8 +4563,7 @@ function initManualUI() {
   });
   $('#manualGrid').onclick=openGridTrace;
   $('#sportsFloorBtn').onclick=()=>sportFloorDialog();
-  $('#ceramicBaseboardBtn').onclick=()=>startCutBaseboard(false);
-  $('#carpetBaseboardBtn').onclick=()=>startCutBaseboard(true);
+  initBaseboardTools();
   $('#manualMoulding').onclick=()=>mouldingTakeoffDialog();
   $('#manualFit').onclick=()=>{fitPlan();refresh();};
   $('#manualZoomIn').onclick=()=>zoomAt(S.zoom*1.2);
@@ -4585,6 +4592,63 @@ function initManualUI() {
   initRibbonOverflow();
   refreshManualUI();
 }
+function initBaseboardTools() {
+  const trigger=$('#baseboardToolsBtn'),menu=document.createElement('section');
+  menu.id='baseboardToolsMenu';menu.className='atelier-command-panel';menu.hidden=true;
+  menu.setAttribute('role','menu');menu.setAttribute('aria-label','Plinthes');menu.setAttribute('data-workspace-tooltip-ignore','');
+  menu.innerHTML=[
+    manualButton('ceramicBaseboardBtn','surface-ceramic-baseboard','Céramique','Plinthe céramique · relever une bordure et calculer les tuiles'),
+    manualButton('carpetBaseboardBtn','surface-carpet-baseboard','Tapis rouleau','Plinthe de tapis en rouleau · tracer et calculer les bandes à couper'),
+    manualButton('vinylBaseboardBtn','surface-vinyl-baseboard','Vinyle','Plinthe vinyle · relever une bordure')
+  ].join('');
+  $('.app').append(menu);
+  trigger.setAttribute('aria-haspopup','menu');trigger.setAttribute('aria-controls',menu.id);trigger.setAttribute('aria-expanded','false');
+  const anchorFor=()=>trigger.getClientRects().length?trigger:$('#advancedToggle')?.getClientRects().length?$('#advancedToggle'):canvas;
+  const close=(restore=false)=>{if(menu.hidden)return;menu.hidden=true;trigger.setAttribute('aria-expanded','false');if(restore)anchorFor().focus({preventScroll:true});};
+  const position=()=>{
+    if(menu.hidden)return;
+    const anchor=anchorFor(),r=interfaceGeometry.box(anchor),{width,height}=interfaceGeometry.viewport();
+    menu.style.maxHeight=Math.max(80,height-16)+'px';
+    const floating=!!anchor.closest('#floatingPlanNavigation'),x=floating?r.right+8:r.left;
+    let y=floating?r.top:r.bottom+6;
+    if(!floating&&y+menu.offsetHeight>height-8)y=r.top-menu.offsetHeight-6;
+    menu.style.left=Math.max(8,Math.min(x,width-menu.offsetWidth-8))+'px';
+    menu.style.top=Math.max(8,Math.min(y,height-menu.offsetHeight-8))+'px';
+  };
+  const choices=()=>$$('button:not(:disabled)',menu);
+  const open=(last=false)=>{
+    if(trigger.disabled)return;
+    closeAdvancedTools(false);atelierCommandRail?.close();
+    menu.hidden=false;trigger.setAttribute('aria-expanded','true');position();
+    const buttons=choices();(last?buttons.at(-1):buttons[0])?.focus({preventScroll:true});
+  };
+  menu.dismiss=close;
+  trigger.onclick=()=>menu.hidden?open():close(true);
+  trigger.onkeydown=event=>{if(['ArrowDown','ArrowUp'].includes(event.key)){event.preventDefault();event.stopPropagation();open(event.key==='ArrowUp');}};
+  for(const [id,action]of [['ceramicBaseboardBtn',()=>startCutBaseboard(false)],['carpetBaseboardBtn',()=>startCutBaseboard(true)],['vinylBaseboardBtn',()=>startVinylBaseboard()]]){
+    const button=$('#'+id);button.setAttribute('role','menuitem');button.tabIndex=-1;button.removeAttribute('title');
+    button.onclick=()=>{const returnTo=anchorFor();close();action();if($('#overlay [role="dialog"]'))S.dialogReturnFocus=returnTo;};
+  }
+  document.addEventListener('pointerdown',event=>{if(!menu.hidden&&!menu.contains(event.target)&&!trigger.contains(event.target))close();},true);
+  document.addEventListener('focusin',event=>{if(!menu.hidden&&!menu.contains(event.target)&&!trigger.contains(event.target))close();});
+  document.addEventListener('keydown',event=>{
+    if(menu.hidden)return;
+    if(event.key==='Tab'){close(true);return;}
+    if(event.key==='Escape'){event.preventDefault();event.stopImmediatePropagation();close(true);return;}
+    if(!menu.contains(document.activeElement))return;
+    const buttons=choices(),index=buttons.indexOf(document.activeElement);
+    if(['ArrowDown','ArrowUp','Home','End'].includes(event.key)){
+      event.preventDefault();event.stopImmediatePropagation();
+      const next=event.key==='Home'?0:event.key==='End'?buttons.length-1:(index+(event.key==='ArrowDown'?1:-1)+buttons.length)%buttons.length;
+      buttons[next]?.focus({preventScroll:true});
+    }else if(!event.ctrlKey&&!event.metaKey&&!event.altKey){
+      event.stopImmediatePropagation();
+      if(event.key.length===1&&event.key!==' '){event.preventDefault();buttons.find(button=>button.textContent.trim().toLocaleLowerCase('fr').startsWith(event.key.toLocaleLowerCase('fr')))?.focus({preventScroll:true});}
+    }
+  },true);
+  window.addEventListener('resize',position);
+  document.addEventListener('scroll',position,true);
+}
 let ribbonOverflowState=null;
 function closeAdvancedTools(restoreFocus=false) {
   const panel=$('#advancedTools'),button=$('#advancedToggle');if(!panel)return;
@@ -4599,7 +4663,7 @@ function initRibbonOverflow() {
   main.insertAdjacentHTML('afterend','<section id="advancedTools" class="advanced-tools" aria-label="Outils supplémentaires du ruban" hidden><header><strong>Autres outils</strong><button type="button" id="closeAdvanced" aria-label="Fermer les autres outils">×</button></header><div id="ribbonOverflowGroups"></div></section>');
   const panel=$('#advancedTools'),toggle=$('#advancedToggle'),holder=$('#manualOverflowHolder'),groups=$$('.manual-group',strip),entries=[];
   const overflowFirst=['planOverlayBtn','manualRedo','manualGrid','manualCount','manualMoulding','ribbon-manualFit',
-    'ribbon-manualExclude','manualUndo','ribbon-stepDetect','divider','region','manualLinear','wallSamplesBtn','traceWallBtn','ceramicBaseboardBtn','carpetBaseboardBtn','wallLayersToggle','manualDimension','sportsFloorBtn','manualScale','manualRectangle','manualArea'];
+    'ribbon-manualExclude','manualUndo','ribbon-stepDetect','divider','region','manualLinear','wallSamplesBtn','traceWallBtn','baseboardToolsBtn','wallLayersToggle','manualDimension','sportsFloorBtn','manualScale','manualRectangle','manualArea'];
   const moreOnly=new Set(['manualExclude','deleteSelection','wallTakeoffBtn','helpBtn','demoBtn','catalogNav','ordersBtn','manualSegment']);
   groups.forEach(group=>{
     const home=$('.manual-group-buttons',group),overflow=document.createElement('div');overflow.className='ribbon-overflow-group';overflow.hidden=true;
@@ -4712,7 +4776,7 @@ function manualStatusText(point=S.mouseWorld) {
   if(S.tool==='wallTrace')return `Parcours mural : ${n} point${n>1?'s':''}${n>=2&&scale?' · '+formatFeet(lineLength(S.draft)*scale):''} · Cliquez les pans, puis Terminer pour vérifier la hauteur.`;
   if(S.tool==='linear') {
     const line=activeLinearTrace(),length=(line?lineLength(line.points,line.sectionStarts):0)+lineLength(S.draft);
-    const name=line?.name||(S.cutBaseboardTrace?baseboardTitle(S.cutBaseboardTrace.carpet):S.unitBaseboardTrace?'Plinthe unité':'Ligne');
+    const name=line?.name||(S.cutBaseboardTrace?.vinyl?'Plinthe de vinyle':S.cutBaseboardTrace?baseboardTitle(S.cutBaseboardTrace.carpet):S.unitBaseboardTrace?'Plinthe unité':'Ligne');
     const instruction=n?'Double-cliquez pour terminer la section · clic droit pour arrêter.':'Cliquez le premier point de la section · clic droit pour arrêter.';
     return `${name}${length>0&&scale?' · '+formatFeet(length*scale):''} · ${instruction}`;
   }
@@ -4739,7 +4803,7 @@ function refreshManualUI() {
   const ribbon=$('#manualRibbon');if(!ribbon)return;
   refreshOffsetPanel();
   const line=S.tool==='linear'?activeLinearTrace():null;
-  const cutTracing=S.tool==='linear'&&!!(S.cutBaseboardTrace||line?.ceramicBaseboard||line?.carpetBaseboard);
+  const cutTracing=S.tool==='linear'&&!!(S.cutBaseboardTrace||line?.ceramicBaseboard||line?.carpetBaseboard||line?.vinylBaseboard);
   ribbon.classList.toggle('ceramic-baseboard-tracing',cutTracing);
   refreshPageVisionStatus();
   const busy=!S.plan||S.loading||!!S.detectJob,
@@ -4749,8 +4813,8 @@ function refreshManualUI() {
   gridButton.disabled=busy;gridButton.setAttribute('aria-pressed',String(gridActive));gridButton.classList.toggle('active',gridActive);
   const mouldingButton=$('#manualMoulding');
   mouldingButton.disabled=busy||!!S.draft.length;
-  $('#ceramicBaseboardBtn').disabled=busy||!!S.draft.length;
-  $('#carpetBaseboardBtn').disabled=busy||!!S.draft.length;
+  for(const id of ['baseboardToolsBtn','ceramicBaseboardBtn','carpetBaseboardBtn','vinylBaseboardBtn'])$('#'+id).disabled=busy||!!S.draft.length;
+  if($('#baseboardToolsBtn').disabled)$('#baseboardToolsMenu').dismiss();
   $('#sportsFloorBtn').disabled=busy||!!S.draft.length;
   $('#detectSanitaryBtn').disabled=busy||!!S.draft.length;
   mouldingButton.title=busy?'Ouvrez une feuille pour relever les moulures.':S.draft.length?'Terminez le tracé en cours.':'Moulures · relevé par point ou par ligne';
@@ -15475,7 +15539,188 @@ const quotation = (function createQuotation(branding) {
 
   return { calculate, snapshot, clientSummary, allocateCents, lineCostCents, sumCents: safeSum };
 })(branding);
-const purchasing = (function createPurchasing(quotation) {
+const vinylBaseboard = (function createVinylBaseboard() {
+  const fields=['manufacturer','model','reference','material','color','heightInches','thicknessInches','profile','finish','pack','location'];
+  const identityFields=fields.filter(field=>field!=='location'&&field!=='pack');
+  const modes=['roll','box','bar','piece','exact','custom'];
+  const maximum=BigInt(Number.MAX_SAFE_INTEGER);
+  const fail=message=>{throw new Error('Plinthe vinyle : '+message);};
+  const finite=value=>typeof value==='number'&&Number.isFinite(value);
+  function record(value,allowed,label) {
+    if(!value||typeof value!=='object'||Array.isArray(value)||![Object.prototype,null].includes(Object.getPrototypeOf(value)))fail(label+' doit être un objet simple.');
+    for(const key of Reflect.ownKeys(value)) {
+      const descriptor=Object.getOwnPropertyDescriptor(value,key);
+      if(typeof key!=='string'||['__proto__','constructor','prototype'].includes(key)||allowed&&!allowed.includes(key)||
+        !descriptor.enumerable||!Object.hasOwn(descriptor,'value'))fail('Champ interdit dans '+label+'.');
+    }
+  }
+  function text(value,label,empty=true) {
+    if(value===undefined||value===null){if(empty)return '';fail(label+' manquant.');}
+    if(typeof value!=='string'||value.length>500||/[\x00-\x1f\x7f]/.test(value)||!empty&&!value.trim())fail(label+' invalide.');
+    return value.trim();
+  }
+  function positive(value,label,unknown=false) {
+    if(unknown&&(value===null||value===undefined))return null;
+    if(!finite(value)||value<=0)fail(label+' doit être un nombre fini strictement positif.');
+    return value;
+  }
+  function decimal(value) {
+    const [mantissa,power='0']=String(value).toLowerCase().split('e'),[whole,fraction='']=mantissa.split('.');
+    const exponent=Number(power)-fraction.length,digits=BigInt(whole+fraction);
+    return exponent>=0?{n:digits*10n**BigInt(exponent),d:1n}:{n:digits,d:10n**BigInt(-exponent)};
+  }
+  function gcd(a,b){while(b){const next=a%b;a=b;b=next;}return a;}
+  function sum(a,b) {
+    const common=gcd(a.d,b.d),n=a.n*(b.d/common)+b.n*(a.d/common),d=a.d*(b.d/common),factor=gcd(n,d);
+    return {n:n/factor,d:d/factor};
+  }
+  function number(n,d=1n) {
+    if(!n)return 0;
+    const a=Number(n),b=Number(d);
+    let result;
+    if(Number.isFinite(a)&&Number.isFinite(b))result=a/b;
+    else {
+      const ns=n.toString(),ds=d.toString(),digits=18,head=Number(ns.slice(0,digits))/Number(ds.slice(0,digits));
+      const [mantissa,power]=head.toExponential().split('e');
+      result=Number(mantissa+'e'+(Number(power)+ns.length-Math.min(ns.length,digits)-ds.length+Math.min(ds.length,digits)));
+    }
+    if(!Number.isFinite(result)||result<=0)fail('Quantité calculée hors précision numérique.');
+    return result;
+  }
+  function count(value,label) {
+    if(value>maximum)fail('Nombre de '+label+' hors précision des entiers représentables.');
+    return Number(value);
+  }
+  function packaging(value) {
+    record(value,['mode','contentFeet','pieceLengthFeet'],'l’emballage');
+    if(!modes.includes(value.mode))fail('Mode d’emballage invalide.');
+    if(value.mode==='exact') {
+      positive(value.contentFeet,'Le contenu en pieds',true);positive(value.pieceLengthFeet,'La longueur de pièce en pieds',true);
+      return {mode:'exact',contentFeet:null,pieceLengthFeet:null};
+    }
+    const contentFeet=positive(value.contentFeet,'Le contenu en pieds'),
+      pieceLengthFeet=positive(value.pieceLengthFeet,'La longueur de pièce en pieds',true);
+    if(value.mode==='roll'&&pieceLengthFeet!==null)fail('Un rouleau continu ne porte pas de longueur par pièce.');
+    if(['bar','piece'].includes(value.mode)) {
+      if(pieceLengthFeet!==null&&pieceLengthFeet!==contentFeet)fail('Une barre ou pièce doit correspondre à la longueur de son emballage.');
+      return {mode:value.mode,contentFeet,pieceLengthFeet:contentFeet};
+    }
+    if(pieceLengthFeet!==null) {
+      const content=decimal(contentFeet),piece=decimal(pieceLengthFeet),n=content.n*piece.d,d=content.d*piece.n;
+      if(n%d!==0n||n<d)fail('Le contenu doit correspondre à un nombre entier de pièces.');
+      count(n/d,'pièces par emballage');
+    }
+    return {mode:value.mode,contentFeet,pieceLengthFeet};
+  }
+  function validate(config) {
+    record(config,fields,'la configuration');
+    const result={};
+    for(const field of identityFields) {
+      result[field]=field==='heightInches'?positive(config[field],'La hauteur en pouces'):
+        field==='thicknessInches'?positive(config[field],'L’épaisseur en pouces',true):text(config[field],field);
+    }
+    result.pack=packaging(config.pack);
+    if(Object.hasOwn(config,'location')) {
+      if(typeof config.location!=='string')fail('La localisation doit être du texte.');
+      result.location=text(config.location,'La localisation');
+    }
+    return result;
+  }
+  function groupKey(config) {
+    const value=validate(config);
+    return JSON.stringify(['vinyl-baseboard-v1',...identityFields.map(field=>value[field]),value.pack.mode,value.pack.contentFeet,value.pack.pieceLengthFeet]);
+  }
+  function length(value) {
+    if(!finite(value)||value<0)fail('La longueur nette doit être un nombre fini positif ou nul, en pieds.');
+    return decimal(value);
+  }
+  // Réservé aux longueurs géométriques déjà regroupées. La voie stricte
+  // conserve les décimales saisies, et un besoin positif ne devient jamais zéro.
+  function measuredCount(n,d,strict) {
+    if(n<=d)return strict;
+    const nearest=Math.round(number(n,d));
+    if(!Number.isSafeInteger(nearest)||nearest<1)return strict;
+    const tolerance=4*2**(Math.floor(Math.log2(nearest))-52);
+    if(!(tolerance>0&&tolerance<.5))return strict;
+    const excess=n-BigInt(nearest)*d;
+    if(excess<=0n)return strict;
+    const limit=decimal(tolerance);
+    return excess*limit.d<=limit.n*d?BigInt(nearest):strict;
+  }
+  function resultFor(net,pack,measured=false) {
+    const netFeet=number(net.n,net.d);
+    let packCount,ordered,surplus;
+    if(pack.mode==='exact') {
+      packCount=netFeet;ordered=net;surplus={n:0n,d:1n};
+    } else {
+      const size=decimal(pack.contentFeet),n=net.n*size.d,d=net.d*size.n;
+      let packages=(n+d-1n)/d;
+      if(measured)packages=measuredCount(n,d,packages);
+      packCount=count(packages,'emballages');ordered={n:packages*size.n,d:size.d};
+      surplus={n:ordered.n*net.d-net.n*ordered.d,d:ordered.d*net.d};
+      if(measured&&surplus.n<0n)surplus.n=0n;
+    }
+    const orderedFeet=number(ordered.n,ordered.d),surplusFeet=number(surplus.n,surplus.d);
+    let piecesPerPack=null;
+    if(pack.pieceLengthFeet!==null) {
+      const content=decimal(pack.contentFeet),piece=decimal(pack.pieceLengthFeet);
+      piecesPerPack=count(content.n*piece.d/(content.d*piece.n),'pièces par emballage');
+    }
+    return {netFeet,packCount,orderedFeet,surplusFeet,materialBaseFeet:orderedFeet,laborBaseFeet:netFeet,piecesPerPack};
+  }
+  function calculate(input) {
+    record(input,['lengthFeet','config'],'le calcul');
+    const config=validate(input.config);
+    return resultFor(length(input.lengthFeet),config.pack);
+  }
+  function group(rows,options={}) {
+    record(options,['measured'],'les options de regroupement');
+    if(options.measured!==undefined&&typeof options.measured!=='boolean')fail('L’option measured doit être un booléen.');
+    if(!Array.isArray(rows)||rows.length>5000)fail('Liste de sources invalide ou supérieure à 5000.');
+    const groups=new Map(),ids=new Set();
+    for(const row of rows) {
+      record(row,null,'la source');
+      const id=text(row.id,'L’identifiant source',false);
+      if(ids.has(id))fail('Identifiant source dupliqué.');ids.add(id);
+      const config=validate(row.config),key=groupKey(config),net=length(row.lengthFeet);
+      delete config.location;
+      if(!groups.has(key))groups.set(key,{config,key,net:{n:0n,d:1n},sources:[]});
+      const entry=groups.get(key);entry.net=sum(entry.net,net);entry.sources.push(id);
+    }
+    return [...groups.values()].sort((a,b)=>a.key<b.key?-1:a.key>b.key?1:0)
+      .map(entry=>({config:entry.config,key:entry.key,...resultFor(entry.net,entry.config.pack,options.measured===true),sources:entry.sources.sort()}));
+  }
+  const base=(model,heightInches,mode,contentFeet,extra={})=>({manufacturer:'',model,reference:'',material:'vinyl',color:'',heightInches,
+    thicknessInches:null,profile:'',finish:'',pack:{mode,contentFeet,pieceLengthFeet:null},...extra});
+  const millwork=(model,height,content)=>base('Millwork '+model,height,'box',content,
+    {manufacturer:'Tarkett / Johnsonite',material:'rubber',profile:'decorative',pack:{mode:'box',contentFeet:content,pieceLengthFeet:8}});
+  const library={
+    'vinyl-cove-4':base('Vinyle standard',4,'roll',120,{thicknessInches:.125,profile:'cove'}),
+    'vinyl-straight-4':base('Vinyle standard',4,'roll',120,{profile:'straight'}),
+    'vinyl-2-5':base('Vinyle standard',2.5,'roll',120),
+    'johnsonite-6':base('Vinyle Johnsonite',6,'roll',100,{manufacturer:'Johnsonite'}),
+    'roppe-6':base('Vinyle Roppe',6,'roll',120,{manufacturer:'Roppe'}),
+    'vinyl-strips-4':base('Vinyle en bandes',4,'box',120,{pack:{mode:'box',contentFeet:120,pieceLengthFeet:4}}),
+    'millwork-monument-4':millwork('Monument',4,64),
+    'millwork-reveal-4-25':millwork('Reveal',4.25,64),
+    'millwork-reveal-6':millwork('Reveal',6,64),
+    'millwork-exhibit-4-25':millwork('Exhibit',4.25,64),
+    'millwork-exhibit-6':millwork('Exhibit',6,64),
+    'millwork-ambassador-4':millwork('Ambassador',4,48),
+    'millwork-diplomat-4-5':millwork('Diplomat',4.5,48),
+    'millwork-mandalay-4-5':millwork('Mandalay',4.5,40),
+    'millwork-mandalay-6':millwork('Mandalay',6,32),
+    'millwork-outline-3-5':millwork('Outline',3.5,80),
+    'rubber-4':base('Caoutchouc standard',4,'roll',120,{material:'rubber'}),
+    custom:base('Personnalisé',null,'exact',null,{material:''}),
+  };
+  const copy=config=>({...config,pack:{...config.pack}});
+  function presets(){return Object.fromEntries(Object.entries(library).map(([id,config])=>[id,copy(config)]));}
+  function preset(id){if(typeof id!=='string'||!Object.hasOwn(library,id))fail('Produit prédéfini inconnu.');return copy(library[id]);}
+  function defaults(){return preset('vinyl-cove-4');}
+  return {presets,preset,defaults,validate,groupKey,calculate,group};
+})();
+const purchasing = (function createPurchasing(quotation, vinylBaseboard) {
   // Node conserve l'API sans argument. Le HTML autonome injecte explicitement
   // l'autorité monétaire déjà embarquée, sans charger de fichier externe.
   if (quotation === undefined) {
@@ -15483,6 +15728,40 @@ const purchasing = (function createPurchasing(quotation) {
     quotation = require('./quotation.cjs').createQuotation();
   }
   if (typeof quotation?.lineCostCents !== 'function' || typeof quotation?.sumCents !== 'function') throw new Error('Le moteur monétaire de soumission est requis.');
+
+  function vinylRows(lines, orderGroup) {
+    if (!lines.length) return [];
+    const calculator = vinylBaseboard || require('./vinyl-baseboard.cjs').createVinylBaseboard();
+    const bySource = new Map();
+    const measured = lines.map((line, index) => {
+      const id = String(index);
+      bySource.set(id, line);
+      return { id, lengthFeet: line.net, config: line.vinylBaseboard.config };
+    });
+    const packLabels = { roll: 'rouleau', box: 'boîte', bar: 'barre', piece: 'pièce', exact: 'pi lin.', custom: 'emballage' };
+    return calculator.group(measured, { measured: true }).map(result => {
+      const sources = result.sources.map(id => bySource.get(String(id))), line = sources[0];
+      const issues = new Set(sources.flatMap(source => source.issues || []));
+      function priceFor(field, label) {
+        const rates = [...new Set(sources.map(source => source.vinylBaseboard[field]).filter(rate => rate != null))];
+        if (rates.length > 1) issues.add('Tarifs ' + label + ' à harmoniser pour cette référence');
+        else if (!rates.length) issues.add(label === 'matière' ? 'Prix matière à saisir' : 'Prix de pose à saisir');
+        return rates.length === 1 ? rates[0] : null;
+      }
+      const materialRate = priceFor('materialRate', 'matière'), laborRate = priceFor('laborRate', 'de pose');
+      const net = result.netFeet, purchased = result.orderedFeet, config = result.config, pack = config.pack;
+      const coverage = pack.mode === 'exact' ? 1 : pack.contentFeet;
+      return {
+        group: orderGroup(line), code: line.code, name: line.vinylBaseboard.label || line.name,
+        category: line.category, unit: 'pi', pack: packLabels[pack.mode], coverage,
+        price: materialRate === null ? null : materialRate * coverage, laborRate,
+        net, demand: net, unknown: false, packs: result.packCount, purchased, surplus: result.surplusFeet,
+        materialRate, materialCost: materialRate === null ? null : quotation.lineCostCents(purchased, materialRate) / 100,
+        laborCost: laborRate === null ? null : quotation.lineCostCents(net, laborRate) / 100,
+        issues: [...issues], sources: [...new Set(sources.map(source => source.id))], vinylBaseboard: config,
+      };
+    });
+  }
 
   function purchaseRows(lines, profile, orderGroup) {
     const groups = new Map();
@@ -15500,6 +15779,7 @@ const purchasing = (function createPurchasing(quotation) {
       for (const note of line.issues) row.issues.add(note);
     };
     for (const line of lines) {
+      if (line.vinylBaseboard) continue;
       const p = profile(line.code);
       add(line, line.code, p, line.category, line.net, line.demand, p.labor);
       p.components.forEach((c, index) => add(
@@ -15507,7 +15787,7 @@ const purchasing = (function createPurchasing(quotation) {
         line.net === null ? null : line.net * (1 + c.waste / 100), null,
       ));
     }
-    return [...groups.values()].map(r => {
+    const rows = [...groups.values()].map(r => {
       if (r.coverage === null) r.issues.add('Rendement à saisir');
       if (r.price === null) r.issues.add('Prix matière à saisir');
       if (r.category !== 'Consommable' && r.laborRate === null) r.issues.add('Prix de pose à saisir');
@@ -15519,7 +15799,9 @@ const purchasing = (function createPurchasing(quotation) {
         packs, materialCost, laborCost, purchased: packs === null ? null : packs * r.coverage,
         issues: [...r.issues], sources: [...r.sources],
       };
-    }).sort((a, b) => a.group.localeCompare(b.group) || a.code.localeCompare(b.code));
+    });
+    return [...rows, ...vinylRows(lines.filter(line => line.vinylBaseboard), orderGroup)]
+      .sort((a, b) => a.group.localeCompare(b.group) || a.code.localeCompare(b.code));
   }
 
   function estimateTotals(rows, lines) {
@@ -15541,7 +15823,7 @@ const purchasing = (function createPurchasing(quotation) {
   }
 
   return { purchaseRows, estimateTotals };
-})(quotation);
+})(quotation,vinylBaseboard);
 const calibration = (function createCalibration() {
   function positive(value, name) {
     if (typeof value !== 'number' || !Number.isFinite(value) || value <= 0) {
@@ -29164,6 +29446,7 @@ const quantities = (function createQuantities() {
 
   function groupKey(line, mode, profile) {
     if (!modes.includes(mode)) fail('Mode de regroupement inconnu', line);
+    if (line.vinylBaseboard) return 'Projet';
     const product = productIdentity(line, profile);
     const groupScope = scope(line, mode);
     const stable = stableScope(line, mode);
@@ -32948,8 +33231,11 @@ const orders = (function createOrders({ purchasing, quotation } = {}) {
       }
       const materialMissing = row.packs === null || row.materialCost === null || row.price === null;
       const laborMissing = row.net === null || row.laborCost === null || row.laborRate === null;
-      quoteLines.push({ id: 'matter-' + index, label: row.name + ' · matière' + (row.packs === null ? ' · quantité à compléter' : ''),
-        quantity: row.packs ?? 1, unit: row.pack, unitPrice: materialMissing ? null : row.price,
+      const quantity = row.vinylBaseboard ? row.purchased : row.packs;
+      const packSummary = row.vinylBaseboard && row.vinylBaseboard.pack.mode !== 'exact'
+        ? ' · ' + row.packs + ' × ' + row.coverage + ' pi (' + row.pack + ') · surplus ' + row.surplus + ' pi' : '';
+      quoteLines.push({ id: 'matter-' + index, label: row.name + ' · matière' + packSummary + (quantity === null ? ' · quantité à compléter' : ''),
+        quantity: quantity ?? 1, unit: row.vinylBaseboard ? 'pi' : row.pack, unitPrice: materialMissing ? null : row.vinylBaseboard ? row.materialRate : row.price,
         kind: 'material', sourceIds: [...row.sources] });
       if (row.category !== 'Consommable') quoteLines.push({ id: 'labor-' + index, label: row.name + ' · pose',
         quantity: row.net ?? 1, unit: row.unit, unitPrice: laborMissing ? null : row.laborRate,
@@ -34827,14 +35113,15 @@ function finishLine(points, continueDrawing=false) {
     S.draft=[];S.linearTraceId=null;S.newLinearTraceId=null;S.unitBaseboardTrace=null;S.tool='select';refresh();
     if(completed)revealTakeoffProperties();
     S.mouldingTrace=null;S.cutBaseboardTrace=null;
-    if(last?.ceramicBaseboard||last?.carpetBaseboard)cutBaseboardDialog(last);
+    if(last?.vinylBaseboard)vinylBaseboardDialog(last);
+    else if(last?.ceramicBaseboard||last?.carpetBaseboard)cutBaseboardDialog(last);
     if(points.length)toast('La section incomplète a été ignorée.');
     return;
   }
   if(!S.scale)return toast('Calibrez d’abord le plan.');
   const current=activeLinearTrace(),qty=lineLength(points)*S.scale,trace=S.unitBaseboardTrace,
     cutTrace=!current&&S.cutBaseboardTrace;
-  const moulding=trace?null:mouldingOf(S.activeMoulding);
+  const moulding=trace||cutTrace?null:mouldingOf(S.activeMoulding);
   if(!(qty>0))return toast('Cliquez deux points distincts pour tracer une section.');
   if((current?.points.length||0)+points.length>20000)return toast('La ligne a atteint la limite de 20 000 points.');
   if(!current&&S.items.length>=3000)return toast('Le relevé a atteint la limite de 3 000 mesures.');
@@ -34852,7 +35139,7 @@ function finishLine(points, continueDrawing=false) {
   }
   if(cutTrace&&cutTrace.plan===S.plan&&cutTrace.page===S.page&&cutTrace.documentKey===S.documentKey){
     let prepared;
-    try{prepared=prepareCutBaseboard(item,cutTrace);}
+    try{prepared=cutTrace.vinyl?prepareVinylBaseboard(item,cutTrace):prepareCutBaseboard(item,cutTrace);}
     catch(error){return toast(error.message);}
     remember();Object.assign(item,prepared.item);
     if(prepared.createdFolder)S.folders.push(prepared.createdFolder);
@@ -34878,7 +35165,10 @@ function finishLine(points, continueDrawing=false) {
   setSelection([item.id]);S.draft=[];S.linearTraceId=continueDrawing?item.id:null;
   S.newLinearTraceId=continueDrawing&&newlyTraced?item.id:null;S.tool=continueDrawing?'linear':'select';refresh();
   if(!continueDrawing&&newlyTraced)revealTakeoffProperties();
-  if(!continueDrawing&&(item.ceramicBaseboard||item.carpetBaseboard))cutBaseboardDialog(item);
+  if(!continueDrawing){
+    if(item.vinylBaseboard)vinylBaseboardDialog(item);
+    else if(item.ceramicBaseboard||item.carpetBaseboard)cutBaseboardDialog(item);
+  }
 }
 function drawLinePath(context,points,sectionStarts) {
   context.beginPath();
@@ -35262,6 +35552,7 @@ function renderInspectorBase() {
       ${sportRoll?`<div class="total-line"><span>À commander</span><b id="inspectorRollOrder">${rollEstimate?fmt(rollEstimate.purchasedArea,2)+' pi²'+(verifiedRoll?'':' · à valider'):'À compléter'}</b></div>
         ${sportRollMinimumPending(rollEstimate)?`<div class="total-line"><span>Minimum fournisseur</span><b>${fmt(rollEstimate.minimumOrder.area,2)} pi² · à confirmer</b></div>`:''}
         ${rollEstimate?.extraPercent!=null?`<div class="total-line"><span>Écart achat / net</span><b>${fmt(rollEstimate.extraPercent,2)} %</b></div>`:''}`:
+        item.vinylBaseboard?`<div class="total-line"><span>Emballage</span><b>${esc(vinylBaseboardPackText(item.vinylBaseboard.config.pack))}</b></div>`:
         item.kind!=='count'&&!item.measureOnly&&!isWallTakeoff(item)?`<label>Perte<div class="input-unit"><input id="itemWaste" type="number" min="0" max="1000" value="${loss===null?'':calculated?Number(loss.toFixed(4)):loss}" ${calculated?'readonly title="Part de la surface des dalles consommées perdue à la coupe"':''}><span>%</span></div></label><div class="total-line"><span>Total avec perte</span><b>${itemQuantityText(item,true)}</b></div>`:''}
       ${item.kind==='area'?`<div class="total-line"><span>Périmètre indicatif</span><b>${esc(formatFeet(outerPerimeter(item)*S.scales[item.page]))}</b></div>`:''}
       ${item.measureOnly?'<p class="selection-help">Cote de référence : exclue des commandes et des plinthes.</p>':''}
@@ -35296,6 +35587,9 @@ function renderInspectorBase() {
 function takeoffDrawer() {
   const items=activePlanItems(),ts=totals(),lin=items.filter(item=>item.kind==='linear'&&!item.measureOnly&&!isWallTakeoff(item)&&isConfirmed(item)).reduce((sum,item)=>sum+item.qty*(1+item.waste/100),0),count=items.filter(item=>item.kind==='count'&&isConfirmed(item)).reduce((sum,item)=>sum+item.qty,0),overlay=$('#overlay');
   overlay.innerHTML=`<div class="drawer-back"><section class="takeoff"><header><div><span>RELEVÉ</span><h2>Quantités du projet</h2></div><button class="icon-btn" id="closeDrawer" aria-label="Fermer le rapport"><i data-lucide="x"></i></button></header><div class="takeoff-summary"><div><span>Plancher confirmé avec perte</span><strong>${fmt(ts.reduce((sum,total)=>sum+total.total,0))} pi²</strong></div><div><span>Plinthes et moulures confirmées</span><strong>${fmt(lin)} pi</strong></div><div><span>Éléments confirmés</span><strong>${fmt(count,0)} u</strong></div><div><span>Murs et dosserets avec perte</span><strong>${fmt(confirmedWallTotal())} pi²</strong></div></div><div class="search"><i data-lucide="search"></i><input id="searchRows" placeholder="Rechercher une pièce ou un fini" aria-label="Rechercher dans le rapport"></div><div class="table-wrap"><table><thead><tr><th>Pièce / relevé</th><th>Type / référence</th><th>Net</th><th>Perte</th><th>Total</th><th>Statut</th></tr></thead><tbody>${items.map(item=>`<tr data-id="${item.id}" data-search="${esc((item.name+item.material).toLowerCase())}"><td><b>${esc(item.name)}</b><small>Page ${item.page}</small></td><td>${esc(labelForItem(item))}<small>${esc(displayCodeForItem(item))}</small></td><td>${itemQuantityText(item)}</td><td>${displayWasteForItem(item)===null?'À compléter':fmt(displayWasteForItem(item),2)+'%'}</td><td>${itemQuantityText(item,true)}</td><td>${esc(item.status)}${item.measureOnly?'<small>Référence · hors commandes</small>':''}</td></tr>`).join('')}</tbody></table></div><footer><p>Les surfaces et longueurs demandent une échelle vérifiée. Le comptage donne des unités sans échelle. Les cotes restent hors commandes ; les autres relevés doivent être confirmés avant approvisionnement.</p><button class="primary" id="drawerExport"><i data-lucide="download"></i> Exporter Excel</button></footer></section></div>`;
+  const vinylOrders=purchaseRows(estimateProjectLines().filter(line=>line.vinylBaseboard));
+  if(vinylOrders.length)$('#searchRows',overlay).insertAdjacentHTML('afterend',`<details id="takeoffVinylBaseboards"><summary>Plinthes de vinyle · commandes regroupées</summary><ul>${vinylOrders.map(row=>
+    `<li><b>${esc(row.name)}</b><br>${quantityOrUnknown(row.net,'pi')} nets · ${esc(vinylBaseboardOrderText(row))} · ${quantityOrUnknown(row.purchased,'pi')} commandés · ${quantityOrUnknown(row.surplus,'pi')} de surplus · matière ${moneyOrUnknown(row.materialCost)} · pose ${moneyOrUnknown(row.laborCost)}</li>`).join('')}</ul></details>`);
   installMovableWindow($('.takeoff',overlay),$('.takeoff > header',overlay));
   lucide.createIcons();$('#closeDrawer').onclick=()=>overlay.innerHTML='';$('.drawer-back').onclick=event=>{if(event.target.classList.contains('drawer-back'))overlay.innerHTML='';};
   $$('tbody tr',overlay).forEach(row=>row.onclick=async()=>{const item=S.items.find(item=>item.id===row.dataset.id);overlay.innerHTML='';if(item&&item.page!==S.page&&S.pdf)await showPage(item.page);if(item){setSelection([item.id]);refresh();}});
@@ -35307,7 +35601,7 @@ function sheetXml(rows){return`<?xml version="1.0"?><worksheet xmlns="http://sch
 function mouldingExportRows(header,rows,items) {
   return [[...header,'Emplacement de pose','Fini associé'],...items.flatMap((item,index)=>{
     if(item.kind!=='linear'||item.measureOnly||isWallTakeoff(item))return [];
-    const placement=item.work?.mouldingPlacement,profile=mouldingOf(item.material);
+    const placement=item.vinylBaseboard?.config||item.work?.mouldingPlacement,profile=mouldingOf(item.material);
     return [[...rows[index],placement?.location||(profile?'À préciser':''),mouldingFinishChoice(placement?.finish)||(profile?'À préciser':'')]];
   })];
 }
@@ -35330,12 +35624,13 @@ function quantityTransferReport() {
     if(entry?.workingDraft)issues.push('Analyse du devis en cours');
     const reference=state.estimation?.workspace?.documents.find(doc=>doc.fingerprint===state.documentKey);
     const crop=state.settings?.pageCrops?.[item.page];
-    const sheet=state.sheetNames?.[item.page],label=pendingFinish?'Fini à choisir':entry?[entry.label,entry.manufacturer,entry.model,entry.formatText].filter(Boolean).join(' · '):product?[product.name,product.format].filter(Boolean).join(' · '):profile(item.material).name||item.material;
+    const vinylConfig=item.vinylBaseboard?.config;
+    const sheet=state.sheetNames?.[item.page],label=vinylConfig?vinylBaseboardLabel(vinylConfig,state):pendingFinish?'Fini à choisir':entry?[entry.label,entry.manufacturer,entry.model,entry.formatText].filter(Boolean).join(' · '):product?[product.name,product.format].filter(Boolean).join(' · '):profile(item.material).name||item.material;
     const sheetLabel=crop?displaySheetName(sheet,item.page):typeof sheet==='string'?sheet:[sheet?.code,sheet?.title].filter(Boolean).join(' · ');
     records.push({id:item.id,documentKey:state.documentKey||'legacy',document:state.fileName||'Plan',page:item.page,...(crop?{physicalPage:crop.sourcePage}:{}),sheet:sheetLabel,revision:typeof reference?.revision==='string'?reference.revision:'',
       blockId:work.blockId,floorId:work.floorId,unitId:work.unitId,block:work.block,level:work.level,unit:work.unit,type:work.type,repeat:work.repeat,
       code:pendingFinish?'':entry?.code||product?.code||product?.reference||item.material,label,family:pendingFinish?'':entry?.family||specificationFamily(item),scope:work.locationScope==='common'?'common':entry?.scope||(work.unit||work.unitId||item.spaceType==='dwelling'?'units':'common'),usage,quantityUnit:usage==='floor'||usage==='wall'||usage==='backsplash'?'pi²':item.kind==='count'?'u':'pi',
-      format:item.ceramicBaseboard?tileDimensions({width:item.ceramicBaseboard.heightInches,height:item.ceramicBaseboard.widthInches}):entry?.formatText||product?.format||'',color:entry?.color||product?.color||'',manufacturer:entry?.manufacturer||'',model:entry?.model||'',specified:!!entry||!!product,net,status:item.status,issues,levelSource:location.levelSource,unitSource:location.unitSource,
+      format:vinylConfig?[vinylBaseboardDimensions(vinylConfig),vinylBaseboardPackText(vinylConfig.pack)].filter(Boolean).join(' · '):item.ceramicBaseboard?tileDimensions({width:item.ceramicBaseboard.heightInches,height:item.ceramicBaseboard.widthInches}):entry?.formatText||product?.format||'',color:vinylConfig?.color||entry?.color||product?.color||'',manufacturer:vinylConfig?.manufacturer||entry?.manufacturer||'',model:vinylConfig?.model||entry?.model||'',specified:!!entry||!!product||!!vinylConfig,net,status:item.status,issues,levelSource:location.levelSource,unitSource:location.unitSource,
       geometryKey:item.kind==='area'?JSON.stringify(crop?[item.page,item.points,getHoles(item),state.scales[item.page]]:[item.points,getHoles(item),state.scales[item.page]]):''});
   }
   const inventory=quantityTransfer.levelInventory(states,records);
@@ -37561,7 +37856,7 @@ function confirmOffsetTrace() {
       }else if(findSurfaceOverlap(item))item.overlapReview=true;
     }else {
       if(result.sectionStarts)item.sectionStarts=result.sectionStarts;
-      for(const field of ['measureOnly','wasteConfirmed','ceramicBaseboard','carpetBaseboard'])if(source[field]!==undefined)item[field]=structuredClone(source[field]);
+      for(const field of ['measureOnly','wasteConfirmed','ceramicBaseboard','carpetBaseboard','vinylBaseboard'])if(source[field]!==undefined)item[field]=structuredClone(source[field]);
     }
     remember();if(createdFolder)S.folders.push(createdFolder);
     S.items=[...items,item];setSelection([item.id]);S.tool='select';offsetTrace=null;save();refresh();revealTakeoffProperties();
@@ -37661,6 +37956,7 @@ function deleteSelection() {
 }
 function updateItem(id,patch,folderEdit=null) {
   const item=S.items.find(i=>i.id===id);if(!item)return;
+  if(item.vinylBaseboard&&'waste'in patch)patch={...patch,waste:0};
   if((item.kind==='count'||item.measureOnly)&&'waste'in patch)patch={...patch,waste:0};
   if('waste'in patch)patch={...patch,wasteConfirmed:true};
   if('waste'in patch&&(!Number.isFinite(patch.waste)||patch.waste<0||patch.waste>1000))return toast('Entrez une perte entre 0 et 1 000 %.');
@@ -38460,6 +38756,7 @@ function downloadBlob(blob,name) {
   const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);
 }
 function projectRecordVersion(items,settings) {
+  if(items?.some(item=>item.vinylBaseboard))return 17;
   return Object.keys(settings?.pageCrops||{}).length?16:items?.some(item=>item.carpetBaseboard)?15:items?.some(item=>item.ceramicBaseboard)?14:items?.some(isMouldingPoint)?13:items?.some(item=>item.extraContours!==undefined)?12:items?.some(item=>item.sectionStarts!==undefined)?11:10;
 }
 function currentProjectRecord() {
@@ -38647,7 +38944,7 @@ function validateAutomaticMetadata(item,documentKey) {
       (item.sanitarySource.geometryTypeNeedsReview!==true||item.sanitarySource.sourceKind!=='vector-shape'))throw new Error('Le statut du comptage vectoriel est invalide.');
 }
 function validateProject(data,documentKey=S.documentKey,physicalPages=S.pdf?.numPages||S.pages) {
-  if(data.format!=='quantif-plancher'||![4,5,6,7,8,9,10,11,12,13,14,15,16].includes(data.version)||!Array.isArray(data.items)||data.items.length>3000)throw new Error('Ce fichier n’est pas un relevé Quantif V4 à V16 valide.');
+  if(data.format!=='quantif-plancher'||!Number.isInteger(data.version)||data.version<4||data.version>17||!Array.isArray(data.items)||data.items.length>3000)throw new Error('Ce fichier n’est pas un relevé Quantif V4 à V17 valide.');
   if(data.documentKey!==documentKey||data.pages!==physicalPages)throw new Error('Ouvrez le PDF ou l’image d’origine avant de restaurer ce relevé.');
   let pages=physicalPages;
   if(data.settings?.pageCrops!==undefined){
@@ -38691,6 +38988,7 @@ function validateProject(data,documentKey=S.documentKey,physicalPages=S.pdf?.num
     if(item.wasteConfirmed!==undefined&&typeof item.wasteConfirmed!=='boolean')throw new Error('Statut du taux de perte invalide.');
     if(item.ceramicBaseboard!==undefined)validateCeramicBaseboard(item,data.version);
     if(item.carpetBaseboard!==undefined)validateCarpetBaseboard(item,data.version);
+    if(item.vinylBaseboard!==undefined)validateVinylBaseboard(item,data.version);
     if(item.work?.mouldingPlacement!==undefined&&(item.measureOnly||!mouldingOf(item.material,data.estimation||null)))throw new Error('Ce rattachement de pose demande un profilé de moulure.');
     validateAutomaticMetadata(item,documentKey);if(item.work)validateWork(item.work,item.kind,data.estimation?.specifications||null,data.estimation||null);if(item.work?.specificationId&&!specificationCatalog.getEntry(data.estimation?.specifications,item.work.specificationId))throw new Error('Référence de fini du devis absente.');validateFixtureData(item);if(item.sanitaryEvidence!==undefined)validateSanitaryData(item);if(item.floorEvidence!==undefined||item.detectedUnit!==undefined||item.unitGrouping!==undefined||item.bathroomGrouping!==undefined||item.laundry!==undefined)validateFloorEvidence(item);validateWallTakeoffData(item);ids.add(item.id);
     if((item.holes&&!Array.isArray(item.holes))||!getHoles(item).every(ring=>points(ring,3)))throw new Error('Une exclusion est invalide.');
@@ -39047,6 +39345,7 @@ function openItemEditor(id) {
   const item=S.items.find(i=>i.id===id&&i.page===S.page);if(!item||S.loading)return;
   setSelection([id]);S.tool='select';S.draft=[];S.fixtureDrawing=null;S.fixtureEditing=null;$('#inspector').hidden=false;$('#reopen').hidden=true;refresh();
   if(item.kind==='area')surfaceEditor(id);
+  else if(item.vinylBaseboard)vinylBaseboardDialog(item);
   else if(item.ceramicBaseboard||item.carpetBaseboard)cutBaseboardDialog(item);
   else if(mouldingOf(item.material))mouldingPlacementDialog(item);
   else workDialog(id);
@@ -40039,6 +40338,7 @@ function catalogDefaults(estimation=S.estimation) {
   return defs;
 }
 function profile(code) {
+  if(typeof code==='string'&&code.startsWith('plinthe-vinyle:'))return {name:'Plinthe de vinyle',reference:'PL-VINYLE',unit:'pi',coverage:null,pack:'pi lin.',price:null,labor:null,components:[]};
   const sportColor=typeof code==='string'&&code.match(/^sport-color:([0-9a-f]{6}):((?:tile%3A)?GYM-(?:DALLES|ROULEAU)(?:%3A[\d.x]+)?)(?::(?!label:|thickness:)([a-z0-9-]+):([A-Z0-9]+|custom))?(?::label:([^:]+))?(?::thickness:([^:]+))?$/);
   if(sportColor){
     const color='#'+sportColor[1],base=profile(decodeURIComponent(sportColor[2])),product=SPORT_PRODUCTS[sportColor[3]],
@@ -40208,6 +40508,10 @@ function estimateLines(state=S) {
         if(state.items.some(i=>i.kind==='linear'&&i.page===item.page&&i.name.trim().toLowerCase()===item.name.trim().toLowerCase()&&workOf(i,state).lineRole!=='wall'&&workOf(i,state).included))extra.push('Ligne manuelle de même nom : doublon possible');
         emit('Plinthe liée',w.baseboard.code,outer===null||w.baseboard.deductions>outer+1e-7?null:Math.max(0,outer-w.baseboard.deductions),w.baseboard.waste,extra);
       }
+    } else if(item.vinylBaseboard){
+      const {config,materialRate,laborRate}=item.vinylBaseboard;
+      emit('Plinthe de vinyle','plinthe-vinyle:'+encodeURIComponent(vinylBaseboard.groupKey(config)),measured,0,[],
+        {vinylBaseboard:{config,materialRate,laborRate,label:vinylBaseboardLabel(config,state)}});
     } else if(item.carpetBaseboard){
       const cut=item.carpetBaseboard,entry=specificationEntry(item,state),usage=carpetBaseboardReferenceUsage(entry),
         reference=usage?specificationCatalog.profileKey(entry.id,usage,'pi²'):'',
@@ -40371,6 +40675,26 @@ function specificationExportSheets() {
   const rows=specificationCatalog.entries(specificationData(),{includeIgnored:true});if(!rows.length)return [];
   return [['Devis et finis',[['Code du devis','Description','Localisation','Usages','Fabricant','Modèle','Couleur','Format','Document','Feuille','Page','Révision','Extrait source','Contrôle'],...rows.flatMap(entry=>entry.sources.map(source=>[entry.code,entry.label,entry.scope==='units'?'Unités':entry.scope==='common'?'Espaces communs':'À préciser',entry.usages.join(' / '),entry.manufacturer,entry.model,entry.color,entry.formatText,specificationData().documents.find(doc=>doc.key===source.documentKey)?.name||source.documentKey,source.sheetName,source.page,source.revision,source.text,entry.ignored?'Masqué des propositions':entry.conflict?'Sources contradictoires':entry.workingDraft?'En cours : à vérifier':entry.manual?'Corrigé manuellement':'Extrait du document']))]]];
 }
+function vinylBaseboardExportSheets(rows) {
+  const metadata=['Fabricant','Modèle','Référence','Matériau','Couleur','Hauteur (po)','Épaisseur (po)','Profil','Fini associé','Type d’emballage','Longueur/pièce (pi)','Contenu (pi)'];
+  const details=(config,state=S)=>[config.manufacturer,config.model,config.reference,{vinyl:'Vinyle',rubber:'Caoutchouc'}[config.material]||config.material,
+    config.color,config.heightInches,config.thicknessInches??'',VINYL_BASEBOARD_PROFILES[config.profile]||config.profile,
+    mouldingFinishChoice(config.finish,state)||config.finish,VINYL_BASEBOARD_PACKS[config.pack.mode],config.pack.pieceLengthFeet??'',config.pack.contentFeet??''];
+  const traces=projectStates().flatMap(state=>activePlanItems(state).filter(item=>item.vinylBaseboard).map(item=>{
+    const {config}=item.vinylBaseboard,w=workOf(item,state),net=measureForEstimate(item,state);
+    const sheet=state.sheetNames?.[item.page];
+    return [state.fileName,typeof sheet==='string'?sheet:[sheet?.code,sheet?.title].filter(Boolean).join(' ')||item.page,
+      item.name,config.location,...details(config,state),net??'À compléter',w.repeat,item.status];
+  }));
+  if(!traces.length)return [];
+  const orders=rows.filter(row=>row.vinylBaseboard).map(row=>[
+    ...details(row.vinylBaseboard),row.net,row.packs,row.purchased,row.surplus,row.materialRate??'À saisir',row.laborRate??'À saisir',row.materialCost??'À saisir',row.laborCost??'À saisir',
+    row.issues.join(' · ')
+  ]);
+  return [['Plinthes vinyle commandes',[[...metadata,'Net (pi)','Emballages / pi exacts','Commandé (pi)','Surplus (pi)',
+    'Tarif matière ($/pi commandé)','Tarif pose ($/pi net)','Coût matière','Coût pose','Contrôles'],...orders]],
+    ['Plinthes vinyle tracés',[['Document','Feuille','Tracé','Localisation',...metadata,'Longueur mesurée (pi)','Répétitions','Statut'],...traces]]];
+}
 function estimationSheets() {
   const lines=estimateProjectLines(),rows=purchaseRows(),v=n=>n===null?'À saisir / vérifier':Math.round(n*10000)/10000;
   const orders=[['Groupe de commande','Référence','Poste','Description','Net prévu','Unité de besoin','Besoin avec perte','Rendement / emballage','Emballage','Nombre entier','Quantité achetée','Prix / emballage','Coût matière','Pose / unité nette','Coût pose','Contrôles'],
@@ -40382,7 +40706,7 @@ function estimationSheets() {
   const units=new Map();
   for(const i of activePlanItems()){const w=workOf(i);if(i.measureOnly||!w.included)continue;const key=JSON.stringify([w.block,w.level,w.unit,w.type]);if(!units.has(key))units.set(key,{scope:[w.block,w.level,w.unit,w.type],repeats:new Set(),ids:new Set()});const u=units.get(key);u.repeats.add(w.repeat);u.ids.add(i.id);}
   const scope=[['Bloc','Étage','Unité / modèle','Type','Répétitions déclarées par zone','Zones incluses','Contrôle'],...Array.from(units.values(),u=>[...u.scope,[...u.repeats].join(' / '),u.ids.size,u.repeats.size>1?'Multiplicateurs différents dans la même unité : vérifier':'Les répétitions ne sont pas un comptage automatique de logements.'])];
-  return [['Approvisionnement',orders],['Dérivés et répétitions',detail],['Assemblages',cat],['Portée des unités',scope]];
+  return [['Approvisionnement',orders],['Dérivés et répétitions',detail],['Assemblages',cat],['Portée des unités',scope],...vinylBaseboardExportSheets(rows)];
 }
 
 function quantityOrUnknown(n,unit='') {return n===null?'À vérifier':fmt(n,2)+(unit?' '+unit:'');}
@@ -40467,7 +40791,7 @@ function startCutBaseboard(carpet) {
   if(!S.plan||S.loading||S.detectJob||S.draft.length)return;
   if(!S.scale)return calibrationModal();
   const selection=S.selection.size===1&&S.items.find(item=>item.id===S.selected&&item.page===S.page);
-  const compatible=selection?.material==='PL-01'&&canResumeLine(selection)&&!(carpet?selection.ceramicBaseboard:selection.carpetBaseboard);
+  const compatible=selection?.material==='PL-01'&&canResumeLine(selection)&&!selection.vinylBaseboard&&!(carpet?selection.ceramicBaseboard:selection.carpetBaseboard);
   cutBaseboardDialog(compatible?selection:null,carpet);
 }
 function cutBaseboardDialog(item,carpet=!!item?.carpetBaseboard) {
@@ -40680,6 +41004,258 @@ function cutBaseboardDialog(item,carpet=!!item?.carpetBaseboard) {
     }catch(error){control('Error').textContent=error.message;}
   };
   syncFolder();renderAmounts();
+}
+const VINYL_BASEBOARD_PACKS={roll:'Rouleau complet',box:'Boîte complète',bar:'Barre complète',piece:'Pièce complète',exact:'Pied linéaire exact',custom:'Personnalisé'};
+const VINYL_BASEBOARD_PROFILES={'':'À préciser',cove:'À gorge',straight:'Droit',decorative:'Décoratif'};
+function vinylBaseboardPackText(pack) {
+  return VINYL_BASEBOARD_PACKS[pack.mode]+(pack.contentFeet==null?'':' · '+fmt(pack.contentFeet,3)+' pi');
+}
+function vinylBaseboardOrderText(row) {
+  if(row.packs===null)return 'À compléter';
+  if(row.vinylBaseboard.pack.mode==='exact')return quantityOrUnknown(row.purchased,'pi lin.');
+  return fmt(row.packs,0)+' '+row.pack+(row.packs>1?'s':'')+' × '+fmt(row.coverage,3)+' pi';
+}
+function vinylBaseboardDimensions(config) {
+  return [config.heightInches==null?'':fmt(config.heightInches,3)+' po de haut',config.thicknessInches==null?'':fmt(config.thicknessInches,4)+' po d’épaisseur'].filter(Boolean).join(' · ');
+}
+function vinylBaseboardLabel(config,state=S) {
+  const model=config.manufacturer&&!normalizeName(config.model).includes(normalizeName(config.manufacturer))?[config.manufacturer,config.model].filter(Boolean).join(' '):config.model;
+  return [model||'Plinthe de vinyle',config.reference,config.color,vinylBaseboardDimensions(config),
+    config.finish&&(mouldingFinishChoice(config.finish,state)||config.finish)].filter(Boolean).join(' · ').slice(0,500);
+}
+function validateVinylBaseboard(item,version=17) {
+  const data=item.vinylBaseboard;
+  if(version<17||item.kind!=='linear'||item.material!=='PL-01'||item.measureOnly||isWallTakeoff(item)||item.ceramicBaseboard||item.carpetBaseboard||
+    item.waste!==0||!data||typeof data!=='object'||Array.isArray(data)||
+    Object.keys(data).some(key=>!['config','presetId','materialRate','laborRate'].includes(key))||
+    typeof data.presetId!=='string'||!Object.hasOwn(vinylBaseboard.presets(),data.presetId)||
+    [data.materialRate,data.laborRate].some(rate=>rate!==null&&!finiteRange(rate,0,1e6)))throw new Error('Données de plinthe de vinyle invalides.');
+  vinylBaseboard.validate(data.config);
+}
+function vinylBaseboardReferences() {
+  return specificationCatalog.entries(specificationData()).filter(entry=>entry.usages.includes('baseboard')&&
+    !entry.ignored&&!entry.conflict&&!entry.workingDraft&&
+    (entry.family==='vinyl'||/\b(?:VINYL\w*|PVC|CAOUTCHOUC|RUBBER|JOHNSONITE|ROPPE|MILLWORK)\b/.test(normalizeName([entry.label,entry.model,entry.manufacturer].join(' ')))));
+}
+function prepareVinylBaseboard(item,{data,specificationId,folderId,folderName}) {
+  const destination=resolveMouldingFolder({folderId,folderName}),config=vinylBaseboard.validate(data.config);
+  const entry=specificationId&&vinylBaseboardReferences().find(row=>row.aliases.includes(specificationId));
+  if(specificationId&&!entry)throw new Error('Choisissez une référence de plinthe disponible dans le devis.');
+  if(config.finish&&!mouldingFinishChoice(config.finish))throw new Error('Choisissez un fini associé disponible.');
+  const work={...workOf(item),lineRole:'baseboard',productId:'',productSignature:'',specificationId:'',
+    specificationUsage:'',specificationOrigin:'',specificationSignature:''};
+  const existing=S.items.includes(item),result={...item,work,material:'PL-01',
+    vinylBaseboard:{...data,config},method:'Parcours mural · plinthe de vinyle',
+    name:existing&&item.vinylBaseboard?item.name:[config.model,config.location].filter(Boolean).join(' · ').slice(0,300),
+    status:'à valider',takeoffFiling:{mode:'manual'},waste:0,wasteConfirmed:true,materialNeedsReview:false};
+  if(entry)applySpecification(result,entry);
+  result.wasteConfirmed=true;
+  if(existing&&item.vinylBaseboard&&(item.work?.specificationId||'')===result.work.specificationId&&
+    vinylBaseboard.groupKey(item.vinylBaseboard.config)===vinylBaseboard.groupKey(config))result.status=item.status;
+  if(destination.folderId)result.folderId=destination.folderId;else delete result.folderId;
+  validateVinylBaseboard(result);
+  return {item:result,createdFolder:destination.createdFolder};
+}
+function startVinylBaseboard() {
+  if(!S.plan||S.loading||S.detectJob||S.draft.length)return;
+  if(!S.scale)return calibrationModal();
+  const selected=S.selection.size===1&&S.items.find(item=>item.id===S.selected&&item.page===S.page);
+  vinylBaseboardDialog(selected?.vinylBaseboard?selected:null);
+}
+function vinylBaseboardDialog(item=null) {
+  const context={plan:S.plan,page:S.page,documentKey:S.documentKey},entries=vinylBaseboardReferences(),presets=vinylBaseboard.presets();
+  const saved=item?.vinylBaseboard,config=saved?.config||vinylBaseboard.defaults();
+  const specId=entries.find(entry=>entry.aliases.includes(item?.work?.specificationId||S.activeSpecification?.id))?.id||'';
+  const folderTitle='Plinthes de vinyle',existing=S.folders.find(folder=>!folder.parentId&&folderNameKey(folder.name)===folderNameKey(folderTitle)),
+    folderId=item?item.folderId||'':existing?.id||(S.folders.length<200?'__new_moulding_folder__':'');
+  const finishes=[...materialsFor().map(material=>[material.code,material.code+' · '+material.name]),
+    ...[...detectionDocumentFinishes().values()].map(entry=>['devis:'+entry.id,specificationCatalog.displayLabel(entry,'floor')]),
+    ...(S.estimation.workspace?.products||[]).flatMap(product=>{
+      const ref='produit:'+product.id,label=mouldingFinishChoice(ref);
+      return label?[[ref,label]]:[];
+    })];
+  if(config.finish&&!finishes.some(([key])=>key===config.finish)){
+    const name=mouldingFinishChoice(config.finish);
+    if(name)finishes.push([config.finish,name]);
+  }
+  const options=(rows,value)=>rows.map(([id,label])=>`<option value="${esc(id)}" ${id===value?'selected':''}>${esc(label)}</option>`).join('');
+  const field=(name,html,size='')=>`<label class="baseboard-field ${size}"><span class="baseboard-caption">${name}</span>${html}</label>`;
+  const input=(id,max,extra='')=>`<input id="vinylBaseboard${id}" maxlength="${max}" ${extra}>`;
+  const number=(id,max,min='.000001',step='any')=>`<input id="vinylBaseboard${id}" type="number" max="${max}" min="${min}" step="${step}">`;
+  const summary=item?'<dl class="baseboard-breakdown" id="vinylBaseboardResult" aria-live="polite"></dl>':'';
+  openDialog('Plinthe de vinyle',`<form id="vinylBaseboardForm">
+    <div class="baseboard-fields">
+      ${field('Devis',`<select id="vinylBaseboardSpec"><option value="">Choisir dans le devis</option>${options(entries.map(entry=>[entry.id,specificationCatalog.displayLabel(entry,'baseboard')]),specId)}</select>`,'baseboard-field-wide baseboard-reference')}
+      ${field('Bibliothèque',`<select id="vinylBaseboardPreset">${options(Object.entries(presets).map(([id,v])=>[id,id==='custom'?'Personnalisé':[v.model,fmt(v.heightInches,2)+' po',VINYL_BASEBOARD_PROFILES[v.profile]].filter(label=>label&&label!=='À préciser').join(' · ')]),saved?.presetId||'vinyl-cove-4')}</select>`,'baseboard-field-wide')}
+      ${field('Fabricant',input('Manufacturer',120,'placeholder="À préciser"'))}
+      ${field('Modèle',input('Model',120,'required'))}
+      ${field('Hauteur (po)',number('Height',240),'baseboard-field-third')}
+      ${field('Épaisseur (po)',number('Thickness',40),'baseboard-field-third')}
+      ${field('Profil',`<select id="vinylBaseboardProfile">${options(Object.entries(VINYL_BASEBOARD_PROFILES),'')}</select>`,'baseboard-field-third')}
+      ${field('Type d’emballage',`<select id="vinylBaseboardMode">${options(Object.entries(VINYL_BASEBOARD_PACKS),'roll')}</select>`,'baseboard-field-wide')}
+      ${field('Longueur/pièce (pi)',number('PieceLength',100000),'baseboard-field-third')}
+      ${field('Pièces/boîte',number('Pieces',10000,'1','1'),'baseboard-field-third')}
+      ${field('Contenu (pi lin.)',number('Content',100000),'baseboard-field-third')}
+    </div>
+    <div class="baseboard-options"><button type="button" id="vinylBaseboardPlacementBtn" aria-controls="vinylBaseboardPlacement" aria-expanded="false">Dossier et finis</button></div>
+    <section id="vinylBaseboardPlacement" hidden>
+      <div class="baseboard-fields">
+        ${field('Dossier',`<select id="vinylBaseboardFolder">${folderOptions(folderId)}${S.folders.length<200?'<option value="__new_moulding_folder__">Créer un dossier…</option>':''}</select>`)}
+        ${field('Localisation',input('Location',160,'placeholder="Ex. Local 101"'))}
+        <label id="vinylBaseboardNewFolderField" class="baseboard-field baseboard-field-wide" hidden><span class="baseboard-caption">Nom du dossier</span><input id="vinylBaseboardNewFolder" maxlength="80" value="${folderTitle}"></label>
+        ${field('Fini associé',`<select id="vinylBaseboardFinish"><option value="">À préciser</option>${options(finishes,config.finish)}</select>`,'baseboard-field-wide baseboard-reference')}
+        ${field('Couleur',input('Color',120,'placeholder="Nom ou code"'))}
+        ${field('Référence',input('Reference',120))}
+        ${field('Matériau','<select id="vinylBaseboardMaterial"><option value="">À préciser</option><option value="vinyl">Vinyle</option><option value="rubber">Caoutchouc</option></select>')}
+      </div>
+    </section>
+    <details id="vinylBaseboardCosts"><summary>Quantités et coûts</summary>
+      <div class="baseboard-fields">${field('Matière ($/pi commandé)',number('MaterialRate',1000000,'0'))}
+      ${field('Pose ($/pi net)',number('LaborRate',1000000,'0'))}</div>
+      ${summary}
+    </details>
+    <p id="vinylBaseboardError" class="v4-error" role="alert"></p>
+    <div class="modal-actions"><button type="button" id="vinylBaseboardClose">Fermer</button><button type="submit" class="primary" id="vinylBaseboardCommit">${item?'Enregistrer':'Tracer la plinthe'}</button></div>
+  </form>`,'moulding-takeoff-dialog ceramic-baseboard-dialog');
+  const form=$('#vinylBaseboardForm'),control=id=>$('#vinylBaseboard'+id,form);
+  const readNumber=id=>control(id).value===''?null:control(id).valueAsNumber;
+  const setValue=(id,value)=>{control(id).value=value??'';};
+  const selectValue=(id,value)=>{
+    const select=control(id);
+    if(value&&![...select.options].some(option=>option.value===value))select.add(new Option(value,value));
+    setValue(id,value);
+  };
+  const textValue=id=>control(id).value.trim();
+  function syncPack() {
+    const mode=control('Mode').value,box=mode==='box'||mode==='custom',size=readNumber('PieceLength'),content=readNumber('Content');
+    control('Content').disabled=mode==='exact';
+    control('PieceLength').disabled=mode==='roll'||mode==='exact';
+    control('Pieces').disabled=!box;
+    if(mode==='bar'||mode==='piece')setValue('PieceLength',content);
+    setValue('Pieces',box&&size>0&&content>0?Math.round(content/size*1e8)/1e8:null);
+  }
+  function fill(value) {
+    for(const [id,key] of [['Manufacturer','manufacturer'],['Model','model'],['Reference','reference'],['Height','heightInches'],['Thickness','thicknessInches'],['Color','color']])setValue(id,value[key]);
+    selectValue('Profile',value.profile);selectValue('Material',value.material);
+    setValue('Mode',value.pack.mode);setValue('PieceLength',value.pack.pieceLengthFeet);setValue('Content',value.pack.contentFeet);
+    syncPack();
+  }
+  function read() {
+    const mode=control('Mode').value,content=readNumber('Content');
+    const pack={mode,contentFeet:mode==='exact'?null:content,
+      pieceLengthFeet:mode==='exact'||mode==='roll'?null:mode==='bar'||mode==='piece'?content:readNumber('PieceLength')};
+    const config=vinylBaseboard.validate({manufacturer:textValue('Manufacturer'),model:textValue('Model'),reference:textValue('Reference'),
+      material:textValue('Material'),color:textValue('Color'),heightInches:readNumber('Height'),thicknessInches:readNumber('Thickness'),
+      profile:textValue('Profile'),finish:textValue('Finish'),location:textValue('Location'),pack});
+    if(!config.model)throw new Error('Saisissez le modèle de la plinthe.');
+    return {data:{config,presetId:control('Preset').value,materialRate:readNumber('MaterialRate'),laborRate:readNumber('LaborRate')},
+      specificationId:control('Spec').value,folderId:control('Folder').value,folderName:textValue('NewFolder')};
+  }
+  const peers=item?estimateProjectLines().filter(line=>line.vinylBaseboard&&(line.id!==item.id||line.documentKey!==S.documentKey)):[];
+  function updateAmounts() {
+    if(!item)return;
+    const view=control('Result');
+    try {
+      const {data}=read(),key=vinylBaseboard.groupKey(data.config),length=(cutBaseboardLength(item)??0)*workOf(item).repeat,
+        related=peers.filter(line=>vinylBaseboard.groupKey(line.vinylBaseboard.config)===key);
+      const line={id:item.id,net:length,code:key,category:'Plinthe de vinyle',name:item.name,issues:[],vinylBaseboard:data};
+      const [row]=purchasing.purchaseRows([...related,line],profile,()=> 'Projet');
+      const values=[['Longueur de ce tracé',quantityOrUnknown(length,'pi')],['Net regroupé',quantityOrUnknown(row.net,'pi')],
+        ['Commande',vinylBaseboardOrderText(row)],['Quantité commandée',quantityOrUnknown(row.purchased,'pi')],['Surplus',quantityOrUnknown(row.surplus,'pi')],
+        ['Matière',moneyOrUnknown(row.materialCost)],['Pose',moneyOrUnknown(row.laborCost)]];
+      view.innerHTML=values.map(([label,value])=>`<div><dt>${label}</dt><dd>${esc(value)}</dd></div>`).join('');
+    }catch{view.textContent='Complétez les caractéristiques pour calculer la commande.';}
+  }
+  function useReference() {
+    const entry=entries.find(row=>row.id===control('Spec').value);
+    if(!entry)return;
+    const format=entry.formatText||'',fragment=/^\s*[×x]\s*/i.test(format);
+    const source=entry.source?.text||'',description=normalizeName([entry.model,entry.label].join(' '));
+    const pair=vinylDetailInches(format,true)||vinylDetailInches(source,true);
+    const height=pair?.[0]??vinylDetailInches(fragment||!format?source:format)[0]??null;
+    const thickness=pair?.[1]??(fragment?vinylDetailInches(format)[0]:null)??null;
+    const describedProfile=/\b(?:GORGE|COVE)\b/.test(description)?'cove':/\b(?:DROIT|STRAIGHT)\b/.test(description)?'straight':'';
+    const model=normalizeName(entry.model);
+    const candidates=Object.entries(presets).filter(([,v])=>v.model&&normalizeName(v.model)!=='PERSONNALISE'&&
+      (!describedProfile||v.profile===describedProfile)&&
+      (model===normalizeName(v.model)||description.includes(normalizeName(v.model))||
+        v.model.startsWith('Millwork ')&&model===normalizeName(v.model.slice(9))));
+    const match=candidates.find(([,v])=>height===v.heightInches)||(candidates.length===1?candidates[0]:null);
+    const base=match?.[1]||presets.custom;
+    const packaging=(format+' '+source).match(/\b(rouleau|bo[iî]te|barre|pi[eè]ce)\s*(?:de\s*)?(\d+(?:[.,]\d+)?)\s*(?:pi\b|ft\b|['′])/i);
+    const packagingMode=packaging&&({ROULEAU:'roll',BOITE:'box',BARRE:'bar',PIECE:'piece'})[normalizeName(packaging[1])];
+    const explicitContent=packagingMode?Number(packaging[2].replace(',','.')):null;
+    const baseLength=base.pack.mode===packagingMode?base.pack.pieceLengthFeet:null;
+    const pack=packagingMode?{mode:packagingMode,contentFeet:explicitContent,
+      pieceLengthFeet:baseLength&&Number.isInteger(explicitContent/baseLength)?baseLength:null}:
+      match?base.pack:{mode:'custom',contentFeet:null,pieceLengthFeet:null};
+    setValue('Preset',match?.[0]||'custom');
+    fill({...base,manufacturer:entry.manufacturer||base.manufacturer,model:entry.model||entry.label.slice(0,120),
+      reference:entry.code,color:entry.color||base.color,heightInches:height??base.heightInches,
+      thicknessInches:thickness??base.thicknessInches,pack});
+    updateAmounts();
+  }
+  function syncFolder() {control('NewFolderField').hidden=control('Folder').value!=='__new_moulding_folder__';}
+  fill(config);setValue('Location',config.location);setValue('Folder',folderId);
+  setValue('MaterialRate',saved?.materialRate);setValue('LaborRate',saved?.laborRate);syncFolder();
+  if(!saved&&specId)useReference();
+  control('Spec').onchange=useReference;
+  control('Preset').onchange=()=>{
+    const entry=entries.find(row=>row.id===control('Spec').value);
+    fill({...presets[control('Preset').value],...(entry?{reference:entry.code,color:entry.color}:{} )});
+    updateAmounts();
+  };
+  control('Folder').onchange=syncFolder;
+  control('PlacementBtn').onclick=()=>{
+    const panel=control('Placement');panel.hidden=!panel.hidden;control('PlacementBtn').setAttribute('aria-expanded',String(!panel.hidden));
+  };
+  control('Mode').onchange=()=>{syncPack();updateAmounts();};
+  control('Pieces').oninput=()=>{
+    const count=readNumber('Pieces'),piece=readNumber('PieceLength');
+    if(count>0&&piece>0)setValue('Content',Number((count*piece).toPrecision(15)));
+    updateAmounts();
+  };
+  control('PieceLength').oninput=()=>{
+    const piece=readNumber('PieceLength'),count=readNumber('Pieces'),mode=control('Mode').value;
+    if(mode==='bar'||mode==='piece')setValue('Content',piece);
+    else if(piece>0&&count>0)setValue('Content',Number((piece*count).toPrecision(15)));
+    else syncPack();
+    updateAmounts();
+  };
+  control('Content').oninput=()=>{
+    const mode=control('Mode').value;
+    if(mode==='bar'||mode==='piece')setValue('PieceLength',readNumber('Content'));
+    syncPack();updateAmounts();
+  };
+  for(const id of ['Manufacturer','Model','Reference','Material','Color','Height','Thickness','Profile','Finish','MaterialRate','LaborRate'])
+    control(id).addEventListener('input',updateAmounts);
+  installFinishSearch(control('Spec'),{label:'Devis',placeholder:'Choisir dans le devis',clickToOpen:true});
+  installFinishSearch(control('Finish'),{label:'Fini associé',placeholder:'Code ou nom du fini…',clickToOpen:true});
+  control('Close').onclick=closeDialog;
+  form.onsubmit=event=>{event.preventDefault();try{
+    if(context.plan!==S.plan||context.page!==S.page||context.documentKey!==S.documentKey||item&&!S.items.includes(item))throw new Error('Rouvrez la fiche depuis la feuille à mesurer.');
+    const choice=read();
+    if(!item){
+      resolveMouldingFolder(choice);
+      if(S.reviewOpen)closeReview();
+      closeDialog();activateTool('linear');S.cutBaseboardTrace={...context,...choice,vinyl:true};refreshManualUI();return;
+    }
+    const prepared=prepareVinylBaseboard(item,choice);remember();Object.assign(item,prepared.item);
+    if(!prepared.item.folderId)delete item.folderId;
+    if(prepared.createdFolder)S.folders.push(prepared.createdFolder);
+    closeDialog();save();refresh();toast('Plinthe de vinyle enregistrée.');
+  }catch(error){control('Error').textContent=error.message;}};
+  updateAmounts();
+}
+function vinylDetailInches(format,pair=false) {
+  const fractions={'½':' 1/2','¼':' 1/4','¾':' 3/4','⅛':' 1/8','⅜':' 3/8','⅝':' 5/8','⅞':' 7/8'};
+  const text=format.replace(/[½¼¾⅛⅜⅝⅞]/g,char=>fractions[char]).trim();
+  const inches=String.raw`(\d+(?:[.,]\d+)?(?:\s+\d+/\d+)?|\d+/\d+)\s*(?:po\b|in\b|["″])`;
+  if(pair){
+    const dimensions=text.match(new RegExp(inches+String.raw`\s*[×x]\s*`+inches,'i'));
+    return dimensions?dimensions.slice(1).map(value=>parseSportThickness(value+' po')?.value):null;
+  }
+  return [...text.matchAll(new RegExp(inches,'gi'))].map(match=>parseSportThickness(match[1]+' po')?.value);
 }
 function mouldingTakeoffDialog() {
   if(!S.plan||S.loading||S.detectJob)return toast('Ouvrez une feuille avant de relever les moulures.');
@@ -40919,7 +41495,7 @@ function workDialog(id,showLocation=false) {
   if(item.kind==='count')return countWorkDialog(id,showLocation);
   if(isWallTakeoff(item)&&item.wallTakeoff)return openWallTakeoffDialog(item.id);
   if(item.measureOnly)return openDialog('Cote de référence',`<p>${esc(item.name)} · ${itemQuantityText(item)}</p><p>Cette mesure sert de référence et reste exclue des commandes.</p>`);
-  const w=workOf(item),measure=measureForEstimate(item),linear=item.kind==='linear',cutBaseboard=!!(item.ceramicBaseboard||item.carpetBaseboard);
+  const w=workOf(item),measure=measureForEstimate(item),linear=item.kind==='linear',cutBaseboard=!!(item.ceramicBaseboard||item.carpetBaseboard||item.vinylBaseboard);
   const compact=linear&&!cutBaseboard&&!mouldingOf(item.material)&&item.method==='Tracé linéaire';
   const lineRole=`<select id="workLineRole"><option value="baseboard" ${w.lineRole==='baseboard'?'selected':''}>Plinthe / moulure · longueur</option><option value="wall" ${w.lineRole==='wall'?'selected':''}>Céramique murale / dosseret${compact?'':' · longueur × hauteur'}</option></select>`;
   openDialog(compact?item.name:'Fiche de pose · '+item.name,`<form id="workForm">
@@ -40988,9 +41564,9 @@ function estimateDialog() {
   openDialog('Estimation et commandes',`<p id="estimatePendingNote">${S.items.filter(item=>!item.measureOnly&&!isConfirmed(item)).length} mesure(s) à valider exclue(s) des commandes.</p><p>Seuls les relevés confirmés sont inclus ; surfaces et longueurs exigent une échelle vérifiée. Les cotes restent hors commandes. Les quantités ci-dessous incluent les répétitions déclarées. Les mesures uniques restent dans la grille du plan et les feuilles de mesures Excel.</p><div class="v5-stats"><div><span>Sol net prévu</span><b>${quantityOrUnknown(t.floorUnknown?null:t.floor,'pi²')}</b></div><div><span>Murs / dosserets</span><b>${quantityOrUnknown(t.wallUnknown?null:t.wall,'pi²')}</b></div><div><span>Plinthes prévues</span><b>${quantityOrUnknown(t.linearUnknown?null:t.linear,'pi')}</b></div><div><span>${t.incomplete?'Sous-total connu · incomplet':'Coût estimé hors taxes'}</span><b>${fmt(t.knownCost,2)} $</b></div></div>
     <div class="v5-toolbar"><label>Regrouper avant d’arrondir<select id="purchaseGroup">${purchaseComparison.modes.map(mode=>`<option value="${esc(mode.id)}" ${S.estimation.group===mode.id?'selected':''}>${esc(mode.label)}</option>`).join('')}</select></label><button type="button" id="orderCatalog">Configurer les assemblages</button><button type="button" id="orderExport" class="primary">Exporter Excel</button></div>
     <details id="purchaseComparison" class="v5-sources"><summary>Comparer les quatre regroupements avant de choisir</summary><div id="purchaseComparisonResult" aria-live="polite"></div></details>
-    <p>Commander = arrondi supérieur du besoin regroupé ÷ couverture par emballage. Coût matière = emballages entiers × prix ; pose = net prévu × tarif. Les rouleaux utilisent les longueurs de coupe et le conditionnement vérifiés. Les postes manuels conservent la quantité et le prix saisis, sans arrondi d’emballage. Montants en $, hors taxes. ${t.checks?`${t.checks} poste(s) présentent des données ou contrôles à compléter.`:''}</p>
-    <div class="v5-order-table"><table><thead><tr><th>Groupe / référence</th><th>Poste</th><th>Net prévu</th><th>Besoin avec perte</th><th>Couverture</th><th>Commander</th><th>Matière / poste</th><th>Pose</th><th>Contrôles</th></tr></thead><tbody>${rows.length?rows.map(r=>`<tr><td><small>${esc(orderGroupLabel(r.group))}</small><b>${esc(visibleEstimateCode(r.code))}</b><small>${esc(r.name)}</small></td><td>${esc(r.category)}</td><td>${quantityOrUnknown(r.net,r.unit)}</td><td>${quantityOrUnknown(r.demand,r.unit)}</td><td>${r.coverage===null?'À saisir':fmt(r.coverage,3)+' '+r.unit+' / '+esc(r.pack)}</td><td><b>${r.packs===null?'À compléter':Number(r.packs).toLocaleString('fr-CA',{maximumFractionDigits:4})+' '+esc(r.pack)+(r.packs>1?'(s)':'')}</b></td><td>${moneyOrUnknown(r.materialCost)}</td><td>${r.category==='Consommable'?'Incluse dans la pose du fini':moneyOrUnknown(r.laborCost)}</td><td>${r.issues.length?esc(r.issues.join(' · ')):'Paramètres renseignés'}</td></tr>`).join(''):'<tr><td colspan="9">Aucune mesure confirmée incluse. Révisez puis confirmez les surfaces dans le tableau du plan.</td></tr>'}</tbody></table></div>
-    <details id="orderSources" class="v5-sources"><summary>Sources et répétitions · ${lines.length} poste(s) dérivé(s)</summary><div class="v5-order-table"><table><thead><tr><th>Page</th><th>Zone</th><th>Localisation</th><th>Poste</th><th>Mesure unique</th><th>Répétitions</th><th>Net prévu</th><th>Contrôles</th></tr></thead><tbody>${lines.map(l=>`<tr><td>${l.page}</td><td>${esc(l.name)}</td><td>${esc([l.block,l.level,l.unit,l.type].filter(Boolean).join(' / ')||'Non renseignée')}</td><td>${esc(l.category)}</td><td>${quantityOrUnknown(l.measured,profile(l.code).unit)}</td><td>×${l.repeat}</td><td>${quantityOrUnknown(l.net,profile(l.code).unit)}</td><td>${esc(l.issues.join(' · '))}</td></tr>`).join('')}</tbody></table></div></details>
+    <p>Commander = arrondi supérieur du besoin regroupé ÷ couverture par emballage. Pour les plinthes de vinyle, la matière se chiffre au pi commandé et la pose au pi net. Le surplus vient de l’arrondi par produit à l’échelle du projet. Les rouleaux utilisent les longueurs de coupe et le conditionnement vérifiés. Les postes manuels conservent la quantité et le prix saisis, sans arrondi d’emballage. Montants en $, hors taxes. ${t.checks?`${t.checks} poste(s) présentent des données ou contrôles à compléter.`:''}</p>
+    <div class="v5-order-table"><table><thead><tr><th>Groupe / référence</th><th>Poste</th><th>Net prévu</th><th>Besoin avec perte</th><th>Couverture</th><th>Commander</th><th>Matière / poste</th><th>Pose</th><th>Contrôles</th></tr></thead><tbody>${rows.length?rows.map(r=>`<tr><td><small>${esc(orderGroupLabel(r.group))}</small><b>${esc(visibleEstimateCode(r.code))}</b><small>${esc(r.name)}</small></td><td>${esc(r.category)}</td><td>${quantityOrUnknown(r.net,r.unit)}</td><td>${quantityOrUnknown(r.demand,r.unit)}</td><td>${r.coverage===null?'À saisir':fmt(r.coverage,3)+' '+r.unit+' / '+esc(r.pack)}</td><td>${r.vinylBaseboard?`<b>${esc(vinylBaseboardOrderText(r))}</b><small>${quantityOrUnknown(r.purchased,'pi')} commandés · surplus ${quantityOrUnknown(r.surplus,'pi')}</small>`:`<b>${r.packs===null?'À compléter':Number(r.packs).toLocaleString('fr-CA',{maximumFractionDigits:4})+' '+esc(r.pack)+(r.packs>1?'(s)':'')}</b>`}</td><td>${moneyOrUnknown(r.materialCost)}</td><td>${r.category==='Consommable'?'Incluse dans la pose du fini':moneyOrUnknown(r.laborCost)}</td><td>${r.issues.length?esc(r.issues.join(' · ')):'Paramètres renseignés'}</td></tr>`).join(''):'<tr><td colspan="9">Aucune mesure confirmée incluse. Révisez puis confirmez les surfaces dans le tableau du plan.</td></tr>'}</tbody></table></div>
+    <details id="orderSources" class="v5-sources"><summary>Sources et répétitions · ${lines.length} poste(s) dérivé(s)</summary><div class="v5-order-table"><table><thead><tr><th>Page</th><th>Zone</th><th>Localisation</th><th>Poste</th><th>Mesure unique</th><th>Répétitions</th><th>Net prévu</th><th>Contrôles</th></tr></thead><tbody>${lines.map(l=>`<tr><td>${l.page}</td><td>${esc(l.name)}</td><td>${esc([l.vinylBaseboard?.config.location,l.block,l.level,l.unit,l.type].filter(Boolean).join(' / ')||'Non renseignée')}</td><td>${esc(l.category)}</td><td>${quantityOrUnknown(l.measured,profile(l.code).unit)}</td><td>×${l.repeat}</td><td>${quantityOrUnknown(l.net,profile(l.code).unit)}</td><td>${esc(l.issues.join(' · '))}</td></tr>`).join('')}</tbody></table></div></details>
     <p>Les plinthes liées sont ajoutées uniquement après activation dans chaque fiche. Déduisez les portes et vérifiez les changements de fini. Un calepinage de carreaux ne remplace pas l’arrondi des boîtes ni un plan de coupe.</p>`,'v5-wide');
   $('#purchaseGroup').onchange=event=>{remember();S.estimation.group=event.target.value;save();estimateDialog();};
   $('#purchaseComparison').ontoggle=event=>{const details=event.currentTarget;if(details.open&&details.isConnected){const result=details.querySelector('#purchaseComparisonResult');try{result.innerHTML=purchaseComparisonContents();}catch(error){result.textContent='Comparaison impossible : '+error.message;}}};
