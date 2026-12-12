@@ -398,10 +398,32 @@ button:focus-visible,input:focus-visible,select:focus-visible,[tabindex]:focus-v
 .review-kitchen-status{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;background:#eaf5fd;font-size:12px}
 #releveSaveStatus{display:inline-flex;flex:0 0 auto;align-items:center;gap:5px;padding-inline:4px;font-size:11px;white-space:nowrap}
 #releveSaveStatus[hidden]{display:none}
-.releve-save-dot{width:7px;height:7px;border-radius:50%;background:#16845e;box-shadow:0 0 0 1px currentColor}
-#releveSaveStatus[data-state="error"] .releve-save-dot{background:#dd4141}
-#releveSaveStatus[data-state="pending"] .releve-save-dot{background:#ac6919}
-#releveSaveStatus[data-state="folder-pending"] .releve-save-dot{background:#ac6919}
+.releve-save-dot{width:8px;height:8px;flex:none;border-radius:50%;background:#2570b5;box-shadow:0 0 0 1px color-mix(in srgb,currentColor 26%,transparent)}
+#releveSaveStatus[data-state="folder"] .releve-save-dot{background:#16845e}
+#releveSaveStatus[data-state="error"] .releve-save-dot{background:#d63b3b}
+#releveSaveStatus:is([data-state="pending"],[data-state="folder-pending"]) .releve-save-dot{background:#bd730d}
+#releveSaveStatus:focus-visible,#releveSaveAlert button:focus-visible,#toggleReleveSaveAlert:focus-visible{outline:2px solid var(--aite-blue,#2966a2);outline-offset:2px}
+#toggleReleveSaveAlert{display:grid;place-items:center;color:inherit;background:transparent;border:1px solid var(--aite-line,#cad4dd);border-radius:5px;width:24px;height:24px;padding:0}
+#toggleReleveSaveAlert[aria-expanded=true] svg{transform:rotate(180deg)}
+#releveSaveAlert{--notice:#975709;flex:none;margin:5px 8px;padding:9px 11px;display:grid;grid-template-columns:18px minmax(0,1fr);gap:7px 9px;align-items:start;color:var(--aite-ink,#22374a);background:color-mix(in srgb,var(--notice) 6%,var(--aite-field,#fff));border:1px solid color-mix(in srgb,var(--notice) 36%,var(--aite-line,#dde2e7));border-radius:9px;font-size:12px;line-height:1.35;max-height:32vh;overflow:auto}
+#releveSaveAlert[data-state=error]{--notice:#ab3030}
+body[data-aite-theme=nuit] #releveSaveAlert{--notice:#ffce81}
+body[data-aite-theme=nuit] #releveSaveAlert[data-state=error]{--notice:#ff9999}
+#releveSaveAlert[hidden],#toggleReleveSaveAlert[hidden]{display:none}
+#releveSaveAlert>svg{color:var(--notice);width:18px;height:18px}
+#releveSaveTitle{font-weight:650;color:var(--notice)}
+#releveSaveMessage{margin:2px 0 0;color:inherit}
+#releveSaveAlert .save-actions{grid-column:2;display:flex;gap:6px;flex-wrap:wrap}
+#releveSaveAlert button{line-height:1.35;font-family:inherit;font-size:12px;font-weight:600;min-height:28px;max-width:100%;height:auto;white-space:normal;border-radius:6px;border:1px solid var(--aite-border,#abbccc);background:var(--aite-field,#fff);color:inherit;padding:4px 10px}
+#releveSaveAlert #retryReleveSave{background:var(--aite-blue,#234e77);color:var(--aite-on-accent,#fff);border-color:transparent}
+#releveSaveAlert button:enabled:hover,#toggleReleveSaveAlert:hover{filter:brightness(.92)}
+#releveSaveAlert button:is(:disabled,[aria-disabled=true]){opacity:.65;cursor:wait}
+@media(max-width:650px){
+  #releveSaveStatus{white-space:normal;line-height:1.2;max-width:130px}
+  #releveSaveAlert{margin:4px;padding:8px;gap:5px}
+  #releveSaveAlert .save-actions{grid-column:1/-1}
+  #releveSaveAlert button{padding:5px 8px}
+}
 #overlay .project-archive-zip{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px}
 #overlay .project-archive-zip #createProjectArchive{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:36px;padding:6px 12px;background:var(--aite-theme-blue,#2d5780);color:var(--aite-theme-on-accent,#fff);border:1px solid transparent;border-radius:5px}
 #overlay .project-archive-zip #createProjectArchive svg{flex:none;width:16px;height:16px}
@@ -4193,7 +4215,7 @@ async function detectionSource(pageNumber) {
   return {image:offscreen,info};
 }
 const LOCAL_ROOM_ENGINE_VERSION='local-rooms-43-oblique-passages';
-const ROOM_WORKER_PLAN=/* BEGIN GENERATED ROOM WORKER */{"offset":2477744,"ranges":[[2233331,2233529],[2233530,2233653],[2233654,2234006],[2234007,2234881],[2235618,2235762],[2235763,2236134],[2236135,2236353],[2236354,2236613],[2236614,2236823],[2236824,2237066],[2237067,2237355],[2237356,2238078],[2238079,2238210],[2238211,2238491],[2243575,2244367],[2244368,2244991],[2244992,2245388],[2245389,2246342],[2246343,2248246],[2248247,2248820],[2248821,2250552],[2250553,2252468],[2252914,2253431],[2253837,2254811],[2254812,2257619],[2260789,2261512],[2261513,2261885],[2261886,2264768],[2264769,2265674],[2265676,2269911],[2269912,2271361],[2271362,2282928],[2282929,2288319],[2298850,2299757],[2299758,2299813],[2299814,2302100],[2302402,2305691],[2305922,2308146],[2308147,2310113],[2314050,2319319],[2319321,2321630],[2321631,2322665],[2322666,2323624],[2323625,2324806],[2324807,2331205],[2331369,2331615],[2344108,2344144],[2344145,2344897],[2344898,2345570],[2345571,2345988],[2478737,2480826],[2986189,2993053],[2995120,3014679],[3014680,3032984],[3032985,3039022],[3224319,3230172],[3230173,3294368],[3372691,3377208],[3461811,3495761],[3495762,3518455],[3518456,3576122],[3576123,3605761],[3605762,3615203],[3615204,3646104],[3646105,3679723],[3679724,3694338],[3703233,3733006],[3733007,3740299],[3763623,3772840],[3796068,3811889],[3811890,3829392],[3956887,3962483],[4616866,4617144],[4617174,4617701],[4620315,4620421],[4620422,4620475],[4620476,4620517],[4620518,4620808],[4985737,4985858],[4985953,4987875],[4989620,4990513],[4990514,4992312],[4992313,4992465],[4992466,4992556],[4992557,4993582],[4993583,4994582],[4994583,4995065],[4995258,4996511],[4996512,4996932],[5000756,5003289],[5003290,5003712],[5007170,5008003],[5008004,5008381],[5100588,5100687]],"handler":"self.onmessage = ({data:{context,input}}) => {\n      try {\n        S = {page:context.page,settings:input.settings,estimation:{materialLibrary:input.materialLibrary}};\n        if(input.wallInspection||input.wallSampling) {\n          const calculate = input.wallSampling ? calculateWallSampling : calculateWallInspection;\n          const result = calculate(input.image,input.info,input.scale,input.settings,input.dividers,input.bounds,context.page);\n          self.postMessage({result},input.wallSampling?[result.mask.buffer]:[]);\n          return;\n        }\n        const result = analyzeLocalRooms({context,input});\n        const model = result.diagnostics.model;\n        const buffers = [model.mask,model.wallMask,model.labels,model.structuralEnvelope?.mask,model.structuralEnvelope?.labels]\n          .filter(value => ArrayBuffer.isView(value)).map(value => value.buffer);\n        self.postMessage({result,sanitaryCache:input.info?.sanitaryCache},[...new Set(buffers)]);\n      } catch (error) {\n        self.postMessage({error:error.message});\n      } finally {input.image.close();}\n    };"}/* END GENERATED ROOM WORKER */;
+const ROOM_WORKER_PLAN=/* BEGIN GENERATED ROOM WORKER */{"offset":2477744,"ranges":[[2233331,2233529],[2233530,2233653],[2233654,2234006],[2234007,2234881],[2235618,2235762],[2235763,2236134],[2236135,2236353],[2236354,2236613],[2236614,2236823],[2236824,2237066],[2237067,2237355],[2237356,2238078],[2238079,2238210],[2238211,2238491],[2243575,2244367],[2244368,2244991],[2244992,2245388],[2245389,2246342],[2246343,2248246],[2248247,2248820],[2248821,2250552],[2250553,2252468],[2252914,2253431],[2253837,2254811],[2254812,2257619],[2260789,2261512],[2261513,2261885],[2261886,2264768],[2264769,2265674],[2265676,2269911],[2269912,2271361],[2271362,2282928],[2282929,2288319],[2298850,2299757],[2299758,2299813],[2299814,2302100],[2302402,2305691],[2305922,2308146],[2308147,2310113],[2314050,2319319],[2319321,2321630],[2321631,2322665],[2322666,2323624],[2323625,2324806],[2324807,2331205],[2331369,2331615],[2344108,2344144],[2344145,2344897],[2344898,2345570],[2345571,2345988],[2478737,2480826],[2986189,2993053],[2995120,3014679],[3014680,3032984],[3032985,3039022],[3224319,3230172],[3230173,3294368],[3372691,3377208],[3461811,3495761],[3495762,3518455],[3518456,3576122],[3576123,3605761],[3605762,3615203],[3615204,3646104],[3646105,3679723],[3679724,3694338],[3703233,3733006],[3733007,3740299],[3763623,3772840],[3796068,3811889],[3811890,3829392],[3956887,3962483],[4616866,4617144],[4617174,4617701],[4620315,4620421],[4620422,4620475],[4620476,4620517],[4620518,4620808],[4988602,4988723],[4988818,4990740],[4992485,4993378],[4993379,4995177],[4995178,4995330],[4995331,4995421],[4995422,4996447],[4996448,4997447],[4997448,4997930],[4998123,4999376],[4999377,4999797],[5003621,5006154],[5006155,5006577],[5010035,5010868],[5010869,5011246],[5103453,5103552]],"handler":"self.onmessage = ({data:{context,input}}) => {\n      try {\n        S = {page:context.page,settings:input.settings,estimation:{materialLibrary:input.materialLibrary}};\n        if(input.wallInspection||input.wallSampling) {\n          const calculate = input.wallSampling ? calculateWallSampling : calculateWallInspection;\n          const result = calculate(input.image,input.info,input.scale,input.settings,input.dividers,input.bounds,context.page);\n          self.postMessage({result},input.wallSampling?[result.mask.buffer]:[]);\n          return;\n        }\n        const result = analyzeLocalRooms({context,input});\n        const model = result.diagnostics.model;\n        const buffers = [model.mask,model.wallMask,model.labels,model.structuralEnvelope?.mask,model.structuralEnvelope?.labels]\n          .filter(value => ArrayBuffer.isView(value)).map(value => value.buffer);\n        self.postMessage({result,sanitaryCache:input.info?.sanitaryCache},[...new Set(buffers)]);\n      } catch (error) {\n        self.postMessage({error:error.message});\n      } finally {input.image.close();}\n    };"}/* END GENERATED ROOM WORKER */;
 let localRoomEngine=null;
 function localDetectionContext({page,image,info,requestId,generation,settings=S.settings,material=S.material,bounds=S.detectBounds[page]||null,dividers=S.dividers[page]||[],point=null}) {
   const meta=S.scaleMeta[page]||{},sheet=S.pageInfo[page]||info;
@@ -35963,16 +35985,24 @@ async function ensureActiveSheet() {
   if(neighbor!==undefined)await showPage(neighbor,{preserveQuantities:true});
   if(S.loadVersion===load&&S.documentKey===key&&S.page===page)await closeCurrentPlan();
 }
-let releveSaveAttempt=0,releveSaveDone=null;
+let releveSaveAttempt=0,releveSaveDone=null,releveSaveIssue=null;
 function save(options={}) {
   const beforeDashboardEstimation=S.estimation;S.estimation=projectDashboard.prepareSave(S);
   if(S.items.some(item=>item.sanitarySource))refreshSanitarySpecifications();
   for(const item of S.items)if(item.overlapReview&&!pendingSurfaceOverlap(item))delete item.overlapReview;
   for(const item of S.items)if(item.status==='confirmée'&&confirmationIssues(item).length)item.status='à valider';
-  const attempt=++releveSaveAttempt,key=S.documentKey;
-  const report=state=>{
-    if(attempt!==releveSaveAttempt||S.documentKey!==key)return;
-    if(S.plan&&!S.libraryEmpty){S.releveSaveState=state;renderReleveSaveStatus();}
+  const attempt=++releveSaveAttempt,key=S.documentKey,projectId=S.estimation.workspace?.project.id;
+  const report=(state,reason)=>{
+    if(attempt!==releveSaveAttempt||S.documentKey!==key||S.estimation.workspace?.project.id!==projectId)return;
+    if(S.plan&&!S.libraryEmpty){
+      if(state==='error'||state==='folder-pending'){
+        const conflict=reason?.code==='PROJECT_DIRECTORY_CONFLICT';
+        const previous=currentReleveIssue();
+        releveSaveIssue={key,projectId,state,conflict,permission:reason?.name==='NotAllowedError',
+          collapsed:previous?.state===state&&previous.conflict===conflict&&previous.collapsed};
+      }else if(state!=='pending')releveSaveIssue=null;
+      S.releveSaveState=state;renderReleveSaveStatus();
+    }
     if(['local','folder','folder-pending'].includes(state))S.storageWarning=false;
     if(state==='error'&&!S.storageWarning){S.storageWarning=true;toast('Sauvegarde locale indisponible. Exportez le relevé JSON avant de fermer.');}
   };
@@ -35990,12 +36020,8 @@ function save(options={}) {
     if(folderWriting){
       releveSaveDone=Promise.allSettled([writing,folderWriting]).then(([local,folder])=>{
         if(folder.status==='fulfilled'){report('folder');return true;}
-        if(local.status==='fulfilled'){
-          report('folder-pending');
-          if(attempt===releveSaveAttempt&&S.documentKey===key)$('#releveSaveStatus').title=folder.reason.message;
-          return true;
-        }
-        report('error');return false;
+        if(local.status==='fulfilled'){report('folder-pending',folder.reason);return true;}
+        report('error',folder.reason);return false;
       });
     }else releveSaveDone=writing?.then(()=>{report('local');return true;},()=>{report('error');return false;})??null;
     report(writing||folderWriting?'pending':'local');
@@ -36011,15 +36037,60 @@ async function saveReleveAndWait(options) {
   if(!save(options))return false;
   return (await releveSaveDone)??true;
 }
+function currentReleveIssue(){
+  return S.plan&&!S.libraryEmpty&&releveSaveIssue?.key===S.documentKey&&
+    releveSaveIssue?.projectId===S.estimation.workspace?.project.id?releveSaveIssue:null;
+}
+async function retryReleveSave(){
+  const issue=currentReleveIssue(),revision=releveSaveAttempt;
+  if(!issue||issue.retrying||S.loading||S.releveSaveState==='pending')return;
+  const destination=folderLinks.get(issue.projectId)?.plans.get(issue.key);
+  issue.retrying=true;
+  renderReleveSaveStatus();
+  try{
+    if(issue.permission&&destination?.root.requestPermission){
+      try{await destination.root.requestPermission({mode:'readwrite'});}catch{}
+    }
+    if(currentReleveIssue()===issue&&releveSaveAttempt===revision&&!S.loading)await saveReleveAndWait();
+  }finally{
+    issue.retrying=false;
+    if(currentReleveIssue()===issue)renderReleveSaveStatus();
+  }
+}
 function renderReleveSaveStatus() {
   const indicator=$('#releveSaveStatus');if(!indicator)return;
   renderProjectArchiveTime();
   const state=S.plan&&!S.libraryEmpty?S.releveSaveState||'idle':'idle';
   const label={local:'Sauvegardé sur ce poste',folder:'Enregistré dans le dossier',pending:'Sauvegarde en cours…','folder-pending':'Copie locale · dossier en attente',error:'Échec de sauvegarde'}[state]||'';
   indicator.dataset.state=state;indicator.hidden=!label;
-  if(state!=='folder-pending')indicator.removeAttribute('title');
   const text=$('.releve-save-label',indicator);
   if(text.textContent!==label)text.textContent=label;
+  const alert=$('#releveSaveAlert'),toggle=$('#toggleReleveSaveAlert'),issue=currentReleveIssue();
+  const focusInside=alert.contains(document.activeElement)||document.activeElement===toggle;
+  toggle.hidden=!issue;
+  alert.hidden=!issue||issue.collapsed;
+  toggle.setAttribute('aria-expanded',String(!alert.hidden));
+  if(!issue){
+    indicator.removeAttribute('title');
+    if(focusInside&&!indicator.hidden)indicator.focus({preventScroll:true});
+    return;
+  }
+  const local=issue.state==='folder-pending';
+  const title=issue.conflict?'Le fichier du dossier a changé':local?'Dossier en attente':'Échec de sauvegarde';
+  const description=issue.conflict?
+    (local?'Copie locale enregistrée. ':'')+'Exportez le relevé avant de comparer les versions. Le fichier modifié est conservé.':
+    local?'Copie locale enregistrée. Vérifiez l’accès au dossier, puis réessayez.':
+    'Exportez le relevé pour conserver vos tracés, puis réessayez.';
+  indicator.title=title+' · '+description;
+  alert.dataset.state=issue.state;
+  const heading=$('#releveSaveTitle'),message=$('#releveSaveMessage');
+  if(heading.textContent!==title)heading.textContent=title;
+  if(message.textContent!==description)message.textContent=description;
+  const retry=$('#retryReleveSave'),busy=state==='pending'||!!issue.retrying;
+  retry.setAttribute('aria-disabled',String(busy||S.loading));
+  const action=busy?'Enregistrement…':'Réessayer';
+  if(retry.textContent!==action)retry.textContent=action;
+  $('#exportPendingReleve').disabled=!!S.loading;
 }
 function recordReleveAudit(action,label,page=S.page) {
   const sourcePage=S.settings.pageCrops?.[page]?.sourcePage||page;
@@ -36241,6 +36312,7 @@ function openDocument(key,name,pdf,pages,importProgress=null) {
   applyAutomaticFiling(S.items.filter(item=>item.autoTakeoff||item.sanitarySource||item.takeoffFiling?.mode==='auto').map(item=>item.id));
   S.project = S.estimation.workspace?.project.name || record.project || S.project; S.history = []; S.redo = []; S.draft = [];
   S.plan=null;S.scale=null;S.tool='select';setSelection([]);S.anchorId=null;S.dragging=null;S.panning=null;S.mouseWorld=null;S.fixtureDrawing=null;S.fixtureEditing=null;S.fixturePreview=null;$('#overlay').innerHTML='';
+  ++releveSaveAttempt;releveSaveIssue=null;
   S.releveSaveState='idle';renderReleveSaveStatus();
 }
 function documentIdentity(file,pdf=null) { return pdf ? 'pdf:'+(pdf.fingerprints?.[0]||file.name+':'+file.size+':'+file.lastModified) : 'image:'+file.name+':'+file.size+':'+file.lastModified; }
@@ -39271,7 +39343,10 @@ async function chooseProjectFolder() {
 }
 window.addEventListener('online',()=>{if(S.plan&&S.releveSaveState==='folder-pending')save();});
 function exportProject() {
-  save();if(!S.plan)return toast('Ouvrez un plan avant de sauvegarder un relevé.');
+  save();downloadCurrentReleve();
+}
+function downloadCurrentReleve() {
+  if(!S.plan)return toast('Ouvrez un plan avant de sauvegarder un relevé.');
   downloadBlob(new Blob([JSON.stringify(currentProjectRecord())],{type:'application/json'}),S.project.replace(/[^a-z0-9_-]/gi,'_')+'.quantif.json');
   toast('Relevé exporté en JSON. Rouvrez son plan original pour le restaurer.');
 }
@@ -42497,7 +42572,33 @@ function installCompactProjectTools() {
   const title=$('.project-title'),tools=$('#workspaceTools'),count=$('#zoneCount'),layer=$('#measurementLayer').closest('label');
   title.insertAdjacentHTML('afterend','<div class="project-command-bar" aria-label="Commandes du projet"><span class="project-measure-count" title="Mesures du plan">Mesures </span></div>');
   const host=$('.project-command-bar');host.querySelector('.project-measure-count').append(count);host.append(tools);
-  host.insertAdjacentHTML('beforeend','<span id="releveSaveStatus" role="status" data-state="idle" hidden><span class="releve-save-dot" aria-hidden="true"></span><span class="releve-save-label"></span></span>');
+  host.insertAdjacentHTML('beforeend',`
+    <span id="releveSaveStatus" role="status" aria-atomic="true" tabindex="-1" data-state="idle" hidden><span class="releve-save-dot" aria-hidden="true"></span><span class="releve-save-label"></span></span>
+    <button type="button" id="toggleReleveSaveAlert" aria-controls="releveSaveAlert" aria-expanded="false" aria-label="Détails de la sauvegarde" hidden>
+      <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg>
+    </button>`);
+  $('.stagebar').insertAdjacentHTML('afterend',`
+    <section id="releveSaveAlert" role="alert" aria-labelledby="releveSaveTitle" aria-describedby="releveSaveMessage" hidden>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v6m0 4v-.4"/></svg>
+      <div><strong id="releveSaveTitle"></strong><p id="releveSaveMessage"></p></div>
+      <div class="save-actions">
+        <button type="button" id="exportPendingReleve">Exporter le relevé JSON</button>
+        <button type="button" id="retryReleveSave">Réessayer</button>
+      </div>
+    </section>`);
+  const toggle=$('#toggleReleveSaveAlert');
+  toggle.onclick=()=>{
+    if(!releveSaveIssue)return;
+    releveSaveIssue.collapsed=!releveSaveIssue.collapsed;
+    renderReleveSaveStatus();
+    if(!releveSaveIssue.collapsed)$('#exportPendingReleve').focus();
+  };
+  $('#releveSaveAlert').onkeydown=event=>{
+    if(event.key==='Escape'){event.preventDefault();event.stopPropagation();toggle.click();toggle.focus();}
+    if(event.key==='Enter'||event.key===' ')event.stopPropagation();
+  };
+  $('#retryReleveSave').onclick=retryReleveSave;
+  $('#exportPendingReleve').onclick=()=>{if(currentReleveIssue()&&!S.loading)downloadCurrentReleve();};
   const icons={workspaceProjectBtn:'folder-cog',workspaceRollsBtn:'scroll-text',workspaceQuoteBtn:'file-text',revisionToolsBtn:'history',legendToolBtn:'list',projectArchiveBtn:'archive'};
   for(const [id,icon] of Object.entries(icons)){
     const button=$('#'+id),label=button.textContent.trim();button.title=label;button.setAttribute('aria-label',label);button.innerHTML=`<i data-lucide="${icon}" aria-hidden="true"></i><span class="sr-only">${esc(label)}</span>`;
