@@ -1461,7 +1461,26 @@ function extractSheetInfo(items,viewport,pageLabel='') {
     (!code||t.x>viewport.width*.70&&t.y<code.y&&code.y-t.y<viewport.height*.3));
   titleCandidates.sort((a,b)=>code?Math.abs(code.x-a.x)+Math.abs(code.y-a.y)*.3-(Math.abs(code.x-b.x)+Math.abs(code.y-b.y)*.3):b.height-a.height);
   const titleMarker=code&&texts.find(t=>/^TITRE(?: DU DESSIN)?\s*:?$/.test(normalizeName(t.text))&&t.cx>viewport.width*.7&&t.y<code.y&&code.y-t.y<viewport.height*.3);
-  const title=titleMarker?texts.filter(t=>t.x>=titleMarker.x-5&&t.cx>titleMarker.x&&t.y>titleMarker.y&&t.y<titleMarker.y+Math.max(70,viewport.height*.035)&&t.height>=10&&t.text.length>=4&&!/^(?:CLIENT|[EÉ]CHELLE|DESSIN[EÉ])/i.test(t.text)).sort((a,b)=>a.y-b.y)[0]||titleCandidates[0]:titleCandidates[0];
+  let title=titleMarker?texts.filter(t=>t.x>=titleMarker.x-5&&t.cx>titleMarker.x&&t.y>titleMarker.y&&t.y<titleMarker.y+Math.max(70,viewport.height*.035)&&t.height>=10&&t.text.length>=4&&!/^(?:CLIENT|[EÉ]CHELLE|DESSIN[EÉ])/i.test(t.text)).sort((a,b)=>a.y-b.y)[0]||titleCandidates[0]:titleCandidates[0];
+  // Un repère de mur peut être lu comme numéro de dessin, au-dessus du vrai
+  // titre. N'accepter en repli qu'un titre de plan complet et sans concurrent.
+  if(!title&&code){
+    const captions=texts.filter(t=>t.x>viewport.width*.70&&t.cy>viewport.height*.65&&
+      /^PLAN\s/i.test(t.text)&&quantityTransfer.explicitFloorTitle(t.text));
+    if(captions.length===1)title=captions[0];
+  }
+  // Le PDF peut séparer « PLAN DE PLAFOND » de « ÉTAGE 5 ». Le qualificatif
+  // du même cartouche prime sur le numéro de niveau isolé ou plus proche du code.
+  if(title&&quantityTransfer.explicitFloorTitle(title.text)){
+    const qualifier=texts.find(t=>{
+      if(t===title||t.x<viewport.width*.70||t.text.length>95)return false;
+      const h=Math.max(t.height,title.height);
+      return Math.min(t.height,title.height)>=h*.55&&Math.abs(t.cy-title.cy)<=h*2.6&&
+        Math.max(t.x,title.x)<=Math.min(t.x+t.width,title.x+title.width)+h&&
+        quantityTransfer.excludedFloorTitle(t.text);
+    });
+    if(qualifier)title=qualifier;
+  }
   let titleText=title?.text||'';
   if(title&&/[\/&,]\s*$/.test(titleText)) {
     const extra=texts.find(t=>Math.abs(t.x-title.x)<8&&t.y>title.y+title.height*.6&&t.y<title.y+title.height*2.5);
@@ -1471,7 +1490,7 @@ function extractSheetInfo(items,viewport,pageLabel='') {
   const contentRight=Math.min(code?code.x-viewport.width*.025:viewport.width,...noteColumn.map(t=>t.x-8));
   const joined=joinedLabelRows(texts),labelTexts=[...texts.filter(t=>!joined.some(j=>j.text.includes(t.text)&&t.cx>=j.x&&t.cx<=j.x+j.width&&Math.abs(t.cy-j.cy)<j.height*.4)),...joined];
   const labels=labelTexts.filter(t=>isRoomName(t.text)&&t.cx<contentRight&&t.cy>viewport.height*.06&&t.cy<viewport.height*.94);
-  const context=normalizeName(titleText+' '+pageLabel),eligible=(quantityTransfer.standaloneFloorTitle(titleText)||/\b(?:ETAGES?|NIVEAUX?|RDC|REZ|LEVELS?)(?:\b|\d)/.test(context))&&!/\b(?:DETAILS?|COUPES?|ELEVATIONS?|TOITURE|IMPLANTATION|FONDATIONS?|CUISINE|EBENISTERIE)\b/.test(context);
+  const context=normalizeName(titleText+' '+pageLabel),eligible=(quantityTransfer.standaloneFloorTitle(titleText)||/\b(?:ETAGES?|NIVEAUX?|RDC|REZ|LEVELS?)(?:\b|\d)/.test(context))&&!quantityTransfer.excludedFloorTitle(context)&&!/\b(?:CUISINE|EBENISTERIE)\b/.test(context);
   for(const label of physicalUnits.labels(texts,{contentRight,height:viewport.height,eligible})){const duplicate=labels.findIndex(row=>normalizeName(row.text)===normalizeName(label.text)&&Math.hypot(row.cx-label.cx,row.cy-label.cy)<Math.max(row.height,label.height)*6);if(duplicate<0)labels.push(label);else labels[duplicate]=label;}
   return {code:code?.text||(/^[A-Z].*\d/.test(pageLabel)?pageLabel:''),title:titleText,
     texts,labels,contentRight,width:viewport.width,height:viewport.height};
@@ -3285,6 +3304,24 @@ function isConfirmed(item) {
   return item.status==='confirmée' && confirmationIssues(item).length===0;
 }
 const TAKEOFF_LEARNING_KEY='aite-takeoff-lessons-v1';
+const TAKEOFF_CHECKS_KEY='jmc-bn-controles-takeoff-v1';
+function localTakeoffChecks(added=[]){
+  const old=readSaved(TAKEOFF_CHECKS_KEY,null);
+  let data;
+  try{data=detectionChecks.merge(old,added);}catch{data=detectionChecks.merge(null,added);}
+  if(data.checks.length&&JSON.stringify(old)!==JSON.stringify(data))try{
+    releveStorage.setItem(TAKEOFF_CHECKS_KEY,JSON.stringify(data));
+    releveStorage.wait()?.catch(()=>toast('Mémorisation des contrôles en attente.'));
+  }catch{toast('Mémorisation des contrôles en attente.');}
+  return data.checks;
+}
+async function saveCommonChecks(binding,signals){
+  const checks=localTakeoffChecks(signals);
+  if(binding.checks&&checks.every(check=>binding.checks.includes(check)))return;
+  const combined=await projectDirectory.mergeChecks(binding.root,checks,detectionChecks.merge);
+  binding.checks=combined.checks;
+  localTakeoffChecks(binding.checks);
+}
 function takeoffLessons() {
   if(sharedFolderMemory)return sharedFolderMemory.memory;
   const stored=readSaved(TAKEOFF_LEARNING_KEY,null);
@@ -3473,14 +3510,14 @@ function changeSanitaryType(id,type) {
   const item=S.items.find(item=>item.id===id&&item.sanitarySource);if(!item||!['shower','bath-shower','bath','unknown'].includes(type))return;
   remember();const choices=(S.settings.sanitaryCountChoices||[]).filter(choice=>choice.key!==item.sanitarySource.sourceKey);choices.push({key:item.sanitarySource.sourceKey,type});if(choices.length>5000)return toast('Limite de choix sanitaires atteinte : exportez le projet.');S.settings={...S.settings,sanitaryCountChoices:choices};item.sanitaryType=type;item.name=sanitaryTypeLabel(type);item.sanitarySource={...item.sanitarySource,classificationSource:'manual',typeNeedsReview:type==='unknown'};item.status='à valider';refreshSanitarySpecifications(item.page);save();refresh();
 }
-function refreshAutomaticContours(candidates,modelsByPage=null) {
+function refreshAutomaticContours(candidates,modelsByPage=null,allowSameVersion=false) {
   const plan={updates:[],removeIds:[],links:[],bathroomInsertions:[],refusals:[],deferred:[],warnings:[]};
   // Chaque feuille possède son propre budget ; un niveau complexe ne bloque
   // pas l'actualisation des autres niveaux et ne mélange jamais leurs indices.
   for(const page of new Set([...candidates.map(source=>source.page),...(modelsByPage?.keys()||[])])){
     const indices=candidates.map((source,index)=>source.page===page?index:-1).filter(index=>index>=0),subset=indices.map(index=>candidates[index]);
     const model=modelsByPage?.get(page),raster=model?{width:model.width,height:model.height,factor:model.factor,wallMask:model.wallMask,closedMask:model.mask,labels:model.labels}:null;
-    const part=automaticContourRefresh.plan({items:S.items,candidates:subset,choices:S.settings.detectionChoices||[],documentKey:S.documentKey,version:LOCAL_ROOM_ENGINE_VERSION,raster,wallCores:model?.wallCores});
+    const part=automaticContourRefresh.plan({items:S.items,candidates:subset,choices:S.settings.detectionChoices||[],documentKey:S.documentKey,version:LOCAL_ROOM_ENGINE_VERSION,raster,wallCores:model?.wallCores,allowSameVersion});
     for(const message of part.warnings)plan.warnings.push('Feuille '+page+' · '+message);
     if(part.aborted){for(const index of indices)if(candidates[index].spaceType==='dwelling'&&candidates[index].detectedUnit)plan.deferred.push(index);continue;}
     for(const update of part.updates)plan.updates.push({...update,index:indices[update.index]});
@@ -3506,10 +3543,11 @@ function refreshAutomaticContours(candidates,modelsByPage=null) {
   }
   return plan;
 }
-function synchronizeDetected(candidates,{automatic=false,bathroomFragments=new Map(),protectedPages=new Set()}={}) {
+function synchronizeDetected(candidates,{automatic=false,bathroomFragments=new Map(),protectedPages=new Set(),priorFloors=null}={}) {
   const accepted=[],skipped=[];
   for(const source of candidates){const existing=linkedDetectedItem(source);
-    if(automatic&&!source.selected&&existing&&source.automaticFloorReviewReason&&
+    if(automatic&&existing?.work?.included===false){source.selected=false;continue;}
+    if(automatic&&!source.selected&&existing&&
         !(S.settings.detectionChoices||[]).some(choice=>choice.key===detectionChoiceKey(S.documentKey,source.page,source)&&choice.selected===false)&&
         !automaticContourRefresh.retractable(existing,{source,documentKey:S.documentKey,version:LOCAL_ROOM_ENGINE_VERSION,items:S.items,choices:S.settings.detectionChoices||[]}))source.selected=true;
     if(!source.selected){if(existing&&existing.status!=='confirmée'){forgetAutomaticMeasures(new Set([existing.id]));delete source.autoSavedId;}else if(existing)source.selected=true;continue;}
@@ -3524,6 +3562,10 @@ function synchronizeDetected(candidates,{automatic=false,bathroomFragments=new M
     const page=source.page??S.page;
     if(!Number.isInteger(page)||page<1||page>S.pages||!Number.isFinite(S.scales[page])||S.scales[page]<=0){skipped.push({name:source.name,reason:'échelle de la feuille source absente'});continue;}
     if(candidateAlreadyMeasured(source))continue;
+    if(automatic&&priorFloors&&!bathroomFragments.has(source)){
+      const reason=detectionChecks.hold(source,priorFloors.get(page));
+      if(reason){source.selected=false;source.importIssue=reason;skipped.push({name:source.name,reason});continue;}
+    }
     const removed=new Set(bathroomFragments.get(source)||[]),previousItems=removed.size?S.items.filter(item=>!removed.has(item.id)):S.items;
     if(previousItems.length>=3000){source.importIssue='limite de 3 000 mesures atteinte';skipped.push({name:source.name,reason:source.importIssue});continue;}
     const candidate={...structuredClone(source),id:uid(),page,status:'à valider',waste:0,wasteConfirmed:false,work:{layer:'finish',...(source.work?.baseboard?{baseboard:structuredClone(source.work.baseboard)}:{})},
@@ -4168,6 +4210,10 @@ function renderDetectionPanel() {
     baseboardProducts:Object.entries(catalogDefaults()).filter(([code])=>code.startsWith('PL-')).map(([code])=>({code,name:profile(code).name})),baseboardChoices,baseboardLengths,learnedNotes,autoSave:true,
     showSmallContours:reviewsWithSmallContours.has(pack),
     sanitaryCounts:sanitaryItems,sanitaryAreas:mode==='count'?Object.fromEntries(sanitaryItems.map(item=>[item.id,sanitaryAreaText(item)])):null,takeoffReviewMarkup:takeoffReviewMarkup(pack)});
+  if(pack?.summary){
+    const update=document.createElement('p');update.id='reviewUpdate';update.setAttribute('role','status');update.textContent=pack.summary;
+    $('.review-intro',panel)?.append(update);
+  }
   const smallContours=$('#reviewSmallContours',panel);
   if(smallContours)smallContours.onchange=()=>{
     if(smallContours.checked)reviewsWithSmallContours.add(pack);
@@ -4424,29 +4470,79 @@ function openDetectionSettings(pending=null,mode='area') {
   if(sanitary)draft.reviewMode='count';
   const documentFinishes=detectionDocumentFinishes();
   draft.kitchen=structuredClone(draft.kitchen||S.settings.kitchenBacksplash||kitchenBacksplashes.defaults());
-  openDialog('Relevé automatique des planchers',`<form id="detectionForm"><p>Les faces des murs délimitent les surfaces. Vérifiez les limites incertaines avant de valider les quantités.</p><div class="v4-fields"><label>Feuilles à analyser<select id="detectionScope"><option value="active" ${draft.scope==='active'?'selected':''}>Feuille active · ${S.page}</option>${S.pdf&&S.pages>1?`<option value="levels" ${draft.scope==='levels'?'selected':''}>Niveaux du projet · détection groupée</option>`:''}<option value="selected" ${draft.scope==='selected'?'selected':''} ${S.pages===1?'disabled':''}>Choisir plusieurs feuilles</option></select></label><label>Revêtement de plancher principal<select id="detectionFloorMaterial">${finishMaterialOptions(draft.finishes.floor,draft.finishes.specifications?.floor,documentFinishes)}</select></label><label>Salles de bain<select id="detectionBathroomMaterial">${finishMaterialOptions(draft.finishes.bathroom,draft.finishes.specifications?.bathroom,documentFinishes)}</select></label><label>Salle de lavage séparée<select id="detectionLaundryMaterial"><option value="inherit" ${(draft.finishes.laundry||'inherit')==='inherit'?'selected':''}>Automatique selon la localisation</option>${finishMaterialOptions(draft.finishes.laundry==='inherit'?null:draft.finishes.laundry,draft.finishes.specifications?.laundry,documentFinishes)}</select></label></div><p>Le lavage dans une salle de bain prend son fini; le lavage séparé prend celui de l’unité. Un autre fini de lavage est une exception pour le lavage séparé, à valider. Le lavage intégré conserve le fini de la salle de bain.</p><button type="button" id="detectionOtherFinishes">Autres finis, localisations et formats de tuiles</button><p>Les codes de finis reconnus sur le plan et vos corrections restent prioritaires. Une salle de bain reçoit le fini choisi; l’emprise du bain ou de la douche reste à vérifier.</p><fieldset id="detectionScaleChoices" hidden></fieldset>${kitchenSettingsHTML(draft.kitchen)}<details id="detectionPassages"><summary>Passages et petites surfaces</summary><div class="v4-fields"><label>Fermer les passages jusqu’à<select id="doorGap">${[0,24,30,36,42,48].map(n=>`<option value="${n}" ${n===draft.doorInches?'selected':''}>${n?n+' po':'Ne pas fermer'}</option>`).join('')}</select></label><label>Surface minimale (pi²)<input id="minRoomArea" type="number" min="1" max="500" step="any" value="${draft.minArea}"></label></div><p>Ce réglage n’est pas une mesure de porte. Les murs extérieurs, séparateurs et corridors sont analysés automatiquement.</p></details><fieldset id="detectionPages" class="detection-pages" hidden><legend>Feuilles du projet</legend>${Array.from({length:S.pages},(_,index)=>index+1).map(page=>`<label><input type="checkbox" data-detect-page="${page}" ${(draft.selectedPages||[S.page]).includes(page)?'checked':''}> ${esc(pageName(page))}</label>`).join('')}</fieldset><p>Le mode Niveaux exclut les détails et la toiture. Une feuille type est comptée une fois.</p><p id="detectionError" class="v4-error" role="alert" hidden></p><div class="modal-actions"><button type="button" id="removeDetectionFrame">Retirer le cadre</button><button type="submit" class="primary" id="runDetection">Détecter les surfaces</button></div></form>`);
+  openDialog('Relevé automatique des planchers',`<form id="detectionForm"><p>Les faces des murs délimitent les surfaces. Vérifiez les limites incertaines avant de valider les quantités.</p><div class="v4-fields"><label>Feuilles à analyser<select id="detectionScope"><option value="active" ${draft.scope==='active'?'selected':''}>Feuille active · ${S.page}</option>${S.pdf&&S.pages>1?`<option value="levels" ${draft.scope==='levels'?'selected':''}>Niveaux du projet · détection groupée</option>`:''}<option value="selected" ${draft.scope==='selected'?'selected':''} ${S.pages===1?'disabled':''}>Choisir plusieurs feuilles</option></select></label><label>Revêtement de plancher principal<select id="detectionFloorMaterial">${finishMaterialOptions(draft.finishes.floor,draft.finishes.specifications?.floor,documentFinishes)}</select></label><label>Salles de bain<select id="detectionBathroomMaterial">${finishMaterialOptions(draft.finishes.bathroom,draft.finishes.specifications?.bathroom,documentFinishes)}</select></label><label>Salle de lavage séparée<select id="detectionLaundryMaterial"><option value="inherit" ${(draft.finishes.laundry||'inherit')==='inherit'?'selected':''}>Automatique selon la localisation</option>${finishMaterialOptions(draft.finishes.laundry==='inherit'?null:draft.finishes.laundry,draft.finishes.specifications?.laundry,documentFinishes)}</select></label></div><p>Le lavage dans une salle de bain prend son fini; le lavage séparé prend celui de l’unité. Un autre fini de lavage est une exception pour le lavage séparé, à valider. Le lavage intégré conserve le fini de la salle de bain.</p><button type="button" id="detectionOtherFinishes">Autres finis, localisations et formats de tuiles</button><p>Les codes de finis reconnus sur le plan et vos corrections restent prioritaires. Une salle de bain reçoit le fini choisi; l’emprise du bain ou de la douche reste à vérifier.</p><div id="levelCoverage" hidden><p id="detectedLevelList"></p><button type="button" id="chooseLevelPages" class="v4-small-button">Vérifier et compléter la sélection</button></div><fieldset id="detectionRecovery" hidden><legend>Avant de lancer le relevé</legend><div id="detectionContext"></div><label hidden><input type="checkbox" id="detectionFullSheets"> Analyser la feuille entière et retirer les petits cadres après réussite</label><label hidden><input type="checkbox" id="detectionReconsider"> Réexaminer les surfaces et lever leurs refus sur les feuilles choisies</label><label hidden><input type="checkbox" id="detectionRecount"> Réexaminer les appareils et lever leurs refus sur les feuilles choisies</label></fieldset><fieldset id="detectionScaleChoices" hidden></fieldset>${kitchenSettingsHTML(draft.kitchen)}<details id="detectionPassages"><summary>Passages et petites surfaces</summary><div class="v4-fields"><label>Fermer les passages jusqu’à<select id="doorGap">${[0,24,30,36,42,48].map(n=>`<option value="${n}" ${n===draft.doorInches?'selected':''}>${n?n+' po':'Ne pas fermer'}</option>`).join('')}</select></label><label>Surface minimale (pi²)<input id="minRoomArea" type="number" min="1" max="500" step="any" value="${draft.minArea}"></label></div><p>Ce réglage n’est pas une mesure de porte. Les murs extérieurs, séparateurs et corridors sont analysés automatiquement.</p></details><fieldset id="detectionPages" class="detection-pages" hidden><legend>Feuilles du projet</legend>${availableSheetNumbers().map(page=>`<label><input type="checkbox" data-detect-page="${page}" ${(draft.selectedPages||[S.page]).includes(page)?'checked':''}> p. ${page} · ${esc(pageName(page))}</label>`).join('')}</fieldset><p>Le mode Niveaux exclut les détails et la toiture. Une feuille type est comptée une fois.</p><p id="detectionError" class="v4-error" role="alert" hidden></p><div class="modal-actions"><button type="button" id="removeDetectionFrame">Retirer le cadre</button><button type="submit" class="primary" id="runDetection">Détecter les surfaces</button></div></form>`);
   if(sanitary){$('#v4DialogTitle').textContent='Repérer douches et bains-douches';$('#runDetection').textContent='Repérer les appareils';}
   const read=()=>({...draft,kitchen:readKitchenSettings(draft.kitchen),scope:$('#detectionScope').value,selectedPages:$$('[data-detect-page]:checked').map(input=>+input.dataset.detectPage),doorInches:+$('#doorGap').value,minArea:+$('#minRoomArea').value,scaleChoices:{...(draft.scaleChoices||{}),...Object.fromEntries($$('[data-detection-scale]').map(input=>[input.dataset.detectionScale,input.value]))},finishes:readDetectionFinishPreferences(draft.finishes,{floor:readDetectionFinish($('#detectionFloorMaterial').value,documentFinishes),bathroom:readDetectionFinish($('#detectionBathroomMaterial').value,documentFinishes),laundry:readDetectionFinish($('#detectionLaundryMaterial').value,documentFinishes)})});
   $('#kitchenBacksplashEnabled').onchange=()=>{const off=!$('#kitchenBacksplashEnabled').checked;$('#kitchenBacksplashFields').disabled=off;$('#kitchenBacksplashFields').hidden=off;};
   $('#kitchenBacksplashEnabled').onchange();
   const needsScale=page=>!S.scales[page]||scaleFromPrintClock(S.pageInfo[page],S.scaleMeta[page]);
+  const recovery=$('#detectionRecovery'),whole=$('#detectionFullSheets'),reconsider=$('#detectionReconsider');
+  const shared=localTakeoffChecks(),recount=$('#detectionRecount');
+  let recoveryKey='',smallFrames=[];
+  function refreshRecovery(pages){
+    const rows=detectionChecks.inspect(S,pages),approved=new Set(approvedFloorPages());
+    smallFrames=rows.filter(row=>row.tiny&&!approved.has(row.page));
+    const key=JSON.stringify([pages,smallFrames.map(r=>r.page)]);
+    if(key!==recoveryKey){
+      whole.checked=!sanitary&&smallFrames.length>0&&smallFrames.every(row=>!row.floors);
+      reconsider.checked=false;recount.checked=false;
+      recoveryKey=key;
+    }
+    recount.parentElement.hidden=!rows.some(row=>row.rejectedCounts&&!approved.has(row.page));
+    whole.parentElement.hidden=!smallFrames.length;
+    reconsider.parentElement.hidden=sanitary||!rows.some(row=>row.rejected&&!approved.has(row.page));
+    const lines=[];
+    for(const row of rows){
+      const details=[];
+      if(approved.has(row.page))details.push('étage validé et protégé');
+      if(row.frame)details.push((row.tiny?'petit cadre':'cadre actif')+(row.width?' de '+fmt(row.width,2)+' × '+fmt(row.height,2)+' pi':''));
+      if(row.rejected&&!sanitary)details.push(row.rejected+' refus mémorisés'+(!row.floors?' et aucun sol enregistré':''));
+      if(row.rejectedCounts)details.push(row.rejectedCounts+' refus de comptage sanitaire');
+      if(row.edited)details.push(row.edited+' sols corrigés ou confirmés à conserver');
+      if(details.length)lines.push(pageName(row.page)+' · '+details.join(' · '));
+    }
+    const reminders=[];
+    if(shared.includes('small-frame')&&smallFrames.length)reminders.push('Un petit cadre limite la détection.');
+    if(shared.includes('empty-refusals')&&rows.some(row=>row.rejected&&!row.floors)&&!sanitary)reminders.push('Les refus restent actifs sauf si vous les réexaminez.');
+    if(shared.includes('door-stop')&&!sanitary)reminders.push('Contrôlez les arrêts de plinthe aux portes.');
+    if(shared.includes('edited-floor')&&rows.some(row=>row.edited))reminders.push('Les retouches manuelles restent prioritaires.');
+    if(reminders.length)lines.push('Mémoire commune · '+reminders.join(' '));
+    $('#detectionContext').replaceChildren(...lines.map(value=>{const p=document.createElement('p');p.textContent=value;return p;}));
+    recovery.hidden=!lines.length;
+  }
   const refreshScales=()=>{
     const options=read();draft.scaleChoices=options.scaleChoices;
     const pages=options.scope==='levels'?floorPlanPages():options.scope==='active'?[S.page]:options.selectedPages,missing=pages.filter(needsScale);
+    refreshRecovery(pages);
+    $('#levelCoverage').hidden=options.scope!=='levels';
+    if(options.scope==='levels'){
+      const untitled=availableSheetNumbers().filter(n=>!pages.includes(n)&&!S.sheetNames[n]?.title&&!S.pageInfo[n]?.title&&!S.settings.pageCrops?.[n]);
+      const list=pages.map(n=>'p. '+n+' · '+pageName(n)).join(', ');
+      $('#detectedLevelList').textContent=(S.indexing?'Lecture des titres en cours. ':'')+
+        (pages.length?'Feuilles retenues ('+pages.length+') · '+list:'Aucun étage reconnu.')+
+        (untitled.length?' — '+untitled.length+' feuilles sans titre à vérifier.':'');
+    }
     const container=$('#detectionScaleChoices');container.hidden=!missing.length;
     container.innerHTML=missing.length?`<legend>Échelles à choisir avant la détection</legend><p>Une mention « Comme indiqué » exige un choix explicite. Le rapport choisi reste à vérifier sur une cote.</p>${missing.map(page=>{const candidates=S.pageInfo[page]?.candidates||[];return `<label>${esc(pageName(page))}${candidates.length?`<select data-detection-scale="${page}"><option value="">Choisir l’échelle de cette vue</option>${candidates.map((entry,index)=>`<option value="${index}" ${String(options.scaleChoices[page])===String(index)?'selected':''}>${esc(entry.label)}</option>`).join('')}</select>`:`<button type="button" data-calibrate-detection-page="${page}">Calibrer cette feuille</button>`}</label>`;}).join('')}`:'';
     $$('[data-calibrate-detection-page]',container).forEach(button=>button.onclick=async()=>{S.detectionDraft=read();closeDialog();await showPage(+button.dataset.calibrateDetectionPage);calibrationModal();});
+  };
+  $('#chooseLevelPages').onclick=()=>{
+    const selected=new Set(floorPlanPages());
+    for(const input of $$('[data-detect-page]'))input.checked=selected.has(+input.dataset.detectPage);
+    $('#detectionScope').value='selected';$('#detectionScope').dispatchEvent(new Event('change'));
+    $('#detectionPages').scrollIntoView({block:'nearest'});
   };
   $('#detectionOtherFinishes').onclick=()=>detectionOtherFinishes(read());
   $('#detectionScope').onchange=event=>{$('#detectionPages').hidden=event.target.value!=='selected';refreshScales();};
   $$('[data-detect-page]').forEach(input=>input.onchange=refreshScales);
   $('#detectionScope').dispatchEvent(new Event('change'));
-  $('#removeDetectionFrame').onclick=()=>{remember();delete S.detectBounds[S.page];S.detectorCache=null;save();toast('Cadre retiré de la feuille active.');};
+  $('#removeDetectionFrame').onclick=()=>{remember();delete S.detectBounds[S.page];S.detectorCache=null;save();refreshScales();toast('Cadre retiré de la feuille active.');};
   $('#detectionForm').onsubmit=async event=>{
-    event.preventDefault();const options=read(),scope=options.scope,key=S.documentKey,form=event.currentTarget;
+    event.preventDefault();const key=S.documentKey,form=event.currentTarget;
+    try{
+    const options=read(),scope=options.scope;
     if(scope==='levels'&&S.indexTask){$('#runDetection').disabled=true;$('#runDetection').textContent='Lecture des feuilles…';await S.indexTask;if(S.documentKey!==key||!form.isConnected)return;$('#runDetection').disabled=false;$('#runDetection').textContent='Détecter les surfaces';if(S.indexedPages<S.pages){$('#detectionError').hidden=false;$('#detectionError').textContent='Lecture des titres incomplète : choisissez les feuilles.';return;}}
     const pages=scope==='levels'?floorPlanPages():scope==='active'?[S.page]:$$('[data-detect-page]:checked').map(input=>+input.dataset.detectPage);
-    try {
       if(!pages.length)throw new Error(scope==='levels'?'Aucun plan d’étage reconnu dans ce document. Ouvrez le PDF d’architecture ou choisissez les feuilles à analyser.':'Choisissez au moins une feuille à analyser.');
       if(!Number.isFinite(options.minArea)||options.minArea<1||options.minArea>500)throw new Error('Indiquez une surface minimale de 1 à 500 pi².');
       refreshScales();
@@ -4470,8 +4566,19 @@ function openDetectionSettings(pending=null,mode='area') {
         if(replacesClockScale){recalculatePage(page);for(const item of S.items)if(item.page===page&&item.kind!=='count')item.status='à valider';}
       }
       S.scale=S.scales[S.page]||null;
-      S.settings={...S.settings,minArea:options.minArea,roomPrecision:'fine',doorInches:options.doorInches,threshold:180,wallMode:'structure',splitSingleDwelling:false,detectionFinishes:options.finishes,...(options.kitchen.enabled||S.settings.kitchenBacksplash?{kitchenBacksplash:options.kitchen}:{})};S.detectorCache=null;save();runDetectionPages(pages,sanitary?'count':'area',clockDrafts);
-    }catch(error){$('#detectionError').hidden=false;$('#detectionError').textContent=error.message;}
+      S.settings={...S.settings,minArea:options.minArea,roomPrecision:'fine',doorInches:options.doorInches,threshold:180,wallMode:'structure',splitSingleDwelling:false,detectionFinishes:options.finishes,...(options.kitchen.enabled||S.settings.kitchenBacksplash?{kitchenBacksplash:options.kitchen}:{})};S.detectorCache=null;localTakeoffChecks(detectionChecks.signals(S));save();
+      const full=new Set(whole.checked?smallFrames.map(r=>r.page):[]);
+      await runDetectionPages(pages,sanitary?'count':'area',clockDrafts,{full,reconsider:!sanitary&&reconsider.checked,recount:recount.checked});
+    }catch(error){
+      if(key!==S.documentKey)return;
+      if(form.isConnected&&$('#detectionError')){
+        $('#runDetection').disabled=false;
+        $('#detectionError').hidden=false;$('#detectionError').textContent=error.message;
+      }else{
+        S.detectJob?.controller.abort();S.detectJob=null;S.analysisProgress=null;
+        refreshWorkflow();renderWorkbenchProgress();toast('Relevé interrompu. '+error.message);
+      }
+    }
   };
 }
 
@@ -4488,7 +4595,7 @@ async function detectionSource(pageNumber) {
   return {image:offscreen,info};
 }
 const LOCAL_ROOM_ENGINE_VERSION='local-rooms-45-entrance-joints';
-const ROOM_WORKER_PLAN=/* BEGIN GENERATED ROOM WORKER */{"offset":2494768,"ranges":[[2233331,2233529],[2233530,2233653],[2233654,2234006],[2234007,2234881],[2235618,2235762],[2235763,2236134],[2236135,2236353],[2236354,2236613],[2236614,2236823],[2236824,2237066],[2237067,2237355],[2237356,2238078],[2238079,2238210],[2238211,2238491],[2243575,2244367],[2244368,2244991],[2244992,2245388],[2245389,2246342],[2246343,2248246],[2248247,2248820],[2248821,2250552],[2250553,2252468],[2252914,2253431],[2253837,2254930],[2254931,2257738],[2260908,2261631],[2261632,2262004],[2262005,2264887],[2264888,2265793],[2265795,2270030],[2270031,2271480],[2271481,2273384],[2273385,2283669],[2283670,2289060],[2299591,2300498],[2300499,2300554],[2300555,2302841],[2303143,2306432],[2306663,2309018],[2309019,2311257],[2317584,2322853],[2322855,2325164],[2325165,2326232],[2326233,2327191],[2327192,2328373],[2328374,2334980],[2335144,2335390],[2348038,2348074],[2348075,2348827],[2348828,2350575],[2350576,2351277],[2495761,2497850],[3007068,3013932],[3015999,3040004],[3040005,3058309],[3058310,3064347],[3256740,3262593],[3262594,3327802],[3406125,3410642],[3483781,3501662],[3833031,3866981],[3866982,3897223],[3897224,3954890],[3954891,3984529],[3984530,3993971],[3993972,4025697],[4025698,4059316],[4059317,4078040],[4086935,4121002],[4121003,4128295],[4151619,4160836],[4185474,4201295],[4201296,4218798],[4347517,4353113],[5034368,5034646],[5034676,5035203],[5037850,5037956],[5037957,5038010],[5038011,5038052],[5038053,5038343],[5427366,5427487],[5427582,5429504],[5431249,5432142],[5432143,5433941],[5433942,5434094],[5434095,5434185],[5434186,5435211],[5435212,5436211],[5436212,5436694],[5436887,5438140],[5438141,5438561],[5442385,5444918],[5444919,5445341],[5448799,5449632],[5449633,5450010],[5557000,5557099]],"handler":"self.onmessage = ({data:{context,input}}) => {\n      try {\n        S = {page:context.page,settings:input.settings,estimation:{materialLibrary:input.materialLibrary}};\n        if(input.wallInspection||input.wallSampling) {\n          const calculate = input.wallSampling ? calculateWallSampling : calculateWallInspection;\n          const result = calculate(input.image,input.info,input.scale,input.settings,input.dividers,input.bounds,context.page);\n          self.postMessage({result},input.wallSampling?[result.mask.buffer]:[]);\n          return;\n        }\n        const result = analyzeLocalRooms({context,input});\n        const model = result.diagnostics.model;\n        const buffers = [model.mask,model.wallMask,model.labels,model.structuralEnvelope?.mask,model.structuralEnvelope?.labels]\n          .filter(value => ArrayBuffer.isView(value)).map(value => value.buffer);\n        self.postMessage({result,sanitaryCache:input.info?.sanitaryCache},[...new Set(buffers)]);\n      } catch (error) {\n        self.postMessage({error:error.message});\n      } finally {input.image.close();}\n    };"}/* END GENERATED ROOM WORKER */;
+const ROOM_WORKER_PLAN=/* BEGIN GENERATED ROOM WORKER */{"offset":2501918,"ranges":[[2233331,2233529],[2233530,2233653],[2233654,2234006],[2234007,2234881],[2235618,2235762],[2235763,2236134],[2236135,2236353],[2236354,2236613],[2236614,2236823],[2236824,2237066],[2237067,2237355],[2237356,2238078],[2238079,2238210],[2238211,2238491],[2244590,2245382],[2245383,2246006],[2246007,2246403],[2246404,2247357],[2247358,2249261],[2249262,2249835],[2249836,2251567],[2251568,2253483],[2253929,2254446],[2254852,2255945],[2255946,2258753],[2261923,2262646],[2262647,2263019],[2263020,2265902],[2265903,2266808],[2266810,2271045],[2271046,2272495],[2272496,2274399],[2274400,2284684],[2284685,2290075],[2300606,2301513],[2301514,2301569],[2301570,2303856],[2304158,2307447],[2307678,2310033],[2310034,2312272],[2318599,2323868],[2323870,2326179],[2326180,2327247],[2327248,2328206],[2328207,2329388],[2329389,2335995],[2336159,2336405],[2349053,2349089],[2349090,2349842],[2349843,2351590],[2351591,2352292],[2502911,2505000],[3018573,3025437],[3027504,3051509],[3051510,3069814],[3069815,3075852],[3268245,3274098],[3274099,3339307],[3417630,3422147],[3499382,3517263],[3849071,3883021],[3883022,3913263],[3913264,3970930],[3970931,4000569],[4000570,4010011],[4010012,4041737],[4041738,4075356],[4075357,4094080],[4102975,4137042],[4137043,4144335],[4167659,4176876],[4201514,4217335],[4217336,4234838],[4363557,4369153],[5050998,5051276],[5051306,5051833],[5054480,5054586],[5054587,5054640],[5054641,5054682],[5054683,5054973],[5445207,5445328],[5445423,5447345],[5449090,5449983],[5449984,5451782],[5451783,5451935],[5451936,5452026],[5452027,5453052],[5453053,5454052],[5454053,5454535],[5454728,5455981],[5455982,5456402],[5460226,5462759],[5462760,5463182],[5466640,5467473],[5467474,5467851],[5574841,5574940]],"handler":"self.onmessage = ({data:{context,input}}) => {\n      try {\n        S = {page:context.page,settings:input.settings,estimation:{materialLibrary:input.materialLibrary}};\n        if(input.wallInspection||input.wallSampling) {\n          const calculate = input.wallSampling ? calculateWallSampling : calculateWallInspection;\n          const result = calculate(input.image,input.info,input.scale,input.settings,input.dividers,input.bounds,context.page);\n          self.postMessage({result},input.wallSampling?[result.mask.buffer]:[]);\n          return;\n        }\n        const result = analyzeLocalRooms({context,input});\n        const model = result.diagnostics.model;\n        const buffers = [model.mask,model.wallMask,model.labels,model.structuralEnvelope?.mask,model.structuralEnvelope?.labels]\n          .filter(value => ArrayBuffer.isView(value)).map(value => value.buffer);\n        self.postMessage({result,sanitaryCache:input.info?.sanitaryCache},[...new Set(buffers)]);\n      } catch (error) {\n        self.postMessage({error:error.message});\n      } finally {input.image.close();}\n    };"}/* END GENERATED ROOM WORKER */;
 let localRoomEngine=null;
 function localDetectionContext({page,image,info,requestId,generation,settings=S.settings,material=S.material,bounds=S.detectBounds[page]||null,dividers=S.dividers[page]||[],point=null}) {
   const meta=S.scaleMeta[page]||{},sheet=S.pageInfo[page]||info;
@@ -4569,7 +4676,7 @@ function recordAnalysisSheet(progress,state) {
   if(state==='error')progress.errors=(progress.errors||0)+1;
   renderWorkbenchProgress();
 }
-async function runDetectionPages(pages,mode='area',clockDrafts=new Map()) {
+async function runDetectionPages(pages,mode='area',clockDrafts=new Map(),{full=new Set(),reconsider=false,recount=false}={}) {
   if(S.detectJob)return;
   closeDialog();
   if(S.reviewOpen)closeReview();
@@ -4610,7 +4717,7 @@ async function runDetectionPages(pages,mode='area',clockDrafts=new Map()) {
       if(settings.kitchenBacksplash?.enabled&&kitchenBacksplashes.isView(info)){outcome='skipped';notes.push({page,message:'Élévation cuisine réservée au relevé des dosserets, hors plancher.'});continue;}
       const scale=S.scales[page];
       if(!scale){outcome='skipped';notes.push({page,message:'Non analysée : calibre ou choisissez l’échelle de cette feuille.'});continue;}
-      const bounds=structuredClone(S.detectBounds[page]||null),dividers=structuredClone(S.dividers[page]||[]);
+      const bounds=full.has(page)?null:structuredClone(S.detectBounds[page]||null),dividers=structuredClone(S.dividers[page]||[]);
       const lightOnly=!bounds;
       const sanitaryBounds=bounds||residentialSanitaryBounds(info,image,scale);
       const reviewInfo=await regionalSanitaryInfo(info,job.pdf,page,sanitaryBounds,lightOnly);
@@ -4618,29 +4725,29 @@ async function runDetectionPages(pages,mode='area',clockDrafts=new Map()) {
       const sanitaryInfo=completeRegionalSanitaryInfo(info,reviewInfo);
       const sanitaryReview=sanitaryBounds?{info:reviewInfo,bounds:sanitaryBounds,lightOnly}:null;
       const contextFor=current=>localDetectionContext({page,image,info,requestId:job.requestId+':'+page,generation:job.generation,settings:current?S.settings:settings,
-        material:current?S.material:material,bounds:current?S.detectBounds[page]||null:bounds,dividers:current?S.dividers[page]||[]:dividers});
+        material:current?S.material:material,bounds:current&&!full.has(page)?S.detectBounds[page]||null:bounds,dividers:current?S.dividers[page]||[]:dividers});
       const detected=await engine.run({context:contextFor(false),input:{image,info:sanitaryInfo,settings,material,dividers,bounds,sanitaryReview,background:true}},
         {signal:job.controller.signal,isCurrent:context=>S.detectJob===job&&!job.cancelled&&S.pdf===job.pdf&&Number.isFinite(S.scales[page])&&S.scales[page]>0&&engine.matchesContext(context,contextFor(true))});
       const model=detected.diagnostics.model;
-      if(S.items.some(item=>item.page===page&&item.autoTakeoff?.documentKey===job.key&&item.autoTakeoff.provenance?.engineVersion!==LOCAL_ROOM_ENGINE_VERSION))
+      if(S.items.some(item=>item.page===page&&item.autoTakeoff?.documentKey===job.key))
         modelsByPage.set(page,{width:model.width,height:model.height,factor:model.factor,wallMask:model.wallMask,mask:model.mask,labels:model.labels,
           wallCores:model.wallCoreRings?.length?{page,rings:model.wallCoreRings,provenance:detected.provenance}:null});
       let candidates=detected.proposals;
-      const sanitary=applySanitaryProposals(candidates,sanitaryInfo,scale,model,job.key,page,S.detectBounds[page]);
+      const sanitary=applySanitaryProposals(candidates,sanitaryInfo,scale,model,job.key,page,bounds);
       sanitary.uncertain=(model.sanitaryFloorHints||[]).filter(hint=>!sanitary.baths.some(appliance=>dist(appliance.center,hint.center)*scale<1));
       const hasNames=candidates.some(item=>!item.unnamed);
       candidates.sort((a,b)=>boundsOf(a.points).y-boundsOf(b.points).y||boundsOf(a.points).x-boundsOf(b.points).x);
       candidates=candidates.slice(0,3000).map((candidate,n)=>({...candidate,page,selected:candidate.selected&&(!candidate.unnamed||candidate.bathroom||candidate.spaceType==='circulation'||(candidate.floorEvidence?candidate.floorEvidence.inside>0&&candidate.floorEvidence.outside===0:!hasNames)),name:candidate.name==='Pièce détectée'?'Pièce détectée '+(n+1):candidate.name}));
-      const decisions=S.settings.detectionChoices||[],decisionKeys=new Set(decisions.map(choice=>choice.key)),chosenRooms=new Set();
+      const decisions=(S.settings.detectionChoices||[]).filter(choice=>!reconsider||detectionChecks.rejectionPage(choice,job.key)!==page),decisionKeys=new Set(decisions.map(choice=>choice.key)),chosenRooms=new Set();
       candidates=candidates.map(candidate=>{
         const decisionKey=detectionChoiceKey(job.key,page,candidate);
         if(decisionKeys.has(decisionKey))chosenRooms.add(candidate.sourceRoomId);
         return detectionDecisions.apply(decisions,decisionKey,candidate,materialsFor().map(entry=>entry.code));
       });
       model.minimumCandidateArea=settings.minArea;
-      const savedPeers=S.items.filter(item=>{const frame=item.autoTakeoff?.provenance?.context?.frame;return !(automaticContourRefresh.pristine(item,{documentKey:job.key,version:LOCAL_ROOM_ENGINE_VERSION,items:S.items})&&frame?.width===image.width&&frame?.height===image.height&&frame?.pdfRenderScale===(S.pdf?PDF_RENDER_SCALE:null));});
+      const savedPeers=S.items.filter(item=>{const frame=item.autoTakeoff?.provenance?.context?.frame;return !(automaticContourRefresh.pristine(item,{documentKey:job.key,version:LOCAL_ROOM_ENGINE_VERSION,items:S.items,allowSameVersion:true})&&frame?.width===image.width&&frame?.height===image.height&&frame?.pdfRenderScale===(S.pdf?PDF_RENDER_SCALE:null));});
       // Le même brouillon sanitaire ne doit pas bloquer son propre raccord.
-      const predecessor=candidate=>automaticContourRefresh.wallFacePredecessor(candidate,{items:S.items,documentKey:job.key,version:LOCAL_ROOM_ENGINE_VERSION,frame:detected.provenance.context.frame});
+      const predecessor=candidate=>automaticContourRefresh.wallFacePredecessor(candidate,{items:S.items,documentKey:job.key,version:LOCAL_ROOM_ENGINE_VERSION,frame:detected.provenance.context.frame,allowSameVersion:true});
       const groupedFloors=groupUnitFloors(groupBathroomFloors(candidates,model,scale),model,info,scale,settings.detectionFinishes?.specifications?.floor||settings.detectionFinishes?.floor||material,chosenRooms);
       const thresholdPeers=savedPeers.filter(item=>{
         const frame=item.autoTakeoff?.provenance?.context?.frame;
@@ -4692,14 +4799,27 @@ async function runDetectionPages(pages,mode='area',clockDrafts=new Map()) {
   notes.push(...kitchen.notes);
   S.detectionNotes=notes;
   progress.finishing=true;progress.detail='Préparation des résultats…';renderWorkbenchProgress();
-  const first=Object.keys(S.reviewByPage).map(Number).find(page=>pages.includes(page));
-  if(first&&(!pages.includes(S.page)||!S.reviewByPage[S.page]))await showPage(first);
+  const successful=reviewBatchPages();
+  const first=successful.find(page=>S.reviewByPage[page].items.length)||successful[0];
+  if(first&&first!==S.page&&(!successful.includes(S.page)||!S.reviewByPage[S.page].items.length))await showPage(first);
   if(S.detectJob!==job||S.documentKey!==job.key||S.pdf!==job.pdf||S.detectionGeneration!==job.generation)return;
   S.detectJob=null;
   remember();
   S.settings.unitInventory={...S.settings.unitInventory,...Object.fromEntries(unitPages)};
   for(const entry of kitchen.scales)if(!S.scales[entry.page]){S.scales[entry.page]=entry.scale;S.scaleMeta[entry.page]=entry.meta;}
   const approved=approvedFloorPages(),replaced=new Set();
+  const active=new Set(successful.filter(page=>!approved.includes(page)));
+  const priorFloors=new Map([...active].map(page=>[page,S.items.filter(i=>i.page===page&&detectionChecks.isFloor(i))]));
+  const protectedPages=new Set([...approved,...S.items.map(i=>i.page),...Object.keys(S.reviewByPage).map(Number)].filter(page=>!active.has(page)));
+  if(!job.cancelled){
+    for(const page of full)if(active.has(page))delete S.detectBounds[page];
+    // Un ancien refus peut suivre un logement même si son contour a changé.
+    // Après accord explicite, retirer aussi les anciennes clés de ce périmètre.
+    if(reconsider)S.settings.detectionChoices=(S.settings.detectionChoices||[]).filter(choice=>!active.has(detectionChecks.rejectionPage(choice,job.key)));
+    if(recount)S.settings.sanitaryCountRejects=(S.settings.sanitaryCountRejects||[]).filter(choice=>!active.has(detectionChecks.countRejectionPage(choice,job.key)));
+  }else if(reconsider){
+    for(const source of reviewBatchCandidates())Object.assign(source,detectionDecisions.apply(S.settings.detectionChoices||[],detectionChoiceKey(job.key,source.page,source),source,materialsFor().map(i=>i.code)));
+  }
   if(!job.cancelled)for(const [page,{ids,feetPerPixel}] of clockDrafts){
     const pack=S.reviewByPage[page];
     if(approved.includes(page)||pack?.engineSource!=='vector'||!pack.items.some(item=>item.selected&&item.detectedUnit))continue;
@@ -4713,13 +4833,24 @@ async function runDetectionPages(pages,mode='area',clockDrafts=new Map()) {
     if([...S.selection].some(id=>replaced.has(id)))setSelection([...S.selection].filter(id=>!replaced.has(id)));
   }
   const batch=reviewBatchCandidates().filter(source=>!approved.includes(source.page)),
-    openModels=new Map([...modelsByPage].filter(([page])=>!approved.includes(page))),refreshed=refreshAutomaticContours(batch,openModels);
+    openModels=new Map([...modelsByPage].filter(([page])=>!approved.includes(page))),refreshed=refreshAutomaticContours(batch,openModels,true);
   if(refreshed.updates.length)notes.push({page:S.page,message:refreshed.updates.length+' ancien(s) contour(s) automatique(s) actualisé(s) · brouillons à valider'});
   if(refreshed.removeIds.length)notes.push({page:S.page,message:refreshed.removeIds.length+' ancien(s) fragment(s) automatique(s) retiré(s) sur les feuilles analysées'});
   for(const message of refreshed.warnings)notes.push({page:S.page,message});
   const bathroomFragments=new Map((refreshed.bathroomInsertions||[]).map(entry=>[batch[entry.index],entry.fragmentIds]));
-  synchronizeDetected(batch,{automatic:true,bathroomFragments,protectedPages:new Set(approved)});if(kitchen.items.length)addKitchenItems(kitchen.items);
-  const applied=applyApprovedFloorCorrections(approvedFloorPages(),pages);
+  const added=synchronizeDetected(batch,{automatic:true,bathroomFragments,protectedPages,priorFloors});
+  if(kitchen.items.length)addKitchenItems(kitchen.items);
+  const applied=applyApprovedFloorCorrections(approvedFloorPages(),[...active]);
+  const accepted=new Set(added.acceptedIds),rejected=new Set((S.settings.detectionChoices||[]).filter(c=>!c.selected).map(c=>c.key));
+  for(const page of successful){
+    const pack=S.reviewByPage[page],addedHere=S.items.filter(i=>i.page===page&&accepted.has(i.id)).length;
+    const changed=refreshed.updates.filter(u=>u.item.page===page&&priorFloors.get(page)?.some(i=>i.id===u.itemId&&JSON.stringify([i.points,i.holes])!==JSON.stringify([u.item.points,u.item.holes]))).length;
+    const refusals=pack.items.filter(c=>!c.selected&&rejected.has(detectionChoiceKey(job.key,page,c))).length;
+    const pending=pack.items.filter(c=>c.importIssue).length;
+    pack.summary=approved.includes(page)?'Étage validé. Mesures protégées.':
+      [addedHere+' surfaces ajoutées',changed+' contours actualisés',refusals?refusals+' refus conservés':'',pending?pending+' à vérifier':''].filter(Boolean).join(' · ')+
+      (!pack.items.length?' Aucune proposition. Vérifiez le cadre et l’échelle.':refusals&&!addedHere?' Relancez avec « Réexaminer » pour revoir vos refus.':'');
+  }
   if(applied)notes.push({page:S.page,message:`${applied} correction${applied===1?'':'s'} reprise${applied===1?'':'s'} d’un étage validé`});
   const stopped=job.cancelled||job.stopRequested;
   if(progress.sheet?.state==='running')progress.sheet=progress.lastCompleted;
@@ -14302,6 +14433,19 @@ const projectDirectory = (function createProjectDirectory() {
     const token = [...random].map(value => value.toString(16).padStart(8, '0')).join('');
     return stem + '--' + new Date().toISOString().replace(/[:.]/g, '-') + '--' + (++historySequence) + '-' + token + suffix;
   }
+  async function writeRecord(root, path, file, raw, expected, snapshot) {
+    let history = null;
+    if (snapshot) {
+      for (;;) {
+        const candidate = historyName(file);
+        if ((await textAt(root, historyPath, candidate)).raw !== null) continue;
+        try { await writeEntry(root, historyPath, candidate, raw, null); history = candidate; break; }
+        catch (error) { if (error.code !== 'PROJECT_DIRECTORY_CONFLICT') throw error; }
+      }
+    }
+    try { return await writeEntry(root, path, file, raw, expected); }
+    catch (error) { if (history) await removeIfEqual(root, historyPath, history, raw); throw error; }
+  }
   async function write(root, { file, data, snapshot = false }, expected) {
     recordFile(file); expectedRaw(expected);
     if (typeof snapshot !== 'boolean' || !data || typeof data !== 'object' || Array.isArray(data)) throw new Error('Données de relevé invalides.');
@@ -14310,22 +14454,12 @@ const projectDirectory = (function createProjectDirectory() {
     return queued(root, async () => {
       compare((await textAt(root, currentPath, file)).raw, expected);
       if (!snapshot && raw === expected) return raw;
-      let history = null;
-      if (snapshot) {
-        for (;;) {
-          const candidate = historyName(file);
-          if ((await textAt(root, historyPath, candidate)).raw !== null) continue;
-          try { await writeEntry(root, historyPath, candidate, raw, null); history = candidate; break; }
-          catch (error) { if (error.code !== 'PROJECT_DIRECTORY_CONFLICT') throw error; }
-        }
-      }
-      try { return await writeEntry(root, currentPath, file, raw, expected); }
-      catch (error) { if (history) await removeIfEqual(root, historyPath, history, raw); throw error; }
+      return writeRecord(root, currentPath, file, raw, expected, snapshot);
     });
   }
   // Un plan autonome possède déjà son original. Son relevé peut rester
   // directement dans le dossier choisi, même si celui-ci ne contient aucun PDF.
-  async function writeStandalone(root, file, raw, expectedDigest) {
+  async function writeStandalone(root, file, raw, expectedDigest, snapshot = false) {
     recordFile(file);
     if (typeof raw !== 'string' || !raw) throw new Error('Relevé vide.');
     if (root?.name?.normalize('NFC').toLocaleLowerCase('fr') !== 'relevés')
@@ -14336,10 +14470,10 @@ const projectDirectory = (function createProjectDirectory() {
     };
     return queued(root, async () => {
       const previous = (await textAt(root, [], file)).raw;
-      if (previous === raw) return fingerprint(raw);
-      compare(previous === null ? null : await fingerprint(previous), expectedDigest);
+      if (previous === raw && !snapshot) return fingerprint(raw);
+      if (previous !== raw) compare(previous === null ? null : await fingerprint(previous), expectedDigest);
       const digest = await fingerprint(raw);
-      await writeEntry(root, [], file, raw, previous);
+      await writeRecord(root, [], file, raw, previous, snapshot);
       return digest;
     });
   }
@@ -14355,7 +14489,37 @@ const projectDirectory = (function createProjectDirectory() {
     expectedRaw(expected); const path = memoryPath(shared), file = 'Mémoire takeoff.json';
     return queued(root, () => writeEntry(root, path, file, raw, expected));
   }
-  return { scan, read, write, writeStandalone, recordName, readMemory, writeMemory };
+  // Les fiches autonomes ont un nom de fichier stable dans Relevés. Ne
+  // remplacer que la fiche correspondante, jamais le reste du dossier.
+  function writeStandaloneMemory(root, projectId, entry, expectedEntry) {
+    return queued(root, async () => {
+      const path = memoryPath(false), file = 'Mémoire takeoff.json';
+      const raw = (await textAt(root, path, file)).raw;
+      const data = raw === null ? {format:'jmc-bn-memoire-projet', version:1, projectId, plans:[]} : JSON.parse(raw);
+      if (data?.format !== 'jmc-bn-memoire-projet' || data.version !== 1 || !Array.isArray(data.plans))
+        throw new Error('Mémoire du projet à vérifier. Fichier conservé.');
+      const matches = data.plans.filter(p => p.releve === entry.releve);
+      const old = matches[0], next = JSON.stringify(entry);
+      if (matches.length>1 || old && old.documentKey !== entry.documentKey) throw conflict();
+      if (old && JSON.stringify(old) === next) return next;
+      if (expectedEntry !== undefined) compare(JSON.stringify(old), expectedEntry);
+      if (old) data.plans[data.plans.indexOf(old)] = entry;
+      else data.plans.push(entry);
+      await writeEntry(root, path, file, JSON.stringify(data), raw);
+      return next;
+    });
+  }
+  function mergeChecks(root, checks, merge) {
+    return queued(root, async () => {
+      const path=memoryPath(true),file='Contrôles takeoff.json';
+      const previous=(await textAt(root,path,file)).raw;
+      const combined=merge(previous===null?null:JSON.parse(previous),checks);
+      const raw=JSON.stringify(combined);
+      if(raw!==previous)await writeEntry(root,path,file,raw,previous);
+      return combined;
+    });
+  }
+  return { scan, read, write, writeStandalone, recordName, readMemory, writeMemory, writeStandaloneMemory, mergeChecks };
 })();
 const geometry = (function createGeometry() {
   const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
@@ -20269,6 +20433,84 @@ const detectionDecisions = (function createDetectionDecisions() {
 
   return { key, validate, set, apply, maxKeyLength };
 })();
+const detectionChecks = (function createDetectionChecks(){
+  const names={
+    'small-frame':'Cadre de détection trop petit',
+    'empty-refusals':'Feuille sans sol après des refus',
+    'edited-floor':'Conserver les contours corrigés',
+    'door-stop':'Vérifier les arrêts de plinthe aux portes'
+  };
+  function merge(previous,added){
+    if(previous!==null&&(!previous||previous.version!==1||!Array.isArray(previous.checks)||
+        Object.keys(previous).some(k=>!['version','checks'].includes(k))))throw new Error('Mémoire des contrôles invalide.');
+    const keys=new Set([...(previous?.checks||[]),...added]);
+    for(const key of keys)if(typeof key!=='string'||!Object.hasOwn(names,key))throw new Error('Contrôle de détection inconnu.');
+    return {version:1,checks:[...keys].sort()};
+  }
+  function rejectionPage(decision,documentKey){
+    if(decision.selected!==false)return null;
+    try{
+      const key=JSON.parse(decision.key);
+      return Array.isArray(key)&&key[0]==='detection-decision-v1'&&key[1]===documentKey&&Number.isInteger(key[2])?key[2]:null;
+    }catch{return null;}
+  }
+  function countRejectionPage(choice,documentKey){
+    try{
+      const key=JSON.parse(choice);
+      return Array.isArray(key)&&key[0]===documentKey&&Number.isInteger(key[1])?key[1]:null;
+    }catch{return null;}
+  }
+  function isFloor(i){
+    return i.kind==='area'&&!i.measureOnly&&!i.wallTakeoff&&!i.work?.roomBoundary&&(i.work?.layer||'finish')==='finish';
+  }
+  function inspect(state,pages){
+    const byPage=new Map(pages.map(page=>[page,{page,floors:0,edited:0,rejected:0,rejectedCounts:0,frame:state.detectBounds[page]}]));
+    for(const i of state.items){
+      const row=byPage.get(i.page);
+      if(!row||!isFloor(i))continue;
+      row.floors++;
+      if(i.geometryEdited||i.status==='confirmée')row.edited++;
+    }
+    for(const choice of state.settings.detectionChoices||[]){
+      const row=byPage.get(rejectionPage(choice,state.documentKey));if(row)row.rejected++;
+    }
+    for(const choice of state.settings.sanitaryCountRejects||[]){
+      const row=byPage.get(countRejectionPage(choice,state.documentKey));if(row)row.rejectedCounts++;
+    }
+    for(const row of byPage.values()){
+      const b=row.frame,scale=state.scales[row.page];
+      if(!b||!(scale>0))continue;
+      row.width=(b.right-b.x)*scale;row.height=(b.bottom-b.y)*scale;
+      row.tiny=Math.min(row.width,row.height)<1.5||row.width*row.height<4;
+    }
+    return [...byPage.values()];
+  }
+  function signals(state){
+    const result=new Set();
+    for(const row of inspect(state,[...new Set([...Object.keys(state.scales).map(Number),...state.items.map(i=>i.page),...(state.settings.detectionChoices||[]).map(c=>rejectionPage(c,state.documentKey)).filter(Boolean)])])){
+      if(row.tiny)result.add('small-frame');
+      if(!row.floors&&row.rejected)result.add('empty-refusals');
+      if(row.edited)result.add('edited-floor');
+    }
+    if(Object.values(state.settings.wallFaceReviews||{}).some(rows=>rows.some(row=>row.omit)))result.add('door-stop');
+    return [...result];
+  }
+  // Une nouvelle analyse présente les fragments ambigus à l'estimateur.
+  // Une pièce déjà tracée ne doit pas devenir une découpe de son propre sol.
+  function hold(candidate,prior){
+    if(!prior?.length)return '';
+    const unit=candidate.detectedUnit?.code;
+    if(unit&&candidate.spaceType==='dwelling'&&prior.some(i=>i.spaceType==='dwelling'&&i.detectedUnit?.code===unit))
+      return 'Logement déjà relevé. Comparez le contour proposé.';
+    if(candidate.bathroom)return '';
+    if(candidate.unnamed&&prior.some(i=>i.detectedUnit||i.geometryEdited||i.status==='confirmée')||candidate.spaceType==='circulation'&&prior.some(i=>i.spaceType==='circulation'))
+      return 'Zone à comparer au relevé existant avant ajout.';
+    if(!candidate.unnamed&&candidate.name&&prior.some(i=>i.name===candidate.name&&i.spaceType===candidate.spaceType))
+      return 'Local du même nom déjà relevé. Vérifiez son emplacement.';
+    return '';
+  }
+  return {names,merge,inspect,signals,rejectionPage,hold,isFloor,countRejectionPage};
+})();
 const floorReview = (function createFloorReview(geometry, decisions) {
   const {area,netArea,getHoles,boundsOf,segmentsCross,areaContours,allAreaPoints}=geometry;
   const MAX_ITEMS=3000,MAX_POINTS=512,MAX_KEY=1048576,MAX_WORK=64000000;
@@ -22010,7 +22252,8 @@ const automaticContourRefresh = (function createAutomaticContourRefresh(geometry
         other.sanitarySource.sourceKind==='vector-shape' && item.sanitaryEvidence.some(proof=>proof.symbolId===other.sanitarySource.symbolId))) &&
       (item.fixtureCuts||[]).every(cut=>item.sanitaryEvidence.some(proof=>provenCut(item.page,cut,proof)));
     if (item.kind !== 'area' || item.status === 'confirmée' || item.geometryEdited || supplemental(item) || item.measureOnly || item.work?.roomBoundary ||
-        (item.work?.layer || 'finish') !== 'finish' || source?.documentKey !== documentKey ||
+        (item.work?.layer || 'finish') !== 'finish' || item.work?.included===false || source?.documentKey !== documentKey ||
+        items.some(other=>other.mdfSource?.id===item.id||other.floorBaseboardSources?.some(ref=>ref.id===item.id)) ||
         provenance?.engineId !== 'local-rooms' || !allowSameVersion && provenance.engineVersion === version ||
         !provenance.context?.frame || !automaticBathroom && (relatives(item,items) || item.fixtureCuts?.length)) return false;
     try { return source.key === shapeKey(documentKey,item); } catch { return false; }
@@ -22191,11 +22434,12 @@ const automaticContourRefresh = (function createAutomaticContourRefresh(geometry
         const matching=items.filter(item=>mainFloor(item)&&item.page===source.page&&item.autoTakeoff?.documentKey===documentKey&&item.detectedUnit.id===source.detectedUnit.id);
         if(matching.length!==1){if(matching.length>1){output.deferred.push(index);warn('Plusieurs sols portent la même identité : vérifier avant actualisation.');}continue;}
         const previous=matching[0];
-        if(previous.autoTakeoff?.provenance?.engineVersion===version||previous.autoTakeoff?.provenance?.engineId!=='local-rooms'||source.detectionProvenance?.engineId!=='local-rooms'||source.detectionProvenance.engineVersion!==version)continue;
+        if(!allowSameVersion&&previous.autoTakeoff?.provenance?.engineVersion===version||previous.autoTakeoff?.provenance?.engineId!=='local-rooms'||source.detectionProvenance?.engineId!=='local-rooms'||source.detectionProvenance.engineVersion!==version)continue;
         const oldFrame=previous.autoTakeoff?.provenance?.context?.frame,newFrame=source.detectionProvenance?.context?.frame;
         if(!oldFrame||frameKey(oldFrame)!==frameKey(newFrame)){output.deferred.push(index);warn('Le repère de la feuille a changé : ancien contour conservé.');continue;}
         // Un contour corrigé ou confirmé garde son identité et sa géométrie.
         output.links.push({index,itemId:previous.id,protected:!pristine(previous,options)});
+        if(previous.autoTakeoff.provenance.engineVersion===version&&previous.autoTakeoff.key===shapeKey(documentKey,source))continue;
         if(!pristine(previous,options))warn('Les contours corrigés, liés ou confirmés sont conservés.');
         if(!source.selected||source.mixedBathroom||source.needsSeparation||!pristine(previous,options))continue;
         if(source.detectionProvenance?.engineId!=='local-rooms'||source.detectionProvenance.engineVersion!==version)continue;
@@ -22254,6 +22498,7 @@ const automaticContourRefresh = (function createAutomaticContourRefresh(geometry
         const protectedContour=previous&&!pristine(previous,{...options,sanitary:true});
         if(previous)output.links.push({index,itemId:previous.id,protected:protectedContour});
         if(protectedContour||!source.selected||source.mixedBathroom||source.needsSeparation)continue;
+        if(previous?.autoTakeoff?.provenance?.engineVersion===version&&previous.autoTakeoff.key===shapeKey(documentKey,source))continue;
         const replacements=new Map(output.updates.map(update=>[update.itemId,update.item])),area=netArea(source),tolerance=Math.max(1e-6,area*1e-8),absorbed=[];
         // An obsolete anonymous patch can lie under the proved tub or pan.
         // Use the accepted room before that cut only for fragment ownership.
@@ -32097,7 +32342,7 @@ const quantityTransfer = (function createQuantityTransfer(ZipConstructor, XMLPar
 
   function levelCode(value) {
     const v=clean(value);if(['RDC','RC','REZDECHAUSSEE'].includes(v))return 'RDC';
-    let m=v.match(/^(?:N|NIV|NIVEAU|ETAGE)(\d+)$/)||v.match(/^(\d+)(?:E|EME)?ETAGE$/);
+    let m=v.match(/^(?:N|NIV|NIVEAU|ETAGE)(\d+)$/)||v.match(/^(\d+)(?:ER|I?EME|E)?ETAGE$/);
     if(m)return 'N'+Number(m[1]);
     m=v.match(/^(?:SS|SSOL|SOUSSOL)(\d+)$/);return m?'SS'+Number(m[1]):v;
   }
@@ -32107,7 +32352,7 @@ const quantityTransfer = (function createQuantityTransfer(ZipConstructor, XMLPar
     if(/\bRDC\b|REZ[- ]?DE[- ]?CHAUSSEE|GROUND\s+FLOOR/.test(v))return 'RDC';
     const basement=v.match(/(?:SOUS[- ]?SOL|BASEMENT)(?:\s*[- ]?\s*(\d+))?/);
     if(basement)return 'S-Sol '+(Number(basement[1])||1);
-    const m=v.match(/\b(?:NIVEAUX?|NIV|ETAGES?|LEVELS?|FLOORS?)\s*(\d+)\b/)||v.match(/\b(\d+)\s*(?:ER|EME|E)?\s*(?:ETAGE|FLOOR)\b/);
+    const m=v.match(/\b(?:NIVEAUX?|NIV|ETAGES?|LEVELS?|FLOORS?)\s*(\d+)\b/)||v.match(/\b(\d+)\s*(?:ER|I?EME|E)?\s*(?:ETAGE|FLOOR)\b/);
     if(m&&Number.isSafeInteger(Number(m[1])))return 'Niv '+Number(m[1]);
     if(/\bMEZZANINE\b/.test(v))return 'Mezzanine';
     const exact=levelCode(value);return /^N\d+$/.test(exact)?'Niv '+Number(exact.slice(1)):exact==='RDC'?'RDC':'';
@@ -32115,14 +32360,25 @@ const quantityTransfer = (function createQuantityTransfer(ZipConstructor, XMLPar
 
   function standaloneFloorTitle(value) {
     const title=text(value).normalize('NFD').replace(/[\u0300-\u036f.]/g,'').toUpperCase();
-    return /^(?:RDC|REZ[- ]DE[- ]CHAUSSEE|(?:SOUS[- ]?SOL|BASEMENT)(?:\s*\d+)?|(?:ETAGE|NIVEAU|NIV|LEVEL|FLOOR)\s*\d+|\d+\s*(?:ER|EME|E)?\s*(?:ETAGE|FLOOR))$/.test(title);
+    return /^(?:RDC|REZ[- ]DE[- ]CHAUSSEE|(?:SOUS[- ]?SOL|BASEMENT)(?:\s*\d+)?|(?:ETAGE|NIVEAU|NIV|LEVEL|FLOOR)\s*\d+|\d+\s*(?:ER|I?EME|E)?\s*(?:ETAGE|FLOOR))$/.test(title);
+  }
+
+  // Un nom libre, un numéro de dessin et une échelle ne prouvent aucun étage.
+  function explicitFloorTitle(value) {
+    return standaloneFloorTitle(text(value).replace(/^PLAN\s+(?:(?:DU|DE LA|DES)\s+|DE L['’]\s*)?/i,''));
+  }
+  function excludedFloorTitle(value) {
+    const title=text(value).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase();
+    return /\b(?:TOIT(?:URE)?S?|PLAFONDS?|CEILINGS?|RCP|ROOF|DETAILS?|AGRANDI\w*|IMPLANTATION|LOGEMENTS?|ELEVATIONS?|COUPES?|FONDATIONS?|NOTES?|LEGENDE|TABLEAU|VOIR|PREVOIR|PARTIE\s+(?:HAUTE|BASSE))\b/.test(title);
   }
 
   function floorContext(sheet,page,info={}) {
-    const data=typeof sheet==='string'?{title:sheet}:sheet||{},title=text(data.title||info.title),custom=text(data.custom);
-    const level=levelName(custom)||levelName(title)||levelName(text(data.sourceLevel)),fold=title.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase();
-    const primary=!data.excerpt&&!!level&&(/\bPLAN\b/.test(fold)||standaloneFloorTitle(title))&&!/TOITURE|PLAFOND|DETAIL|AGRANDI|IMPLANTATION|LOGEMENTS?|ELEVATION|COUPE|PARTIE (?:HAUTE|BASSE)/.test(fold);
-    return {page,code:text(data.code||info.code),title,level,primary,source:levelName(custom)?'nom de feuille choisi':'titre de feuille'};
+    const data=typeof sheet==='string'?{title:sheet}:sheet||{},printed=text(data.title)||text(info.title),custom=text(data.custom);
+    const title=printed||(explicitFloorTitle(custom)?custom:'');
+    const chosen=title?levelName(custom):'',detected=levelName(title);
+    const level=chosen||detected||levelName(text(data.sourceLevel));
+    const primary=!data.excerpt&&!!detected&&(/\bPLAN\b/i.test(title)||standaloneFloorTitle(title))&&!excludedFloorTitle(title);
+    return {page,code:text(data.code||info.code),title,level,primary,source:chosen?'nom de feuille choisi':'titre de feuille'};
   }
 
   function locationFor(item,state={},resolved={}) {
@@ -32386,7 +32642,7 @@ const quantityTransfer = (function createQuantityTransfer(ZipConstructor, XMLPar
     return {blob:await zip.generateAsync({type:'blob',compression:'DEFLATE'}),changedCells:changes,sheetName,manualCalculation};
   }
 
-  return {summarize,selected,coordinatorSheets,templatePlan,fillTemplate,levelCode,floorContext,standaloneFloorTitle,locationFor,levelInventory,roles,scopes};
+  return {summarize,selected,coordinatorSheets,templatePlan,fillTemplate,levelCode,floorContext,standaloneFloorTitle,explicitFloorTitle,excludedFloorTitle,locationFor,levelInventory,roles,scopes};
 })(globalThis.JSZip,globalThis.DOMParser,globalThis.XMLSerializer);
 const quantityReview = (function createQuantityReview() {
   const maxChecks = 10000;
@@ -38661,7 +38917,7 @@ function save(options={}) {
         if(!shared)throw new Error('Index du projet non enregistré.');
       });
     }catch(error){if(!destination)throw error;writing=Promise.reject(error);writing.catch(()=>{});}
-    const folderWriting=destination?.standalone?writeStandaloneRecord(destination,writing):
+    const folderWriting=destination?.standalone?writeStandaloneRecord(destination,writing,options?.folderSnapshot===true):
       destination?writeFolderRecord(destination,options?.folderSnapshot===true):null;
     if(folderWriting){
       releveSaveDone=Promise.allSettled([writing,folderWriting]).then(([local,folder])=>{
@@ -42074,9 +42330,13 @@ function folderDigest(raw) {
 function folderRecordMarker(projectId,documentKey) {
   return 'jmc-dossier-releve-v1:'+projectId+':'+documentKey;
 }
-function writeFolderRecord(destination,snapshot) {
+function currentFloorMemory(){
   const approved=approvedFloorPages(),reviewed=S.items.filter(item=>item.geometryEdited&&approved.includes(item.page)).map(({id,page})=>({id,page}));
-  const data=structuredClone({...currentProjectRecord(),folderPlanPath:destination.path,folderPlanDigest:destination.digest,folderFloorMemory:{approved,reviewed}});
+  return {approved,reviewed};
+}
+function writeFolderRecord(destination,snapshot) {
+  const data=structuredClone({...currentProjectRecord(),folderPlanPath:destination.path,folderPlanDigest:destination.digest,folderFloorMemory:currentFloorMemory()});
+  const signals=detectionChecks.signals(S);
   if(snapshot)destination.snapshotRequested=(destination.snapshotRequested||0)+1;
   const snapshotVersion=destination.snapshotRequested||0;
   const writing=destination.pending.catch(()=>{}).then(async()=>{
@@ -42089,6 +42349,7 @@ function writeFolderRecord(destination,snapshot) {
     if(takeSnapshot)destination.snapshotSaved=snapshotVersion;
     try{releveStorage.setItem(destination.marker,await folderDigest(raw));await releveStorage.wait();}catch{}
     await writeProjectFolderMemory(destination.binding);
+    if(destination.binding.common)await saveCommonChecks(destination.binding.common,signals);
   });
   destination.pending=writing;
   return writing;
@@ -42106,13 +42367,16 @@ function writeProjectFolderMemory(binding) {
   binding.memoryPending=writing;
   return writing;
 }
-async function connectSharedFolderMemory(root) {
+async function connectSharedFolderMemory(root,owner,signals=[]) {
   const raw=await projectDirectory.readMemory(root,{shared:true});
   const memory=raw===null?takeoffLearning.empty():JSON.parse(raw);takeoffLearning.validate(memory);
   const local=takeoffLessons();
   const combined={schemaVersion:1,templates:[...new Map([...local.templates,...memory.templates].map(row=>[JSON.stringify(row),row])).values()].slice(-64)};
   takeoffLearning.validate(combined);
-  await saveSharedFolderMemory({root,raw,pending:Promise.resolve(),memory:combined},combined);
+  const binding={root,raw,pending:Promise.resolve(),memory:combined};
+  await saveCommonChecks(binding,signals);
+  await saveSharedFolderMemory(binding,combined);
+  owner.common=binding;
 }
 function saveSharedFolderMemory(binding,memory) {
   sharedFolderMemory=binding;binding.memory=memory;
@@ -42161,13 +42425,20 @@ function resumeStandaloneDirectory(){
   link.ready=savedFolderAccess(key).then(saved=>{link.root=saved?.root;link.remembered=!!link.root;});
   standaloneLinks.set(key,link);
 }
-function writeStandaloneRecord(link,writing){
-  const raw=JSON.stringify(currentProjectRecord());
+function writeStandaloneRecord(link,writing,snapshot=false){
+  const raw=JSON.stringify(currentProjectRecord()),projectId=S.estimation.workspace?.project.id||'';
+  const entry={documentKey:S.documentKey,plan:[S.fileName],releve:link.fileName,...currentFloorMemory()};
+  const signals=detectionChecks.signals(S);
   const stored=Promise.resolve(writing).then(()=>true,()=>false);
   link.pending=link.pending.catch(()=>{}).then(async()=>{
     await link.ready;
     if(!link.root)throw new Error('Sélectionnez de nouveau le dossier Relevés.');
-    link.digest=await projectDirectory.writeStandalone(link.root,link.fileName,raw,link.digest);
+    link.digest=await projectDirectory.writeStandalone(link.root,link.fileName,raw,link.digest,snapshot);
+    link.entryRaw=await projectDirectory.writeStandaloneMemory(link.root,projectId,entry,link.entryRaw);
+    if(standaloneDirectoryKey()===link.key&&standaloneLinks.get(link.key)===link){
+      if(!link.common||sharedFolderMemory!==link.common)await connectSharedFolderMemory(link.root,link,signals);
+      else{await saveCommonChecks(link.common,signals);await link.common.pending;}
+    }
     // Ne pas réautoriser une ancienne copie locale à écraser une correction
     // enregistrée uniquement dans le dossier après un échec de stockage.
     if(!await stored||standaloneLinks.get(link.key)!==link)return;
@@ -42195,9 +42466,10 @@ function setupStandaloneDirectory(){
     $('#unlinkReleveDirectory').hidden=!link?.standalone;
     message.textContent=link?.standalone?
       'Relevés / '+link.fileName+' · '+(S.releveSaveState==='folder'?'Enregistré dans le dossier.':'Vérifiez l’état de sauvegarde.')+
+        (link.common?' Mémoire du projet et mémoire commune reliées.':'')+
         (link.remembered===false?' Autorisation à renouveler à la prochaine ouverture.':''):
       link?'Dossier du projet · '+link.root.name+' / JMC-BN / Relevés courants':
-      button.hidden?'':'Sélectionnez …\\BN\\JMC-BN\\Relevés. Les corrections et Ctrl+S enregistreront ce plan directement dans ce dossier.';
+      button.hidden?'':'Sélectionnez …\\BN\\JMC-BN\\Relevés. Les corrections et Ctrl+S y enregistreront le relevé. Les contrôles et les exemples sanitaires confirmés seront partagés entre projets.';
   };
   describe();
   $('#unlinkReleveDirectory').onclick=async event=>{
@@ -42208,6 +42480,7 @@ function setupStandaloneDirectory(){
       await link.pending.catch(()=>{});
       if(standaloneDirectoryKey()!==key||!button.isConnected)return;
       standaloneLinks.delete(key);
+      if(sharedFolderMemory===link.common)sharedFolderMemory=null;
       releveStorage.removeItem(key);
       await Promise.all([releveStorage.wait(),savedFolderAccess(key,{})]);
       if(standaloneDirectoryKey()!==key||!button.isConnected)return;
@@ -42306,7 +42579,8 @@ async function openProjectFolder(root,sharedRoot=null,expectedId=null) {
   if(!S.plan)throw new Error('Aucun des plans du dossier n’est actif.');
   await saveReleveAndWait();
   await savedFolderAccess(id,{root,sharedRoot});
-  if(sharedRoot)try{await connectSharedFolderMemory(sharedRoot);}catch(error){toast('Projet ouvert. La mémoire commune requiert une vérification. '+error.message);}
+  sharedFolderMemory=null;
+  if(sharedRoot)try{await connectSharedFolderMemory(sharedRoot,binding);}catch(error){toast('Projet ouvert. La mémoire commune requiert une vérification. '+error.message);}
   return true;
 }
 async function chooseProjectFolder() {
@@ -42331,7 +42605,7 @@ async function chooseProjectFolder() {
 }
 window.addEventListener('online',()=>{if(S.plan&&S.releveSaveState==='folder-pending')save();});
 function exportProject() {
-  if(saveDestination()?.standalone){save();return;}
+  if(saveDestination()?.standalone){save({folderSnapshot:true});return;}
   save();downloadCurrentReleve();
 }
 function downloadCurrentReleve() {
@@ -46628,8 +46902,48 @@ function renderProjectArchiveTime() {
     detail.replaceChildren(document.createTextNode('Dernier ZIP généré sur ce poste · '),tag);
   }
 }
+// Le PDF original reste sur le poste. Chaque ZIP contient un seul fragment
+// binaire et son numéro. La concaténation ordonnée conserve le PDF à l’octet.
+function setupPdfParts(){
+  const input=$('#partsInput'),actions=$('#partsDownloads'),status=$('#partsStatus');
+  input.onchange=()=>{
+    const file=input.files[0];actions.replaceChildren();status.textContent='';
+    if(!file)return;
+    if(!/\.pdf$/i.test(file.name)||!file.size){status.textContent='Sélectionnez un PDF non vide.';return;}
+    const chunkSize=23*1024*1024,total=Math.ceil(file.size/chunkSize);
+    const stem=file.name.slice(0,-4).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-zA-Z0-9-]+/g,'-').slice(0,56)||'Plan';
+    const number=n=>String(n).padStart(3,'0');
+    if(total>500){status.textContent='Ce document dépasse la limite de 500 parties.';return;}
+    status.textContent=total+' fichier(s) ZIP à télécharger. Cliquez sur chaque partie puis joignez tous les ZIP du même PDF.';
+    for(let index=0;index<total;index++){
+      const start=index*chunkSize,part=file.slice(start,start+chunkSize);
+      const label=stem+'-partie-'+number(index+1)+'-sur-'+number(total);
+      const button=document.createElement('button');
+      button.type='button';button.textContent='Partie '+(index+1)+' / '+total+' · '+fmt(part.size/1048576,1)+' Mio';
+      button.onclick=async()=>{
+        input.disabled=true;actions.disabled=true;
+        const text=button.textContent;button.textContent='Préparation…';
+        try{
+          const bytes=new Uint8Array(await part.arrayBuffer());
+          if(index===0&&!new TextDecoder().decode(bytes.subarray(0,1024)).includes('%PDF-'))throw new Error('Le fichier choisi ne semble pas être un PDF.');
+          const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('');
+          const zip=new globalThis.JSZip();
+          zip.file('partie.bin',bytes);
+          zip.file('partie.json',JSON.stringify({format:'jmc-bn-pdf',version:1,name:file.name,size:file.size,index:index+1,total,start,sha256:hash}));
+          const blob=await zip.generateAsync({type:'blob',compression:'STORE'});
+          if(!button.isConnected)return;
+          downloadBlob(blob,label+'.zip');
+          button.textContent='↻ Partie '+(index+1)+' / '+total+' · relancer';
+          status.textContent='Téléchargement lancé pour la partie '+(index+1)+' sur '+total+'. Vérifiez vos téléchargements.';
+        }catch(error){status.textContent='Préparation impossible. '+error.message;button.textContent=text;}
+        finally{input.disabled=false;actions.disabled=false;}
+      };
+      actions.append(button);
+    }
+  };
+}
 function projectArchiveDialog() {
-  openDialog('Sauvegarder et restaurer les données du projet',`<p>L’archive contient les plans originaux conservés dans ce navigateur, les relevés, les paramètres et les instantanés. Conservez aussi la version du logiciel selon la procédure de sauvegarde du code.</p><p>La restauration refuse d’écraser un relevé différent déjà présent. Essayez-la dans un profil navigateur vierge.</p><h3>Projet complet · ZIP</h3><div class="project-archive-zip"><button type="button" id="createProjectArchive"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="4" width="18" height="4" rx="1"/><path d="M5 8v11a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8m-9 4h4"/></svg>Télécharger le ZIP</button><p id="projectArchiveLastTime"></p></div><p>Comprend les PDF originaux et les relevés.</p><h3>Relevé seul · JSON</h3>
+  openDialog('Sauvegarder et restaurer les données du projet',`<p>L’archive contient les plans originaux conservés dans ce navigateur, les relevés, les paramètres et les instantanés. Conservez aussi la version du logiciel selon la procédure de sauvegarde du code.</p><p>La restauration refuse d’écraser un relevé différent déjà présent. Essayez-la dans un profil navigateur vierge.</p><details id="pdfParts" style="padding:9px 12px;border:1px solid #b8cce3;border-radius:6px;background:#f5f9ff"><summary style="cursor:pointer;font-weight:600">Découper un gros PDF · ZIP de moins de 24 Mio</summary><p>L’original reste intact. Les parties contiennent ensemble tout le PDF. Aucun envoi automatique.</p><label>Choisir le PDF<input type="file" id="partsInput" accept="application/pdf,.pdf"></label><p id="partsStatus" role="status"></p><fieldset style="display:flex;flex-wrap:wrap;gap:6px;border:0;padding:0" id="partsDownloads"></fieldset></details><h3>Projet complet · ZIP</h3><div class="project-archive-zip"><button type="button" id="createProjectArchive"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="4" width="18" height="4" rx="1"/><path d="M5 8v11a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8m-9 4h4"/></svg>Télécharger le ZIP</button><p id="projectArchiveLastTime"></p></div><p>Comprend les PDF originaux et les relevés.</p><h3>Relevé seul · JSON</h3>
     <button type="button" id="linkReleveDirectory">Lier le dossier Relevés</button>
     <button type="button" id="unlinkReleveDirectory" hidden>Retirer le lien</button>
     <p id="releveDirectoryStatus" role="status" style="overflow-wrap:anywhere"></p>
@@ -46637,7 +46951,7 @@ function projectArchiveDialog() {
   renderProjectArchiveTime();
   $('#exportProjectRecord').disabled=$('#saveProjectBtn').disabled;
   $('#exportProjectRecord').onclick=()=>{save();downloadCurrentReleve();};
-  setupStandaloneDirectory();
+  setupStandaloneDirectory();setupPdfParts();
   $('#openReleveAudit').disabled=!S.plan||S.loading;$('#openReleveAudit').onclick=releveAuditDialog;
   const zipButton=$('#createProjectArchive'),zipStatus=$('#projectArchiveStatus'),zipError=$('#projectArchiveError');
   zipButton.onclick=async()=>{
