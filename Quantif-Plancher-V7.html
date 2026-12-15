@@ -31,6 +31,51 @@ button:focus-visible,input:focus-visible,select:focus-visible,[tabindex]:focus-v
 .document{min-width:0}.document strong{overflow:hidden;text-overflow:ellipsis}
 .scale-modal{width:min(600px,calc(100% - 32px));max-height:calc(var(--jmc-viewport-dynamic-height) * 0.9);overflow:auto;padding:24px;font:13px/1.45 Arial,sans-serif;color:#18354d}
 .scale-heading{display:flex;align-items:flex-start;gap:12px;justify-content:space-between}
+.v4-dialog.lc-dialog{width:min(660px,calc(100vw - 28px))}
+#lcRoot{font-size:13px;line-height:1.45;color:var(--aite-text,#22394d)}
+#lcRoot .lc-head,#lcRoot .lc-tabs,#lcRoot .lc-counts{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:8px 0 12px}
+#lcRoot .lc-head{justify-content:space-between}
+#lcRoot .lc-tabs{border-bottom:1px solid #cbd6e0;padding-bottom:9px}
+#lcRoot button{font-size:12px;min-height:32px;padding:6px 10px;border:1px solid #97a8b8;border-radius:5px;cursor:pointer;background:var(--aite-surface,#fff);color:inherit}
+#lcRoot button[aria-pressed=true],#lcRoot button.primary{background:#28557b;color:white;border-color:#28557b}
+#lcRoot button:disabled{opacity:.6;cursor:default}
+#lcRoot label{display:block;margin:10px 0}
+#lcRoot select,#lcRoot input{display:block;max-width:100%;margin-top:4px;width:100%;min-height:31px}
+#lcRoot p{font-size:13px;margin:9px 0;line-height:1.45}
+#lcRoot details,#lcRoot .lc-counts span{border:1px solid #ced9e1;border-radius:6px;padding:7px 10px;margin-top:5px}
+#lcRoot summary{cursor:pointer;font-weight:600}
+#lcRoot .lc-pair{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:10px 0}
+#lcRoot figure{margin:0;background:#f6f8fb;color:#203c55;text-align:center;font-size:12px;font-weight:bold;padding:6px}
+#lcRoot svg{width:100%;max-height:146px}
+#lcRoot h3{font-size:14px;margin:15px 0 7px}
+#lcMessage:not(:empty){background:#eff5fa;color:#274b69;border-left:3px solid #376f9f;padding:10px}
+#lcReport{overflow:auto}#lcReport table{font-size:12px;min-width:100%;width:auto}
+#lcReport th,#lcReport td{padding:6px;text-align:right;white-space:nowrap}
+#lcReport th:first-child{text-align:left}#lcLoaded{overflow-wrap:anywhere;margin:8px 0}
+#planScaleCheck{position:absolute;top:12px;left:50%;transform:translateX(-50%);z-index:5;max-width:calc(100% - 72px);display:flex;align-items:center;gap:5px;width:max-content;color:#20364b;background:#fff;border:1px solid #a9bac8;border-radius:7px;padding:4px 5px;box-shadow:0 2px 8px #23384b24}
+#planScaleCheck[hidden],#planScaleCheck button[hidden]{display:none}
+#planScaleCheck button{font:600 12.5px/1.35 Arial,sans-serif;padding:7px 8px;border-radius:4px;cursor:pointer;background:white;color:#254765;border:0}
+#planScaleCheck button:hover{background:#eef4fa}
+#planScaleCheck #hidePlanAxes{font-size:18px;line-height:17px}
+#planScaleCheck #confirmPlanScale{color:white;background:#126759;padding:8px 12px}
+#planScaleCheck #confirmPlanScale:hover{background:#0d5447}
+#planScaleCheck[data-state=warning] #planScaleDetails{color:#975000}
+.scale-modal[data-axes] > :not(.scale-heading,#scaleAxesSummary,.modal-actions),.scale-modal[data-axes] #applyCalibration,.scale-modal[data-axes] .scale-heading p{display:none}
+#scaleAxesSummary{margin:14px 0 16px}
+#scaleAxesSummary h3{font:700 16px/1.4 Arial;color:#1d455f;margin:0 0 8px}
+#scaleAxesSummary table{min-width:0;width:100%;font-size:13px}
+#scaleAxesSummary td,#scaleAxesSummary th{text-align:right;padding:9px 6px;border-bottom:1px solid #d5dfe6}
+#scaleAxesSummary td:first-child,#scaleAxesSummary th:first-child{text-align:left}
+#scaleAxesSummary td:first-child{color:#b01224;font-weight:700}
+#scaleAxesSummary td:last-child{color:#116956;font-weight:700}
+#scaleAxesSummary [data-error] td:last-child{color:#ac3b18}
+#scaleAxesSummary p{font-size:12.5px;margin:8px 0}
+#togglePlanAxes{font-weight:600;font-size:12px;cursor:pointer;color:#215d89;background:none;padding:4px 0;border:0;text-decoration:underline}
+#manualScaleOptions{margin-right:auto}
+#tab-verify{font:600 12px/1.5 Arial;color:#215d89;border:0;background:none;text-decoration:underline;cursor:pointer;margin:0 0 10px}
+#tab-verify[aria-pressed=true]{text-decoration:none;padding:0;font-size:14px;color:#18354d}
+#scale-verify legend{display:none}
+#approveScaleAxes{background:#126759;color:white}
 .scale-modal h2{font:700 21px/1.2 Arial,sans-serif;margin:0 0 6px}
 .scale-modal p{font:13px/1.45 Arial,sans-serif;color:#4b5550;margin:6px 0 12px}
 .scale-modal .scale-current{border-left:3px solid #236b99;background:#e6f3fc;padding:10px 12px;margin:8px 0 18px}
@@ -4666,7 +4711,7 @@ async function detectionSource(pageNumber) {
   return {image:offscreen,info};
 }
 const LOCAL_ROOM_ENGINE_VERSION='local-rooms-46-corridor-cuts';
-const ROOM_WORKER_PLAN=/* BEGIN GENERATED ROOM WORKER */{"offset":2505704,"ranges":[[2233331,2233529],[2233530,2233653],[2233654,2234006],[2234007,2234881],[2235618,2235762],[2235763,2236134],[2236135,2236353],[2236354,2236613],[2236614,2236823],[2236824,2237066],[2237067,2237355],[2237356,2238078],[2238079,2238210],[2238211,2238491],[2244590,2245382],[2245383,2246006],[2246007,2246403],[2246404,2247357],[2247358,2249261],[2249262,2249835],[2249836,2251567],[2251568,2253483],[2253929,2254446],[2254852,2255945],[2255946,2258753],[2261923,2262646],[2262647,2263019],[2263020,2265902],[2265903,2266808],[2266810,2271045],[2271046,2272495],[2272496,2274414],[2274415,2285017],[2285018,2290408],[2300964,2301871],[2301872,2301927],[2301928,2304214],[2304516,2307805],[2308036,2310391],[2310392,2312630],[2318957,2324226],[2324228,2326537],[2326538,2327605],[2327606,2328564],[2328565,2329746],[2329747,2336353],[2336517,2336763],[2349475,2349511],[2349512,2350264],[2350265,2352012],[2352013,2352714],[2506697,2508786],[3022841,3029705],[3031772,3055777],[3055778,3076641],[3076642,3082679],[3275072,3280925],[3280926,3346134],[3424457,3428974],[3533703,3553172],[3884980,3918930],[3918931,3949172],[3949173,4006839],[4006840,4043805],[4043806,4054008],[4054009,4085734],[4085735,4119353],[4119354,4138077],[4146972,4181039],[4181040,4188332],[4211656,4220873],[4245511,4261332],[4261333,4278835],[4407554,4413150],[5095192,5095470],[5095500,5096027],[5098674,5098780],[5098781,5098834],[5098835,5098876],[5098877,5099167],[5490601,5490722],[5490817,5492739],[5494484,5495377],[5495378,5497176],[5497177,5497329],[5497330,5497420],[5497421,5498446],[5498447,5499446],[5499447,5499929],[5500122,5501375],[5501376,5501796],[5505620,5508153],[5508154,5508576],[5512034,5512867],[5512868,5513245],[5620235,5620334]],"handler":"self.onmessage = ({data:{context,input}}) => {\n      try {\n        S = {page:context.page,settings:input.settings,estimation:{materialLibrary:input.materialLibrary}};\n        if(input.wallInspection||input.wallSampling) {\n          const calculate = input.wallSampling ? calculateWallSampling : calculateWallInspection;\n          const result = calculate(input.image,input.info,input.scale,input.settings,input.dividers,input.bounds,context.page);\n          self.postMessage({result},input.wallSampling?[result.mask.buffer]:[]);\n          return;\n        }\n        const result = analyzeLocalRooms({context,input});\n        const model = result.diagnostics.model;\n        const buffers = [model.mask,model.wallMask,model.labels,model.structuralEnvelope?.mask,model.structuralEnvelope?.labels]\n          .filter(value => ArrayBuffer.isView(value)).map(value => value.buffer);\n        self.postMessage({result,sanitaryCache:input.info?.sanitaryCache},[...new Set(buffers)]);\n      } catch (error) {\n        self.postMessage({error:error.message});\n      } finally {input.image.close();}\n    };"}/* END GENERATED ROOM WORKER */;
+const ROOM_WORKER_PLAN=/* BEGIN GENERATED ROOM WORKER */{"offset":2505704,"ranges":[[2233331,2233529],[2233530,2233653],[2233654,2234006],[2234007,2234881],[2235618,2235762],[2235763,2236134],[2236135,2236353],[2236354,2236613],[2236614,2236823],[2236824,2237066],[2237067,2237355],[2237356,2238078],[2238079,2238210],[2238211,2238491],[2244590,2245382],[2245383,2246006],[2246007,2246403],[2246404,2247357],[2247358,2249261],[2249262,2249835],[2249836,2251567],[2251568,2253483],[2253929,2254446],[2254852,2255945],[2255946,2258753],[2261923,2262646],[2262647,2263019],[2263020,2265902],[2265903,2266808],[2266810,2271045],[2271046,2272495],[2272496,2274414],[2274415,2285017],[2285018,2290408],[2300964,2301871],[2301872,2301927],[2301928,2304214],[2304516,2307805],[2308036,2310391],[2310392,2312630],[2318957,2324226],[2324228,2326537],[2326538,2327605],[2327606,2328564],[2328565,2329746],[2329747,2336353],[2336517,2336763],[2349475,2349511],[2349512,2350264],[2350265,2352012],[2352013,2352714],[2506697,2508786],[3023894,3030758],[3032825,3056830],[3056831,3077694],[3077695,3083732],[3290765,3296618],[3296619,3361827],[3440150,3444667],[3549396,3568865],[3932148,3966098],[3966099,3996340],[3996341,4054007],[4054008,4090973],[4090974,4101176],[4101177,4132902],[4132903,4166521],[4166522,4185245],[4194140,4228207],[4228208,4235500],[4258824,4268041],[4292679,4308500],[4308501,4326003],[4454722,4460318],[5142487,5142765],[5142795,5143322],[5145969,5146075],[5146076,5146129],[5146130,5146171],[5146172,5146462],[5541301,5541422],[5541517,5543439],[5545184,5546077],[5546078,5547876],[5547877,5548029],[5548030,5548120],[5548121,5549146],[5549147,5550146],[5550147,5550629],[5550822,5552075],[5552076,5552496],[5556320,5558853],[5558854,5559276],[5562734,5563567],[5563568,5563945],[5670935,5671034]],"handler":"self.onmessage = ({data:{context,input}}) => {\n      try {\n        S = {page:context.page,settings:input.settings,estimation:{materialLibrary:input.materialLibrary}};\n        if(input.wallInspection||input.wallSampling) {\n          const calculate = input.wallSampling ? calculateWallSampling : calculateWallInspection;\n          const result = calculate(input.image,input.info,input.scale,input.settings,input.dividers,input.bounds,context.page);\n          self.postMessage({result},input.wallSampling?[result.mask.buffer]:[]);\n          return;\n        }\n        const result = analyzeLocalRooms({context,input});\n        const model = result.diagnostics.model;\n        const buffers = [model.mask,model.wallMask,model.labels,model.structuralEnvelope?.mask,model.structuralEnvelope?.labels]\n          .filter(value => ArrayBuffer.isView(value)).map(value => value.buffer);\n        self.postMessage({result,sanitaryCache:input.info?.sanitaryCache},[...new Set(buffers)]);\n      } catch (error) {\n        self.postMessage({error:error.message});\n      } finally {input.image.close();}\n    };"}/* END GENERATED ROOM WORKER */;
 let localRoomEngine=null;
 function localDetectionContext({page,image,info,requestId,generation,settings=S.settings,material=S.material,bounds=S.detectBounds[page]||null,dividers=S.dividers[page]||[],point=null}) {
   const meta=S.scaleMeta[page]||{},sheet=S.pageInfo[page]||info;
@@ -5120,6 +5165,8 @@ function initManualUI() {
   moveButton('#helpBtn',management,'keyboard','Aide','Afficher l’aide souris et raccourcis · ?');
   detection.insertAdjacentHTML('beforeend',manualButton('baseboardAnalysisBtn','surface-baseboards','Plinthes','Analyse des plinthes'));
   $('#baseboardAnalysisBtn').onclick=()=>openBaseboardAnalysis();
+  detection.insertAdjacentHTML('beforeend',manualButton('learningCenterBtn','book-open-check','Apprentissage','Centre d’apprentissage'));
+  $('#learningCenterBtn').onclick=()=>learningCenter.open();
   detection.insertAdjacentHTML('beforeend',manualButton('wallTakeoffBtn','panel-top','Mural','Proposer les dosserets et la céramique murale'));
   detection.insertAdjacentHTML('beforeend',manualButton('detectSanitaryBtn','shower-head','Douches et bains-douches','Repérer les appareils et vérifier leur emprise au sol'));
   $('#wallTakeoffBtn').onclick=()=>openWallTakeoffDialog();
@@ -5662,19 +5709,26 @@ function drawCountItem(context,item,active) {
   if(item.points.length){const first=item.points[0];context.font=`600 ${12/S.zoom}px Arial`;context.textAlign='left';context.textBaseline='alphabetic';context.lineWidth=3/S.zoom;context.strokeStyle='#ffffff';const label=item.name+(item.sanitarySource?.typeNeedsReview?' · à confirmer':'')+' · '+fmt(item.qty,0)+' u';context.strokeText(label,first.x+12/S.zoom,first.y-12/S.zoom);context.fillStyle=colorForItem(item);context.fillText(label,first.x+12/S.zoom,first.y-12/S.zoom);}
   context.restore();
 }
-function drawCoteLabel(context,a,b,feet,color,side) {
+function drawCoteLabel(context,a,b,feet,color,side,referenceText=null) {
   const rotation=viewRotation()*Math.PI/180;
   const screenAngle=Math.atan2(b.y-a.y,b.x-a.x)+rotation;
   // Normalize in screen space so reversing the points or the page cannot turn the text upside down.
   const upright=((screenAngle+Math.PI/2)%Math.PI+Math.PI)%Math.PI-Math.PI/2;
-  const offset=side*14/S.zoom,label=formatFeet(feet);
+  const offset=side*(referenceText?18:14)/S.zoom,label=referenceText||formatFeet(feet);
   context.save();
   context.translate((a.x+b.x)/2,(a.y+b.y)/2);
   context.rotate(upright-rotation);
   context.font=`700 ${13/S.zoom}px Arial`;
   context.textAlign='center';context.textBaseline='middle';
-  context.lineWidth=3/S.zoom;context.strokeStyle='#ffffff';context.strokeText(label,0,offset);
-  context.fillStyle=color;context.fillText(label,0,offset);
+  if(referenceText){
+    const width=context.measureText(label).width+16/S.zoom;
+    context.lineWidth=2/S.zoom;context.strokeStyle='#fff';context.fillStyle=color;
+    context.beginPath();context.roundRect(-width/2,offset-11/S.zoom,width,22/S.zoom,4/S.zoom);
+    context.fill();context.stroke();
+  }else{
+    context.lineWidth=3/S.zoom;context.strokeStyle='#ffffff';context.strokeText(label,0,offset);
+  }
+  context.fillStyle=referenceText?'#fff':color;context.fillText(label,0,offset);
   context.restore();
 }
 function drawManualLineDecorations(context,item) {
@@ -14595,7 +14649,17 @@ const projectDirectory = (function createProjectDirectory() {
       return combined;
     });
   }
-  return { scan, read, write, writeStandalone, recordName, readMemory, writeMemory, writeStandaloneMemory, mergeChecks };
+  function mergeExamples(root, examples, model) {
+    return queued(root, async () => {
+      const path=memoryPath(true),file='Exemples de tracés.json';
+      const previous=(await textAt(root,path,file)).raw;
+      const combined=model.merge(previous===null?model.empty():JSON.parse(previous),examples);
+      const raw=JSON.stringify(combined);
+      if(raw!==previous)await writeEntry(root,path,file,raw,previous);
+      return combined;
+    });
+  }
+  return { scan, read, write, writeStandalone, recordName, readMemory, writeMemory, writeStandaloneMemory, mergeChecks, mergeExamples };
 })();
 const geometry = (function createGeometry() {
   const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
@@ -16883,6 +16947,282 @@ const calibration = (function createCalibration() {
 
   return { convertLength, verify };
 })();
+const scaleAxes = (function createScaleAxes(calibration) {
+  function parse(text) {
+    const t=String(text).trim().replace(/[’′]/g,"'").replace(/[”″]/g,'"').replace(/\s+/g,' ');
+    const metric=t.match(/^(\d{1,3}(?: \d{3})+|\d{1,6})([,.]\d+)?\s*(mm|cm|m)?$/i);
+    if(metric) {
+      if(!metric[3] && (metric[2]||metric[1].length<4))return null;
+      const unit=metric[3]?.toLowerCase()||'mm';
+      const n=Number((metric[1].replaceAll(' ','')+(metric[2]||'')).replace(',','.'));
+      return n>0?{feet:calibration.convertLength(n,unit),unit}:null;
+    }
+    const feet=t.match(/^(\d{1,3})\s*(?:'|pi)(?:\s*-?\s*(\d{1,2})(?:\s+(\d{1,2})\/(\d{1,2}))?\s*(?:"|po))?$/i);
+    if(!feet||+feet[2]>=12||feet[3]&&(+feet[3]>=+feet[4]||![2,4,8,16,32,64].includes(+feet[4])))return null;
+    return {feet:+feet[1]+(Number(feet[2]||0)+(feet[3]?+feet[3]/+feet[4]:0))/12,unit:'ft'};
+  }
+
+  function evidence(texts,segments,limit,prior) {
+    // Indices fins par rangée et par colonne. Un mur droit n’est admissible
+    // ni sans les deux marques obliques ni sans leurs deux lignes d’attache.
+    const map=()=>new Map(),horizontal=map(),vertical=map(),marks=[map(),map()];
+    const put=(index,pos,value)=>{
+      const k=Math.round(pos);
+      if(!index.has(k))index.set(k,[]);
+      index.get(k).push(value);
+    };
+    const near=(index,pos,tolerance)=>{
+      const rows=[];
+      for(let n=Math.round(pos-tolerance);n<=Math.round(pos+tolerance);n++)
+        for(const item of index.get(n)||[])if(Math.abs(item.p-pos)<=tolerance)rows.push(item);
+      return rows;
+    };
+    for(const {a,b,width} of segments) {
+      if(width>4)continue;
+      const dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy);
+      if(Math.abs(dy)<.25&&Math.abs(dx)>4)
+        put(horizontal,a.y,{p:a.y,start:Math.min(a.x,b.x),end:Math.max(a.x,b.x)});
+      else if(Math.abs(dx)<.25&&Math.abs(dy)>4)
+        put(vertical,a.x,{p:a.x,start:Math.min(a.y,b.y),end:Math.max(a.y,b.y)});
+      else if(len>=1.6&&len<=45&&Math.abs(Math.abs(dx)-Math.abs(dy))<len*.12) {
+        put(marks[0],(a.y+b.y)/2,{p:(a.y+b.y)/2,u:(a.x+b.x)/2,du:dx,dv:dy,len});
+        put(marks[1],(a.x+b.x)/2,{p:(a.x+b.x)/2,u:(a.y+b.y)/2,du:dy,dv:dx,len});
+      }
+    }
+    const result=[],used=new Set();
+    for(const t of texts) {
+      if(t.cx>=limit||!t.textBasis||t.text.length>30)continue;
+      const known=parse(t.text);
+      if(!known||known.feet<3||known.feet>500)continue;
+      const {ux,uy,height:h}=t.textBasis;
+      const v=Math.abs(ux)<.01&&Math.abs(uy)>.99?1:Math.abs(uy)<.01&&Math.abs(ux)>.99?0:-1;
+      if(v<0||!(h>=3&&h<=55))continue;
+      const along=v?t.cy:t.cx,across=v?t.cx:t.cy;
+      const rows=near(v?vertical:horizontal,across,h*1.65);
+      const crosses=v?horizontal:vertical;
+      const candidates=[];
+      for(const {p,start,end} of rows) {
+        if(Math.abs(p-across)<h*.21 || end-start<6*h || Math.abs((start+end)/2-along)>h*1.4)continue;
+        const ticks=near(marks[v],p,h*.51).filter(m=>m.len>=h*.2&&m.len<=h*1.9);
+        function witness(edge) {
+          const hits=[];
+          for(const m of ticks) {
+            const f=(p-m.p)/m.dv;
+            if(Math.abs(f)>.57)continue;
+            const u=m.u+f*m.du;
+            if(Math.abs(u-edge)>h*1.2)continue;
+            const slope=Math.sign(m.du*m.dv);
+            const directions=hits.find(e=>e.slope===slope&&Math.abs(e.u-u)<.45);
+            const hit=directions||{u,slope,left:0,right:0};
+            if(!directions)hits.push(hit);
+            hit.left=Math.max(hit.left,u-m.u+Math.abs(m.du)/2);
+            hit.right=Math.max(hit.right,m.u-u+Math.abs(m.du)/2);
+          }
+          const valid=hits.filter(m=>Math.min(m.left,m.right)>h*.085&&
+            near(crosses,m.u,.5).some(e=>e.start<=p+.45&&e.end>=p-.45&&e.end-e.start>=h*.65));
+          return valid.length===1?valid[0]:null;
+        }
+        const a=witness(start),b=witness(end);
+        if(!a||!b||a.slope!==b.slope||a.u<start-.5||b.u>end+.5)continue;
+        const offset=Math.abs((a.u+b.u)/2-along);
+        if(offset>.85*h||b.u-a.u<6*h||b.u-a.u<t.textBasis.width+2*h)continue;
+        const points=[a.u,b.u].map(u=>v?{x:p,y:u}:{x:u,y:p});
+        if(prior?.length===2&&points.every(q=>prior.some(r=>Math.hypot(q.x-r.x,q.y-r.y)<h)))continue;
+        const length=b.u-a.u;
+        candidates.push({axis:v?'vertical':'horizontal',label:t.text,unit:known.unit,
+          points,length,referenceFeet:known.feet,factor:known.feet/length,offset:offset/h});
+      }
+      if(!candidates.length||candidates.some(c=>Math.abs(c.length-candidates[0].length)>.5))continue;
+      const hit=candidates[0],key=hit.points.map(q=>Math.round(q.x)+','+Math.round(q.y)).join('/');
+      if(!used.has(key)){result.push(hit);used.add(key);}
+    }
+    return result;
+  }
+
+  function detect(info,segments,{scale,prior,pixelsPerInch}={}) {
+    const data=evidence(info.texts||[],segments,info.contentRight??Infinity,prior);
+    const byAxis=axis=>data.filter(x=>x.axis===axis);
+    // Choisir le groupe cohérent le mieux étayé avant de comparer au rapport.
+    // Un résultat incompatible reste affiché. Ne pas chercher deux succès
+    // parmi des cotes contradictoires.
+    const choose=rows=>{
+      if(!rows.length)return {};
+      const sorted=rows.slice().sort((a,b)=>a.factor-b.factor);
+      const median=sorted[Math.floor(sorted.length/2)].factor;
+      const group=sorted.filter(c=>Math.abs(c.factor/median-1)<=.01);
+      const choice=group.sort((a,b)=>b.length-a.length||a.offset-b.offset)[0];
+      return {choice,ambiguous:group.length*2<=sorted.length,count:group.length};
+    };
+    const h=choose(byAxis('horizontal')),v=choose(byAxis('vertical'));
+    const inconsistent=h.ambiguous||v.ambiguous;
+    const matches=(info.candidates||[]).filter(c=>[h,v].every(axis=>axis.choice&&
+        Math.abs(c.feetPerInch/pixelsPerInch/axis.choice.factor-1)<=.01));
+    const candidate=!scale&&matches.length===1&&!inconsistent?matches[0]:null;
+    const factor=scale||(candidate?candidate.feetPerInch/pixelsPerInch:null);
+    function measure({choice}){
+      if(!choice)return null;
+      const {points,referenceFeet,label,unit,length}=choice;
+      const measuredFeet=length*factor;
+      return {...(factor?calibration.verify({referenceFeet,measuredFeet}):{}),
+        referenceFeet,measuredFeet:factor?measuredFeet:null,label,unit,points};
+    }
+    const horizontal=measure(h),vertical=measure(v);
+    const spread=h.choice&&v.choice?Math.max(h.choice.factor,v.choice.factor)/Math.min(h.choice.factor,v.choice.factor)-1:null;
+    const reason=!horizontal||!vertical?'missing':inconsistent?'conflict':!factor?'ratio':
+      !horizontal.verified||!vertical.verified?'deviation':spread>.01?'distortion':null;
+    return {horizontal,vertical,reason,ok:reason===null,candidate,factor};
+  }
+  return {parse,detect,evidence};
+})(calibration);
+const scaleAxesUIFactory = (function createScaleAxesUI({getState,document,detect,segments,pixelsPerInch,fmt,formatFeet,
+  drawCoteLabel,remember,applyScale,refresh,save,closeCalibration,openControl,toast}) {
+  const cache=new WeakMap(),hidden=new WeakSet();
+  const find=id=>document.getElementById(id);
+  function read() {
+    const s=getState(),page=s.page,info=s.pageInfo?.[page];
+    if(!s.plan||s.loading||!s.pdf||s.settings?.pageCrops?.[page]||!info?.vectorWalls?.length)return null;
+    const scale=s.scales[page],meta=s.scaleMeta[page],prior=meta?.calibrationLine;
+    const old=cache.get(info);
+    if(old&&old.scale===scale&&old.prior===prior&&old.key===s.documentKey&&old.page===page)return old;
+    const axes=detect(info,segments(info.vectorWalls,.25,215),{scale,prior,pixelsPerInch});
+    const item={...axes,info,scale,prior,page,key:s.documentKey};
+    cache.set(info,item);
+    return item;
+  }
+
+  const maximum=item=>Math.max(item.horizontal.deviationPercent,item.vertical.deviationPercent);
+  function approve(item,modal) {
+    const s=getState();
+    if(!item?.ok||read()!==item||s.draft.length)return toast('La feuille a changé. Vérifiez les cotes affichées.');
+    const {horizontal,vertical,page,factor,candidate}=item;
+    const worst=horizontal.deviationPercent>vertical.deviationPercent?horizontal:vertical;
+    const verification=structuredClone({...worst,method:'pdf-axes',axes:{horizontal,vertical},date:new Date().toISOString()});
+    const previous=s.scaleMeta[page];
+    const meta={...(previous||{...candidate,source:'automatic'}),verified:true,verification};
+    if(!item.scale)applyScale(factor,meta,false);
+    else {
+      remember();
+      s.scaleMeta[page]=meta;
+    }
+    if(modal)closeCalibration();
+    else refresh();
+    if(item.scale&&!save())return;
+    toast('Échelle vérifiée sur deux cotes · écart maximal '+fmt(maximum(item),2)+' %');
+  }
+
+  function reason(item){
+    if(item.reason==='missing')return !item.horizontal?'Cote horizontale non trouvée.':'Cote verticale non trouvée.';
+    if(item.reason==='conflict')return 'Plusieurs séries de cotes se contredisent.';
+    if(item.reason==='ratio')return 'Aucun rapport unique ne correspond aux deux cotes.';
+    if(item.reason==='distortion')return 'Les rapports horizontal et vertical diffèrent de plus de 1 %.';
+    return [!item.horizontal.verified?'Horizontale':'',!item.vertical.verified?'Verticale':''].filter(Boolean).join(' et ')+' · écart supérieur à 1 %.';
+  }
+  const label=(item,s)=>s.scaleMeta[item.page]?.label||item.candidate?.label||'Échelle';
+  const isVerified=()=>{const s=getState();return s.scaleMeta[s.page]?.verified===true;};
+  function bar(){
+    const el=find('planScaleCheck'),s=getState(),item=read();
+    if(!el)return;
+    el.hidden=!item||!item.factor||(!item.horizontal&&!item.vertical)||hidden.has(item.info)
+      ||!!s.draft.length||s.tool!=='select'||!!s.selection?.size;
+    if(el.hidden)return;
+    const checked=isVerified();
+    const details=find('planScaleDetails'),action=find('confirmPlanScale');
+    const message=label(item,s)+' · '+(checked?'Échelle vérifiée':item.ok?'2 cotes rouges · écart max. '+fmt(maximum(item),2)+' %':reason(item));
+    if(details.textContent!==message)details.textContent=message;
+    el.dataset.state=checked?'done':item.ok?'ready':'warning';
+    details.onclick=openControl;
+    action.hidden=checked||!item.ok;
+    action.onclick=()=>approve(item,false);
+    find('hidePlanAxes').onclick=()=>{hidden.add(item.info);refresh();};
+  }
+  function draw(ctx) {
+    const s=getState(),item=read();
+    if(!item||!item.factor||hidden.has(item.info))return;
+    const z=s.zoom,red='#ce1427';
+    for(const axis of [item.horizontal,item.vertical]) {
+      if(!axis)continue;
+      const [a,b]=axis.points,len=Math.hypot(b.x-a.x,b.y-a.y);
+      const ux=(b.x-a.x)/len,uy=(b.y-a.y)/len,r=7/z;
+      ctx.save();
+      ctx.lineCap='round';ctx.setLineDash([]);ctx.beginPath();
+      ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);
+      for(const p of [a,b]){
+        ctx.moveTo(p.x-uy*r,p.y+ux*r);ctx.lineTo(p.x+uy*r,p.y-ux*r);
+      }
+      ctx.strokeStyle='#ffffff';ctx.lineWidth=5.2/z;ctx.stroke();
+      ctx.strokeStyle=red;ctx.lineWidth=2.6/z;ctx.stroke();
+      ctx.restore();
+      // Le cartouche rouge reprend la valeur imprimée. La comparaison
+      // distingue cette valeur de la distance mesurée entre les repères.
+      const value=axis.unit==='ft'?formatFeet(axis.referenceFeet):fmt(axis.referenceFeet*304.8,0)+' mm';
+      drawCoteLabel(ctx,a,b,axis.referenceFeet,red,-1,value);
+    }
+  }
+
+  function setupDialog(panel,manual) {
+    const item=read(),s=getState();
+    if(!item||(!item.horizontal&&!item.vertical)||s.draft.length)return false;
+    const checked=isVerified(),completed=s.scaleMeta[item.page]?.verification?.method==='pdf-axes'&&checked;
+    const part=document.createElement('section');
+    part.id='scaleAxesSummary';
+    panel.querySelector('.scale-heading').after(part);
+    const h=document.createElement('h3');
+    h.textContent=label(item,s)+' · '+(completed?'Échelle vérifiée':item.ok?'Deux cotes concordantes':'Contrôle à compléter');
+    part.append(h);
+    if(item.info.ambiguous){
+      const note=document.createElement('p');
+      note.textContent='Plusieurs échelles sur la feuille. Vérifiez que les deux cotes rouges appartiennent à la vue à mesurer.';
+      part.append(note);
+    }
+    const table=document.createElement('table');
+    function row(cells,head=false){
+      const tr=table.insertRow();
+      for(const content of cells){
+        const cell=document.createElement(head?'th':'td');
+        cell.textContent=content;
+        tr.append(cell);
+      }
+      return tr;
+    }
+    row(['Cote','Sur le plan','Mesurée','Écart'],true);
+    for(const [name,a] of [['Horizontale',item.horizontal],['Verticale',item.vertical]]){
+      const format=feet=>!feet?'—':a.unit==='ft'?formatFeet(feet):fmt(feet*304.8,0)+' mm';
+      if(a){
+        const tr=row([name,format(a.referenceFeet),format(a.measuredFeet),Number.isFinite(a.deviationPercent)?fmt(a.deviationPercent,2)+' %':'—']);
+        if(!a.verified)tr.dataset.error='';
+      }else row([name,'Non trouvée','—','—']);
+    }
+    part.append(table);
+    const note=document.createElement('p');
+    note.textContent=item.ok?'Les cotes rouges reprennent les valeurs du plan. Utilisez Cote (D) pour votre propre contrôle.':reason(item)+' Vérifiez le rapport ou mesurez une cote connue.';
+    part.append(note);
+    const toggle=document.createElement('button');
+    toggle.type='button';toggle.id='togglePlanAxes';
+    toggle.textContent=hidden.has(item.info)?'Afficher les cotes rouges':'Masquer les cotes rouges';
+    toggle.onclick=()=>{if(read()!==item)return; if(hidden.has(item.info))hidden.delete(item.info);else hidden.add(item.info);closeCalibration();};
+    part.append(toggle);
+    const ok=document.createElement('button');
+    ok.type='button';ok.id='approveScaleAxes';ok.className='primary';
+    ok.disabled=!item.ok||completed;ok.textContent=completed?'Vérifiée':'Oui, approuver';
+    ok.onclick=()=>approve(item,true);
+    const actions=panel.querySelector('.modal-actions');
+    if(!item.ok)return false;
+    const other=document.createElement('button');
+    other.type='button';other.textContent='Réglage manuel';other.id='manualScaleOptions';
+    other.onclick=()=>{
+      panel.removeAttribute('data-axes');
+      part.hidden=true;other.hidden=true;ok.hidden=true;
+      manual();
+    };
+    panel.dataset.axes='';
+    actions.insertBefore(other,actions.firstChild);
+    actions.append(ok);
+    panel.addEventListener('submit',e=>{if(panel.hasAttribute('data-axes')){e.preventDefault();e.stopImmediatePropagation();}},true);
+    (completed?find('cancelCal'):ok).focus();
+    return true;
+  }
+  return {bar,draw,setupDialog,read};
+});
 const documents = (function createDocuments(getIndexedDB, options = {}) {
   const dbName = options.dbName ?? 'estimation-documents-v1';
   const maxBytes = options.maxBytes ?? 512 * 1024 * 1024;
@@ -23402,6 +23742,504 @@ const takeoffLearning = (function createTakeoffLearning(geometry) {
   }
   return {empty,validate,learn,inspect};
 })(geometry);
+const correctionExamples = (function createCorrectionExamples() {
+  const limit = 64, vertices = 128, tolerance = 1/12; // un pouce par sommet
+  const empty = () => ({version:1, examples:[]});
+  const clone = value => JSON.parse(JSON.stringify(value));
+  const round = n => Math.round(n*10000)/10000;
+  const dist = (p,q) => Math.hypot(p.x-q.x,p.y-q.y);
+  const finite = Number.isFinite;
+  const record = value => value && typeof value==='object' && [Object.prototype,null].includes(Object.getPrototypeOf(value));
+  const keys = (value,list) => record(value) && Object.keys(value).length===list.length && list.every(k=>Object.hasOwn(value,k));
+  const array = (value,max=vertices) => Array.isArray(value) && value.length<=max &&
+    Object.keys(value).length===value.length && !value.includes(undefined);
+  const point = p => keys(p,['x','y']) && [p.x,p.y].every(v=>finite(v) && Math.abs(v)<=2000 && round(v)===v);
+  const cross = (a,b,c) => (b.x-a.x)*(c.y-a.y)-(b.y-a.y)*(c.x-a.x);
+  const side = (a,b,c) => Math.round(cross(a,b,c)*1e8);
+  function on(a,b,c) {
+    return side(a,b,c)===0 && (a.x-c.x)*(b.x-c.x)+(a.y-c.y)*(b.y-c.y)<=0;
+  }
+  function intersects([a,b],[c,d]) {
+    return side(a,b,c)*side(a,b,d)<0 && side(c,d,a)*side(c,d,b)<0 ||
+      on(a,b,c) || on(a,b,d) || on(c,d,a) || on(c,d,b);
+  }
+  function segments(path,starts) {
+    const result = [];
+    for (let i=0;i<path.length;i++) {
+      if (starts && (i===path.length-1 || starts.includes(i+1))) continue;
+      result.push([path[i],path[(i+1)%path.length]]);
+    }
+    return result;
+  }
+  function size(path,starts) {
+    const edges = segments(path,starts);
+    if (starts) return edges.reduce((s,[a,b])=>s+dist(a,b),0);
+    return Math.abs(edges.reduce((s,[a,b])=>s+a.x*b.y-a.y*b.x,0))/2;
+  }
+  function validPath(path,starts) {
+    if (!array(path) || path.length<(starts?2:3) || !path.every(point)) return false;
+    if (starts && (!array(starts,vertices/2) || starts.some((s,i)=>!Number.isInteger(s) ||
+        s<(starts[i-1]||0)+2 || s>path.length-2))) return false;
+    const edges = segments(path,starts);
+    for (let i=0;i<edges.length;i++) {
+      const [a,b] = edges[i];
+      if (dist(a,b)<.001) return false;
+      for (let j=0;j<i;j++) {
+        const [c,d] = edges[j];
+        if (a===d || b===c) {
+          // Deux segments voisins peuvent se toucher mais pas revenir en arrière.
+          if (a===d ? on(c,d,b)||on(a,b,c) : on(a,b,d)||on(c,d,a)) return false;
+        } else if (intersects(edges[i],edges[j])) return false;
+      }
+    }
+    return size(path,starts)>.01;
+  }
+  function validHole(path,hole) {
+    if (!array(hole)) return false;
+    if (!hole.length) return true;
+    if (!validPath(hole)) return false;
+    const outer = segments(path), inner = segments(hole);
+    if (outer.some(a=>inner.some(b=>intersects(a,b)))) return false;
+    const {x,y} = hole[0];
+    return outer.filter(([a,b])=>(a.y>y)!==(b.y>y) && x<a.x+(y-a.y)*(b.x-a.x)/(b.y-a.y)).length%2===1;
+  }
+  function compatible(kind,family) {
+    return kind==='area' ? ['floor','wall','door','unit','exclusion'].includes(family) :
+      kind==='linear' && ['baseboard','wall','door'].includes(family);
+  }
+  function difference(e) {
+    return round(size(e.after,e.afterStarts)-size(e.afterHole||[])-
+      size(e.before,e.beforeStarts)+size(e.beforeHole||[]));
+  }
+
+  // Un anneau peut débuter à tout sommet, dans les deux sens. Une ligne
+  // conserve ses extrémités et chaque discontinuité, même lue à l’envers.
+  function* orders(path,starts,otherStarts,far=0,radius=0,epsilon=0) {
+    if (starts) {
+      if (starts.length!==otherStarts.length) return;
+      if (starts.every((s,i)=>s===otherStarts[i])) yield path;
+      if (starts.every((s,i)=>s===path.length-otherStarts.at(-1-i))) yield [...path].reverse();
+    } else {
+      for (let i=0;i<path.length;i++) for (const step of [1,-1]) {
+        if (far && Math.abs(dist(path[i],path[(i+step*far+path.length)%path.length])-radius)>epsilon) continue;
+        yield path.map((_,j)=>path[(i+step*j+path.length)%path.length]);
+      }
+    }
+  }
+  function positionError(a,b,starts,otherStarts) {
+    if (a.length!==b.length) return Infinity;
+    if (!a.length) return 0;
+    let best = Infinity;
+    for (const order of orders(b,starts,otherStarts)) {
+      let error = 0;
+      for (let i=0;i<a.length && error<best;i++) error = Math.max(error,dist(a[i],order[i]));
+      best = Math.min(best,error);
+      if (!best) break;
+    }
+    return best;
+  }
+  // Ajouter une poignée sur un segment droit ne change aucune mesure.
+  // Ne jamais simplifier à travers l’interruption d’une plinthe.
+  function simplify(points,starts) {
+    const path = [], sections = starts && [];
+    for (let i=0;i<points.length;i++) {
+      const end = starts && (i===0 || i===points.length-1 || starts.includes(i) || starts.includes(i+1));
+      if (starts?.includes(i)) sections.push(path.length);
+      if (end || !on(points.at(i-1),points[(i+1)%points.length],points[i])) path.push(points[i]);
+    }
+    return {path,sections};
+  }
+  function unchanged(a,b,starts,otherStarts) {
+    const left = simplify(a,starts), right = simplify(b,otherStarts);
+    return positionError(left.path,right.path,left.sections,right.sections)<=.0005;
+  }
+  function validExample(e) {
+    if (!compatible(e?.kind,e?.family)) return false;
+    const linear = e.kind==='linear', hole = e.family==='exclusion';
+    const extra = linear ? ['beforeStarts','afterStarts'] : hole ? ['beforeHole','afterHole'] : [];
+    if (!keys(e,['kind','family','before','after','delta',...extra]) ||
+        linear && (!array(e.beforeStarts)||!array(e.afterStarts)) ||
+        !validPath(e.before,e.beforeStarts) || !validPath(e.after,e.afterStarts) ||
+        e.before[0].x!==0 || e.before[0].y!==0) return false;
+    const same = unchanged(e.before,e.after,e.beforeStarts,e.afterStarts);
+    if (hole) {
+      if (!same || !validHole(e.before,e.beforeHole) || !validHole(e.after,e.afterHole) ||
+          unchanged(e.beforeHole,e.afterHole)) return false;
+    } else if (same) return false;
+    if (e.delta!==difference(e)) return false;
+    // Une simple translation ou rotation ne permettrait pas de distinguer
+    // le tracé initial du tracé corrigé lors de la recherche.
+    const after = {points:e.after,starts:e.afterStarts,hole:e.afterHole||[]};
+    return matches(e,after,.0005).next().done;
+  }
+  function validate(memory) {
+    if (!keys(memory,['version','examples']) || memory.version!==1 ||
+        !array(memory.examples,limit) || !memory.examples.every(validExample))
+      throw new Error('Mémoire des corrections invalide.');
+    return true;
+  }
+
+  function eligible(item) {
+    if (!item || typeof item.id!=='string' || !item.id || !Number.isSafeInteger(item.page) || item.page<1 ||
+        item.measureOnly || item.wallTakeoff || item.work?.roomBoundary || item.work?.included===false ||
+        item.parentId || item.mixedBathroom || item.needsSeparation || item.overlapReview ||
+        item.subzones!==undefined && (!record(item.subzones) || Object.keys(item.subzones).length) ||
+        ['extraContours','fixtureCuts','fixturePending','sanitaryEvidence'].some(k=>item[k]!==undefined && !array(item[k],0)) ||
+        item.holes!==undefined && !array(item.holes,1)) return false;
+    if (item.kind==='area') return (item.work?.layer||'finish')==='finish' && item.sectionStarts===undefined;
+    return item.kind==='linear' && !item.holes?.length && item.mouldingPointFeet===undefined &&
+      !item.work?.mouldingPlacement && item.work?.lineRole!=='wall' &&
+      (item.work?.lineRole==='baseboard' || ['PL-MDF','PL-01'].includes(item.material) ||
+       item.analysisBaseboard || item.vinylBaseboard || item.carpetBaseboard || item.ceramicBaseboard);
+  }
+  function capture(item,origin,scale) {
+    if (!eligible(item) || !finite(origin?.x) || !finite(origin?.y)) return null;
+    const feet = path => {
+      if (!array(path) || !path.every(p=>finite(p?.x)&&finite(p?.y))) return null;
+      return path.map(p=>({x:round((p.x-origin.x)*scale),y:round((p.y-origin.y)*scale)}));
+    };
+    const points = feet(item.points), hole = feet(item.holes?.[0]||[]);
+    const starts = item.kind==='linear' ? item.sectionStarts===undefined ? [] : item.sectionStarts : undefined;
+    if (item.kind==='linear' && !array(starts) || !validPath(points,starts) ||
+        !validHole(points,hole) || item.holes?.length && !hole.length) return null;
+    return {points,starts,hole};
+  }
+
+  // Recalage rigide sans mise à l’échelle. L’axe le plus long issu du
+  // premier sommet limite les erreurs angulaires sur les petits retours.
+  function* matches(e,query,epsilon) {
+    const a = e.before, b = query.points, hole = e.beforeHole||[];
+    if (a.length!==b.length || hole.length!==query.hole.length) return;
+    let far=1;
+    for (let i=2;i<a.length;i++) if (dist(a[0],a[i])>dist(a[0],a[far])) far=i;
+    const radius = dist(a[0],a[far]);
+    for (const order of orders(b,e.beforeStarts,query.starts,far,radius,epsilon)) {
+      const origin = order[0], end = order[far];
+      if (Math.abs(dist(origin,end)-radius)>epsilon) continue;
+      for (const sign of [1,-1]) {
+        const angle = Math.atan2(end.y-origin.y,end.x-origin.x)-Math.atan2(sign*a[far].y,a[far].x);
+        const cos = Math.cos(angle), sin = Math.sin(angle);
+        const transform = p => ({x:origin.x+cos*p.x-sign*sin*p.y,y:origin.y+sin*p.x+sign*cos*p.y});
+        let error=0;
+        for (let i=0;i<a.length && error<=epsilon;i++) error=Math.max(error,dist(transform(a[i]),order[i]));
+        if (error<=epsilon && hole.length) error=Math.max(error,positionError(hole.map(transform),query.hole));
+        if (error>epsilon) continue;
+        yield {transform,mirrored:sign<0,rotation:Math.round(angle*180/Math.PI+360)%360,error:round(error)};
+      }
+    }
+  }
+  function duplicate(e,other) {
+    if (e.kind!==other.kind || e.family!==other.family) return false;
+    const query = {points:other.before,starts:other.beforeStarts,hole:other.beforeHole||[]};
+    for (const {transform} of matches(e,query,.001)) {
+      if (positionError(e.after.map(transform),other.after,e.afterStarts,other.afterStarts)<=.001 &&
+          positionError((e.afterHole||[]).map(transform),other.afterHole||[])<=.001) return true;
+    }
+    return false;
+  }
+  function merge(a,b) {
+    validate(a); validate(b);
+    const examples = [];
+    for (const e of [...a.examples,...b.examples]) if (!examples.some(other=>duplicate(other,e))) examples.push(e);
+    return {version:1,examples:clone(examples.slice(-limit))};
+  }
+  function learn(memory,{before,after,scale,scaleVerified,family}={}) {
+    const refuse = reason => ({memory,learned:false,reason});
+    try { validate(memory); } catch { return refuse('Mémoire des corrections invalide.'); }
+    if (scaleVerified!==true || !finite(scale) || scale<=0) return refuse('Vérifiez l’échelle de la feuille.');
+    if (after?.status!=='confirmée') return refuse('Confirmez la correction avant de la mémoriser.');
+    if (!before || before.id!==after.id || before.kind!==after.kind || before.page!==after.page ||
+        before.documentKey!==after.documentKey || before.autoTakeoff?.documentKey!==after.autoTakeoff?.documentKey)
+      return refuse('Conservez la même mesure, le même plan et la même feuille.');
+    if (!compatible(before.kind,family)) return refuse('Choisissez une famille adaptée à ce tracé.');
+    const origin = before.points?.[0], a = capture(before,origin,scale), b = capture(after,origin,scale);
+    if (!a || !b) return refuse('Choisissez un sol simple ou une plinthe sans géométrie ambiguë.');
+    if ((a.hole.length || b.hole.length) && family!=='exclusion') return refuse('Vérifiez la découpe dans la famille Exclusions.');
+    const e = {family,kind:before.kind,before:a.points,after:b.points};
+    if (a.starts) Object.assign(e,{beforeStarts:a.starts,afterStarts:b.starts});
+    if (family==='exclusion') Object.assign(e,{beforeHole:a.hole,afterHole:b.hole});
+    e.delta = difference(e);
+    if (!validExample(e)) return refuse('Vérifiez les tracés avant et après. Une exclusion exige un trou intérieur modifié à contour constant.');
+    if (memory.examples.some(other=>duplicate(other,e))) return refuse('Cette correction est déjà mémorisée.');
+    return {memory:{version:1,examples:clone([...memory.examples,e].slice(-limit))},learned:true};
+  }
+  function search(memory,items,scales,scaleMeta) {
+    try { validate(memory); } catch { return []; }
+    const results = [];
+    if (!memory.examples.length || !Array.isArray(items)) return results;
+    for (const item of items) {
+      const scale = scales?.[item?.page];
+      if (item?.status!=='à valider' || scaleMeta?.[item.page]?.verified!==true || !finite(scale) || scale<=0) continue;
+      const query = capture(item,item.points?.[0],scale);
+      if (!query) continue;
+      for (const e of memory.examples) {
+        if (e.kind!==item.kind) continue;
+        const options = [...matches(e,query,tolerance)].sort((a,b)=>a.error-b.error);
+        if (!options.length) continue;
+        const {mirrored,rotation,error} = options[0];
+        // Un petit ajustement peut rester dans la tolérance de recherche.
+        // Comparer aussi à l’état corrigé, y compris après déplacement.
+        const origin = e.after[0];
+        const offset = p => ({x:p.x-origin.x,y:p.y-origin.y});
+        const corrected = {before:e.after.map(offset),beforeStarts:e.afterStarts,beforeHole:e.afterHole?.map(offset)};
+        if (!matches(corrected,query,error+.0002).next().done) continue;
+        // En cas de symétrie, afficher seulement l’exemple d’origine.
+        // Ne jamais fournir un tracé transposé à appliquer sur le plan.
+        results.push({...clone(e),id:item.id,page:item.page,reviewOnly:true,mirrored,rotation,error,
+          ambiguous:options.length>1});
+      }
+    }
+    return results.sort((a,b)=>a.error-b.error);
+  }
+  return {empty,validate,learn,merge,search};
+})();
+const learningReview = (function createLearningReview(geometry,clip) {
+  const usable=i=>!i.measureOnly && i.work?.included!==false && !i.wallTakeoff && !i.work?.roomBoundary &&
+    (i.kind==='area' && (i.work?.layer||'finish')==='finish' ||
+     i.kind==='linear' && i.work?.lineRole!=='wall' && !i.work?.mouldingPlacement && i.mouldingPointFeet===undefined &&
+      (i.analysisBaseboard || i.mdfSource || i.material==='PL-MDF' || i.material==='PL-01'));
+  function previous(item,state,reference) {
+    if (!item || !usable(item)) return null;
+    const signature=i=>JSON.stringify([i.points,i.sectionStarts,i.extraContours,geometry.getHoles(i)]);
+    const original=signature(item);
+    const states=reference?[reference]:[...state.history].reverse();
+    for (const snapshot of states) {
+      if(snapshot.scales?.[item.page]!==state.scales[item.page]) break;
+      const before=snapshot.items.find(i=>i.id===item.id && i.kind===item.kind && i.page===item.page);
+      if(!before || !usable(before)) break;
+      if(signature(before)!==original) return before;
+    }
+    return null;
+  }
+  const shape=ring=>[ring.map(p=>[p.x,p.y])];
+  function net(i){
+    const positive=clip.union(...geometry.areaContours(i).map(shape));
+    const holes=geometry.getHoles(i);
+    return holes.length?clip.difference(positive,...holes.map(shape)):positive;
+  }
+  function area(polys) {
+    return polys.reduce((total,poly)=>total+poly.reduce((sum,ring,n)=>
+      sum+(n?-1:1)*geometry.area(ring.map(([x,y])=>({x,y}))),0),0);
+  }
+  function length(i) {
+    const cuts=new Set(i.sectionStarts||[]);
+    return i.points.reduce((s,p,n,a)=>s+(n&&!cuts.has(n)?Math.hypot(p.x-a[n-1].x,p.y-a[n-1].y):0),0);
+  }
+  function compare(state,reference,page) {
+    if (!state.documentKey || state.documentKey!==reference.documentKey ||
+      JSON.stringify(state.settings?.pageCrops?.[page])!==JSON.stringify(reference.settings?.pageCrops?.[page]))
+      throw new Error('Les deux relevés doivent utiliser le même plan et le même extrait.');
+    const scale=state.scales[page];
+    if (!(scale>0) || state.scaleMeta?.[page]?.verified!==true || reference.scaleMeta?.[page]?.verified!==true ||
+        !(reference.scales?.[page]>0) || Math.abs(scale-reference.scales[page])>8*scale*Number.EPSILON)
+      throw new Error('Les deux relevés doivent avoir la même échelle vérifiée sur cette feuille.');
+    const groups=new Map();
+    for(const [k,doc] of [['current',state],['reference',reference]]) {
+      for(const item of doc.items) {
+        if(item.page!==page||!usable(item)) continue;
+        const material=item.kind==='area'?item.material:
+          item.material==='PL-MDF' || item.mdfSource?'MDF':item.carpetBaseboard?'Tapis':
+          item.ceramicBaseboard?'Céramique':item.vinylBaseboard?'Vinyle':item.analysisBaseboard||item.material;
+        const key=JSON.stringify([item.kind,material]);
+        if(!groups.has(key))groups.set(key,{material,kind:item.kind,reference:[],current:[]});
+        groups.get(key)[k].push(item);
+      }
+    }
+    if(![...groups.values()].some(r=>r.reference.length))throw new Error('Aucun sol ou aucune plinthe de référence sur cette feuille.');
+    return [...groups.values()].map(({kind,material,reference,current})=>{
+      const common={kind,material,initialCount:reference.length,count:current.length,
+        draft:reference.some(i=>i.status!=='confirmée')};
+      if(kind==='linear'){
+        const sum=a=>a.reduce((s,i)=>s+length(i),0)*scale;
+        return {...common,reference:sum(reference),current:sum(current)};
+      }
+      const union=items=>items.length?clip.union(...items.map(net)):[];
+      const a=union(reference),b=union(current),total=area(a)*scale**2,now=area(b)*scale**2;
+      const intersection=a.length&&b.length?area(clip.intersection(a,b))*scale**2:0;
+      return {...common,reference:total,current:now,missing:Math.max(0,total-intersection),extra:Math.max(0,now-intersection),
+        overlap:Math.max(0,current.reduce((s,i)=>s+area(net(i)),0)*scale**2-now),
+        agreement:total+now>intersection?Math.min(100,100*intersection/(total+now-intersection)):null};
+    });
+  }
+  return {compare,previous,usable};
+})(geometry, surfaceClipper);
+const learningCenterFactory = (function createLearningCenter({document,esc,fmt,openDialog,closeDialog,toast,getState,activePlanItems,
+  storage,model,review,folder,sharedRoot,checks,sanitary,validateProject,verify,locate,history,saveAndWait,issues}) {
+  const key='jmc-bn-exemples-v1';
+  const families={wall:'Murs',door:'Portes',floor:'Planchers',baseboard:'Plinthes',exclusion:'Exclusions',unit:'Unités'};
+  const tabs={learn:'Mes corrections',search:'Cas similaires',compare:'Comparer',memory:'Mémoire commune'};
+  const amount=(n,kind)=>fmt(n,2)+(kind==='area'?' pi²':' pi lin.');
+  function load() {
+    const raw=storage.getItem(key);
+    if(raw===null)return model.empty();
+    const memory=JSON.parse(raw);model.validate(memory);return memory;
+  }
+  function figure(e) {
+    const points=[...e.before,...e.after];
+    const x=points.map(p=>p.x),y=points.map(p=>p.y),l=Math.min(...x),t=Math.min(...y);
+    const w=Math.max(...x)-l,h=Math.max(...y)-t,s=Math.min(208/Math.max(w,.001),107/Math.max(h,.001));
+    const path=(a,starts=[])=>a.map((p,i)=>(!i||starts.includes(i)?'M':'L')+
+      (115+s*(p.x-l-w/2)).toFixed(2)+' '+(62+s*(p.y-t-h/2)).toFixed(2)).join(' ')+(e.kind==='area'?'Z':'');
+    return '<div class="lc-pair">'+['before','after'].map((side,i)=>{
+      const d=path(e[side],e[side+'Starts'])+(e[side+'Hole']?.length?path(e[side+'Hole']):'');
+      return `<figure><figcaption>${i?'Après correction':'Avant correction'}</figcaption><svg viewBox="0 0 230 124" aria-hidden="true"><path stroke="${i?'#146f68':'#a65222'}" stroke-width="2.4" fill="${e.kind==='linear'?'none':i?'#d2eee6':'#f8e6d7'}" fill-rule="evenodd" d="${d}"/></svg></figure>`;
+    }).join('')+'</div>';
+  }
+  function open(){
+    const S=getState();
+    if(!S.plan||S.loading||S.draft?.length)return toast('Ouvrez une feuille et terminez le tracé en cours.');
+    const page=S.page,doc=S.documentKey,project=S.estimation?.workspace?.project?.id;
+    let reference=null,referenceName='',memory;
+    try{memory=load();}catch{return toast('La mémoire locale est illisible. Aucune donnée remplacée.');}
+    const verified=S.scaleMeta[page]?.verified===true && S.scales[page]>0;
+    const items=activePlanItems(S).filter(review.usable),here=items.filter(i=>i.page===page);
+    let selected=here.find(i=>S.selection.has(i.id))||here.find(i=>i.status==='confirmée'&&review.previous(i,S))||here[0];
+    let current='learn',busy=false;
+    openDialog('Centre d’apprentissage',`<div id="lcRoot">
+      <div class="lc-head"><strong>Feuille ${page}</strong><button type="button" id="lcScale">${verified?'Échelle vérifiée':'Vérifier l’échelle'}</button></div>
+      <div class="lc-tabs">${Object.entries(tabs).map(([k,v])=>`<button type="button" data-lc="${k}">${v}</button>`).join('')}</div>
+      <div id="lcBody"></div><p role="status" id="lcMessage"></p>
+      <div class="modal-actions"><button id="lcHistory">Historique du relevé</button><button id="lcClose">Fermer</button></div>
+      </div>`,'wide lc-dialog');
+    const root=document.getElementById('lcRoot'),find=q=>root.querySelector(q),body=find('#lcBody');
+    const valid=()=>root.isConnected&&S.documentKey===doc&&S.page===page&&S.estimation?.workspace?.project?.id===project;
+    const message=t=>{find('#lcMessage').textContent=t;};
+    const guard=async fn=>{
+      if(busy||!valid())return;
+      busy=true;root.inert=true;
+      try{await fn();}catch(e){message(e.message||'Opération impossible.');}
+      finally{root.inert=false;busy=false;}
+    };
+    find('#lcHistory').onclick=history;
+    find('#lcClose').onclick=closeDialog;
+    find('#lcScale').onclick=()=>{closeDialog();verify();};
+    function showItem(item){closeDialog();locate(item).catch(error=>toast(error.message));}
+    function displayCorrection() {
+      const panel=find('#lcPreview'),family=find('#lcFamily').value;
+      panel.innerHTML='';message('');
+      if(!selected)return;
+      const before=review.previous(selected,S,reference);
+      if(!before) return message(reference?'Aucun contour antérieur différent avec cet identifiant et cette échelle.':'Modifiez un tracé existant puis confirmez-le. Vous pouvez aussi choisir un relevé antérieur dans Comparer.');
+      if(!verified||selected.status!=='confirmée'||issues(selected).length)return message('Vérifiez l’échelle et confirmez la mesure corrigée avant de l’enregistrer comme exemple.');
+      const input={before,after:selected,scale:S.scales[page],scaleVerified:verified,family};
+      const result=model.learn(memory,input);
+      if(!result.learned)return message(result.reason);
+      const example=result.memory.examples.at(-1);
+      panel.innerHTML=figure(example)+`<p>Écart net de ${amount(example.delta,example.kind)}. Vérifiez les deux tracés avant de partager cet exemple sans nom ni adresse du plan.</p>
+        <button type="button" id="lcLearn" class="primary">Apprendre cette correction</button>`;
+      find('#lcLearn').onclick=()=>guard(async()=>{
+        if(!await saveAndWait()||!valid()||S.items.find(i=>i.id===selected.id)!==selected||issues(selected).length)throw Error('Vérifiez la sauvegarde et la confirmation de la mesure.');
+        const next=model.learn(load(),{...input,scaleVerified:S.scaleMeta[page]?.verified===true});
+        if(!next.learned)throw Error(next.reason);
+        storage.setItem(key,JSON.stringify(next.memory));await storage.wait();
+        memory=next.memory;
+        if(!valid())return;
+        render('memory');message('Correction mémorisée sur ce poste. Les autres tracés restent inchangés.');
+        if(sharedRoot())await sync();
+      });
+    }
+    function learn() {
+      body.innerHTML=`<p>Choisissez une mesure corrigée et confirmée. L’exemple utilise ${reference?'le relevé choisi dans Comparer':'le dernier contour différent de cette session'}.</p>`;
+      if(!here.length){message('Aucun sol ou tracé de plinthe sur cette feuille.');return;}
+      body.insertAdjacentHTML('beforeend',`<label>Mesure de la feuille<select id="lcItem">${here.map((i,n)=>`<option value="${n}">${esc(i.name)} · ${esc(i.status)}</option>`).join('')}</select></label>
+        <label>Type de correction<select id="lcFamily"></select></label><button type="button" id="lcLocate">Voir sur le plan</button><div id="lcPreview"></div>`);
+      const choose=()=>{
+        selected=here[+find('#lcItem').value];
+        const choices=selected.kind==='area'?['floor','wall','door','exclusion','unit']:['baseboard','door','wall'];
+        find('#lcFamily').innerHTML=choices.map(f=>`<option value="${f}">${families[f]}</option>`).join('');
+        if(selected.kind==='area'&&(selected.holes?.length||review.previous(selected,S,reference)?.holes?.length))find('#lcFamily').value='exclusion';
+        displayCorrection();
+      };
+      find('#lcItem').value=String(here.indexOf(selected));
+      find('#lcItem').onchange=choose;find('#lcFamily').onchange=displayCorrection;
+      find('#lcLocate').onclick=()=>showItem(selected);
+      choose();
+    }
+    function search(){
+      body.innerHTML='<p>Recherchez les mêmes tracés avant correction dans les brouillons des feuilles à échelle vérifiée. Les formes peuvent être tournées ou en miroir. Aucun tracé ne sera remplacé.</p><button type="button" id="lcSearch" class="primary">Rechercher les cas similaires</button><div id="lcMatches"></div>';
+      find('#lcSearch').onclick=()=>{
+        const matches=model.search(memory,items,S.scales,S.scaleMeta),results=find('#lcMatches');
+        const map=new Map(items.map(i=>[i.id,i]));
+        message(matches.length?matches.length+' rapprochement(s) à vérifier.':'Aucune correspondance parmi les brouillons admissibles.');
+        results.innerHTML='';
+        let n=0;
+        function more(){
+          results.querySelector('#lcMore')?.remove();
+          const end=Math.min(matches.length,n+15);
+          for(;n<end;n++){
+            const e=matches[n],item=map.get(e.id);
+            const row=document.createElement('details');
+            row.innerHTML=`<summary>Feuille ${item.page} · ${esc(item.name)} · ${families[e.family]}</summary>
+              <p>Exemple mémorisé · ${e.ambiguous?'orientation à vérifier':(e.mirrored?'miroir · ':'')+e.rotation+'°'} · écart maximal des sommets ${fmt(e.error*12,2)} po.</p>
+              ${figure(e)}<button type="button">Voir sur le plan</button>`;
+            row.querySelector('button').onclick=()=>showItem(item);results.append(row);
+          }
+          if(n<matches.length){results.insertAdjacentHTML('beforeend','<button id="lcMore">Afficher la suite</button>');find('#lcMore').onclick=more;}
+        }
+        more();
+      };
+    }
+    function compare(){
+      body.innerHTML=`<p>Chargez une sauvegarde du même plan. Elle reste en lecture seule et sert aussi d’état antérieur dans Mes corrections, jusqu’à la fermeture du centre.</p>
+        <label>Relevé de référence (.quantif.json)<input id="lcFile" type="file" accept=".json"></label>
+        <div id="lcLoaded"></div><button id="lcMeasure" class="primary">Mesurer les écarts</button><div id="lcReport"></div>`;
+      function describe(){
+        find('#lcLoaded').textContent=referenceName;
+        find('#lcMeasure').disabled=!reference;
+      }
+      describe();
+      find('#lcFile').onchange=()=>guard(async()=>{
+        const file=find('#lcFile').files[0];if(!file)return;
+        reference=null;referenceName='';describe();message('');find('#lcReport').replaceChildren();
+        if(file.size>32*1024*1024)throw Error('Utilisez un relevé JSON de 32 Mio au maximum.');
+        const raw=JSON.parse(await file.text());
+        if(!valid())return;
+        const r=validateProject(raw);
+        if(JSON.stringify(S.settings?.pageCrops?.[page])!==JSON.stringify(r.settings?.pageCrops?.[page]))
+          throw Error('Les extraits de cette feuille diffèrent.');
+        reference=r;referenceName=file.name;describe();
+      });
+      find('#lcMeasure').onclick=()=>guard(()=>{
+        message('');const rows=review.compare(S,reference,page),draft=rows.some(r=>r.draft);
+        const a=rows.filter(r=>r.kind==='area'),b=rows.filter(r=>r.kind==='linear');
+        const val=n=>fmt(n,2);
+        find('#lcReport').innerHTML=`<p><strong>${draft?'Référence avec brouillons. Écarts indicatifs.':'Référence confirmée.'}</strong> Feuille ${page} · relevé courant avec brouillons, hors pertes et répétitions.</p>
+        ${a.length?`<h3>Planchers · pi²</h3><table><thead><tr><th>Fini</th><th>Réf.</th><th>Actuel</th><th>Manque</th><th>En plus</th><th>En commun</th></tr></thead>
+          <tbody>${a.map(r=>`<tr><th>${esc(r.material)}</th><td>${val(r.reference)}</td><td>${val(r.current)}</td><td>${val(r.missing)}</td><td>${val(r.extra)}</td><td>${r.agreement===null?'—':val(r.agreement)+' %'}</td></tr>`).join('')}</tbody></table>
+          <p>Le pourcentage mesure la surface commune divisée par la réunion des deux tracés, par fini. Chevauchements actuels de même fini comptés en trop avant fusion · ${val(a.reduce((n,r)=>n+r.overlap,0))} pi².</p>`:''}
+        ${b.length?`<h3>Plinthes · pi lin.</h3><table><thead><tr><th>Famille</th><th>Réf.</th><th>Actuel</th><th>Écart</th></tr></thead>
+          <tbody>${b.map(r=>`<tr><th>${esc(r.material)}</th><td>${val(r.reference)}</td><td>${val(r.current)}</td><td>${val(r.current-r.reference)}</td></tr>`).join('')}</tbody></table>
+          <p>Les longueurs excluent les interruptions du tracé. Vérifiez la position des arrêts sur le plan.</p>`:''}`;
+      });
+    }
+    async function sync(){
+      const handle=sharedRoot();if(!handle)throw Error('Liez le dossier Relevés dans Sauvegarde pour fusionner les exemples.');
+      const combined=await folder.mergeExamples(handle,load(),model);
+      if(!valid())return;
+      storage.setItem(key,JSON.stringify(combined));await storage.wait();memory=combined;
+      render('memory');message('Exemples synchronisés avec le dossier Relevés.');
+    }
+    function library(){
+      const common=checks(),cases=[...memory.examples].reverse();
+      body.innerHTML=`<h3>${cases.length} / 64 exemples de tracés</h3><p>Les 64 dernières corrections distinctes restent disponibles sur ce poste. Les noms des projets, les prix et les coordonnées absolues sont exclus.</p>
+        <div class="lc-counts">${Object.entries(families).map(([id,name])=>`<span>${name} <b>${cases.filter(v=>v.family===id).length}</b></span>`).join('')}</div>
+        ${sharedRoot()?'<button id="lcSync" class="primary">Synchroniser avec Relevés</button>':'<p>Pour partager les exemples, ouvrez Sauvegarde et choisissez « Lier le dossier Relevés ».</p>'}
+        ${cases.map(e=>`<details><summary>${families[e.family]} · ${amount(e.delta,e.kind)}</summary>${figure(e)}</details>`).join('')}
+        <h3>Autres contrôles</h3><p>${sanitary()} exemple(s) de bain ou douche · ${common.length} rappel(s) de contrôle</p>
+        <ul>${common.map(s=>`<li>${esc(s)}</li>`).join('')}</ul>`;
+      if(find('#lcSync'))find('#lcSync').onclick=()=>guard(sync);
+    }
+    function render(name){
+      current=name;
+      for(const btn of root.querySelectorAll('[data-lc]'))btn.setAttribute('aria-pressed',String(btn.dataset.lc===current));
+      body.replaceChildren();message('');
+      ({learn,search,compare,memory:library})[name]();
+    }
+    for(const btn of root.querySelectorAll('[data-lc]'))btn.onclick=()=>render(btn.dataset.lc);
+    render('learn');
+  }
+  return {open};
+});
 const detectionEngineFactory = (function createDetectionEngine({id,version,analyze}={}) {
   if(typeof id!=='string'||!/^[a-z][a-z0-9-]{0,60}$/.test(id)||typeof version!=='string'||!version||version.length>120||typeof analyze!=='function')throw new Error('Moteur de détection invalide.');
   function fail(message,code){const error=new Error(message);error.code=code;throw error;}
@@ -35241,9 +36079,9 @@ const atelierCommandRailFactory = (function createAtelierCommandRail(options={})
   function panel(id,title,closeId){const p=doc.createElement('section');p.id=id;p.hidden=true;p.className='atelier-command-panel';p.setAttribute('aria-label',title);p.innerHTML='<header><h2>'+title+'</h2><button type="button" id="'+closeId+'" aria-label="Fermer '+title.toLowerCase()+'">×</button></header><div class="atelier-command-sections"></div>';doc.querySelector('.app').append(p);$(closeId).onclick=()=>close(true);p.addEventListener('click',event=>{const b=event.target.closest('button');if(!b||!b.dataset.railAction)return;const oldOpener=anchorFor(opener);options.onAction?.(p,oldOpener);close();if(!doc.querySelector('#overlay [role=dialog]')&&oldOpener?.getClientRects().length&&!doc.querySelector('#inspector')?.contains(doc.activeElement))oldOpener.focus({preventScroll:true});});return p;}
   function group(panel,title,entries){const section=doc.createElement('section');section.innerHTML='<h3>'+title+'</h3>';for(const [id,name,help]of entries){const b=$(id);if(!b)continue;b.classList.add('atelier-panel-action');b.dataset.railAction='true';const oldIcon=b.querySelector('svg');b.replaceChildren();if(oldIcon)b.append(oldIcon);const text=doc.createElement('span'),strong=doc.createElement('strong'),small=doc.createElement('small');strong.textContent=name;small.textContent=help;text.append(strong,small);b.append(text);b.title=name;b.setAttribute('aria-label',name);section.append(b);}panel.querySelector('.atelier-command-sections').append(section);}
   function install(){if(installed)return;installed=true;const rail=doc.querySelector('.atelier-command-rail'),tools=$('workspaceTools');if(!rail||!tools)return;
-    const analysisIds=['stepDetect','baseboardAnalysisBtn','detectSanitaryBtn','devisToolBtn','pdfFinishSearchBtn','pdfSheetLinksBtn','legendToolBtn','wallTakeoffBtn'];options.detachRibbon?.(analysisIds);
+    const analysisIds=['stepDetect','baseboardAnalysisBtn','learningCenterBtn','detectSanitaryBtn','devisToolBtn','pdfFinishSearchBtn','pdfSheetLinksBtn','legendToolBtn','wallTakeoffBtn'];options.detachRibbon?.(analysisIds);
     const analysis=panel('planAnalysisPanel','Analyse des plans','planAnalysisClose'),more=panel('projectToolsPanel','Autres commandes','projectToolsClose');
-    group(analysis,'Détection automatique',[['stepDetect','Détecter les surfaces','Choisir les feuilles et vérifier les contours proposés'],['baseboardAnalysisBtn','Analyse des plinthes','Associer les plinthes aux finis et aux locaux, puis suivre les murs'],['detectSanitaryBtn','Douches et bains-douches','Repérer les appareils et vérifier les emprises au sol'],['wallTakeoffBtn','Relevé mural','Préparer les dosserets et la céramique murale']]);
+    group(analysis,'Détection automatique',[['stepDetect','Détecter les surfaces','Choisir les feuilles et vérifier les contours proposés'],['baseboardAnalysisBtn','Analyse des plinthes','Associer les plinthes aux finis et aux locaux, puis suivre les murs'],['detectSanitaryBtn','Douches et bains-douches','Repérer les appareils et vérifier les emprises au sol'],['wallTakeoffBtn','Relevé mural','Préparer les dosserets et la céramique murale'],['learningCenterBtn','Centre d’apprentissage','Comparer les tracés et retrouver des corrections validées']]);
     group(analysis,'Lecture et recherche',[['devisToolBtn','Devis & finis','Produits et prescriptions des plans'],['pdfFinishSearchBtn','Rechercher dans les plans','Codes de finis et texte dans tous les PDF'],['pdfSheetLinksBtn','Liens sur le plan','Activer ou désactiver les repères et leurs aperçus'],['legendToolBtn','Lire une légende','Texte PDF, OCR local disponible ou saisie manuelle']]);
     const note=doc.createElement('p');note.className='atelier-panel-note';note.textContent='Les résultats restent à vérifier. Les recherches de texte et les liens ne sont pas tous des traitements IA.';analysis.append(note);
     group(more,'Plans et relevés',[['stepOpen','Ajouter un plan','PDF ou image — également accessible dans Projet et pages'],['saveProjectBtn','Exporter le relevé · JSON','Relevé seul, sans les plans originaux · Ctrl+S']]);
@@ -38725,7 +39563,7 @@ $('#root').innerHTML=`<div class="app">
 <header class="topbar"><div class="brand" aria-label="JMC-BN" title="JMC-BN — Automated Interior Takeoff &amp; Estimation — BOUDJEMAI NACER"><div class="brandmark">${JMC_BRAND_MARK}</div><span>JMC-BN</span></div><div class="menu"><button class="active">Accueil</button><button>Plan</button><button>Mesures</button><button id="estimateNav">Estimation</button><button id="catalogNav">Assemblages</button><button id="reportNav">Rapports</button></div><div class="project-title"><input id="projectName" value="Projet sans titre"><span id="fileName">Aucun plan</span></div><div class="top-actions"><button class="outline" id="takeoffBtn"><i data-lucide="file-text"></i> Rapport <span id="count">0</span></button><button type="button" class="outline quantity-transfer-launch" id="quantityTransferBtn" title="Transfert des quantités par unité et par niveau"><i data-lucide="table-properties"></i><span>Transfert</span></button><button type="button" class="primary" id="exportBtn" aria-label="Export Excel" title="Exporter les quantités vers Excel · Ctrl+E"><i data-lucide="download" aria-hidden="true"></i><span>Export Excel</span></button></div></header>
 <section class="ribbon"><div class="ribbon-group"><button id="uploadBtn"><i data-lucide="folder-open"></i><span>Ouvrir<br>un plan</span></button><input id="fileInput" hidden type="file" accept="application/pdf,image/*"><button id="demoBtn"><i data-lucide="file-text"></i><span>Plan<br>d’exemple</span></button><small>Projet</small></div><div class="ribbon-group compact"><button id="undo" title="Annuler"><i data-lucide="undo-2"></i><span>Annuler</span></button><button id="redo" title="Rétablir · Ctrl+Y"><i data-lucide="redo-2"></i><span>Rétablir</span></button><button id="deleteSelection" title="Supprimer la sélection · Suppr"><i data-lucide="trash-2"></i><span>Supprimer</span></button><small>Historique</small></div><div class="ribbon-group" id="tools"></div><div class="ribbon-group"><button id="tileSettings" title="Calepinage des carreaux"><i data-lucide="grid-3x3"></i><span>Carreaux<br>12×24 / 24×24</span></button><button id="toggleTileGrid" title="Afficher la trame de carreaux"><i data-lucide="layout-grid"></i><span>Trame<br>ON/OFF</span></button><small>Céramique</small></div><div class="ribbon-group ai-group"><button class="ai-action" id="aiAnalyze"><i data-lucide="sparkles"></i><span>Analyse IA<br><b>Tout quantifier</b></span></button><button id="aiReview"><i data-lucide="list-checks"></i><span>Réviser<br>les détections</span></button><small>Détection des pièces</small></div><div class="ribbon-group compact"><button type="button" id="saveProjectBtn" title="Sauvegarder le relevé · Ctrl+S"><i data-lucide="save"></i><span>Sauvegarder<br>le relevé</span></button><input id="projectInput" hidden type="file" accept=".json"><button type="button" id="helpBtn" title="Souris et raccourcis · ?"><i data-lucide="keyboard"></i><span>Souris et<br>raccourcis</span></button><small>Relevé et aide</small></div></section>
 <div class="workspace"><aside class="sidebar"><div class="pane-title"><span>PROJET ET PAGES</span><button><i data-lucide="panel-left-close"></i></button></div><div class="side-tabs"><button class="active">Pages</button><button>Takeoff</button></div><div class="side-search"><i data-lucide="search"></i><input placeholder="Rechercher"></div><div class="tree"><div class="tree-root"><i data-lucide="folder-open"></i><b id="treeProject">Projet sans titre</b></div><div class="tree-page active"><i data-lucide="file-text"></i><span id="treeFile">Aucun plan</span><em id="treePageCount">0 page</em></div></div><div class="pane-title split-title"><span>MESURES DU PLAN</span><b id="zoneCount">0</b></div><div class="measure-tree" id="measureTree"><p>Aucune quantité mesurée</p></div></aside>
-<main class="stage"><div class="stagebar"><div class="document"><i data-lucide="file-text"></i><strong id="stageFile">Aucun plan</strong><div class="pages" id="pages" hidden><button id="prevPage">‹</button><span id="pageNum">1 / 1</span><button id="nextPage">›</button></div></div><button type="button" class="scale" id="scaleStatus" aria-label="Réglages de l’échelle"><span class="dot"></span><span id="zoomScaleText">Échelle non calibrée</span></button><span id="zoomText" aria-label="Zoom à l’écran">82 %</span></div><section id="takeoffSummary" class="takeoff-summary" role="status" aria-live="polite" aria-label="Récapitulatif net de la feuille" hidden></section><div class="canvas-wrap"><canvas id="planCanvas"></canvas><button class="empty-demo" id="emptyDemo">Ouvrir le plan d’exemple</button><div class="hint" id="hint" hidden></div></div><section class="quantity-grid"><div class="grid-head"><b>QUANTITÉS</b><span id="gridSummary">0 zone · 0,0 pi²</span><button id="collapseGrid"><i data-lucide="chevron-down"></i></button></div><div class="grid-scroll"><table><thead><tr><th>Pièce / zone</th><th>Code</th><th>Type</th><th>Net</th><th>Perte</th><th>Total</th><th>Statut</th></tr></thead><tbody id="gridRows"><tr><td colspan="7" class="grid-empty">Lancez l’analyse IA ou tracez une surface pour commencer.</td></tr></tbody></table></div></section></main>
+<main class="stage"><div class="stagebar"><div class="document"><i data-lucide="file-text"></i><strong id="stageFile">Aucun plan</strong><div class="pages" id="pages" hidden><button id="prevPage">‹</button><span id="pageNum">1 / 1</span><button id="nextPage">›</button></div></div><button type="button" class="scale" id="scaleStatus" aria-label="Réglages de l’échelle"><span class="dot"></span><span id="zoomScaleText">Échelle non calibrée</span></button><span id="zoomText" aria-label="Zoom à l’écran">82 %</span></div><section id="takeoffSummary" class="takeoff-summary" role="status" aria-live="polite" aria-label="Récapitulatif net de la feuille" hidden></section><div class="canvas-wrap"><canvas id="planCanvas"></canvas><aside id="planScaleCheck" aria-label="Cotes automatiques de l’échelle" hidden><button id="planScaleDetails" title="Voir les deux mesures et le rapport de la feuille"></button><button type="button" id="confirmPlanScale">Oui, approuver</button><button id="hidePlanAxes" type="button" title="Masquer les cotes rouges" aria-label="Masquer les cotes rouges">×</button></aside><button class="empty-demo" id="emptyDemo">Ouvrir le plan d’exemple</button><div class="hint" id="hint" hidden></div></div><section class="quantity-grid"><div class="grid-head"><b>QUANTITÉS</b><span id="gridSummary">0 zone · 0,0 pi²</span><button id="collapseGrid"><i data-lucide="chevron-down"></i></button></div><div class="grid-scroll"><table><thead><tr><th>Pièce / zone</th><th>Code</th><th>Type</th><th>Net</th><th>Perte</th><th>Total</th><th>Statut</th></tr></thead><tbody id="gridRows"><tr><td colspan="7" class="grid-empty">Lancez l’analyse IA ou tracez une surface pour commencer.</td></tr></tbody></table></div></section></main>
 <aside class="inspector" id="inspector"></aside><button class="reopen" id="reopen" hidden><i data-lucide="panel-right-open"></i></button></div><div id="overlay"></div><div id="toast" class="toast" hidden></div></div>`;
 $('#tools').innerHTML=TOOLS.map(([id,icon,label,key])=>`<button data-tool="${id}" title="${label} (${key})"><i data-lucide="${icon}"></i><span>${label}</span><kbd>${key}</kbd></button>`).join('')+'<small>Mesurer et naviguer</small>';
 lucide.createIcons({attrs:{width:18,height:18,'stroke-width':1.8}});
@@ -39945,15 +40783,25 @@ function selectItem(id, event = {}, resumeDrawing = false, surfacePoint = null) 
 }
 function applyScale(scale, meta, allPages = false) {
   if (!Number.isFinite(scale) || scale <= 0) throw new Error('Échelle invalide.');
-  remember();
   const crops=S.settings.pageCrops;
   const pages = allPages && S.pdf && !crops?.[S.page] ? availableSheetNumbers().filter(page=>!crops?.[page]) : [S.page];
-  for (const page of pages) {
+  // Une seconde application du même rapport ne doit pas effacer une preuve
+  // indépendante. Comparer les facteurs, jamais leurs libellés ou le seuil de contrôle.
+  const changed=pages.filter(page=>{
+    const previous=S.scales[page];
+    return !S.scaleMeta[page]?.verified || !(previous>0) ||
+      Math.abs(previous-scale)>Number.EPSILON*8*Math.max(previous,scale);
+  });
+  if(!changed.length)return;
+  remember();
+  for (const page of changed) {
     S.scales[page] = scale;
     S.scaleMeta[page] = {...structuredClone(meta), verified:page === S.page && !!meta.verified};
     if (page !== S.page) {
       S.scaleMeta[page].source = 'copied';
       S.scaleMeta[page].referenceLine = null;
+      delete S.scaleMeta[page].verification;
+      delete S.scaleMeta[page].calibrationLine;
       S.scaleMeta[page].fromPage = S.page;
     }
     recalculatePage(page);
@@ -40207,6 +41055,15 @@ async function showPage(number,options={}) {
       S.scaleMeta[number] = {...candidate,source:'automatic',verified:false}; recalculatePage(number);
     }
     S.scale = S.scales[number] || null; S.loading = false;if(previousView){S.zoom=previousView.zoom;S.pan=previousView.pan;}else fitPlan(offscreen);
+    // Un cartouche peut aussi indiquer le rapport d’un détail. N’utiliser
+    // qu’un rapport imprimé unique étayé par les deux axes du plan.
+    if(!S.scale&&!options.preserveQuantities&&info.ambiguous&&!crops?.[number]){
+      const found=scaleCheckUI.read();
+      if(found?.ok&&found.candidate&&!S.items.some(i=>i.page===number&&i.kind!=='count')){
+        S.scale=S.scales[number]=found.factor;
+        S.scaleMeta[number]={...found.candidate,source:'automatic',verified:false};
+      }
+    }
     planRendering.setPdfPreview(document,number,preview);save();refresh();
     return true;
   } catch (error) {
@@ -40223,18 +41080,24 @@ function closeCalibration() {
     else surfaceTraceDialog(setup.tool,setup.fields);
   }
 }
-function calibrationModal(initialMode) {
+const scaleCheckUI=scaleAxesUIFactory({getState:()=>S,document,detect:scaleAxes.detect,segments:lineSegments,
+  pixelsPerInch:PDF_DPI,fmt,formatFeet,drawCoteLabel,remember,applyScale,refresh,save,closeCalibration,openControl:openScaleControl,toast});
+function openScaleControl() {
+  if(S.draft.length && S.tool!=='calibrate')return toast('Terminez le tracé avant de vérifier l’échelle.');
+  calibrationModal(S.scale?'verify':undefined);
+}
+function calibrationModal(initialMode, pendingCheck=null) {
   if (!S.plan || S.loading) return toast('Ouvrez une feuille avant de régler son échelle.');
   S.dialogReturnFocus = document.activeElement;
   const info = {candidates:[],ambiguous:false,...S.pageInfo[S.page]}, meta = S.scaleMeta[S.page];
-  const hasLine = S.draft.length === 2 && dist(...S.draft) > 1;
+  const hasLine = S.tool==='calibrate' && S.draft.length === 2 && dist(...S.draft) > 1;
   const pixels = hasLine ? dist(...S.draft) : 0;
   const mode = initialMode || (hasLine ? 'imperial' : S.pdf && info.candidates.length ? 'automatic' : 'imperial');
   const o = $('#overlay');
   o.innerHTML = `<div class="modal-back"><form class="cal-modal scale-modal" role="dialog" aria-modal="true" aria-labelledby="scaleTitle" novalidate>
-    <div class="scale-heading"><div><h2 id="scaleTitle">Échelle de la feuille ${S.page}</h2><p>Les surfaces et les longueurs seront recalculées.</p></div><button type="button" id="closeCal" class="icon-btn" aria-label="Fermer">×</button></div>
-    <p class="scale-current">${meta ? esc(meta.label || 'Échelle par cote') + (meta.verified ? ' · vérifiée sur une cote' : ' · à vérifier sur une cote') : 'Cette feuille n’est pas encore calibrée.'}</p>
-    <div class="scale-tabs" role="tablist" aria-label="Méthode de calibration">${[['automatic','Automatique'],['imperial','Pieds / pouces'],['metric','Métrique'],['paper','Échelle papier'],['verify','Deuxième cote']].map(([id,label])=>`<button type="button" role="tab" id="tab-${id}" data-mode="${id}" aria-controls="scale-${id}">${label}</button>`).join('')}</div>
+    <div class="scale-heading"><div><h2 id="scaleTitle">Échelle de la feuille ${S.page}</h2><p>Changer le rapport recalcule les mesures de la feuille.</p></div><button type="button" id="closeCal" class="icon-btn" aria-label="Fermer">×</button></div>
+    <p class="scale-current">${meta ? esc(meta.label || 'Échelle par cote') + (meta.verified ? ' · vérifiée' : ' · à vérifier') : 'Cette feuille n’est pas encore calibrée.'}</p>
+    <div class="scale-tabs" role="tablist" aria-label="Méthode de calibration">${[['automatic','Automatique'],['imperial','Pieds / pouces'],['metric','Métrique'],['paper','Échelle papier']].map(([id,label])=>`<button type="button" role="tab" id="tab-${id}" data-mode="${id}" aria-controls="scale-${id}">${label}</button>`).join('')}</div>
     <fieldset id="scale-automatic" class="scale-fields" role="tabpanel" aria-labelledby="tab-automatic"><legend>Lecture du PDF</legend>
       ${info.candidates.length ? `<label for="detectedScale">Échelle reconnue dans la feuille</label><select id="detectedScale">${info.candidates.map((c,i)=>`<option value="${i}">${esc(c.label)}</option>`).join('')}</select><p class="scale-help">${info.ambiguous ? 'Cette feuille contient plusieurs échelles ou la mention « Comme indiqué ». Choisissez celle de la vue à mesurer.' : 'Échelle lue dans le texte du PDF. Contrôlez une cote connue avant de confirmer vos quantités.'}</p>` : `<p class="scale-help">${S.pdf ? 'Aucune échelle reconnue dans le texte de cette feuille.' : 'La lecture automatique est disponible pour les PDF contenant du texte.'} Tracez une cote connue pour calibrer manuellement.</p>`}
       <p class="scale-help">Une image numérisée ou un PDF redimensionné doit être vérifié manuellement.</p>
@@ -40243,33 +41106,45 @@ function calibrationModal(initialMode) {
       <div class="imperial-fields"><label for="knownFeet">Pieds<input id="knownFeet" type="number" min="0" step="1" inputmode="numeric" value="0"></label><label for="knownInches">Pouces<input id="knownInches" type="number" min="0" max="11" step="1" inputmode="numeric" value="0"></label><div><span class="field-label" id="fractionLabel">Fraction de pouce</span><div class="fraction-fields" role="group" aria-labelledby="fractionLabel"><input id="fractionNumerator" aria-label="Numérateur de la fraction" type="number" min="0" step="1" value="0"><span>/</span><input id="fractionDenominator" aria-label="Dénominateur de la fraction" type="number" min="1" step="1" value="16"></div></div></div><p class="scale-help">Exemple : 20 pieds, 6 pouces et 3/16.</p>
     </fieldset>
     <fieldset id="scale-metric" class="scale-fields" role="tabpanel" aria-labelledby="tab-metric"><legend>Longueur réelle de la cote</legend><label for="knownMetric">Longueur connue</label><div class="metric-fields"><input id="knownMetric" type="number" min="0" step="any" inputmode="decimal"><select id="metricUnit" aria-label="Unité métrique"><option value="m">mètres</option><option value="cm">centimètres</option><option value="mm">millimètres</option></select></div></fieldset>
-    <fieldset id="scale-verify" class="scale-fields" role="tabpanel" aria-labelledby="tab-verify"><legend>Contrôle indépendant de l’échelle</legend><p>Tracez une autre cote, idéalement dans une autre direction. Le seuil du projet est de 1 %; il ne constitue pas une garantie de précision.</p><label>Longueur de référence<input id="verificationLength" type="number" min="0" step="any"></label><label>Unité<select id="verificationUnit"><option value="ft">pieds</option><option value="m">mètres</option><option value="mm">millimètres</option></select></label><label>Motif d’une dérogation explicite (facultatif)<input id="verificationReason" maxlength="300"></label>${meta?.verification?'<p>Contrôle précédent : '+fmt(meta.verification.deviationPercent,2)+' %'+(meta.verification.overridden?' · dérogation : '+esc(meta.verification.overrideReason):'')+'</p>':''}<p id="verificationResult" class="scale-help" role="status" hidden></p><button type="button" id="recalibrateVerification" class="selection-action" hidden>Recalibrer cette feuille sur cette cote</button><p class="scale-help">Après recalibrage, une autre cote devra vérifier le nouveau rapport.</p></fieldset>
+    <button type="button" id="tab-verify" data-mode="verify" aria-controls="scale-verify" aria-pressed="false" ${!S.scale?'hidden':''}>Contrôle manuel</button>
+    <fieldset id="scale-verify" class="scale-fields" aria-labelledby="tab-verify"><legend>Contrôle sur une cote connue</legend><p>${!S.scale?'Calibrez cette feuille avant de vérifier son échelle.':meta?.calibrationLine?'Utilisez une autre cote que celle de la calibration, idéalement dans une autre direction.':'Choisissez une cote imprimée sur le plan.'} Saisissez sa longueur réelle et tracez ses deux extrémités. Tolérance de contrôle de 1 %.</p><label>Longueur de référence<input id="verificationLength" type="text" inputmode="decimal" autocomplete="off" placeholder="Ex. 17"></label><label>Unité<select id="verificationUnit"><option value="ft">pieds</option><option value="in">pouces</option><option value="m">mètres</option><option value="cm">centimètres</option><option value="mm">millimètres</option></select></label><details><summary>Dérogation facultative</summary><label>Motif<input id="verificationReason" maxlength="300"></label></details>${meta?.verification?'<p>Contrôle précédent : '+fmt(meta.verification.deviationPercent,2)+' %'+(meta.verification.overridden?' · dérogation : '+esc(meta.verification.overrideReason):'')+'</p>':''}<p id="verificationResult" class="scale-help" role="status" hidden></p><button type="button" id="recalibrateVerification" class="selection-action" hidden>Recalibrer cette feuille sur cette cote</button><p class="scale-help">Après recalibrage, une autre cote devra vérifier le nouveau rapport.</p></fieldset>
     <fieldset id="scale-paper" class="scale-fields" role="tabpanel" aria-labelledby="tab-paper"><legend>Rapport sur le papier</legend><label for="paperRatio">Échelle 1 : dénominateur</label><input id="paperRatio" type="number" min="1" step="any" value="${meta?.denominator || 48}"><p class="scale-help">1/4 po = 1 pi correspond à 1:48. Le rapport papier s’applique aux PDF et reste à vérifier sur une cote.</p></fieldset>
     <div id="referenceHelp" class="scale-reference"><span>${hasLine ? 'Deux points sélectionnés.' + (S.scale ? ' Selon l’échelle actuelle : '+formatFeet(pixels*S.scale)+'.' : '') : 'Sélectionnez les deux extrémités d’une cote sur le plan.'}</span><button type="button" id="traceScale">${hasLine ? 'Retracer la cote' : 'Tracer une cote'}</button></div>
-    <label class="scale-check" id="referenceOption"><input type="checkbox" id="showReference" checked> Afficher la cote de vérification sur le plan</label>
-    <label class="scale-check" id="allScalesOption" ${S.pdf && S.pages > 1 ? '' : 'hidden'}><input type="checkbox" id="applyAllScales"> Appliquer ce rapport aux ${S.pages} feuilles du PDF</label><p class="scale-help" id="allScaleHelp" hidden>Les autres feuilles resteront à vérifier, notamment les détails à une échelle différente.</p>
+    <label class="scale-check" id="referenceOption"><input type="checkbox" id="showReference" checked> Afficher cette cote sur le plan</label>
+    <label class="scale-check" id="allScalesOption" ${S.pdf && S.pages > 1 ? '' : 'hidden'}><input type="checkbox" id="applyAllScales"> Appliquer ce rapport aux ${S.pages} feuilles du PDF</label><p class="scale-help" id="allScaleHelp" hidden>Seules les feuilles déjà vérifiées au même rapport gardent leur contrôle. Toute échelle modifiée devra être vérifiée.</p>
     <p id="scaleError" class="scale-error" role="alert" hidden></p><div class="modal-actions"><button type="button" id="cancelCal">Annuler</button><button type="submit" class="primary" id="applyCalibration">Appliquer l’échelle</button></div></form></div>`;
   installMovableWindow($('.scale-modal',o),$('.scale-heading',o));
+  if (pendingCheck && mode==='verify') {
+    $('#verificationLength').value=pendingCheck.length;
+    $('#verificationUnit').value=pendingCheck.unit;
+    $('#showReference').checked=pendingCheck.show;
+  }
+  const referenceLength=()=>calibration.convertLength(fractionNumber($('#verificationLength').value),$('#verificationUnit').value);
   let currentMode = mode;
   const setMode = value => {
     currentMode = value;
     for (const name of ['automatic','imperial','metric','paper','verify']) {
       const panel = $('#scale-'+name); panel.hidden = name !== value; panel.disabled = name !== value;
-      const tab = $('#tab-'+name); tab.setAttribute('aria-selected',String(name === value)); tab.tabIndex = name === value ? 0 : -1;
+      const tab = $('#tab-'+name);
+      if(name==='verify'){tab.setAttribute('aria-pressed',String(name===value));continue;}
+      tab.setAttribute('aria-selected',String(name===value));
+      tab.tabIndex = name===value||value==='verify'&&name==='automatic'?0:-1;
     }
     const manual = ['imperial','metric','verify'].includes(value);
     $('#referenceHelp').hidden = !manual; $('#referenceOption').hidden = !manual;
     $('#allScalesOption').hidden = value === 'verify' || !S.pdf || S.pdf.numPages < 2 || !!S.settings.pageCrops?.[S.page];
     $('#allScaleHelp').hidden = value === 'verify' || !$('#applyAllScales').checked;
     $('#verificationResult').hidden = true; $('#recalibrateVerification').hidden = true;
-    $('#applyCalibration').disabled = value === 'verify' ? !hasLine || !S.scale : manual ? !hasLine : value === 'automatic' ? !S.pdf || !info.candidates.length : !S.pdf;
-    $('#applyCalibration').textContent = value === 'verify' ? 'Contrôler la deuxième cote' : manual ? 'Appliquer la première cote' : 'Appliquer l’échelle';
+    $('#applyCalibration').disabled = value === 'verify' ? !S.scale : manual ? !hasLine : value === 'automatic' ? !S.pdf || !info.candidates.length : !S.pdf;
+    $('#traceScale').hidden=value==='verify'&&!S.scale;
+    $('#applyCalibration').textContent = value === 'verify' ? (hasLine?'Vérifier l’échelle':'Tracer la cote de contrôle') : manual ? 'Calibrer la feuille' : 'Appliquer l’échelle';
     $('#scaleError').hidden = true;
   };
   $$('[data-mode]',o).forEach(button => {
     button.onclick = () => setMode(button.dataset.mode);
     button.onkeydown = event => {
-      const modes=['automatic','imperial','metric','paper','verify']; let index=modes.indexOf(button.dataset.mode);
+      if(button.dataset.mode==='verify')return;
+      const modes=['automatic','imperial','metric','paper']; let index=modes.indexOf(button.dataset.mode);
       if (event.key==='ArrowRight') index=(index+1)%modes.length;
       else if (event.key==='ArrowLeft') index=(index+modes.length-1)%modes.length;
       else if (event.key==='Home') index=0;
@@ -40282,7 +41157,7 @@ function calibrationModal(initialMode) {
   $('#recalibrateVerification').onclick = () => {
     try {
       if (!hasLine || !S.scale) throw new Error('Tracez une cote indépendante après avoir calibré la feuille.');
-      const feet = calibration.convertLength(Number($('#verificationLength').value), $('#verificationUnit').value), scale = feet/pixels;
+      const feet = referenceLength(), scale = feet/pixels;
       applyScale(scale, {label:'Cote '+formatFeet(feet),source:'manual',verified:false,calibrationLine:structuredClone(S.draft),
         denominator:S.pdf ? scale*PDF_DPI*12 : null, deviation:Math.abs(pixels*S.scale-feet)/feet*100,
         referenceLine:$('#showReference').checked ? {points:structuredClone(S.draft),feet} : null}, false);
@@ -40290,23 +41165,31 @@ function calibrationModal(initialMode) {
     } catch(error) { $('#scaleError').textContent = error.message; $('#scaleError').hidden = false; }
   };
   $('#cancelCal').onclick = closeCalibration; $('#closeCal').onclick = closeCalibration;
-  $('#traceScale').onclick = () => { o.innerHTML = ''; S.draft = []; S.tool = 'calibrate'; S.calibrationMode = ['metric','verify'].includes(currentMode) ? currentMode : 'imperial'; refresh(); canvas.focus(); };
+  $('#traceScale').onclick = () => {
+    S.pendingScaleCheck=currentMode==='verify'?{length:$('#verificationLength').value,unit:$('#verificationUnit').value,show:$('#showReference').checked}:null;
+    o.innerHTML = ''; S.draft = []; S.tool = 'calibrate';
+    S.calibrationMode = ['metric','verify'].includes(currentMode) ? currentMode : 'imperial';
+    refresh(); canvas.focus();
+  };
   $('form',o).onsubmit = event => {
     event.preventDefault();
     try {
       let scale, detail;
       if (currentMode === 'verify') {
+        if(!hasLine&&S.scale){$('#traceScale').click();return;}
         if (!hasLine || !S.scale) throw new Error('Tracez une cote indépendante après avoir calibré la feuille.');
         const prior = meta?.calibrationLine;
         if(prior && (dist(prior[0],S.draft[0])+dist(prior[1],S.draft[1])<1 || dist(prior[0],S.draft[1])+dist(prior[1],S.draft[0])<1))throw new Error('Choisissez une autre cote que celle de la calibration initiale.');
-        const referenceFeet=calibration.convertLength(Number($('#verificationLength').value),$('#verificationUnit').value);
+        const referenceFeet=referenceLength();
         const measuredFeet=pixels*S.scale;
         const result=calibration.verify({measuredFeet,referenceFeet,thresholdPercent:1,overrideReason:$('#verificationReason').value.trim()});
         remember();
         S.scaleMeta[S.page]={...meta,verified:result.verified,verification:{...result,referenceFeet,measuredFeet,points:structuredClone(S.draft),date:new Date().toISOString()}};
         if(!result.verified)S.items=S.items.map(item=>item.page===S.page&&item.kind!=='count'?{...item,status:'à valider'}:item);
         if (result.verified) {
-          closeCalibration();save();refresh();toast('Écart '+fmt(result.deviationPercent,2)+' % · échelle vérifiée'+(result.overridden?' avec dérogation tracée':''));
+          if($('#showReference').checked&&!meta?.calibrationLine)S.scaleMeta[S.page].referenceLine={points:structuredClone(S.draft),feet:measuredFeet};
+          closeCalibration();
+          if(save())toast('Écart '+fmt(result.deviationPercent,2)+' % · échelle vérifiée'+(result.overridden?' avec dérogation tracée':''));
         } else {
           save();refresh();
           $('.scale-current',o).textContent=(meta?.label||'Échelle')+' · contrôle non conforme';
@@ -40338,12 +41221,19 @@ function calibrationModal(initialMode) {
           referenceLine:$('#showReference').checked ? {points:structuredClone(S.draft),feet} : null};
       }
       applyScale(scale,detail,$('#applyAllScales').checked);
-      closeCalibration(); toast(detail.verified ? 'Échelle vérifiée. Quantités recalculées.' : 'Échelle appliquée. Vérifiez une cote connue.');
+      closeCalibration(); toast(S.scaleMeta[S.page]?.verified ? 'Rapport inchangé. Échelle vérifiée conservée.' : 'Échelle appliquée. Consultez le contrôle de la feuille.');
     } catch(error) { $('#scaleError').textContent = error.message; $('#scaleError').hidden = false; }
   };
-  setMode(mode); $('#tab-'+mode).focus();
+  setMode(mode);
+  const manual=()=>{
+    $('#tab-verify').hidden=true;
+    const tab=info.candidates.length?'automatic':'paper';
+    setMode(tab);$('#tab-'+tab).focus();
+  };
+  if(hasLine||pendingCheck||!scaleCheckUI.setupDialog($('.scale-modal',o),manual))$('#tab-'+mode).focus();
 }
 function drawReference(context) {
+  scaleCheckUI.draw(context);
   const reference = S.scaleMeta[S.page]?.referenceLine;
   if (!reference) return;
   const [a,b] = reference.points;
@@ -40414,7 +41304,8 @@ function refreshBase() {
   status.lastElementChild.textContent=S.loading ? 'Chargement…' : S.scale ?
     `${crop?'Extrait':'Page '+S.page} · ${meta?.label || 'Échelle par cote'} · ${meta?.verified?'vérifiée':'à vérifier'}` :
     crop ? 'À calibrer' : info?.ambiguous ? 'Plusieurs échelles · choisir une vue' : 'Échelle non calibrée';
-  status.title='Ouvrir les réglages d’échelle et vérifier une cote connue';
+  scaleCheckUI.bar();
+  status.title='Voir les cotes de contrôle et les réglages d’échelle';
   const index=activeSheets.indexOf(S.page);
   $('#pages').hidden=S.pages<=1; $('#pageNum').textContent=S.settings.pageCrops?`${index+1} / ${activeSheets.length}`:`${S.page} / ${S.pages}`;
   $('#prevPage').disabled=S.loading || index<=0; $('#nextPage').disabled=S.loading || index<0 || index>=activeSheets.length-1;
@@ -47402,7 +48293,7 @@ canvas.onclick=event=>{
   else if(S.tool==='roomRepair')findRoomRepair(point);
   else if(['area','split','exclude','linear','wallTrace','calibrate','divider','region'].includes(S.tool)) {
     if(!S.draft.length||dist(S.draft.at(-1),point)>.5)S.draft.push(point);
-    if(S.tool==='calibrate'&&S.draft.length===2){if(dist(...S.draft)<2){S.draft.pop();toast('Choisissez deux points distincts.');}else calibrationModal(S.calibrationMode||'imperial');}
+    if(S.tool==='calibrate'&&S.draft.length===2){if(dist(...S.draft)<2){S.draft.pop();toast('Choisissez deux points distincts.');}else {calibrationModal(S.calibrationMode||'imperial',S.pendingScaleCheck); S.pendingScaleCheck=null;}}
     else if(['divider','region'].includes(S.tool))finishTwoPointTool(point);
   }
   refreshManualUI();
@@ -47843,6 +48734,17 @@ const quantityTransferUI=quantityTransferUIFactory({document,getReport:quantityT
     }
     return ()=>{if(source.id&&S.items.some(item=>item.id===source.id&&item.page===source.page))selectItem(source.id);canvas.focus({preventScroll:true});};
   },encodeWorkbook:sheets=>workbooks.encode(sheets),downloadBlob,openDialog,closeDialog,toast,projectName:()=>S.project});
+const learningCenter=learningCenterFactory({document,esc,fmt,openDialog,closeDialog,toast,getState:()=>S,
+  activePlanItems,storage:releveStorage,model:correctionExamples,review:learningReview,folder:projectDirectory,
+  sharedRoot:()=>sharedFolderMemory?.root,checks:()=>localTakeoffChecks().map(id=>detectionChecks.names[id]),
+  sanitary:()=>takeoffLessons().templates.length,validateProject,verify:openScaleControl,history:releveAuditDialog,
+  saveAndWait:saveReleveAndWait,issues:confirmationIssues,
+  locate:async item=>{
+    const key=S.documentKey;
+    if(item.page!==S.page)await (planTabsUI?planTabsUI.navigateSheet(item.page):showPage(item.page));
+    if(key!==S.documentKey||S.page!==item.page||!S.items.some(i=>i.id===item.id))throw Error('Mesure indisponible sur cette feuille.');
+    setSelection([item.id]);workspaceAppearance?.showInFolders([item.id]);zoomSelection();refresh();canvas.focus({preventScroll:true});
+  }});
 const releveComparisonUI=releveComparisonUIFactory({document,esc,getState:()=>S,model:releveComparison,versions:releveVersions,quantities:quantityTransferUI});
 $('#quantityTransferBtn').onclick=quantityTransferUI.open;
 $('#takeoffBtn').onclick=takeoffDrawer;$('#exportBtn').onclick=exportExcel;
@@ -47850,8 +48752,8 @@ $('#aiAnalyze').onclick=analyzeAll;$('#aiReview').onclick=takeoffDrawer;
 $('#prevPage').onclick=()=>goAdjacentSheet(-1);$('#nextPage').onclick=()=>goAdjacentSheet(1);
 $('#fillHoleBtn').onclick=fillSelectedHole;
 $('#undo').onclick=undoChange;$('#redo').onclick=redoChange;$('#deleteSelection').onclick=deleteSelection;
-$('#scaleStatus').onclick=()=>calibrationModal();
-$('#scaleStatus').onkeydown=event=>{if(['Enter',' '].includes(event.key)){event.preventDefault();event.stopPropagation();calibrationModal();}};
+$('#scaleStatus').onclick=openScaleControl;
+$('#scaleStatus').onkeydown=event=>{if(['Enter',' '].includes(event.key)){event.preventDefault();event.stopPropagation();openScaleControl();}};
 $('#reopen').onclick=$('#showProperties').onclick=()=>{
   const app=$('.app');
   if(app.classList.contains('layout-wide-plan')&&!app.classList.contains('aite-focus'))$('#expandPlanView').click();
