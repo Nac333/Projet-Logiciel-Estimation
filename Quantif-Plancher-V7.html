@@ -3403,9 +3403,15 @@ function confirmSelected() {
 }
 // Les résultats choisis sont des brouillons persistants; fermer l'aperçu
 // ne change ni leur géométrie ni leur présence dans le relevé.
-function linkedDetectedItem(candidate) {
+function linkedDetectedItem(candidate,automatic=false) {
   let item=candidate.autoSavedId?S.items.find(item=>item.id===candidate.autoSavedId&&item.page===(candidate.page||S.page)&&item.kind==='area'&&item.autoTakeoff?.documentKey===S.documentKey):null;
   if(!item){const key=detectionChoiceKey(S.documentKey,candidate.page||S.page,candidate);item=S.items.find(item=>item.kind==='area'&&item.autoTakeoff?.documentKey===S.documentKey&&item.autoTakeoff.key===key);}
+  // Une clé de détection peut appartenir à plusieurs morceaux corrigés.
+  // Seule une action sur la mesure identifiée peut viser un morceau précis.
+  if(item?.geometryEdited&&(automatic||item.id!==candidate.autoSavedId)&&
+      detectionChecks.supersededFloor(item,S.items,S.settings.detectionChoices||[],detectionChoiceKey)){
+    candidate.correctedOrigin=true;item=null;
+  }else delete candidate.correctedOrigin;
   if(item)candidate.autoSavedId=item.id;else delete candidate.autoSavedId;
   return item;
 }
@@ -3585,7 +3591,8 @@ function refreshAutomaticContours(candidates,modelsByPage=null,allowSameVersion=
 }
 function synchronizeDetected(candidates,{automatic=false,bathroomFragments=new Map(),protectedPages=new Set(),priorFloors=null}={}) {
   const accepted=[],skipped=[];
-  for(const source of candidates){const existing=linkedDetectedItem(source);
+  for(const source of candidates){const existing=linkedDetectedItem(source,automatic);
+    if(source.correctedOrigin){source.selected=false;source.duplicate=true;continue;}
     if(automatic&&existing?.work?.included===false){source.selected=false;continue;}
     if(automatic&&!source.selected&&existing&&
         !(S.settings.detectionChoices||[]).some(choice=>choice.key===detectionChoiceKey(S.documentKey,source.page,source)&&choice.selected===false)&&
@@ -3593,6 +3600,7 @@ function synchronizeDetected(candidates,{automatic=false,bathroomFragments=new M
     if(!source.selected){if(existing&&existing.status!=='confirmée'){forgetAutomaticMeasures(new Set([existing.id]));delete source.autoSavedId;}else if(existing)source.selected=true;continue;}
     if(source.mixedBathroom||source.needsSeparation)continue;
     if(existing){
+      if(existing.geometryEdited)continue;
       applyDetectedSpecification(existing,source);
       if(existing.status!=='confirmée'&&existing.materialNeedsReview===true&&existing.materialSource!=='choix estimateur'&&!existing.work?.productId&&!existing.work?.specificationId){
         existing.material=source.material;existing.materialNeedsReview=source.materialNeedsReview;existing.materialSource=source.materialSource;
@@ -3603,7 +3611,7 @@ function synchronizeDetected(candidates,{automatic=false,bathroomFragments=new M
     if(!Number.isInteger(page)||page<1||page>S.pages||!Number.isFinite(S.scales[page])||S.scales[page]<=0){skipped.push({name:source.name,reason:'échelle de la feuille source absente'});continue;}
     if(candidateAlreadyMeasured(source))continue;
     if(automatic&&priorFloors&&!bathroomFragments.has(source)){
-      const reason=detectionChecks.hold(source,priorFloors.get(page));
+      const reason=detectionChecks.hold({...source,kind:'area',page},priorFloors.get(page),surfaceOverlapWith);
       if(reason){source.selected=false;source.importIssue=reason;skipped.push({name:source.name,reason});continue;}
     }
     const removed=new Set(bathroomFragments.get(source)||[]),previousItems=removed.size?S.items.filter(item=>!removed.has(item.id)):S.items;
@@ -3619,7 +3627,7 @@ function synchronizeDetected(candidates,{automatic=false,bathroomFragments=new M
     else{source.importIssue=result.reason;skipped.push({name:source.name,reason:result.reason});}
   }
   syncSanitaryQuantities(protectedPages);
-  const editable=S.items.filter(item=>!protectedPages.has(item.page));
+  const editable=S.items.filter(item=>!protectedPages.has(item.page)&&!(automatic&&item.geometryEdited));
   applySpecificationSuggestions(editable);applyAutomaticFiling(editable.filter(item=>item.autoTakeoff||item.sanitarySource).map(item=>item.id));
   return {accepted:accepted.length,acceptedIds:accepted,skipped};
 }
@@ -4226,7 +4234,7 @@ function renderDetectionPanel() {
   const candidates=pack?.items||[];
   for(const candidate of reviewBatchCandidates()) {
     const measured=linkedDetectedItem(candidate);if(measured){candidate.qty=measured.qty;candidate.material=measured.material;candidate.materialNeedsReview=measured.materialNeedsReview;candidate.materialSource=measured.materialSource;candidate.work=structuredClone(measured.work);}
-    candidate.duplicate=!measured&&candidateAlreadyMeasured(candidate);
+    candidate.duplicate=!measured&&(candidate.correctedOrigin||candidateAlreadyMeasured(candidate));
     if(candidate.duplicate)candidate.selected=false;
   }
   S.preview={page:S.page,items:candidates};
@@ -4552,6 +4560,8 @@ function openDetectionSettings(pending=null,mode='area') {
     const reminders=[];
     if(shared.includes('small-frame')&&smallFrames.length)reminders.push('Un petit cadre limite la détection.');
     if(shared.includes('empty-refusals')&&rows.some(row=>row.rejected&&!row.floors)&&!sanitary)reminders.push('Les refus restent actifs sauf si vous les réexaminez.');
+    if(shared.includes('floor-links')&&!sanitary&&rows.some(row=>row.edited))
+      reminders.push('Après une découpe ou une fusion, vérifiez les liens dans Analyse des plinthes.');
     if(shared.includes('door-stop')&&!sanitary)reminders.push('Contrôlez les arrêts de plinthe aux portes.');
     if(shared.includes('edited-floor')&&rows.some(row=>row.edited))reminders.push('Les retouches manuelles restent prioritaires.');
     if(reminders.length)lines.push('Mémoire commune · '+reminders.join(' '));
@@ -4644,7 +4654,7 @@ async function detectionSource(pageNumber) {
   return {image:offscreen,info};
 }
 const LOCAL_ROOM_ENGINE_VERSION='local-rooms-45-entrance-joints';
-const ROOM_WORKER_PLAN=/* BEGIN GENERATED ROOM WORKER */{"offset":2503947,"ranges":[[2233331,2233529],[2233530,2233653],[2233654,2234006],[2234007,2234881],[2235618,2235762],[2235763,2236134],[2236135,2236353],[2236354,2236613],[2236614,2236823],[2236824,2237066],[2237067,2237355],[2237356,2238078],[2238079,2238210],[2238211,2238491],[2244590,2245382],[2245383,2246006],[2246007,2246403],[2246404,2247357],[2247358,2249261],[2249262,2249835],[2249836,2251567],[2251568,2253483],[2253929,2254446],[2254852,2255945],[2255946,2258753],[2261923,2262646],[2262647,2263019],[2263020,2265902],[2265903,2266808],[2266810,2271045],[2271046,2272495],[2272496,2274414],[2274415,2284699],[2284700,2290090],[2300621,2301528],[2301529,2301584],[2301585,2303871],[2304173,2307462],[2307693,2310048],[2310049,2312287],[2318614,2323883],[2323885,2326194],[2326195,2327262],[2327263,2328221],[2328222,2329403],[2329404,2336010],[2336174,2336420],[2349068,2349104],[2349105,2349857],[2349858,2351605],[2351606,2352307],[2504940,2507029],[3021084,3027948],[3030015,3054020],[3054021,3072325],[3072326,3078363],[3270756,3276609],[3276610,3341818],[3420141,3424658],[3519836,3539305],[3871113,3905063],[3905064,3935305],[3935306,3992972],[3992973,4022611],[4022612,4032053],[4032054,4063779],[4063780,4097398],[4097399,4116122],[4125017,4159084],[4159085,4166377],[4189701,4198918],[4223556,4239377],[4239378,4256880],[4385599,4391195],[5073237,5073515],[5073545,5074072],[5076719,5076825],[5076826,5076879],[5076880,5076921],[5076922,5077212],[5468183,5468304],[5468399,5470321],[5472066,5472959],[5472960,5474758],[5474759,5474911],[5474912,5475002],[5475003,5476028],[5476029,5477028],[5477029,5477511],[5477704,5478957],[5478958,5479378],[5483202,5485735],[5485736,5486158],[5489616,5490449],[5490450,5490827],[5597817,5597916]],"handler":"self.onmessage = ({data:{context,input}}) => {\n      try {\n        S = {page:context.page,settings:input.settings,estimation:{materialLibrary:input.materialLibrary}};\n        if(input.wallInspection||input.wallSampling) {\n          const calculate = input.wallSampling ? calculateWallSampling : calculateWallInspection;\n          const result = calculate(input.image,input.info,input.scale,input.settings,input.dividers,input.bounds,context.page);\n          self.postMessage({result},input.wallSampling?[result.mask.buffer]:[]);\n          return;\n        }\n        const result = analyzeLocalRooms({context,input});\n        const model = result.diagnostics.model;\n        const buffers = [model.mask,model.wallMask,model.labels,model.structuralEnvelope?.mask,model.structuralEnvelope?.labels]\n          .filter(value => ArrayBuffer.isView(value)).map(value => value.buffer);\n        self.postMessage({result,sanitaryCache:input.info?.sanitaryCache},[...new Set(buffers)]);\n      } catch (error) {\n        self.postMessage({error:error.message});\n      } finally {input.image.close();}\n    };"}/* END GENERATED ROOM WORKER */;
+const ROOM_WORKER_PLAN=/* BEGIN GENERATED ROOM WORKER */{"offset":2504806,"ranges":[[2233331,2233529],[2233530,2233653],[2233654,2234006],[2234007,2234881],[2235618,2235762],[2235763,2236134],[2236135,2236353],[2236354,2236613],[2236614,2236823],[2236824,2237066],[2237067,2237355],[2237356,2238078],[2238079,2238210],[2238211,2238491],[2244590,2245382],[2245383,2246006],[2246007,2246403],[2246404,2247357],[2247358,2249261],[2249262,2249835],[2249836,2251567],[2251568,2253483],[2253929,2254446],[2254852,2255945],[2255946,2258753],[2261923,2262646],[2262647,2263019],[2263020,2265902],[2265903,2266808],[2266810,2271045],[2271046,2272495],[2272496,2274414],[2274415,2284699],[2284700,2290090],[2300621,2301528],[2301529,2301584],[2301585,2303871],[2304173,2307462],[2307693,2310048],[2310049,2312287],[2318614,2323883],[2323885,2326194],[2326195,2327262],[2327263,2328221],[2328222,2329403],[2329404,2336010],[2336174,2336420],[2349068,2349104],[2349105,2349857],[2349858,2351605],[2351606,2352307],[2505799,2507888],[3021943,3028807],[3030874,3054879],[3054880,3073184],[3073185,3079222],[3271615,3277468],[3277469,3342677],[3421000,3425517],[3528370,3547839],[3879647,3913597],[3913598,3943839],[3943840,4001506],[4001507,4031145],[4031146,4040587],[4040588,4072313],[4072314,4105932],[4105933,4124656],[4133551,4167618],[4167619,4174911],[4198235,4207452],[4232090,4247911],[4247912,4265414],[4394133,4399729],[5081771,5082049],[5082079,5082606],[5085253,5085359],[5085360,5085413],[5085414,5085455],[5085456,5085746],[5477180,5477301],[5477396,5479318],[5481063,5481956],[5481957,5483755],[5483756,5483908],[5483909,5483999],[5484000,5485025],[5485026,5486025],[5486026,5486508],[5486701,5487954],[5487955,5488375],[5492199,5494732],[5494733,5495155],[5498613,5499446],[5499447,5499824],[5606814,5606913]],"handler":"self.onmessage = ({data:{context,input}}) => {\n      try {\n        S = {page:context.page,settings:input.settings,estimation:{materialLibrary:input.materialLibrary}};\n        if(input.wallInspection||input.wallSampling) {\n          const calculate = input.wallSampling ? calculateWallSampling : calculateWallInspection;\n          const result = calculate(input.image,input.info,input.scale,input.settings,input.dividers,input.bounds,context.page);\n          self.postMessage({result},input.wallSampling?[result.mask.buffer]:[]);\n          return;\n        }\n        const result = analyzeLocalRooms({context,input});\n        const model = result.diagnostics.model;\n        const buffers = [model.mask,model.wallMask,model.labels,model.structuralEnvelope?.mask,model.structuralEnvelope?.labels]\n          .filter(value => ArrayBuffer.isView(value)).map(value => value.buffer);\n        self.postMessage({result,sanitaryCache:input.info?.sanitaryCache},[...new Set(buffers)]);\n      } catch (error) {\n        self.postMessage({error:error.message});\n      } finally {input.image.close();}\n    };"}/* END GENERATED ROOM WORKER */;
 let localRoomEngine=null;
 function localDetectionContext({page,image,info,requestId,generation,settings=S.settings,material=S.material,bounds=S.detectBounds[page]||null,dividers=S.dividers[page]||[],point=null}) {
   const meta=S.scaleMeta[page]||{},sheet=S.pageInfo[page]||info;
@@ -20492,6 +20502,7 @@ const detectionChecks = (function createDetectionChecks(){
     'small-frame':'Cadre de détection trop petit',
     'empty-refusals':'Feuille sans sol après des refus',
     'edited-floor':'Conserver les contours corrigés',
+    'floor-links':'Revoir les plinthes après une découpe ou une fusion',
     'door-stop':'Vérifier les arrêts de plinthe aux portes'
   };
   function merge(previous,added){
@@ -20546,24 +20557,49 @@ const detectionChecks = (function createDetectionChecks(){
       if(!row.floors&&row.rejected)result.add('empty-refusals');
       if(row.edited)result.add('edited-floor');
     }
+    const floors=new Map(state.items.filter(isFloor).map(i=>[i.id,i]));
+    if(state.items.some(i=>i.analysisBaseboard&&i.floorBaseboardSources?.some(r=>{
+      const floor=floors.get(r.id);
+      return !floor||floor.page!==i.page||floor.geometryEdited||floor.work?.baseboard?.enabled;
+    })))result.add('floor-links');
     if(Object.values(state.settings.wallFaceReviews||{}).some(rows=>rows.some(row=>row.omit)))result.add('door-stop');
     return [...result];
   }
+  // Les morceaux d’une découpe conservent la clé du contour d’origine.
+  // Retirer l’un d’eux refuse ce contour, sans refuser les morceaux restants.
+  function supersededFloor(item,items,choices,keyFor){
+    const origin=item.autoTakeoff;
+    if(!origin?.key||!item.geometryEdited||!isFloor(item))return false;
+    if(items.some(peer=>peer!==item&&peer.page===item.page&&isFloor(peer)&&
+        peer.autoTakeoff?.documentKey===origin.documentKey&&peer.autoTakeoff.key===origin.key))return true;
+    if(!choices.some(choice=>choice.key===origin.key&&choice.selected===false))return false;
+    if(item.extraContours?.length)return true;
+    try{return keyFor(origin.documentKey,item.page,item)!==origin.key;}
+    catch{return true;}
+  }
   // Une nouvelle analyse présente les fragments ambigus à l'estimateur.
   // Une pièce déjà tracée ne doit pas devenir une découpe de son propre sol.
-  function hold(candidate,prior){
+  function hold(candidate,prior,overlap){
     if(!prior?.length)return '';
     const unit=candidate.detectedUnit?.code;
     if(unit&&candidate.spaceType==='dwelling'&&prior.some(i=>i.spaceType==='dwelling'&&i.detectedUnit?.code===unit))
       return 'Logement déjà relevé. Comparez le contour proposé.';
-    if(candidate.bathroom)return '';
+    if(overlap&&prior.some(i=>(i.geometryEdited||i.status==='confirmée')&&overlap(candidate,i)))
+      return 'Ce contour recoupe un sol corrigé ou confirmé. Vérifiez les limites avant ajout.';
+    if(candidate.bathroom){
+      // Deux salles voisines peuvent avoir le même nom. C'est le recouvrement
+      // réel qui interdit de redécouper la première en sous-zone sanitaire.
+      if(overlap&&prior.some(i=>i.bathroom&&overlap(candidate,i)))
+        return 'Salle de bains déjà relevée à cet endroit. Comparez les contours avant ajout.';
+      return '';
+    }
     if(candidate.unnamed&&prior.some(i=>i.detectedUnit||i.geometryEdited||i.status==='confirmée')||candidate.spaceType==='circulation'&&prior.some(i=>i.spaceType==='circulation'))
       return 'Zone à comparer au relevé existant avant ajout.';
     if(!candidate.unnamed&&candidate.name&&prior.some(i=>i.name===candidate.name&&i.spaceType===candidate.spaceType))
       return 'Local du même nom déjà relevé. Vérifiez son emplacement.';
     return '';
   }
-  return {names,merge,inspect,signals,rejectionPage,hold,isFloor,countRejectionPage};
+  return {names,merge,inspect,signals,rejectionPage,hold,isFloor,countRejectionPage,supersededFloor};
 })();
 const floorReview = (function createFloorReview(geometry, decisions) {
   const {area,netArea,getHoles,boundsOf,segmentsCross,areaContours,allAreaPoints}=geometry;
@@ -21955,7 +21991,137 @@ const baseboardAnalysis = (function createBaseboardAnalysis(){
   function replaceable(line){
     return line.analysisBaseboard&&line.status==='à valider'&&!line.geometryEdited&&line.analysisSignature===signature(line);
   }
-  return {byName,spans,fingerprint,validateSpans,families,valid,key,suggested,validate,resolve,family,refs,signature,replaceable};
+  // Après une coupe, les nouveaux sols ont d'autres identifiants. Pour les
+  // anciens fichiers, exiger aussi la concordance physique de l'ancien tracé.
+  // Les ruptures entre sections (portes, armoires) ne sont jamais mesurées.
+  function followsFloors(line,floors,scale){
+    if(!(scale>0)||!Number.isFinite(scale))return false;
+    const edges=[],radius=.35/scale;
+    for(const floor of floors)for(const ring of [floor.points,...floor.extraContours||[],...floor.holes||[]]){
+      if(!ring?.length||edges.length+ring.length>30000)return false;
+      ring.forEach((a,i)=>{
+        const b=ring[(i+1)%ring.length],dx=b.x-a.x,dy=b.y-a.y,d=dx*dx+dy*dy;
+        if(d)edges.push({a,dx,dy,d});
+      });
+    }
+    const starts=new Set(line.sectionStarts);
+    let matched=0,total=0,budget=8000000;
+    for(let i=1;i<line.points.length;i++){
+      if(starts.has(i))continue;
+      const a=line.points[i-1],b=line.points[i],length=Math.hypot(b.x-a.x,b.y-a.y)*scale;
+      const n=Math.ceil(length*6);
+      if(!edges.length||!Number.isSafeInteger(n)||(budget-=n*edges.length)<0)return false;
+      total+=length;
+      for(let j=0;j<n;j++){
+        const t=(j+.5)/n,x=a.x+t*(b.x-a.x),y=a.y+t*(b.y-a.y);
+        if(edges.some(e=>{
+          const u=Math.max(0,Math.min(1,((x-e.a.x)*e.dx+(y-e.a.y)*e.dy)/e.d));
+          return (x-e.a.x-u*e.dx)**2+(y-e.a.y-u*e.dy)**2<=radius**2;
+        }))matched+=length/n;
+      }
+    }
+    return total>=2&&matched>=.60*total;
+  }
+  function scope(line){
+    const w=line.work||{};
+    return JSON.stringify([line.page,w.projectId,w.blockId,w.block,w.floorId,w.level,w.locationScope,w.unitId,w.unit]);
+  }
+  // Une seule opération par groupe lié. Un conflit ne doit ni annuler le
+  // reste de l'étage, ni laisser coexister l'ancien tracé et son remplaçant.
+  function reconcile({drafts,replace,orphans,sources,assignments,scales,finish,skipped,refit=false,selected=null}){
+    const blocked=new Set(),owners=new Map(),bySource=new Map(),byScope=new Map();
+    const claim=(draft,old)=>{
+      if(!owners.has(draft))owners.set(draft,new Set());
+      owners.get(draft).add(old);
+    };
+    for(const draft of drafts){
+      for(const r of refs(draft))bySource.set(r.id,draft);
+      const k=scope(draft);
+      if(!byScope.has(k))byScope.set(k,[]);
+      byScope.get(k).push(draft);
+    }
+    const fail=old=>{
+      replace.delete(old.id);
+      skipped.push({id:old.id,reason:'Plinthe conservée · vérifier le rattachement au sol'});
+    };
+    const retired=id=>assignments[id]==='none'||sources.get(id)?.work?.baseboard?.enabled;
+    const incomplete=new Set();
+    for(const old of replace.values()){
+      for(const r of refs(old)){
+        const draft=bySource.get(r.id);
+        if(draft)claim(draft,old);
+        else if(sources.has(r.id)&&!retired(r.id))incomplete.add(old);
+      }
+    }
+    for(const old of orphans){
+      const pool=(byScope.get(scope(old))||[]).filter(d=>finish(d)===finish(old));
+      const match=pool.length===1&&pool[0];
+      const floors=match&&refs(match).map(r=>sources.get(r.id));
+      if(!match||family(match)!==family(old)||!replace.has(old.id)||!floors.every(Boolean)||
+        !followsFloors(old,floors,scales[old.page])){
+        for(const d of pool)blocked.add(d);
+        if(replace.has(old.id))incomplete.add(old);
+        continue;
+      }
+      claim(match,old);
+    }
+    // Si une plinthe est répartie entre plusieurs finis, tous les morceaux
+    // doivent pouvoir être repris. Ne jamais supprimer un tracé partiellement.
+    for(const [d,old] of owners)if(old.size>1&&[...old].some(o=>orphans.has(o)))blocked.add(d);
+    for(let changed=true;changed;){
+      changed=false;
+      for(const [d,old] of owners){
+        if(!blocked.has(d)&&![...old].some(o=>incomplete.has(o)))continue;
+        if(!blocked.has(d)){blocked.add(d);changed=true;}
+        for(const o of old)if(!incomplete.has(o)){incomplete.add(o);changed=true;}
+      }
+    }
+    for(const old of incomplete)fail(old);
+    const output=drafts.filter(d=>!blocked.has(d)&&(owners.has(d)||
+      !refit&&(!selected||refs(d).some(ref=>selected.has(ref.id)))));
+    // Conserver la sélection et les références externes en cas de recalage 1:1.
+    const counts=new Map();
+    for(const d of output)for(const o of owners.get(d)||[])counts.set(o,1+(counts.get(o)||0));
+    for(const d of output){
+      const os=owners.get(d);
+      if(os?.size!==1)continue;
+      const [old]=os;
+      if(counts.get(old)===1&&family(d)===family(old)&&finish(d)===finish(old))d.id=old.id;
+    }
+    // Le recalage seul ne doit ni fusionner ni scinder des relevés.
+    if(refit)return output.filter(d=>{
+      if(replace.has(d.id))return true;
+      skipped.push({id:[...owners.get(d)][0].id,reason:'Groupe modifié · appliquer les associations'});
+      return false;
+    });
+    return output;
+  }
+  // Conserver la provenance lors d'une découpe ou fusion. Le contour antérieur
+  // reste la référence tant que le nouveau tracé n'a pas été vérifié sur le mur.
+  function remap(items,settings,before,after){
+    const previous=new Set(before),destinations=new Set(after);
+    for(const line of items){
+      if(!replaceable(line)||!refs(line).some(r=>previous.has(r.id)))continue;
+      const next=new Map();
+      for(const ref of refs(line)){
+        for(const id of previous.has(ref.id)?destinations:[ref.id])next.set(id,{...ref,id});
+      }
+      if(next.size>3000)continue;
+      line.floorBaseboardSources=[...next.values()];
+      line.analysisSignature=signature(line);
+    }
+    if(!settings)return;
+    for(const table of [settings.areas,settings.locations]){
+      if(!table)continue;
+      const value=table[before[0]];
+      for(const id of before)delete table[id];
+      if(value)for(const id of after)table[id]=value;
+    }
+    for(const [id,location] of Object.entries(settings.locations||{})){
+      if(location.startsWith('unit:')&&previous.has(location.slice(5)))settings.locations[id]='unit:'+after[0];
+    }
+  }
+  return {remap,reconcile,followsFloors,byName,spans,fingerprint,validateSpans,families,valid,key,suggested,validate,resolve,family,refs,signature,replaceable};
 })();
 const baseboardWalls = (function createBaseboardWalls({boxIndex,segmentBounds,dist}) {
   const dot=(a,b)=>a.x*b.x+a.y*b.y;
@@ -42621,7 +42787,11 @@ function finishSurfaceSplit() {
     });
     remember();
     if(target.preview){S.reviewByPage[S.page].items.splice(target.index,1,...items);S.previewFocus=target.index;setSelection([]);}
-    else {S.items=S.items.flatMap(item=>item.id===source.id?items:[item]);setSelection(items.map(item=>item.id));}
+    else {
+      S.items=S.items.flatMap(item=>item.id===source.id?items:[item]);
+      baseboardAnalysis.remap(S.items,S.settings.baseboardAnalysis,[source.id],items.map(item=>item.id));
+      setSelection(items.map(item=>item.id));
+    }
     S.draft=[];S.tool='select';save();refresh();toast(items.length+' surfaces obtenues · superficie nette conservée · à valider.'+(source.work?.baseboard?.enabled?' Plinthes liées désactivées : vérifiez les nouveaux parcours.':''));
   }catch(error){refresh();toast(error.message);}
 }
@@ -42648,6 +42818,9 @@ function finishSurfaceMerge(point) {
     if([source,other].some(hasLinks)||S.items.some(item=>item.sanitarySource?.parentId&&[source.id,other.id].includes(item.sanitarySource.parentId))){
       throw new Error('Les sous-zones, repères de révision et appareils liés doivent conserver leur surface.');
     }
+    const rules=S.settings.baseboardAnalysis;
+    if(!target.preview&&[rules?.areas,rules?.locations].some(table=>table?.[source.id]!==table?.[other.id]))
+      throw new Error('Harmonisez les exceptions de plinthe de ces deux sols avant de les fusionner.');
     const result=surfaceEditing.merge(source,other);
     const baseboard=workOf(source).baseboard.enabled||workOf(other).baseboard.enabled;
     remember();
@@ -42658,6 +42831,7 @@ function finishSurfaceMerge(point) {
       proposals.splice(proposals.indexOf(other),1);
       S.previewSelection=new Set();S.previewFocus=proposals.indexOf(source);
     }else{
+      baseboardAnalysis.remap(S.items,rules,[source.id,other.id],[source.id]);
       forgetAutomaticMeasures(new Set([other.id]));
       S.previewSelection=new Set();S.previewFocus=null;setSelection([source.id]);
     }
@@ -45120,15 +45294,26 @@ function baseboardReviewConflict(line,state=S){
 }
 function wallBaseboardsOnPage(){
   return activePlanItems().filter(line=>line.page===S.page&&line.kind==='linear'&&
-    (line.mdfSource||line.floorBaseboardSources)&&!line.geometryEdited&&line.status==='à valider');
+    (line.mdfSource||line.floorBaseboardSources)&&!line.geometryEdited&&line.status==='à valider'&&
+    (!line.analysisBaseboard||baseboardAnalysis.replaceable(line)));
 }
 async function reviewBaseboardWalls(button,report){
   const items=S.items,plan=S.plan,caption=button.textContent;
   const current=()=>button.isConnected&&S.plan===plan&&S.items===items;
   button.disabled=true;
   try{
-    const result=await fitBaseboardsToWalls(wallBaseboardsOnPage(),button,current,true);
+    const eligible=wallBaseboardsOnPage(),page=S.page;
+    const result=await fitBaseboardsToWalls(eligible.filter(i=>!i.analysisBaseboard),button,current,true);
     if(!current()||!result)return;
+    if(eligible.some(i=>i.analysisBaseboard)){
+      button.textContent='Rattachement aux sols…';
+      const info=S.pageInfo[page]?.vectorRead?S.pageInfo[page]:
+        S.pdf&&S.scales[page]&&!S.settings.pageCrops?.[page]?await inspectPdfScale(await S.pdf.getPage(page),true):null;
+      if(!current())return;
+      const fit=planAnalyzedBaseboards([page],S.settings.baseboardAnalysis,new Map([[page,info]]),{refit:true});
+      result.items.push(...fit.lines);
+      result.skipped.push(...fit.skipped.filter(row=>items.some(i=>i.id===row.id&&i.analysisBaseboard)));
+    }
     if(!result.items.length)throw new Error('Aucune face de mur vérifiable sur cette feuille. Tracés conservés.');
     const changes=new Map(result.items.map(i=>[i.id,i]));
     remember();
@@ -45225,32 +45410,39 @@ function projectBaseboard(line,contour,model){
   }
   return next;
 }
-function planAnalyzedBaseboards(pages,settings,infos,{reassign=false,selected=null}={}){
+function planAnalyzedBaseboards(pages,settings,infos,{reassign=false,selected=null,refit=false}={}){
   const inScope=new Set(pages),items=activePlanItems().filter(i=>inScope.has(i.page));
   const floors=items.filter(i=>detectionChecks.isFloor(i)&&i.work?.included!==false);
   const sources=new Map(floors.map(i=>[i.id,i])),assignments=Object.create(null);
+  const linked=selected&&new Set(items.filter(i=>i.analysisBaseboard).flatMap(i=>baseboardAnalysis.refs(i).map(r=>r.id)));
   for(const area of floors){
-    if(selected&&!selected.has(area.id))continue;
+    if(selected&&!selected.has(area.id)&&!linked.has(area.id)&&!area.geometryEdited)continue;
     assignments[area.id]=mouldingFinishChoice(baseboardAnalysis.key(area))?assignedBaseboardFamily(area,settings):'review';
   }
   // N'enlever une proposition précédente que si toutes ses portions sont
   // remplacées sur des murs vérifiés ou explicitement exclues.
-  const replace=new Map(),conflicts=[];
+  const replace=new Map(),conflicts=[],orphans=new Set(),known=new Set(items.map(i=>i.id));
   for(const line of items){
     const refs=baseboardAnalysis.refs(line);
-    if(!refs.length||!refs.some(r=>assignments[r.id]))continue;
+    if(!refs.length)continue;
+    const orphan=!!line.analysisBaseboard&&refs.some(r=>!known.has(r.id));
+    if(orphan)orphans.add(line);
+    if(!orphan&&!refs.some(r=>assignments[r.id]))continue;
     const family=baseboardAnalysis.family(line);
-    const outdated=refs.some(r=>assignments[r.id]&&(assignments[r.id]!==family||
+    const outdated=orphan||refs.some(r=>assignments[r.id]&&(assignments[r.id]!==family||
+      sources.get(r.id).work?.baseboard?.enabled||
       unitBaseboards.floorKey(sources.get(r.id))!==r.contour&&!line.mdfSource||
       line.analysisBaseboard&&(analysisFinish(line)!==baseboardAnalysis.key(sources.get(r.id))||line.analysisWalls!==analysisWallKey(line.page,S,settings))));
-    if(!outdated)continue;
-    if(reassign&&baseboardAnalysis.replaceable(line)&&refs.every(r=>assignments[r.id]&&assignments[r.id]!=='review'))replace.set(line.id,line);
-    else conflicts.push({id:line.id,reason:'Tracé existant conservé · vérifier le fini ou le contour'});
+    if(!outdated&&!refit)continue;
+    const safe=refs.every(r=>!known.has(r.id)||assignments[r.id]&&assignments[r.id]!=='review'&&
+      (!(refit||selected)||assignments[r.id]===family&&!sources.get(r.id).work?.baseboard?.enabled&&analysisFinish(line)===baseboardAnalysis.key(sources.get(r.id))));
+    if((reassign||refit)&&baseboardAnalysis.replaceable(line)&&safe)replace.set(line.id,line);
+    else if(outdated)conflicts.push({id:line.id,reason:'Tracé existant conservé · vérifier le fini ou le contour'});
   }
   const axes=new Map();
   for(const page of pages)axes.set(page,mdfEntranceAxes(infos.get(page),items,page));
   const plan=baseboardPlan(axes,{assignments,pages,destinations:settings.locations},items.filter(i=>!replace.has(i.id)));
-  const lines=[],skipped=[...conflicts,...plan.skipped.filter(row=>assignments[row.id]&&
+  const drafts=[],skipped=[...conflicts,...plan.skipped.filter(row=>assignments[row.id]&&
     !['Sans plinthe','Plinthe déjà relevée'].includes(row.reason))];
   for(const page of new Set(plan.items.map(i=>i.page))){
     const model=baseboardWallModel(infos.get(page),page);
@@ -45258,18 +45450,14 @@ function planAnalyzedBaseboards(pages,settings,infos,{reassign=false,selected=nu
       const id=line.floorBaseboardSources[0].id;
       try{
         if(!model?.faces||model.frameOnly)throw new Error('Aucune face de mur vérifiable');
-        lines.push(prepareAssignedBaseboard(projectBaseboard(line,line,model),sources.get(id),settings));
+        drafts.push(prepareAssignedBaseboard(projectBaseboard(line,line,model),sources.get(id),settings));
       }catch(error){
         if(!error.message.startsWith('Aucune face de mur'))throw error;
         skipped.push({id,reason:'Murs non vérifiables · contrôler le plan et son échelle'});
       }
     }
   }
-  if(replace.size){
-    const covered=new Set(lines.flatMap(i=>i.floorBaseboardSources.map(r=>r.id)));
-    for(const line of replace.values())if(line.floorBaseboardSources.some(r=>!covered.has(r.id)&&assignments[r.id]!=='none'))
-      throw new Error('Reclassement incomplet. Vérifiez les murs et les localisations. Les tracés existants sont conservés.');
-  }
+  const lines=baseboardAnalysis.reconcile({drafts,replace,orphans,sources,assignments,scales:S.scales,finish:analysisFinish,skipped,refit,selected});
   const used=new Set(lines.map(i=>i.folderId));
   for(const folder of plan.folders)if(used.has(folder.id))used.add(folder.parentId);
   const folders=plan.folders.filter(f=>S.folders.includes(f)||used.has(f.id));
@@ -45279,20 +45467,23 @@ function planAnalyzedBaseboards(pages,settings,infos,{reassign=false,selected=nu
 function installAnalyzedBaseboards({lines,folders,replace}){
   if(!lines.length&&!replace.size)return;
   S.folders=folders;
-  S.items=S.items.filter(i=>!replace.has(i.id)).concat(lines);
-  if([...S.selection].some(id=>replace.has(id)))setSelection([...S.selection].filter(id=>!replace.has(id)));
+  const updated=new Map(lines.filter(i=>replace.has(i.id)).map(i=>[i.id,i]));
+  S.items=S.items.filter(i=>!replace.has(i.id)||updated.has(i.id)).map(i=>updated.get(i.id)||i)
+    .concat(lines.filter(i=>!updated.has(i.id)));
+  const removed=id=>replace.has(id)&&!updated.has(id);
+  if([...S.selection].some(removed))setSelection([...S.selection].filter(id=>!removed(id)));
 }
 function followDetectedFloors(pages,notes){
   const detected=new Set(pages.flatMap(page=>S.reviewByPage[page].items
     .filter(row=>row.selected&&row.autoSavedId).map(row=>row.autoSavedId)));
-  if(!detected.size)return;
+  if(!detected.size&&!S.items.some(i=>i.analysisBaseboard&&pages.includes(i.page)))return;
   try{
-    const result=planAnalyzedBaseboards(pages,S.settings.baseboardAnalysis,new Map(pages.map(page=>[page,S.pageInfo[page]])),{selected:detected});
+    const result=planAnalyzedBaseboards(pages,S.settings.baseboardAnalysis,new Map(pages.map(page=>[page,S.pageInfo[page]])),{selected:detected,reassign:true});
     installAnalyzedBaseboards(result);
     const byId=new Map(S.items.map(i=>[i.id,i]));
     for(const page of pages){
       const count=result.lines.filter(i=>i.page===page).length;
-      const pending=result.skipped.filter(row=>byId.get(row.id)?.page===page);
+      const pending=result.skipped.filter(row=>byId.get(row.id)?.page===page&&(detected.has(row.id)||byId.get(row.id)?.analysisBaseboard));
       const summary=[count?count+' plinthe(s) à valider':'',pending.length?pending.length+' à revoir dans Analyse des plinthes':''].filter(Boolean).join(' · ');
       if(summary){
         S.reviewByPage[page].summary+=' · '+summary;
@@ -45364,6 +45555,11 @@ function openBaseboardAnalysis(draft=null){
   const current=activePlanItems().filter(i=>i.kind==='linear'&&i.page===page&&!i.measureOnly&&
     (baseboardAnalysis.family(i)||i.work?.lineRole==='baseboard'));
   const tied=new Map(current.flatMap(line=>baseboardAnalysis.refs(line).map(r=>[r.id,line])));
+  const links=new Map(local.map(i=>[i.id,i]));
+  const changed=current.filter(i=>i.analysisBaseboard&&baseboardAnalysis.refs(i).some(ref=>{
+    const source=links.get(ref.id);
+    return !source||source.work?.baseboard?.enabled||unitBaseboards.floorKey(source)!==ref.contour;
+  }));
   for(const area of floors){
     const code=baseboardAnalysis.key(area);
     if(!choices.has(code))choices.set(code,mouldingFinishChoice(code)||code+' · à réaffecter');
@@ -45416,6 +45612,9 @@ function openBaseboardAnalysis(draft=null){
       <button type="button" id="baseboardAddRule">+ Ajouter un local</button></details>
     <details id="baseboardLocations"><summary>Exceptions par local · feuille ${page} (${local.length})</summary>
       ${local.length?`<input type="search" id="baseboardFilter" placeholder="Rechercher une unité, une pièce ou un fini" aria-label="Filtrer les locaux">${locations.join('')}`:'Détectez les sols de cette feuille pour choisir des exceptions.'}</details>
+    ${!draft&&changed.length?`<details id="baseboardChanges"><summary>Sols modifiés · ${changed.length} plinthe(s) à revoir</summary>
+      <div class="ba-note">Appliquer et tracer recalcule les brouillons. Une plinthe intégrée au sol remplace le brouillon correspondant. Vérifiez les tracés protégés à la main.</div>
+      ${changed.map(i=>`<div class="ba-row"><span>${esc(i.name)}<small>${fmt(i.qty,2)} pi lin.</small></span><span>${!baseboardAnalysis.replaceable(i)?'Tracé protégé':baseboardAnalysis.refs(i).some(r=>links.get(r.id)?.work?.baseboard?.enabled)?'Périmètre déjà lié':'À recalculer'}</span></div>`).join('')}</details>`:''}
     ${draft?'':baseboardSpansForm()}
     ${!draft&&current.length?`<button id="baseboardReveal" type="button">Afficher les plinthes de cette feuille (${current.length})</button>`:''}
     ${!draft&&floors.length?`<label class="ba-scope">Appliquer à<select id="baseboardScope">
