@@ -2012,6 +2012,10 @@ function makeWallModel(image,info,settings,scale,dividers=[],roi=null) {
     }
   }
   result.exactSharedBoundaries=result.rooms.length>model.rooms.length;
+  // Keep post returns local to floor fitting. The original wall segments
+  // and the appended door closures keep their order for other consumers.
+  if(wallFaceSegments.some(face=>face.nativeWallFace&&face.strongWallFace))
+    result.floorFaceSegments=roomWallFaces.withPostReturns(wallFaceSegments,wallPaths,scale);
   const completeCorridorIds=new Set(),namedCorridorIds=new Set();
   if(vectorCount&&settings.doorInches>0&&settings.wallMode!=='all'){
     const labels=distinctRoomLabels(info.labels||[]),unitLabels=labels.filter(label=>label.physicalUnit&&isDwellingName(label.text));
@@ -2142,7 +2146,7 @@ function applyCandidateWallFaces(candidate,model,scale,peers=[],faces=model.wall
   return item;
 }
 function applyAllCandidateWallFaces(candidates,model,scale,savedPeers=[],predecessor=null) {
-  const faces=model.wallFaceSegments;if(!faces?.length)return candidates;
+  const faces=model.floorFaceSegments||model.wallFaceSegments;if(!faces?.length)return candidates;
   const boxes=faces.map(face=>segmentBounds(face)),search=boxIndex(boxes,4/scale),padding=3/model.factor+16/12/scale;
   const facesNear=points=>{
     const box=boundsOf(points),region={x:box.x-padding,y:box.y-padding,right:box.right+padding,bottom:box.bottom+padding};
@@ -4654,7 +4658,7 @@ async function detectionSource(pageNumber) {
   return {image:offscreen,info};
 }
 const LOCAL_ROOM_ENGINE_VERSION='local-rooms-45-entrance-joints';
-const ROOM_WORKER_PLAN=/* BEGIN GENERATED ROOM WORKER */{"offset":2504806,"ranges":[[2233331,2233529],[2233530,2233653],[2233654,2234006],[2234007,2234881],[2235618,2235762],[2235763,2236134],[2236135,2236353],[2236354,2236613],[2236614,2236823],[2236824,2237066],[2237067,2237355],[2237356,2238078],[2238079,2238210],[2238211,2238491],[2244590,2245382],[2245383,2246006],[2246007,2246403],[2246404,2247357],[2247358,2249261],[2249262,2249835],[2249836,2251567],[2251568,2253483],[2253929,2254446],[2254852,2255945],[2255946,2258753],[2261923,2262646],[2262647,2263019],[2263020,2265902],[2265903,2266808],[2266810,2271045],[2271046,2272495],[2272496,2274414],[2274415,2284699],[2284700,2290090],[2300621,2301528],[2301529,2301584],[2301585,2303871],[2304173,2307462],[2307693,2310048],[2310049,2312287],[2318614,2323883],[2323885,2326194],[2326195,2327262],[2327263,2328221],[2328222,2329403],[2329404,2336010],[2336174,2336420],[2349068,2349104],[2349105,2349857],[2349858,2351605],[2351606,2352307],[2505799,2507888],[3021943,3028807],[3030874,3054879],[3054880,3073184],[3073185,3079222],[3271615,3277468],[3277469,3342677],[3421000,3425517],[3528370,3547839],[3879647,3913597],[3913598,3943839],[3943840,4001506],[4001507,4031145],[4031146,4040587],[4040588,4072313],[4072314,4105932],[4105933,4124656],[4133551,4167618],[4167619,4174911],[4198235,4207452],[4232090,4247911],[4247912,4265414],[4394133,4399729],[5081771,5082049],[5082079,5082606],[5085253,5085359],[5085360,5085413],[5085414,5085455],[5085456,5085746],[5477180,5477301],[5477396,5479318],[5481063,5481956],[5481957,5483755],[5483756,5483908],[5483909,5483999],[5484000,5485025],[5485026,5486025],[5486026,5486508],[5486701,5487954],[5487955,5488375],[5492199,5494732],[5494733,5495155],[5498613,5499446],[5499447,5499824],[5606814,5606913]],"handler":"self.onmessage = ({data:{context,input}}) => {\n      try {\n        S = {page:context.page,settings:input.settings,estimation:{materialLibrary:input.materialLibrary}};\n        if(input.wallInspection||input.wallSampling) {\n          const calculate = input.wallSampling ? calculateWallSampling : calculateWallInspection;\n          const result = calculate(input.image,input.info,input.scale,input.settings,input.dividers,input.bounds,context.page);\n          self.postMessage({result},input.wallSampling?[result.mask.buffer]:[]);\n          return;\n        }\n        const result = analyzeLocalRooms({context,input});\n        const model = result.diagnostics.model;\n        const buffers = [model.mask,model.wallMask,model.labels,model.structuralEnvelope?.mask,model.structuralEnvelope?.labels]\n          .filter(value => ArrayBuffer.isView(value)).map(value => value.buffer);\n        self.postMessage({result,sanitaryCache:input.info?.sanitaryCache},[...new Set(buffers)]);\n      } catch (error) {\n        self.postMessage({error:error.message});\n      } finally {input.image.close();}\n    };"}/* END GENERATED ROOM WORKER */;
+const ROOM_WORKER_PLAN=/* BEGIN GENERATED ROOM WORKER */{"offset":2505149,"ranges":[[2233331,2233529],[2233530,2233653],[2233654,2234006],[2234007,2234881],[2235618,2235762],[2235763,2236134],[2236135,2236353],[2236354,2236613],[2236614,2236823],[2236824,2237066],[2237067,2237355],[2237356,2238078],[2238079,2238210],[2238211,2238491],[2244590,2245382],[2245383,2246006],[2246007,2246403],[2246404,2247357],[2247358,2249261],[2249262,2249835],[2249836,2251567],[2251568,2253483],[2253929,2254446],[2254852,2255945],[2255946,2258753],[2261923,2262646],[2262647,2263019],[2263020,2265902],[2265903,2266808],[2266810,2271045],[2271046,2272495],[2272496,2274414],[2274415,2285017],[2285018,2290408],[2300964,2301871],[2301872,2301927],[2301928,2304214],[2304516,2307805],[2308036,2310391],[2310392,2312630],[2318957,2324226],[2324228,2326537],[2326538,2327605],[2327606,2328564],[2328565,2329746],[2329747,2336353],[2336517,2336763],[2349411,2349447],[2349448,2350200],[2350201,2351948],[2351949,2352650],[2506142,2508231],[3022286,3029150],[3031217,3055222],[3055223,3073527],[3073528,3079565],[3271958,3277811],[3277812,3343020],[3421343,3425860],[3528713,3548182],[3879990,3913940],[3913941,3944182],[3944183,4001849],[4001850,4038330],[4038331,4047772],[4047773,4079498],[4079499,4113117],[4113118,4131841],[4140736,4174803],[4174804,4182096],[4205420,4214637],[4239275,4255096],[4255097,4272599],[4401318,4406914],[5088956,5089234],[5089264,5089791],[5092438,5092544],[5092545,5092598],[5092599,5092640],[5092641,5092931],[5484365,5484486],[5484581,5486503],[5488248,5489141],[5489142,5490940],[5490941,5491093],[5491094,5491184],[5491185,5492210],[5492211,5493210],[5493211,5493693],[5493886,5495139],[5495140,5495560],[5499384,5501917],[5501918,5502340],[5505798,5506631],[5506632,5507009],[5613999,5614098]],"handler":"self.onmessage = ({data:{context,input}}) => {\n      try {\n        S = {page:context.page,settings:input.settings,estimation:{materialLibrary:input.materialLibrary}};\n        if(input.wallInspection||input.wallSampling) {\n          const calculate = input.wallSampling ? calculateWallSampling : calculateWallInspection;\n          const result = calculate(input.image,input.info,input.scale,input.settings,input.dividers,input.bounds,context.page);\n          self.postMessage({result},input.wallSampling?[result.mask.buffer]:[]);\n          return;\n        }\n        const result = analyzeLocalRooms({context,input});\n        const model = result.diagnostics.model;\n        const buffers = [model.mask,model.wallMask,model.labels,model.structuralEnvelope?.mask,model.structuralEnvelope?.labels]\n          .filter(value => ArrayBuffer.isView(value)).map(value => value.buffer);\n        self.postMessage({result,sanitaryCache:input.info?.sanitaryCache},[...new Set(buffers)]);\n      } catch (error) {\n        self.postMessage({error:error.message});\n      } finally {input.image.close();}\n    };"}/* END GENERATED ROOM WORKER */;
 let localRoomEngine=null;
 function localDetectionContext({page,image,info,requestId,generation,settings=S.settings,material=S.material,bounds=S.detectBounds[page]||null,dividers=S.dividers[page]||[],point=null}) {
   const meta=S.scaleMeta[page]||{},sheet=S.pageInfo[page]||info;
@@ -25079,6 +25083,51 @@ const roomWallFaces = (function createRoomWallFaces() {
   const copy = rings => Array.isArray(rings) ? rings.map(ring => Array.isArray(ring) ?
     ring.map(point => point && typeof point === 'object' ? { ...point } : point) : ring) : [];
 
+  // Opposite long sides of a post can pass the wall test while its short
+  // returns have no admissible counter-face. Recover them only from the same
+  // closed, heavy PDF path. Never complete a rectangle from its bounding box.
+  function withPostReturns(faces, paths, scale) {
+    if (!(scale > 0) || !Number.isFinite(scale) || !Array.isArray(paths) || faces.length > MAX_FACES) return faces;
+    const byPath = new Map(), marked = new Map(), extra = [];
+    for (const face of faces) {
+      if (!face.nativeWallFace || !face.strongWallFace || !Number.isSafeInteger(face.pathIndex)) continue;
+      const group = byPath.get(face.pathIndex) || [];
+      group.push(face);
+      byPath.set(face.pathIndex, group);
+    }
+    const same = (a, b) => Math.hypot(a.x - b.x, a.y - b.y) * scale < 1e-6;
+    for (const [id, group] of byPath) {
+      if (group.length < 2 || group.length > 4) continue;
+      const entry = paths[id], path = entry?.path;
+      if (!entry?.stroke || entry.fill || !(entry.brightness <= 60) || !(entry.width * scale >= .07 && entry.width * scale < 2.5 / 12) ||
+        !path || ![13, 15, 16].includes(path.length) || path[0] !== 0 || path[3] !== 1 || path[6] !== 1 || path[9] !== 1) continue;
+      const points = [1, 4, 7, 10].map(i => ({ x: path[i], y: path[i + 1] }));
+      if (!points.every(finitePoint) || path.length === 13 && path[12] !== 4 || path.length === 16 && path[15] !== 4 ||
+        path.length > 13 && (path[12] !== 1 || !same(points[0], { x: path[13], y: path[14] }))) continue;
+      const sides = points.map((a, index) => {
+        const b = points[(index + 1) % 4], dx = b.x - a.x, dy = b.y - a.y;
+        const length = Math.hypot(dx, dy);
+        return { a, b, length, ux: dx / length, uy: dy / length,
+          found: group.find(f => same(f.a, a) && same(f.b, b) || same(f.b, a) && same(f.a, b)) };
+      });
+      if (!(sides[0].found && sides[2].found || sides[1].found && sides[3].found)) continue;
+      if (!sides.every(({ length, ux, uy }, i) => {
+        const next = sides[(i + 1) % 4], opposite = sides[(i + 2) % 4];
+        return length * scale >= .5 && length * scale <= 3 && Math.min(Math.abs(ux), Math.abs(uy)) > .08 &&
+          Math.abs(ux * next.ux + uy * next.uy) < .02 && ux * opposite.ux + uy * opposite.uy < -.999 &&
+          Math.abs(length - opposite.length) <= .02 * length;
+      })) continue;
+      const postSide = Math.sign(sides[0].ux * sides[1].uy - sides[0].uy * sides[1].ux);
+      for (const { a, b, found } of sides) {
+        if (found) marked.set(found, same(found.a, a) ? postSide : -postSide);
+        else extra.push({ a, b, pathIndex: id, width: entry.width, brightness: entry.brightness,
+          nativeWallFace: true, strongWallFace: true, postSide });
+      }
+    }
+    if (!marked.size || faces.length + extra.length > MAX_FACES) return faces;
+    return faces.map(f => marked.has(f) ? { ...f, postSide: marked.get(f) } : f).concat(extra);
+  }
+
   // rings[0] is the exterior; later rings are exclusions and remain unchanged.
   // factor converts plan coordinates to raster pixels. adjusted is a boolean.
   // acceptOblique can veto a proposed exterior using the bounds of the change.
@@ -25220,8 +25269,8 @@ const roomWallFaces = (function createRoomWallFaces() {
     const touchesBox = (face, bounds, margin) => Math.max(face.a.x, face.b.x) >= bounds.left - margin &&
       Math.min(face.a.x, face.b.x) <= bounds.right + margin && Math.max(face.a.y, face.b.y) >= bounds.top - margin &&
       Math.min(face.a.y, face.b.y) <= bounds.bottom + margin;
-    function crossesRetainedFace(source, proposed, bounds, retained = faces, guide) {
-      return retained.some(face => {
+    function blockingFace(source, proposed, bounds, retained = faces, guide) {
+      return retained.find(face => {
         spend();
         if (distance(face.a, face.b) <= epsilon || !touchesBox(face, bounds, epsilon)) return false;
         if (guide && face.nativeWallFace && !face.strongWallFace) {
@@ -25282,7 +25331,7 @@ const roomWallFaces = (function createRoomWallFaces() {
           }
         }
         const a = extend(face.b, face.a), b = extend(face.a, face.b);
-        if (a !== face.a || b !== face.b) combined.push({ ...face, a, b });
+        if (a !== face.a || b !== face.b) combined.push({ ...face, a, b, postSide: undefined });
       }
       return combined;
     }
@@ -25306,6 +25355,26 @@ const roomWallFaces = (function createRoomWallFaces() {
         const onFace = t => ({ x: a.x + t * ux, y: a.y + t * uy });
         spend(count);
         const ts = source.map(along), offsets = source.map(offset);
+        const fitsTip = (i, j, tip) => distance(source[i], tip) <= tolerance &&
+          (distance(source[i], source[j]) <= tolerance || collinear(source[j], source[i], tip));
+        // A short return on a closed post can lose both end pixels. Only
+        // snap a stair with both corners in reach, facing away from the solid.
+        if (face.postSide && face.strongWallFace && face.nativeWallFace) {
+          const direction = -orientation * face.postSide;
+          const first = direction > 0 ? a : b, last = direction > 0 ? b : a;
+          const closest = tip => source.reduce((i, p, j) => distance(p, tip) < distance(source[i], tip) ? j : i, 0);
+          const start = closest(first), end = closest(last), edges = (end + count - start) % count;
+          spend(2 * count + edges);
+          let valid = edges >= 2 && edges < count - 1 && fitsTip(start, (start + count - 1) % count, first) &&
+            fitsTip(end, (end + 1) % count, last);
+          for (let k = 0; valid && k <= edges; k++) {
+            const i = (start + k) % count, j = (i + 1) % count, inward = offsets[i] * orientation * direction;
+            valid = inward >= -approach && inward <= tolerance && ts[i] >= -tolerance && ts[i] <= length + tolerance &&
+              (k === edges || (ts[j] - ts[i]) * direction >= -approach &&
+                Math.min(Math.abs(source[i].x - source[j].x), Math.abs(source[i].y - source[j].y)) <= epsilon);
+          }
+          if (valid) runs.push({ start, end, edges, first, last, support: face, bounded: true, length, offset: 0 });
+        }
         const directions = source.map((_, i) => {
           const j = (i + 1) % count, t = ts[i], nextT = ts[j], direction = Math.sign(nextT - t);
           if (Math.abs(nextT - t) <= epsilon || Math.min(t, nextT) < -epsilon || Math.max(t, nextT) > length + epsilon) return 0;
@@ -25322,12 +25391,22 @@ const roomWallFaces = (function createRoomWallFaces() {
           }
           return onFace(ts[i]);
         }
-        function runAt(start, edges, direction, low, high) {
+        function runAt(start, edges, direction, low, high, partial = false) {
           const singleEdge = edges === 1 && directions[(start + count - 1) % count] !== direction &&
             directions[(start + 1) % count] !== direction;
-          if (edges < 3 && !singleEdge) return null;
+          if (edges < 1 || edges === 1 && !singleEdge) return null;
           const end = (start + edges) % count, span = Math.abs(ts[end] - ts[start]);
           if (span < minLength) return null;
+          if (edges === 2) {
+            // A final horizontal/vertical stair can remain after fitting the
+            // longer stretches. Both ends must already meet this one face to
+            // raster precision. A true return or a skew detail stays intact.
+            const a = source[start], b = source[(start + 1) % count], c = source[end];
+            if (Math.max(Math.abs(offsets[start]), Math.abs(offsets[end])) > approach ||
+              Math.min(distance(a, b), distance(b, c)) > 2 * step + epsilon ||
+              !(Math.abs(a.x - b.x) <= epsilon && Math.abs(b.y - c.y) <= epsilon ||
+                Math.abs(a.y - b.y) <= epsilon && Math.abs(b.x - c.x) <= epsilon)) return null;
+          }
           spend(edges);
           let weightedOffset = 0, deviation = 0;
           for (let k = 0; k < edges; k++) {
@@ -25349,10 +25428,29 @@ const roomWallFaces = (function createRoomWallFaces() {
           }
           const first = join(start, (start + count - 1) % count, low, high);
           const last = join(end, (end + 1) % count, low, high);
+          if (edges === 2 && (!fitsTip(start, (start + count - 1) % count, first) ||
+            !fitsTip(end, (end + 1) % count, last))) return null;
           if ((along(last) - along(first)) * direction < minLength - epsilon) return null;
           const support = low === undefined ? face : { a: onFace(low), b: onFace(high) };
+          // A short return at one end may veto an entire long run. Retain
+          // the original raster at that return. Retry only the supported
+          // portions outside its projection, once, with the same checks.
+          const beside = partial || edges < 6 || span < 3 * minLength ? null : obstacle => {
+            const a = along(obstacle.a) * direction, b = along(obstacle.b) * direction;
+            const before = Math.min(a, b) - step, after = Math.max(a, b) + step;
+            let left = 0, right = edges;
+            spend(2 * edges);
+            while (left < edges && ts[(start + left + 1) % count] * direction <= before) left++;
+            while (right && ts[(start + right - 1) % count] * direction >= after) right--;
+            const lower = low ?? 0, upper = high ?? length, pieces = [];
+            if (left >= 3 && left < edges) pieces.push(runAt(start, left, direction,
+              direction > 0 ? lower : Math.max(lower, -before), direction > 0 ? Math.min(upper, before) : upper, true));
+            if (right > 0 && edges - right >= 3) pieces.push(runAt((start + right) % count, edges - right, direction,
+              direction > 0 ? Math.max(lower, after) : lower, direction > 0 ? upper : Math.min(upper, -after), true));
+            return pieces.filter(Boolean);
+          };
           return { start, end, edges, singleEdge, first, last, support, bounded: support !== face, length: distance(source[start], source[end]),
-            offset: Math.abs(weightedOffset) / span };
+            offset: Math.abs(weightedOffset) / span, beside };
         }
         for (let start = 0; start < count; start++) {
           const direction = directions[start];
@@ -25440,12 +25538,13 @@ const roomWallFaces = (function createRoomWallFaces() {
         const trial = outline(), previous = (run.start + count - 1) % count, next = (run.end + 1) % count;
         const strip = [...indices.map(i => source[i]), first, last, previousFirst, previousLast, replacements.get(previous) || source[previous], replacements.get(next) || source[next]].filter(Boolean);
         const localBounds = boxOf(strip);
-        if ((run.singleEdge && !containsBoundary(clean(trial, true), clean(current, true))) ||
-          crossesRetainedFace(current, trial, localBounds, retain, { first, last }) ||
+        const obstacle = blockingFace(current, trial, localBounds, retain, { first, last });
+        if (obstacle || (run.singleEdge && !containsBoundary(clean(trial, true), clean(current, true))) ||
           (acceptOblique && !acceptOblique(clean(trial, true), localBounds))) {
           for (const i of indices) replacements.delete(i);
           if (previousFirst) replacements.set(start, previousFirst);
           if (previousLast) replacements.set(end, previousLast);
+          if (obstacle && run.beside) runs.push(...run.beside(obstacle));
           continue;
         }
         if (!left) ends.set(start, run);
@@ -25562,7 +25661,7 @@ const roomWallFaces = (function createRoomWallFaces() {
       if (!simple(adjusted) || Math.sign(signedArea(adjusted)) !== orientation || !containsBoundary(adjusted, source)) {
         warn('Ajustement topologique invalide ou réducteur : contour conservé.'); return result();
       }
-      if (crossesRetainedFace(source, adjusted, boxOf(adjusted))) {
+      if (blockingFace(source, adjusted, boxOf(adjusted))) {
         warn('Ajustement traversant une face retenue : contour conservé.'); return result();
       }
       if (unsupported) warn('Ajustement partiel : certains côtés n’ont pas d’appui vectoriel continu.');
@@ -25572,7 +25671,7 @@ const roomWallFaces = (function createRoomWallFaces() {
       warn('Budget de calcul atteint : tous les anneaux sont conservés.'); return result();
     }
   }
-  return { adjust };
+  return { adjust, withPostReturns };
 })();
 const passageSplittingFactory = (function createPassageSplitting({ segmentRooms, componentAt, distinctRoomLabels,
   isDwellingName, isOpenLivingName, spaceTypeFromName }) {
