@@ -4721,7 +4721,7 @@ async function detectionSource(pageNumber) {
   return {image:offscreen,info};
 }
 const LOCAL_ROOM_ENGINE_VERSION='local-rooms-46-corridor-cuts';
-const ROOM_WORKER_PLAN=/* BEGIN GENERATED ROOM WORKER */{"offset":2505749,"ranges":[[2233331,2233529],[2233530,2233653],[2233654,2234006],[2234007,2234881],[2235618,2235762],[2235763,2236134],[2236135,2236353],[2236354,2236613],[2236614,2236823],[2236824,2237066],[2237067,2237355],[2237356,2238078],[2238079,2238210],[2238211,2238491],[2244590,2245382],[2245383,2246006],[2246007,2246403],[2246404,2247357],[2247358,2249261],[2249262,2249835],[2249836,2251567],[2251568,2253483],[2253929,2254446],[2254852,2255945],[2255946,2258753],[2261923,2262646],[2262647,2263019],[2263020,2265902],[2265903,2266808],[2266810,2271045],[2271046,2272495],[2272496,2274414],[2274415,2285017],[2285018,2290408],[2300964,2301871],[2301872,2301927],[2301928,2304214],[2304516,2307805],[2308036,2310391],[2310392,2312630],[2318957,2324226],[2324228,2326537],[2326538,2327605],[2327606,2328564],[2328565,2329746],[2329747,2336353],[2336517,2336763],[2349475,2349511],[2349512,2350264],[2350265,2352012],[2352013,2352714],[2506742,2508831],[3025359,3032223],[3034290,3058295],[3058296,3079159],[3079160,3085197],[3292230,3298083],[3298084,3363292],[3441615,3446132],[3550861,3570330],[4003380,4037330],[4037331,4067572],[4067573,4125239],[4125240,4162205],[4162206,4172408],[4172409,4204134],[4204135,4237753],[4237754,4256477],[4265372,4299439],[4299440,4306732],[4330056,4339273],[4363911,4379732],[4379733,4397235],[4525954,4531550],[5213719,5213997],[5214027,5214554],[5217201,5217307],[5217308,5217361],[5217362,5217403],[5217404,5217694],[5613859,5613980],[5614075,5615997],[5617742,5618635],[5618636,5620434],[5620435,5620587],[5620588,5620678],[5620679,5621704],[5621705,5622704],[5622705,5623187],[5623380,5624633],[5624634,5625054],[5628878,5631411],[5631412,5631834],[5635292,5636125],[5636126,5636503],[5743493,5743592]],"handler":"self.onmessage = ({data:{context,input}}) => {\n      try {\n        S = {page:context.page,settings:input.settings,estimation:{materialLibrary:input.materialLibrary}};\n        if(input.wallInspection||input.wallSampling) {\n          const calculate = input.wallSampling ? calculateWallSampling : calculateWallInspection;\n          const result = calculate(input.image,input.info,input.scale,input.settings,input.dividers,input.bounds,context.page);\n          self.postMessage({result},input.wallSampling?[result.mask.buffer]:[]);\n          return;\n        }\n        const result = analyzeLocalRooms({context,input});\n        const model = result.diagnostics.model;\n        const buffers = [model.mask,model.wallMask,model.labels,model.structuralEnvelope?.mask,model.structuralEnvelope?.labels]\n          .filter(value => ArrayBuffer.isView(value)).map(value => value.buffer);\n        self.postMessage({result,sanitaryCache:input.info?.sanitaryCache},[...new Set(buffers)]);\n      } catch (error) {\n        self.postMessage({error:error.message});\n      } finally {input.image.close();}\n    };"}/* END GENERATED ROOM WORKER */;
+const ROOM_WORKER_PLAN=/* BEGIN GENERATED ROOM WORKER */{"offset":2505749,"ranges":[[2233331,2233529],[2233530,2233653],[2233654,2234006],[2234007,2234881],[2235618,2235762],[2235763,2236134],[2236135,2236353],[2236354,2236613],[2236614,2236823],[2236824,2237066],[2237067,2237355],[2237356,2238078],[2238079,2238210],[2238211,2238491],[2244590,2245382],[2245383,2246006],[2246007,2246403],[2246404,2247357],[2247358,2249261],[2249262,2249835],[2249836,2251567],[2251568,2253483],[2253929,2254446],[2254852,2255945],[2255946,2258753],[2261923,2262646],[2262647,2263019],[2263020,2265902],[2265903,2266808],[2266810,2271045],[2271046,2272495],[2272496,2274414],[2274415,2285017],[2285018,2290408],[2300964,2301871],[2301872,2301927],[2301928,2304214],[2304516,2307805],[2308036,2310391],[2310392,2312630],[2318957,2324226],[2324228,2326537],[2326538,2327605],[2327606,2328564],[2328565,2329746],[2329747,2336353],[2336517,2336763],[2349475,2349511],[2349512,2350264],[2350265,2352012],[2352013,2352714],[2506742,2508831],[3025359,3032223],[3034290,3058295],[3058296,3079159],[3079160,3085197],[3292230,3298083],[3298084,3363292],[3441615,3446132],[3550861,3570330],[4015128,4049078],[4049079,4079320],[4079321,4136987],[4136988,4173953],[4173954,4184156],[4184157,4215882],[4215883,4249501],[4249502,4268225],[4277120,4311187],[4311188,4318480],[4341804,4351021],[4375659,4391480],[4391481,4408983],[4537702,4543298],[5264454,5264732],[5264762,5265289],[5267936,5268042],[5268043,5268096],[5268097,5268138],[5268139,5268429],[5664836,5664957],[5665052,5666974],[5668719,5669612],[5669613,5671411],[5671412,5671564],[5671565,5671655],[5671656,5672681],[5672682,5673681],[5673682,5674164],[5674357,5675610],[5675611,5676031],[5679855,5682388],[5682389,5682811],[5686269,5687102],[5687103,5687480],[5794470,5794569]],"handler":"self.onmessage = ({data:{context,input}}) => {\n      try {\n        S = {page:context.page,settings:input.settings,estimation:{materialLibrary:input.materialLibrary}};\n        if(input.wallInspection||input.wallSampling) {\n          const calculate = input.wallSampling ? calculateWallSampling : calculateWallInspection;\n          const result = calculate(input.image,input.info,input.scale,input.settings,input.dividers,input.bounds,context.page);\n          self.postMessage({result},input.wallSampling?[result.mask.buffer]:[]);\n          return;\n        }\n        const result = analyzeLocalRooms({context,input});\n        const model = result.diagnostics.model;\n        const buffers = [model.mask,model.wallMask,model.labels,model.structuralEnvelope?.mask,model.structuralEnvelope?.labels]\n          .filter(value => ArrayBuffer.isView(value)).map(value => value.buffer);\n        self.postMessage({result,sanitaryCache:input.info?.sanitaryCache},[...new Set(buffers)]);\n      } catch (error) {\n        self.postMessage({error:error.message});\n      } finally {input.image.close();}\n    };"}/* END GENERATED ROOM WORKER */;
 let localRoomEngine=null;
 function localDetectionContext({page,image,info,requestId,generation,settings=S.settings,material=S.material,bounds=S.detectBounds[page]||null,dividers=S.dividers[page]||[],point=null}) {
   const meta=S.scaleMeta[page]||{},sheet=S.pageInfo[page]||info;
@@ -24603,6 +24603,19 @@ const supervisedFactory = (function createSupervisedLearning({journal,model,moti
   const commonKey='jmc-bn-exemples-v2',pref='jmc-bn-auto-v2',prefix='jmc-bn-corrections-v2:';
   const project=s=>prefix+JSON.stringify([s.estimation?.workspace?.project?.id||'',s.documentKey]);
   const enabled=()=>storage.getItem(pref)!=='off';
+  // Préférence de consultation sur ce poste, indépendante de la collecte et du dossier lié.
+  const scopeKey='jmc-bn-portee-suggestions-v2';
+  function scope(){
+    const value=storage.getItem(scopeKey);
+    return value===null||value==='common'?'common':value==='plan'?'plan':'off';
+  }
+  function setScope(value){
+    if(!['common','plan','off'].includes(value))throw Error('Portée des suggestions inconnue.');
+    return serial(async()=>{
+      await storage.batch(()=>storage.setItem(scopeKey,value));
+      changed();
+    });
+  }
   const empty=()=>({version:2,lessons:[],votes:[],retired:[]});
   const privateEmpty=()=>({version:2,events:[],edits:[],history:[],reviews:[]});
   const token=x=>typeof x==='string' && /^[0-9a-f]{32}$/.test(x);
@@ -24866,16 +24879,23 @@ const supervisedFactory = (function createSupervisedLearning({journal,model,moti
     });
   }
   function search(items,s=getState()){
+    const source=scope();
+    if(source==='off')return [];
     const data=library();
     if(!data.lessons.length)return [];
     const rows=[],parts=[],exact=[],seen=new Set(),log=local(project(s));
-    const lessons=new Map(data.lessons.map(l=>[l.token,{accepted:0,rejected:0}]));
-    for(const v of data.votes){
+    // La bibliothèque commune ne contient aucun identifiant de plan. Limiter les
+    // exemples et leurs avis AVANT la recherche, le dédoublonnage et le classement.
+    const own=source==='plan'?new Set(log.history.filter(e=>e.shared&&!e.retired).map(e=>e.token)):null;
+    const candidates=own?data.lessons.filter(l=>own.has(l.token)):data.lessons;
+    if(!candidates.length)return [];
+    const lessons=new Map(candidates.map(l=>[l.token,{accepted:0,rejected:0}]));
+    for(const v of own?log.reviews:data.votes){
       const tally=lessons.get(v.lesson);
       if(tally)tally[v.helpful?'accepted':'rejected']++;
     }
     const targets=new Map(items.map(i=>[i.id,i]));
-    for(const l of data.lessons.slice().reverse()){
+    for(const l of candidates.slice().reverse()){
       for(const value of l.details)parts.push({value,token:l.token});
       if(l.exact)exact.push({value:l.exact,token:l.token,context:l.context});
     }
@@ -24918,7 +24938,7 @@ const supervisedFactory = (function createSupervisedLearning({journal,model,moti
       try{return fn(...args);}catch(e){lastError=e.message;notify('Apprentissage · '+lastError);}
     };
   }
-  return {library,local,merge,validate,empty,enabled,setEnabled,sync,search,feedback,prepare,
+  return {library,local,merge,validate,empty,enabled,setEnabled,scope,setScope,sync,search,feedback,prepare,
     remove:id=>retire(project(getState()),[id]),edited,afterSave:guard(afterSave),undo:guard(undo),
     approved:guard(confirmed),members,manual:(item,prior,family)=>confirmed([item],true,{before:journal.trace(prior),family}),
     wait:()=>pending,error:()=>lastError||backupError};
@@ -25137,6 +25157,68 @@ const learningCenterFactory = (function createLearningCenter({document,esc,fmt,o
   const key='jmc-bn-exemples-v1';
   const families={wall:'Murs',door:'Portes',floor:'Planchers',baseboard:'Plinthes',exclusion:'Exclusions',unit:'Unités'};
   const tabs={learn:'Mes corrections',search:'Cas similaires',compare:'Comparer',progress:'Suivi',archives:'Anciens relevés',memory:'Mémoire commune'};
+  /*! Adaptation HTML de MemoryScope · redrob-labs/redrob-ui · 89fc3c9
+  https://github.com/redrob-labs/redrob-ui/blob/89fc3c93011eae90f41c75919e8ed09fed548f95/src/components/MemoryScope/MemoryScope.tsx
+  MIT License
+
+  Copyright (c) 2026 Janghoon Lee (Redrob) and contributors
+
+  Permission is hereby granted, free of charge, to any person obtaining a copy
+  of this software and associated documentation files (the "Software"), to deal
+  in the Software without restriction, including without limitation the rights
+  to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+  copies of the Software, and to permit persons to whom the Software is
+  furnished to do so, subject to the following conditions:
+
+  The above copyright notice and this permission notice shall be included in all
+  copies or substantial portions of the Software.
+
+  THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+  IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+  FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+  AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+  LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+  OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+  SOFTWARE.
+  */
+  const scopes={
+    common:{label:'Tous les projets',detail:'Mémoire commune',summary:'La recherche utilise les exemples confirmés des bibliothèques V2 et V1.'},
+    plan:{label:'Ce plan seulement',detail:'Toutes ses feuilles',summary:'Seuls les exemples V2 et les avis du journal de ce plan dans le projet actuel sont utilisés.'},
+    off:{label:'Désactivées',detail:'Aucune suggestion',summary:'La recherche et son compteur sont désactivés. Les exemples restent disponibles dans Mémoire commune.'}
+  };
+  const style=`<style>
+    #overlay .v4-dialog.lc-dialog{width:min(760px,calc(100vw - 28px));max-width:100%;padding:16px}
+    #overlay #lcRoot{color:var(--form-ink)}
+    #overlay #lcRoot .lc-quiet{color:var(--form-muted)}
+    #overlay #lcRoot button{background:var(--form-field);color:var(--form-ink);border-color:var(--form-control)}
+    #overlay #lcRoot button:is(.primary,[aria-pressed=true]){background:var(--form-accent);color:var(--form-on-accent);border-color:var(--form-accent)}
+    #overlay #lcRoot .lc-tabs{gap:3px;border-color:var(--form-line);padding-bottom:0}
+    #overlay #lcRoot .lc-tabs button{background:none;color:var(--form-muted);border:0;border-bottom:3px solid transparent;border-radius:0;padding:7px 9px}
+    #overlay #lcRoot .lc-tabs button[aria-pressed=true]{border-color:var(--form-focus);color:var(--form-ink);font-weight:650}
+    #overlay #lcRoot button:not(:disabled):hover,#lcRoot summary:hover,#lcRoot .lc-scope label:hover{background:var(--aite-theme-hover);color:var(--form-ink)}
+    #overlay #lcRoot :is(.lc-summary,#lcMessage:not(:empty)){color:var(--aite-theme-info);background:var(--aite-theme-info-bg);border-color:var(--form-focus)}
+    #lcRoot .lc-scope{display:grid;gap:8px;grid-template-columns:repeat(3,minmax(0,1fr))}
+    #lcRoot .lc-scope label{display:flex;align-items:center;gap:9px;margin:0;padding:10px;border:1px solid var(--form-line);border-radius:6px;background:var(--form-field);cursor:pointer;font-size:13px}
+    #lcRoot .lc-scope label:has(:checked){background:var(--form-selected);border-color:var(--form-focus)}
+    #lcRoot .lc-scope input{flex:none;width:16px;height:16px;min-height:auto;margin:0;accent-color:var(--form-focus)}
+    #lcRoot .lc-scope small{display:block;color:var(--form-muted);font:400 12px/1.5 var(--form-font)}
+    #lcScopeStatus{display:flex;align-items:center;gap:12px}
+    #lcRoot #lcScopeStatus svg{flex:none;width:25px;height:25px}
+    #overlay #lcRoot #lcScopeStatus[data-off=true]{color:var(--form-muted);background:var(--form-chrome)}
+    #lcRoot .lc-filters{display:flex;flex-wrap:wrap;align-items:end;gap:9px}
+    #lcRoot .lc-filters label{flex:1 1 130px;min-width:0;margin:0}
+    #lcRoot .lc-filters label:first-child{flex:2 1 200px}
+    #lcRoot .lc-filters :is(input,select){min-width:0;padding:5px 8px;height:32px;border:1px solid var(--form-control)}
+    #lcRoot .lc-nav{display:flex;align-items:center;flex-wrap:wrap;gap:7px;margin:12px 0 7px;font-size:12px;font-variant-numeric:tabular-nums}
+    #lcRoot .lc-nav [role=status]{margin-right:auto}
+    #lcRoot #lcLessons{max-height:min(320px,40vh);overflow:auto;scrollbar-width:thin}
+    #lcRoot #lcLessons details{margin:0;border:0;border-bottom:1px solid var(--form-line);border-radius:0;padding:0}
+    #lcRoot #lcLessons summary{padding:8px}
+    #lcRoot #lcLessons summary span{font-size:12px;font-weight:400;color:var(--form-muted)}
+    #lcRoot #lcLessons summary:focus-visible{outline-offset:-2px}
+    #lcRoot #lcLessons details[open] summary{background:var(--form-selected)}
+    @media(max-width:610px){#lcRoot .lc-scope{grid-template-columns:1fr}#lcRoot .lc-scope label{padding:6px 10px}#lcRoot .lc-scope small{display:inline;margin-left:8px}}
+  </style>`;
   const amount=(n,kind)=>fmt(n,2)+(kind==='area'?' pi²':' pi lin.');
   function load() {
     const raw=storage.getItem(key);
@@ -25160,12 +25242,12 @@ const learningCenterFactory = (function createLearningCenter({document,esc,fmt,o
     if(tick!==undefined&&rev===revision)return;
     revision=rev;
     clearTimeout(timer);
+    const btn=document.getElementById('learningCenterBtn');
+    if(!btn)return;
+    delete btn.dataset.lessons;
     timer=setTimeout(()=>{
-      const btn=document.getElementById('learningCenterBtn');
-      if(!btn)return;
-      delete btn.dataset.lessons;
       try{
-        if(!s.plan||s.loading||!s.scaleMeta[s.page]?.verified||!supervised.enabled())return;
+        if(!s.plan||s.loading||!s.scaleMeta[s.page]?.verified||!supervised.enabled()||supervised.scope()==='off')return;
         const rows=supervised.search(activePlanItems(s).filter(i=>i.page===s.page&&review.usable(i)),s);
         const n=rows.filter(r=>r.response===undefined).length;
         if(n)btn.dataset.lessons=String(n);
@@ -25199,7 +25281,7 @@ const learningCenterFactory = (function createLearningCenter({document,esc,fmt,o
     const items=activePlanItems(S).filter(review.usable),here=items.filter(i=>i.page===page);
     let selected=here.find(i=>S.selection.has(i.id))||here.find(i=>i.status==='confirmée'&&review.previous(i,S))||here[0];
     let current='learn',busy=false;
-    openDialog('Centre d’apprentissage',`<div id="lcRoot">
+    openDialog('Centre d’apprentissage',`${style}<div id="lcRoot">
       <div class="lc-head"><strong>Feuille ${page}</strong><button type="button" id="lcScale">${verified?'Échelle vérifiée':'Vérifier l’échelle'}</button></div>
       <div class="lc-tabs">${Object.entries(tabs).map(([k,v])=>`<button type="button" data-lc="${k}">${v}</button>`).join('')}</div>
       <div id="lcBody"></div><p role="status" id="lcMessage"></p>
@@ -25463,8 +25545,10 @@ const learningCenterFactory = (function createLearningCenter({document,esc,fmt,o
       const count=Number(document.getElementById('learningCenterBtn')?.dataset.lessons||0);
       body.innerHTML=`<label class="lc-auto"><input type="checkbox" id="lcAuto" ${supervised.enabled()?'checked':''}> Mémoriser automatiquement après confirmation</label>
         <p class="lc-summary"><strong>Mémoire V2</strong> · ${active.length} correction(s) sur ce plan · ${all.lessons.length} exemple(s) commun(s) ${count?' · '+count+' cas à revoir sur la feuille':''}</p>
+        <button id="lcScopeLink" type="button">Suggestions · ${scopes[supervised.scope()].label}</button>
         <p class="lc-quiet">La mémoire commune reçoit des détails ou des contours relatifs et les avis, sans nom, prix ni position absolue. Le journal privé suit le dossier du projet lié.</p>
         <p>Choisissez une mesure corrigée et confirmée. L’exemple utilise ${reference?'le relevé choisi dans Comparer':'le dernier contour différent de cette session'}.</p>`;
+      find('#lcScopeLink').onclick=()=>{render('search');find('.lc-scope :checked').focus();};
       find('#lcAuto').onchange=()=>guard(async()=>{
         await supervised.setEnabled(find('#lcAuto').checked);
         render('learn');message(supervised.enabled()?'Les prochaines retouches confirmées seront mémorisées.':'Mode manuel activé. Les exemples enregistrés sont conservés.');
@@ -25489,14 +25573,46 @@ const learningCenterFactory = (function createLearningCenter({document,esc,fmt,o
       choose();
     }
     function search(){
-      body.innerHTML='<p>Recherchez les mêmes tracés avant correction dans les brouillons des feuilles à échelle vérifiée. Les formes peuvent être tournées ou en miroir. Aucun tracé ne sera remplacé.</p><button type="button" id="lcSearch" class="primary">Rechercher les cas similaires</button><div id="lcMatches"></div>';
-      find('#lcSearch').onclick=()=>{
-        const legacy=model.search(memory,items,S.scales,S.scaleMeta);
+      body.innerHTML=`<h3 id="lcScopeTitle">Portée des suggestions</h3>
+        <div class="lc-scope" role="radiogroup" aria-labelledby="lcScopeTitle">
+          ${Object.entries(scopes).map(([id,o])=>`<label><input type="radio" name="lcScope" value="${id}"><span>${o.label}<small>${o.detail}</small></span></label>`).join('')}
+        </div>
+        <p class="lc-summary" id="lcScopeStatus" role="status">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5Q16 3 12 6v14"/>
+          </svg>
+          <span></span>
+        </p>
+        <p class="lc-quiet">Réglage local pour tous les projets. L’enregistrement et le partage des corrections restent inchangés.</p>
+        <div id="lcLookup">
+          <p>Brouillons à échelle vérifiée, même après rotation ou en miroir. Aucun tracé ne sera remplacé.</p>
+          <button type="button" id="lcSearch" class="primary">Rechercher les cas similaires</button>
+          <div id="lcMatches"></div>
+        </div>`;
+      const radios=body.querySelectorAll('[name=lcScope]');
+      for(const radio of radios)radio.onchange=async()=>{
+        await guard(async()=>{
+          try{await supervised.setScope(radio.value);}
+          finally{if(valid())refresh();}
+        });
+        if(valid())find('.lc-scope :checked').focus({preventScroll:true});
+      };
+      function refresh(){
+        const scope=supervised.scope(),off=scope==='off';
+        for(const radio of radios)radio.checked=radio.value===scope;
+        find('#lcScopeStatus').dataset.off=String(off);
+        find('#lcScopeStatus span').textContent=scopes[scope].summary;
+        find('#lcLookup').hidden=off;
+        find('#lcSearch').disabled=off;
+        find('#lcMatches').replaceChildren();
+        message('');
+        if(off)return;
+        // Les anciens exemples ne contiennent aucune preuve de provenance.
+        const legacy=scope==='common'?model.search(memory,items,S.scales,S.scaleMeta):[];
         const recent=supervised.search(items,S);
         const matches=[...recent,...legacy.filter(old=>!recent.some(m=>m.id===old.id&&m.family===old.family))],results=find('#lcMatches');
         const map=new Map(items.map(i=>[i.id,i]));
-        message(matches.length?matches.length+' rapprochement(s) · '+matches.filter(r=>r.response===undefined).length+' sans avis.':'Aucune correspondance parmi les brouillons admissibles.');
-        results.innerHTML='';
+        message(matches.length?matches.length+(matches.length===1?' rapprochement':' rapprochements')+' · '+matches.filter(r=>r.response===undefined).length+' sans avis.':'Aucune correspondance parmi les brouillons admissibles.');
         let n=0;
         function more(){
           results.querySelector('#lcMore')?.remove();
@@ -25525,8 +25641,9 @@ const learningCenterFactory = (function createLearningCenter({document,esc,fmt,o
           if(n<matches.length){results.insertAdjacentHTML('beforeend','<button id="lcMore">Afficher la suite</button>');find('#lcMore').onclick=more;}
         }
         more();
-      };
-      find('#lcSearch').onclick();
+      }
+      find('#lcSearch').onclick=refresh;
+      refresh();
     }
     function compare(){
       body.innerHTML=`<p>Chargez une sauvegarde du même plan. Elle reste en lecture seule et sert aussi d’état antérieur dans Mes corrections, jusqu’à la fermeture du centre.</p>
@@ -25569,18 +25686,81 @@ const learningCenterFactory = (function createLearningCenter({document,esc,fmt,o
       storage.setItem(key,JSON.stringify(combined));await storage.wait();memory=combined;
       render('memory');message('Exemples synchronisés avec le dossier Relevés.');
     }
+    function browseLessons(all){
+      const finishes={vinyl:'Vinyle',ceramic:'Céramique',carpet:'Tapis',mdf:'MDF',laminate:'Laminé',wood:'Bois',other:'Autre fini'};
+      const normalize=text=>text.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+      const votes=new Map();
+      for(const v of all.votes)votes.set(v.lesson,(votes.get(v.lesson)||0)+1);
+      // Indexer les libellés publics de la collection entière, y compris les
+      // exemples qui réunissent plusieurs familles (contour et exclusions).
+      const index=all.lessons.map(lesson=>{
+        const ids=new Set(lesson.details.map(d=>d.family));
+        if(lesson.exact)ids.add(lesson.exact.family);
+        const [finish,bath]=lesson.context.split('-'),n=lesson.details.length;
+        const title=[Array.from(ids,id=>families[id]).join(' / '),finishes[finish],bath?'Salle de bains':''].filter(Boolean).join(' · ');
+        const count=votes.get(lesson.token)||0;
+        const info=[n?n+(n===1?' détail':' détails'):'',lesson.exact?'Contour entier':'',count?count+' avis':'Sans avis'].filter(Boolean).join(' · ');
+        return {lesson,ids,title,info,count,text:normalize(title+' '+info)};
+      }).reverse();
+      const query=find('#lcQuery'),family=find('#lcFilterFamily'),status=find('#lcFilterVotes');
+      const list=find('#lcLessons'),prev=find('#lcPrev'),next=find('#lcNext'),size=8;
+      let results=index,offset=0;
+      function draw(){
+        const end=Math.min(offset+size,results.length);
+        prev.disabled=offset===0;
+        next.disabled=end===results.length;
+        find('#lcRange').textContent=results.length>1?
+          (offset+1)+'–'+end+' sur '+results.length+' exemples':results.length?'1 exemple':'Aucun exemple';
+        list.replaceChildren();
+        list.scrollTop=0;
+        if(!results.length)list.textContent=index.length?'Aucun résultat. Modifiez la recherche ou les filtres.':'Les exemples V2 confirmés apparaîtront ici.';
+        for(const entry of results.slice(offset,end)){
+          const row=document.createElement('details');
+          row.innerHTML=`<summary>${esc(entry.title)} <span> · ${esc(entry.info)}</span></summary>`;
+          row.ontoggle=()=>{
+            if(row.open&&row.children.length===1)row.insertAdjacentHTML('beforeend',previewDetails(entry.lesson));
+          };
+          list.append(row);
+        }
+      }
+      function filter(){
+        const words=normalize(query.value).trim().split(/\s+/);
+        results=index.filter(entry=>(!family.value||entry.ids.has(family.value))&&
+          (!status.value||!!entry.count===(status.value==='rated'))&&words.every(w=>entry.text.includes(w)));
+        offset=0;
+        draw();
+      }
+      query.oninput=family.onchange=status.onchange=filter;
+      prev.onclick=()=>{offset=Math.max(0,offset-size);draw();};
+      next.onclick=()=>{if(offset+size<results.length)offset+=size;draw();};
+      find('#lcReset').onclick=()=>{query.value=family.value=status.value='';filter();query.focus();};
+      draw();
+    }
     function library(){
       const common=checks(),cases=[...memory.examples].reverse();
-      const {all}=summary();
-      body.innerHTML=`<h3>Bibliothèque V2 · ${all.lessons.length} exemple(s)</h3><p>Les exemples restent disponibles entre projets sur ce poste. Vérifiez les fins de mur et la fonction des locaux sur le plan cible.</p>
+      const all=supervised.library();
+      body.innerHTML=`<h3>Bibliothèque V2 · ${all.lessons.length} ${all.lessons.length===1?'exemple':'exemples'}</h3>
         <div class="lc-counts">${nb(all.lessons.reduce((sum,l)=>sum+l.details.length,0),'détails locaux')}${nb(all.lessons.filter(l=>l.exact).length,'contours entiers')}${nb(all.votes.length,'avis')}</div>
-        ${all.lessons.slice(-15).reverse().map(l=>`<details><summary>${families[l.details[0]?.family||l.exact?.family]} · ${l.details.length?l.details.length+' détail(s)':'tracé entier'}</summary>${previewDetails(l)}</details>`).join('')}
+        <div class="lc-filters">
+          <label>Rechercher dans les exemples<input type="search" id="lcQuery" placeholder="Fini, famille, détail…" autocomplete="off"></label>
+          <label>Famille<select id="lcFilterFamily"><option value="">Toutes les familles</option>
+            ${Object.entries(families).map(([id,label])=>`<option value="${id}">${label}</option>`).join('')}</select></label>
+          <label>Évaluation<select id="lcFilterVotes"><option value="">Toutes</option><option value="rated">Avec avis</option><option value="unrated">Sans avis</option></select></label>
+          <button type="button" id="lcReset">Réinitialiser</button>
+        </div>
+        <div class="lc-nav">
+          <span id="lcRange" role="status"></span>
+          <button type="button" id="lcPrev">Précédent</button><button type="button" id="lcNext">Suivant</button>
+        </div>
+        <div id="lcLessons"></div>
+        <p class="lc-quiet">Tous les projets sur ce poste, quelle que soit la portée des suggestions. Vérifiez les fins de mur et la fonction des locaux sur le plan cible.</p>
         <h3>Ancienne bibliothèque · ${cases.length} / 64 exemples de tracés</h3>
         <div class="lc-counts">${Object.entries(families).map(([id,name])=>`<span>${name} <b>${cases.filter(v=>v.family===id).length}</b></span>`).join('')}</div>
         ${sharedRoot()?'<button id="lcSync" class="primary">Synchroniser avec Relevés</button>':'<p>Pour partager les exemples, ouvrez Sauvegarde et choisissez « Lier le dossier Relevés ».</p>'}
         ${cases.map(e=>`<details><summary>${families[e.family]} · ${amount(e.delta,e.kind)}</summary>${figure(e)}</details>`).join('')}
-        <h3>Autres contrôles</h3><p>${sanitary()} exemple(s) de bain ou douche · ${common.length} rappel(s) de contrôle</p>
+        <h3>Autres contrôles</h3><p>Exemples de bain ou douche · ${sanitary()} &nbsp; Rappels de contrôle · ${common.length}</p>
         <ul>${common.map(s=>`<li>${esc(s)}</li>`).join('')}</ul>`;
+      browseLessons(all);
       if(supervised.error())message(supervised.error());
       if(find('#lcSync'))find('#lcSync').onclick=()=>guard(sync);
     }
@@ -35329,6 +35509,7 @@ const quantityTransfer = (function createQuantityTransfer(ZipConstructor, XMLPar
   const office='http://schemas.openxmlformats.org/officeDocument/2006/relationships';
   const text=value=>value==null?'':String(value).trim();
   const key=value=>JSON.stringify(value);
+  const productIdentity=p=>key([p.code,p.family,p.scope,p.usage,p.quantityUnit,p.format,p.color,p.manufacturer,p.model]);
   const clean=value=>text(value).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().replace(/[^A-Z0-9]/g,'');
   const reference=(id,label)=>id?['id',text(id)]:['label',text(label)];
   const scopes={units:'Unités',common:'Espaces communs'};
@@ -35431,7 +35612,7 @@ const quantityTransfer = (function createQuantityTransfer(ZipConstructor, XMLPar
       if(!id||!documentKey)throw new Error('Chaque quantité doit identifier sa mesure et son document.');
       if(seen.has(sourceKey))throw new Error('Mesure présente deux fois : '+id);seen.add(sourceKey);
       const product={code:text(raw.code),label:text(raw.label)||text(raw.code),family:text(raw.family),scope:text(raw.scope),usage:text(raw.usage),quantityUnit:text(raw.quantityUnit),format:text(raw.format),color:text(raw.color),manufacturer:text(raw.manufacturer),model:text(raw.model),specified:raw.specified===true};
-      product.key=key([product.code,product.family,product.scope,product.usage,product.quantityUnit,product.format,product.color,product.manufacturer,product.model]);
+      product.key=productIdentity(product);
       if(!products.has(product.key))products.set(product.key,product);
       const {blockKey,levelKey}=levelIdentity(raw,documentKey,raw.page);
       const identity=raw.unitId||raw.unit?key([levelKey,reference(raw.unitId,raw.unit)]):null;
@@ -35552,8 +35733,161 @@ const quantityTransfer = (function createQuantityTransfer(ZipConstructor, XMLPar
     if(parsed.getElementsByTagName('parsererror').length)throw transferError('invalid-template-xml','Le gabarit contient un XML illisible.');return parsed;
   }
   const elements=(root,name)=>[...root.getElementsByTagNameNS(ns,name)];
+  const validNet=value=>Number.isFinite(value)&&value>=0;
+  const sameNet=(actual,expected)=>validNet(actual)&&validNet(expected)&&Math.abs(actual-expected)<=1e-8;
+
+  // Repartir des mesures des logements. Les libellés peuvent se répéter,
+  // les identités physiques et les couples document / mesure sont uniques.
+  function reconcile(report,plan) {
+    const seen=new Set(),sourceKey=source=>key([text(source.documentKey),text(source.id)]);
+    const matchesProduct=record=>record.productKey===plan.product.key&&record.product?.specified&&
+      record.product.key===record.productKey&&productIdentity(record.product)===record.productKey;
+    let unitCount=0,net=0;
+    for(const row of plan.rows){
+      const fail=reason=>{throw transferError('transfer-reconciliation',row.level+' — '+reason,row);};
+      const pending=new Set(row.units),identities=new Set(),sources=new Map();
+      if(!matchesProduct(row)||row.key!==key([row.productKey,row.levelKey]))fail('Le produit ou le niveau a changé.');
+      if(pending.size!==row.units.length||pending.size!==row.unitCount)fail('Nombre de logements incohérent.');
+      let total=0;
+      for(const unit of report.units){
+        if(unit.productKey!==row.productKey||unit.levelKey!==row.levelKey)continue;
+        if(!pending.delete(unit.key)||!unit.identity||identities.has(unit.identity)||!unit.eligible||
+           unit.blockKey!==row.blockKey||!matchesProduct(unit)||levelCode(unit.level)!==levelCode(row.level)){
+          fail('Logement en double ou mal rattaché au niveau, au bloc ou au produit.');
+        }
+        identities.add(unit.identity);
+        if(!unit.sources.length)fail('Logement sans mesure source.');
+        let subtotal=0;
+        for(const source of unit.sources){
+          const id=sourceKey(source);
+          if(!text(source.documentKey)||!text(source.id)||seen.has(id)||!validNet(source.net))fail('Mesure source manquante, en double ou invalide.');
+          seen.add(id);sources.set(id,source.net);subtotal+=source.net;
+        }
+        if(!sameNet(subtotal,unit.net))fail('Les mesures ne correspondent pas au net du logement '+unit.unit+'.');
+        total+=unit.net;
+      }
+      if(pending.size||identities.size!==row.unitCount)fail('Les logements ne correspondent pas au décompte du niveau.');
+      for(const source of row.sources){
+        const id=sourceKey(source);
+        if(!sameNet(sources.get(id),source.net))fail('Les mesures du niveau et des logements diffèrent.');
+        sources.delete(id);
+      }
+      if(sources.size||!sameNet(total,row.net))fail('Le net du niveau ne correspond pas à ses logements.');
+      unitCount+=identities.size;net+=row.net;
+      if(!validNet(net))fail('Quantité totale trop grande.');
+    }
+    return {sourceCount:seen.size,levelCount:plan.rows.length,unitCount,net};
+  }
+
+  function cellValue(cell,shared) {
+    if(!cell)return '';
+    if(cell.getAttribute('t')==='inlineStr')return elements(cell,'t').map(t=>t.textContent).join('');
+    const value=elements(cell,'v')[0]?.textContent||'';
+    if(cell.getAttribute('t')==='s')return /^\d+$/.test(value)?shared[Number(value)]:undefined;
+    return value;
+  }
+  const numericCell=cell=>!cell.hasAttribute('t')||cell.getAttribute('t')==='n';
+
+  // La sérialisation d'un nœud isolé peut répéter un xmlns hérité.
+  function stripInheritedNamespaces(node) {
+    for(const attr of [...node.attributes]){
+      if(attr.namespaceURI==='http://www.w3.org/2000/xmlns/'&&
+         node.parentElement.lookupNamespaceURI(attr.prefix?attr.localName:null)===attr.value)node.removeAttributeNode(attr);
+    }
+  }
+
+  async function auditCopy(bytes,blob,plan,sheetName,sheetPath,shared) {
+    const fail=(reason,row,cell)=>{throw transferError('transfer-audit',reason,row,{sheet:sheetName,cell,productKey:plan.product.key});};
+    // Relire les deux archives, sans réutiliser le ZIP et les nœuds modifiés par l'écriture.
+    const original=await ZipConstructor.loadAsync(bytes),copy=await ZipConstructor.loadAsync(blob,{checkCRC32:true});
+    const parts=zip=>Object.keys(zip.files).filter(name=>!zip.files[name].dir);
+    const originalParts=parts(original),bookPath='xl/workbook.xml';
+    if(originalParts.length!==parts(copy).length)fail('Des composants du classeur ont été ajoutés ou retirés.');
+    for(const name of originalParts){
+      if(!copy.file(name))fail('Un composant du gabarit est absent de la copie.');
+      if(name===sheetPath||name===bookPath)continue;
+      const before=await original.file(name).async('uint8array'),after=await copy.file(name).async('uint8array');
+      if(before.length!==after.length||before.some((v,i)=>v!==after[i]))fail('Un composant du gabarit a changé hors du transfert.');
+    }
+    const read=async(zip,path)=>parseXML(await zip.file(path).async('string'));
+    const book=await read(original,bookPath),newBook=await read(copy,bookPath);
+    const calc=elements(book,'calcPr'),newCalc=elements(newBook,'calcPr');
+    if(calc.length!==1||newCalc.length!==1||calc[0].parentElement!==book.documentElement)fail('Paramètres de calcul absents ou ambigus.');
+    for(const flag of ['fullCalcOnLoad','forceFullCalc']){
+      const value=newCalc[0].getAttribute(flag);
+      if(!['1','true'].includes(value))fail('Le recalcul complet à l’ouverture n’est pas demandé.');
+      calc[0].setAttribute(flag,value);
+    }
+    stripInheritedNamespaces(calc[0]);stripInheritedNamespaces(newCalc[0]);
+    if(!book.isEqualNode(newBook))fail('Les paramètres du classeur ont changé en dehors du recalcul.');
+
+    const sheet=await read(original,sheetPath),newSheet=await read(copy,sheetPath);
+    function index(doc) {
+      const result=new Map();
+      // Une adresse dans une extension ne fait pas partie du tableau Excel.
+      const data=elements(doc,'sheetData');
+      if(data.length!==1||data[0].parentElement!==doc.documentElement)fail('Tableau Excel absent ou ambigu.');
+      for(const row of data[0].children){
+        if(row.namespaceURI!==ns||row.localName!=='row')continue;
+        for(const cell of row.children){
+          if(cell.namespaceURI!==ns||cell.localName!=='c')continue;
+          const address=cell.getAttribute('r');
+          if(!address)continue;
+          if(result.has(address))fail('Adresse de cellule ambiguë.',null,address);
+          result.set(address,cell);
+        }
+      }
+      return result;
+    }
+    const oldCells=index(sheet),newCells=index(newSheet),cells=[],otherCells=[];
+    function verify(address,expected,row) {
+      const oldCell=oldCells.get(address),cell=newCells.get(address);
+      const invalid=()=>fail('La valeur de '+address+' ne correspond pas au transfert.',row,address);
+      if(!oldCell||!cell||elements(oldCell,'f').length||elements(cell,'f').length)invalid();
+      if(cell.parentElement.hasAttribute('r')&&cell.parentElement.getAttribute('r')!==address.slice(1))invalid();
+      const previous=cellValue(oldCell,shared),value=cellValue(cell,shared);
+      const before=numericCell(oldCell)&&previous!==''&&Number.isFinite(Number(previous))?Number(previous):previous;
+      if(before===undefined)invalid();
+      let after=value;
+      const values=[...cell.children].filter(node=>node.namespaceURI===ns&&['is','v'].includes(node.localName));
+      if(values.length!==1)invalid();
+      if(typeof expected==='number'){
+        if(!numericCell(cell)||values[0].localName!=='v'||values[0].children.length||values[0].textContent!==value||
+           !/^\d+(?:\.\d+)?(?:[Ee][-+]?\d{1,3})?$/.test(value))invalid();
+        after=Number(value);
+        if(address[0]==='C'?after!==expected:!sameNet(after,expected))invalid();
+      }else if(!['inlineStr','s','str'].includes(cell.getAttribute('t'))||value!==expected)invalid();
+      cells.push({address,level:row?.level||'',before,after,expected,changed:before!==after});
+      // Seuls le type de valeur et son contenu sont remplaçables. Conserver
+      // notamment l'adresse, le style et les extensions pour la comparaison.
+      for(const target of [oldCell,cell]){
+        stripInheritedNamespaces(target);
+        target.removeAttribute('t');
+        for(const child of [...target.children])if(child.namespaceURI===ns&&['v','is'].includes(child.localName))child.remove();
+      }
+    }
+    verify('A7',plan.product.code+' — '+plan.product.label);
+    const checked=new Set();
+    for(const level of plan.rows){
+      let line=8;
+      while(line<=22&&levelCode(cellValue(oldCells.get('A'+line),shared))!==levelCode(level.level))line++;
+      if(line>22||checked.has(line))fail('Ligne de niveau introuvable ou ambiguë.',level);
+      checked.add(line);
+      verify('C'+line,level.unitCount,level);
+      verify('D'+line,level.net,level);
+    }
+    for(let line=8;line<=22;line++)if(!checked.has(line)){
+      for(const address of ['C'+line,'D'+line]){
+        const value=cellValue(oldCells.get(address),shared);
+        if(value!==''&&Number(value)!==0)otherCells.push(address);
+      }
+    }
+    if(!sheet.isEqualNode(newSheet))fail('Une formule, un style, une cellule ou la structure de la feuille a changé hors du transfert.');
+    return {verified:true,cells,otherCells};
+  }
+
   function replaceCell(xml,address,node,row,details) {
-    const pattern=new RegExp('<((?:[A-Za-z_][\\w.-]*:)?c)\\b(?=[^>]*\\br=["\']'+address+'["\'])[^>]*(?:/\\s*>|>[\\s\\S]*?</\\1\\s*>)','g');
+    const pattern=new RegExp('<((?:[A-Za-z_][\\w.-]*:)?c)\\b(?=[^>]*\\br=["\']'+address+'["\'])[^>]*?(?:/\\s*>|>[\\s\\S]*?</\\1\\s*>)','g');
     const matches=[...xml.matchAll(pattern)];
     if(matches.length!==1)throw transferError(matches.length?'template-cell-ambiguous':'template-cell-missing','Cellule absente ou ambiguë : '+address,row,details);
     const serialized=new XMLWriter().serializeToString(node);return xml.slice(0,matches[0].index)+serialized+xml.slice(matches[0].index+matches[0][0].length);
@@ -35562,6 +35896,9 @@ const quantityTransfer = (function createQuantityTransfer(ZipConstructor, XMLPar
   async function fillTemplate(bytes,report,selection) {
     const plan=templatePlan(report,selection);
     if(!ZipConstructor?.loadAsync||!XMLParser||!XMLWriter)throw transferError('template-unavailable','Lecture locale du gabarit indisponible.');
+    const summary=reconcile(report,plan);
+    // Conserver les valeurs rapprochées avant la première lecture asynchrone.
+    const expected={product:{...plan.product},rows:plan.rows.map(row=>({...row}))};
     let zip;
     try{zip=await ZipConstructor.loadAsync(bytes,{checkCRC32:true});}
     catch(error){throw transferError('invalid-workbook',error.message,null,{reason:'Ouvre un classeur Excel .xlsx valide et réessaie.'});}
@@ -35587,7 +35924,7 @@ const quantityTransfer = (function createQuantityTransfer(ZipConstructor, XMLPar
     function requireUnique(address,row){
       if(repeatedCells.has(address))throw transferError('template-cell-ambiguous','Cellule absente ou ambiguë : '+address,row,{...target(address),reason:'Plusieurs cellules du gabarit portent l’adresse '+address+'.'});
     }
-    const value=address=>{const cell=cells.get(address);if(!cell)return '';return cell.getAttribute('t')==='s'?shared[Number(elements(cell,'v')[0]?.textContent)]:cell.getAttribute('t')==='inlineStr'?elements(cell,'t').map(t=>t.textContent).join(''):elements(cell,'v')[0]?.textContent||'';};
+    const value=address=>cellValue(cells.get(address),shared);
     for(const [address,label] of [['C7','UNITES'],['D7','QTYETAGE']]){
       requireUnique(address);
       if(!clean(value(address)).includes(label))throw transferError('template-columns','Les colonnes du tableau vinyle ne correspondent pas au gabarit JMC.',null,target(address));
@@ -35607,7 +35944,7 @@ const quantityTransfer = (function createQuantityTransfer(ZipConstructor, XMLPar
       const cell=cells.get(address),message='Cellule non modifiable : '+address;
       if(!cell)throw transferError('template-cell-missing',message,level,{...target(address),reason:'La cellule de destination '+address+' est absente du gabarit.'});
       if(elements(cell,'f').length)throw transferError('template-cell-formula',message,level,{...target(address),reason:'La cellule de destination '+address+' contient une formule. La formule est conservée.'});
-      if(value(address)===String(newValue))return;
+      if(value(address)===String(newValue)&&(typeof newValue==='number'?numericCell(cell):['inlineStr','s','str'].includes(cell.getAttribute('t'))))return;
       for(const child of [...cell.children])if(['v','is'].includes(child.localName))cell.removeChild(child);
       const node=sheet.createElementNS(ns,typeof newValue==='number'?'v':'is');
       if(typeof newValue==='number'){cell.removeAttribute('t');node.textContent=String(newValue);}
@@ -35629,11 +35966,18 @@ const quantityTransfer = (function createQuantityTransfer(ZipConstructor, XMLPar
     const calc=elements(book,'calcPr')[0],manualCalculation=calc?.getAttribute('calcMode')==='manual';
     if(calc&&(!['1','true'].includes(calc.getAttribute('fullCalcOnLoad'))||!['1','true'].includes(calc.getAttribute('forceFullCalc')))){
       calc.setAttribute('fullCalcOnLoad','1');calc.setAttribute('forceFullCalc','1');
-      const pattern=/<((?:[A-Za-z_][\w.-]*:)?calcPr)\b[^>]*(?:\/\s*>|>[\s\S]*?<\/\1\s*>)/;
+      const pattern=/<((?:[A-Za-z_][\w.-]*:)?calcPr)\b[^>]*?(?:\/\s*>|>[\s\S]*?<\/\1\s*>)/;
       if(!pattern.test(bookXML))throw transferError('template-calculation','Paramètres de recalcul introuvables.');
       zip.file('xl/workbook.xml',bookXML.replace(pattern,()=>new XMLWriter().serializeToString(calc)));
     }else if(!calc)throw transferError('template-calculation','Paramètres de calcul du gabarit à vérifier dans Excel.');
-    return {blob:await zip.generateAsync({type:'blob',compression:'DEFLATE'}),changedCells:changes,sheetName,manualCalculation};
+    const blob=await zip.generateAsync({type:'blob',compression:'DEFLATE'});
+    try{
+      const audit=await auditCopy(bytes,blob,expected,sheetName,sheetPath,shared);
+      return {blob,changedCells:changes,sheetName,manualCalculation,audit:{...summary,...audit}};
+    }catch(error){
+      if(error.details?.code==='transfer-audit')throw error;
+      throw transferError('transfer-audit','Relecture de la copie impossible. Aucun téléchargement effectué.',null,{sheet:sheetName});
+    }
   }
 
   return {summarize,selected,coordinatorSheets,templatePlan,fillTemplate,levelCode,floorContext,standaloneFloorTitle,explicitFloorTitle,excludedFloorTitle,locationFor,levelInventory,roles,scopes};
@@ -35726,9 +36070,62 @@ const quantityReview = (function createQuantityReview() {
     return result;
   }
 
-  return { checks, reconcile, set, validate };
+  // Les motifs de reprise sont privés et séparés des coches d'export.
+  // Une modification du relevé rend l'ancien motif caduc.
+  function validateFollowup(saved) {
+    if (saved == null) return true;
+    if (!isRecord(saved) || Object.keys(saved).length > maxChecks ||
+        Object.entries(saved).some(([key, reason]) => !digestPattern.test(key) ||
+          typeof reason !== 'string' || !reason.trim() || reason.length > 160 || /[\u0000-\u001f\u007f]/.test(reason))) {
+      throw new Error('Motifs de reprise des quantités invalides.');
+    }
+    return true;
+  }
+
+  function followupKeys(report) {
+    const units = new Map(report.units.map(unit => [unit.key, unit]));
+    return new Map(report.levels.map(level => {
+      const rows = level.units.map(key => {
+        const unit = units.get(key);
+        return JSON.stringify([key, unit.unit, unit.type, unit.net, unit.reviewNeeded, [...unit.issues].sort(),
+          unit.sources.map(item => JSON.stringify(sourceData(item))).sort()]);
+      }).sort();
+      return [level.key, digest([level.key, level.block, level.level, level.product.label, level.product.specified, level.net,
+        rows, [...level.issues].sort(), rows.length ? null : level.sources.map(item => JSON.stringify(sourceData(item))).sort()])];
+    }));
+  }
+
+  return { checks, reconcile, set, validate, validateFollowup, followupKeys };
 })();
-const quantityTransferUIFactory = (function createQuantityTransferUI({document,getReport,transfer,review,getReview,saveReview,openSource,openHistory,encodeWorkbook,downloadBlob,openDialog,closeDialog,toast,projectName}) {
+const quantityTransferUIFactory = (function createQuantityTransferUI({document,getReport,transfer,review,getReview,getFollowup,saveReview,openSource,openHistory,encodeWorkbook,downloadBlob,openDialog,closeDialog,toast,projectName}) {
+  /* JMC-BN — Adaptations locales de Row Expand, Heatmap Chart, Bounding Box Citations,
+     Decision Inbox et Approval Queue. Notices MIT des composants de référence.
+Copyright (c) 2026 F0Rextasy
+Copyright (c) 2026 Saurabh Chauhan (beUI, original work)
+Copyright (c) 2026 kara (karaUI)
+Copyright (c) 2026 Florian Höller (adfects)
+Copyright (c) 2026 dashboardcn contributors
+(https://github.com/shadcn-ui/ui), Copyright (c) 2023 shadcn, licensed under the
+Copyright (c) 2026 CrowdView Inc, dba Extend
+Portions Copyright (c) 2023 shadcn
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+  */
   const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const number=value=>value===null?'À vérifier':value.toLocaleString('fr-CA',{maximumFractionDigits:2});
   const filename=value=>String(value||'projet').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-zA-Z0-9_-]+/g,'_').slice(0,120);
@@ -35771,6 +36168,78 @@ const quantityTransferUIFactory = (function createQuantityTransferUI({document,g
   @media(max-width:700px){#overlay .modal-back:has(.quantity-transfer-dialog){padding:26px 10px 56px}#overlay .quantity-transfer-dialog{min-width:0;width:100%;max-height:calc(var(--jmc-viewport-dynamic-height,100dvh) - 82px)}.quantity-transfer-dialog .qt-result{max-height:calc(var(--jmc-viewport-height,100vh) * 0.32)}.quantity-transfer-dialog:not(.dossier-details) #qtResult td:first-child{max-width:250px}}
   @media(max-width:640px){.quantity-transfer-dialog .qt-tabs{width:100%;box-sizing:border-box}.quantity-transfer-dialog .qt-tabs button{flex:1;min-width:0;padding:6px 10px}.quantity-transfer-dialog .qt-totals>div{padding:6px}.quantity-transfer-dialog .qt-totals dd{flex-wrap:wrap;gap:3px}.quantity-transfer-dialog .qt-filters{display:grid;grid-template-columns:90px minmax(0,1fr);gap:8px 10px}.quantity-transfer-dialog .qt-filters label:first-child{grid-column:1/-1}.quantity-transfer-dialog .qt-actions{position:sticky;bottom:-12px;z-index:2;display:grid;grid-template-columns:64px 1fr 1.15fr;gap:6px;padding-top:8px;background:var(--qt-paper)}.quantity-transfer-dialog .qt-actions button{min-width:0;min-height:38px;padding:5px;font-size:11px}}
   @media(prefers-reduced-motion:reduce){#qtActiveIndicator{transition:none}}
+.quantity-transfer-dialog .qt-navigation,.quantity-transfer-dialog .qt-hline{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+.quantity-transfer-dialog .qt-navigation{flex:none}
+.quantity-transfer-dialog .qt-navigation>.qt-tabs{margin-right:auto}
+.quantity-transfer-dialog :is(.qt-command,#qtChecks button,#qtReceipt button,.qt-subrow button){
+  min-height:30px;max-width:100%;margin:0;padding:5px 9px;line-height:1.35;
+  background:var(--qt-field);color:var(--qt-ink);border:1px solid var(--qt-line);border-radius:5px;font:inherit;font-weight:600;cursor:pointer
+}
+.quantity-transfer-dialog :is(.qt-command,#qtChecks button,#qtReceipt button,.qt-subrow button):hover:not(:disabled){border-color:var(--qt-blue);color:var(--qt-blue)}
+.quantity-transfer-dialog :is(.qt-command,#qtChecks button,#qtReceipt button)[aria-pressed=true],.quantity-transfer-dialog #qtChecks button.qt-approve{
+  background:var(--qt-blue);color:var(--aite-theme-on-accent,#fff);border-color:var(--qt-blue)
+}
+.quantity-transfer-dialog :is(.qt-command,#qtChecks button,#qtReceipt button):is([aria-pressed=true],.qt-approve):hover:not(:disabled){color:var(--aite-theme-on-accent,#fff);filter:brightness(.9)}
+.quantity-transfer-dialog #qtChecks button:disabled{opacity:.52;cursor:default}
+.quantity-transfer-dialog :is(.qt-command,#qtChecks button,#qtReceipt button,.qt-subrow button,.qt-expand,summary):focus-visible{outline:2px solid var(--qt-focus);outline-offset:-2px}
+.quantity-transfer-dialog #qtResult button.qt-expand{margin:0 5px 0 0;vertical-align:middle;display:inline-grid;place-items:center;width:23px;height:23px;min-height:0;padding:0;color:var(--qt-blue);border-radius:4px;background:var(--qt-chrome);border:1px solid var(--qt-line);cursor:pointer}
+.qt-expand[aria-expanded=true] svg{transform:rotate(90deg)}
+#qtResult .qt-subrow>td{padding:0 8px 9px;white-space:normal;background:var(--qt-chrome)}
+.quantity-transfer-dialog .qt-branch{max-width:min(710px,calc(var(--jmc-viewport-width,100vw) - 93px));white-space:normal;overflow-wrap:anywhere;color:var(--qt-ink)}
+.quantity-transfer-dialog .qt-branch details{margin:4px 0;border-radius:5px;background:var(--qt-field);border:1px solid var(--qt-line)}
+.quantity-transfer-dialog .qt-branch summary{position:relative;display:flex;align-items:center;gap:6px;padding:7px 9px;cursor:pointer;list-style:none;min-width:0}
+.qt-branch summary::-webkit-details-marker{display:none}
+.qt-branch summary:before{content:"";border:solid var(--qt-blue);border-width:0 1.6px 1.6px 0;display:block;width:5px;height:5px;transform:rotate(-45deg);margin-right:3px;flex:none}
+.qt-branch details[open]>summary:before{transform:rotate(45deg)}
+.qt-branch summary strong,.qt-source strong{margin-left:auto;white-space:nowrap;font-variant-numeric:tabular-nums}
+.qt-branch details details{margin:0 7px 6px 16px;background:var(--qt-chrome)}
+.qt-branch .qt-source{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:7px 8px;border-top:1px solid var(--qt-line);background:var(--qt-field)}
+.qt-source span{flex:1 1 105px;min-width:0;white-space:normal;overflow-wrap:anywhere}
+.qt-source small,.qt-faint{font-size:11px;color:var(--qt-muted)}
+.qt-source small{display:block}
+.qt-source svg{width:56px;height:36px;flex:none;background:var(--qt-chrome);border:1px solid var(--qt-line);border-radius:3px;color:var(--qt-blue)}
+.qt-source button{font-size:11px}
+.qt-branch p{padding:6px 9px;margin:0}
+#overlay .quantity-transfer-dialog.qt-checking{width:min(970px,100%)}
+.quantity-transfer-dialog.qt-checking :is(.qt-toolbar,.qt-totals,#qtResult,#qtRange,.qt-help,#qtReviewProgress,.qt-filters label:last-child){display:none!important}
+.quantity-transfer-dialog.qt-checking .qt-filters label:first-child{flex:2}
+#qtChecks,#qtReceipt{flex:0 0 auto;min-width:0;color:var(--qt-ink);overflow-wrap:anywhere}
+#qtChecks h3,#qtReceipt h3{font-size:14px;margin:0}#qtChecks p,#qtReceipt p{margin:4px 0}
+.qt-review-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);gap:10px}
+.qt-review-layout>section,#qtReceipt{min-width:0;padding:11px;border:1px solid var(--qt-line);background:var(--qt-field);border-radius:6px}
+.qt-heat,.qt-scroll,.qt-queue-items,.qt-audit-body{overflow:auto;overscroll-behavior:contain;max-height:min(295px,34vh);margin:8px 0}
+.qt-heat table,#qtReceipt table{border-collapse:separate;border-spacing:3px;width:100%;font-variant-numeric:tabular-nums;font-size:12px}
+.qt-heat th{text-align:left;min-width:58px;max-width:138px;padding:3px 0;white-space:normal;font-weight:600}
+.qt-heat thead th,#qtReceipt thead th{position:sticky;top:0;background:var(--qt-field);z-index:1;color:var(--qt-muted);text-align:center}
+.qt-heat thead th:first-child{text-align:left}
+.qt-heat td{text-align:center;border-radius:4px;padding:0}
+#qtChecks .qt-heat button{width:100%;min-width:55px;border-color:transparent;background:var(--qt-chrome);font-variant-numeric:tabular-nums}
+#qtChecks .qt-heat button[data-tone="1"]{background:#fff1ce;color:#754000}
+#qtChecks .qt-heat button[data-tone="2"]{background:#fad2b6;color:#7c3100}
+#qtChecks .qt-heat button[data-tone="3"]{background:#f6c2b9;color:#792113}
+#qtChecks .qt-heat button[data-tone="ok"]{background:#e0f2e9;color:#1c6043}
+#qtChecks .qt-heat button[data-tone="missing"]{background:repeating-linear-gradient(-45deg,var(--qt-field),var(--qt-field) 5px,var(--qt-chrome) 5px,var(--qt-chrome) 8px);border-color:var(--qt-line)}
+#qtChecks .qt-heat button[aria-pressed=true]{outline:2px solid var(--qt-blue);outline-offset:-2px;color:var(--qt-blue)}
+#qtChecks .qt-heat button:focus-visible{outline-style:dashed}
+#qtChecks .qt-end,#qtReceipt .qt-end{margin-left:auto}
+#qtChecks .qt-group{margin:8px 0}
+#qtChecks .qt-group button{font-size:11px;padding:4px 7px}
+#qtChecks .qt-case-title{font-size:14px;font-weight:650}
+#qtChecks .qt-caution{color:var(--aite-theme-danger,#a62d1a)}
+#qtChecks .qt-queue-items{max-height:clamp(106px,22vh,225px)}
+#qtChecks .qt-note-input{display:block;width:100%;font:inherit;color:var(--qt-ink);background:var(--qt-field);border:1px solid var(--qt-line);border-radius:4px;padding:6px;margin:4px 0 8px}
+#qtChecks .qt-pill,#qtReceipt .qt-pill{padding:3px 7px;border-radius:4px;background:var(--qt-chrome);font-size:11px;color:var(--qt-muted)}
+#qtChecks .qt-positive,#qtReceipt .qt-positive{background:#e0f2e9;color:#1c6043}
+#qtChecks .qt-pending{color:#754000;background:#fff1ce}
+#qtChecks .qt-controls-foot{margin-top:7px}
+#qtReceipt table{border-spacing:0}
+#qtReceipt :is(td,th){text-align:right;border-bottom:1px solid var(--qt-line);padding:6px;white-space:nowrap}
+#qtReceipt :is(td,th):nth-child(-n+2){text-align:left}
+#qtReceipt td:nth-child(n+3){min-width:74px;max-width:280px;white-space:normal}
+#qtReceipt td:last-child{font-weight:600}
+.quantity-transfer-dialog.qt-receipt :is(.qt-toolbar,.qt-totals,#qtRange,#qtResult,#qtReviewProgress,.qt-help){display:none!important}
+@media(max-width:900px){.qt-review-layout{grid-template-columns:1fr}.qt-heat{max-height:190px}.qt-heat th{min-width:44px}#qtChecks .qt-heat button{min-width:41px}.qt-branch summary{flex-wrap:wrap}}
+@media(max-width:640px){.quantity-transfer-dialog .qt-navigation{display:grid;grid-template-columns:1fr}.qt-branch details details{margin-left:5px}.qt-review-layout>section{padding:8px}}
   </style>`;
 
   // Partagés avec les comparatifs de l’historique. Les champs ne doivent ni
@@ -35804,9 +36273,15 @@ const quantityTransferUIFactory = (function createQuantityTransferUI({document,g
     }
   }
   function open() {
-    let report,error='';try{report=getReport();}catch(e){error=e.message;report={units:[],levels:[],products:[],blocks:[]};}
+    const shapes=new Map();
+    let report,error='';try{report=getReport(shapes);}catch(e){error=e.message;report={units:[],levels:[],products:[],blocks:[]};}
     const signature=JSON.stringify(report),previousReview=getReview?.();
     let storedReview=review?.reconcile(report,previousReview),reviewed=review?.checks(report,storedReview)||new Set();
+    const unitIndex=new Map(report.units.map(unit=>[unit.key,unit]));
+    const stamps=review?.followupKeys?.(report),reasons=new Map(),savedReasons=getFollowup?.();
+    if(savedReasons&&stamps)for(const [key,stamp] of stamps){
+      if(!reviewed.has(key)&&Object.hasOwn(savedReasons,stamp))reasons.set(key,savedReasons[stamp]);
+    }
     let tab='finishes',busy=false,search='',sorting={column:null,direction:1},preflight=null,openIssue=null,reviewAttempt=0;
     const definitions=[['finishes','qtTabFinishes'],['levels','qtTabLevels'],['units','qtTabUnits']];
     const columnKeys={finishes:['finish','application','level','net','quantityUnit','scope','control'],levels:['review','block','level','finish','application','unitCount','net','quantityUnit','scope','control'],units:['block','level','unit','finish','application','net','quantityUnit','scope','control','provenance']};
@@ -35816,7 +36291,12 @@ const quantityTransferUIFactory = (function createQuantityTransferUI({document,g
     openDialog('Quantités',style+`
       <p class="qt-intro">Les mêmes quantités nettes, regroupées par fini, par niveau ou par unité.</p>
       <div class="qt-filters"><label>Fini / produit<select id="qtProduct"><option value="">Tous les finis</option>${report.products.map(p=>`<option value="${esc(p.key)}">${esc(p.code+' · '+p.label+' · '+(transfer.roles[p.usage]||p.usage)+' · '+(transfer.scopes[p.scope]||'Localisation à préciser'))}</option>`).join('')}</select></label><label>Bloc<select id="qtBlock"><option value="">Tous les blocs</option>${report.blocks.map(b=>`<option value="${esc(b.key)}">${esc(b.label)}</option>`).join('')}</select></label><label>Filtrer l’affichage<input type="search" id="qtSearch" placeholder="Fini, niveau, unité…" autocomplete="off" aria-describedby="qtSearchScope"></label></div>
-      <div class="qt-tabs" role="tablist" aria-label="Organisation des quantités"><span id="qtActiveIndicator" aria-hidden="true"></span><button id="qtTabFinishes" type="button" role="tab" aria-selected="true" aria-controls="qtResult">Par fini</button><button id="qtTabLevels" type="button" role="tab" aria-selected="false" aria-controls="qtResult" tabindex="-1">Par niveau</button><button id="qtTabUnits" type="button" role="tab" aria-selected="false" aria-controls="qtResult" tabindex="-1">Par unité</button></div>
+      <div class="qt-navigation"><div class="qt-tabs" role="tablist" aria-label="Organisation des quantités"><span id="qtActiveIndicator" aria-hidden="true"></span><button id="qtTabFinishes" type="button" role="tab" aria-selected="true" aria-controls="qtResult">Par fini</button><button id="qtTabLevels" type="button" role="tab" aria-selected="false" aria-controls="qtResult" tabindex="-1">Par niveau</button><button id="qtTabUnits" type="button" role="tab" aria-selected="false" aria-controls="qtResult" tabindex="-1">Par unité</button></div>
+        <button class="qt-command" id="qtOpenChecks" aria-controls="qtChecks" aria-pressed="false" type="button">Contrôles par étage</button>
+        <button class="qt-command" id="qtOpenReceipt" aria-controls="qtReceipt" aria-pressed="false" type="button" hidden>Dernier transfert</button>
+      </div>
+      <div id="qtChecks" hidden></div>
+      <section id="qtReceipt" aria-label="Dernier transfert Excel" hidden></section>
       <div class="qt-toolbar"><p id="qtScope" role="status"></p><p id="qtExportScope">Quantités nettes · sans perte ajoutée</p></div>
       <dl class="qt-totals" aria-label="Totaux séparés du périmètre Fini et Bloc"><div><dt>Surface nette</dt><dd><span id="qtTotalArea">0</span><small>pi²</small></dd></div><div><dt>Longueur nette</dt><dd><span id="qtTotalLength">0</span><small>pi lin.</small></dd></div><div><dt>Comptage</dt><dd><span id="qtTotalCount">0</span><small>unités</small></dd></div></dl>
       <p id="qtReviewProgress" role="status" hidden></p>
@@ -35862,7 +36342,8 @@ const quantityTransferUIFactory = (function createQuantityTransferUI({document,g
     function persistReview() {
       if(!saveReview)return;
       const attempt=++reviewAttempt,snapshot=storedReview;
-      Promise.resolve().then(()=>saveReview(snapshot)).then(saved=>{if(saved===false)throw new Error('Enregistrement indisponible.');
+      const flags=stamps?Object.fromEntries([...reasons].map(([key,reason])=>[stamps.get(key),reason])):{};
+      Promise.resolve().then(()=>saveReview(snapshot,flags)).then(saved=>{if(saved===false)throw new Error('Enregistrement indisponible.');
         if(alive()&&attempt===reviewAttempt)$('qtReviewError').hidden=true;
       }).catch(()=>{if(alive()&&attempt===reviewAttempt){$('qtReviewError').textContent='La coche est en mémoire. Exporte le relevé JSON pour la conserver.';$('qtReviewError').hidden=false;}});
     }
@@ -35897,6 +36378,10 @@ const quantityTransferUIFactory = (function createQuantityTransferUI({document,g
     function buttons(){
       if(!alive())return;
       grid.buttons();
+      $('qtOpenChecks').disabled=busy||!report.levels.length;
+      $('qtOpenReceipt').disabled=busy;
+      $('qtChecks').inert=busy;
+      $('qtResult').querySelectorAll('[data-qt-source],[data-qt-expand]').forEach(button=>button.disabled=busy);
       $('qtProduct').disabled=busy;$('qtBlock').disabled=busy;$('qtSearch').disabled=busy;
       $('qtColumnsToggle').setAttribute('aria-disabled',String(busy));detailButton.disabled=busy;
       if(busy)$('qtColumns').open=false;
@@ -35907,7 +36392,10 @@ const quantityTransferUIFactory = (function createQuantityTransferUI({document,g
       $('qtWhy').hidden=busy||!preflight;
       $('qtTemplate').title=preflight?.message||'Exporter une copie de mon classeur avec les quantités nettes';
     }
-    function status(row,levelKey){return row.issues.length?row.issues.join(' · '):reviewed.has(levelKey)?'Vérifié pour transfert':'À vérifier';}
+    function status(row,levelKey){
+      if(reasons.has(levelKey))return ['Niveau à corriger',...row.issues].join(' · ');
+      return row.issues.length?row.issues.join(' · '):reviewed.has(levelKey)?'Vérifié pour transfert':'À vérifier';
+    }
     function levelLabel(row){return row.level||'Étage à affecter · '+[...new Set(row.sources.map(source=>'p. '+source.page))].join(' / ');}
     function moveIndicator(){
       if(!alive())return;
@@ -36002,6 +36490,7 @@ const quantityTransferUIFactory = (function createQuantityTransferUI({document,g
         const table=host.querySelector('table');
         headers=[...host.querySelectorAll('th[data-qt-column]:not([hidden])')];
         cells=[...host.querySelectorAll('tr[data-qt-row]')].map(row=>[...row.cells].filter(td=>!td.hidden));
+        cells.forEach((row,index)=>{row[0].parentElement.dataset.qtIndex=String(index);});
         anchor=active=drag=null;
         status.textContent=hint;
         host.tabIndex=cells.length?-1:0;
@@ -36011,8 +36500,9 @@ const quantityTransferUIFactory = (function createQuantityTransferUI({document,g
           table.setAttribute('aria-describedby','qtRangeStatus');
         }
       }
+      const ordinal=cell=>Number(cell.parentElement.dataset.qtIndex);
       function range(){
-        const a=anchor.parentElement.sectionRowIndex,b=active.parentElement.sectionRowIndex;
+        const a=ordinal(anchor),b=ordinal(active);
         const c=cells[a].indexOf(anchor),d=cells[b].indexOf(active);
         return {top:Math.min(a,b),bottom:Math.max(a,b),left:Math.min(c,d),right:Math.max(c,d)};
       }
@@ -36050,7 +36540,7 @@ const quantityTransferUIFactory = (function createQuantityTransferUI({document,g
         focusCell(active,scroll);buttons();
       }
       function entire(row,cell=active){
-        const r=cell.parentElement.sectionRowIndex,c=cells[r].indexOf(cell);
+        const r=ordinal(cell),c=cells[r].indexOf(cell);
         if(row)select(cells[r][0],cells[r].at(-1));
         else select(cells[0][c],cells.at(-1)[c]);
       }
@@ -36081,7 +36571,7 @@ const quantityTransferUIFactory = (function createQuantityTransferUI({document,g
       host.addEventListener('keydown',event=>{
         const cell=target(event.target);
         if(!cell||busy||event.altKey)return;
-        const r=cell.parentElement.sectionRowIndex,c=cells[r].indexOf(cell),ctrl=event.ctrlKey||event.metaKey;
+        const r=ordinal(cell),c=cells[r].indexOf(cell),ctrl=event.ctrlKey||event.metaKey;
         const rowEnd=cells.length-1,colEnd=headers.length-1,key=event.key.toLowerCase();
         if(ctrl&&key==='c')copy();
         else if(ctrl&&key==='a')select(cells[0][0],cells.at(-1).at(-1));
@@ -36145,6 +36635,255 @@ const quantityTransferUIFactory = (function createQuantityTransferUI({document,g
       for(const unit of units){const row=groups.get(unit.productKey);if(unit.net===null)row.unknown=true;else row.known+=unit.net;}
       return [...groups.values()];
     }
+    // Les groupes et miniatures se lisent dans le rapport ouvert. Ils ne
+    // participent ni au calcul ni aux sélections du tableur.
+    function amount(value,product){
+      const unit=product.quantityUnit;
+      return value==null?'À vérifier':number(value)+' '+(unit==='pi'?'pi lin.':unit);
+    }
+    function reference(source){
+      return [source.document,source.sheet,source.page?'p. '+source.page:'',source.revision&&'rév. '+source.revision].filter(Boolean).join(' · ');
+    }
+    function thumbnail(source){
+      const shape=shapes.get(JSON.stringify([source.documentKey,source.id,source.page]))?.();
+      if(!shape)return '';
+      let l=Infinity,t=Infinity,r=-Infinity,b=-Infinity;
+      for(const path of shape.paths)for(const p of path){
+        if(!Number.isFinite(p.x)||!Number.isFinite(p.y))return '';
+        l=Math.min(l,p.x);t=Math.min(t,p.y);r=Math.max(r,p.x);b=Math.max(b,p.y);
+      }
+      if(l>r)return '';
+      const factor=Math.min(47/Math.max(1,r-l),28/Math.max(1,b-t)),starts=new Set(shape.starts||[]);
+      const x=p=>+(28+(p.x-(l+r)/2)*factor).toFixed(2),y=p=>+(18+(p.y-(b+t)/2)*factor).toFixed(2);
+      const plot=shape.kind==='count'||shape.paths[0].length===1?
+        shape.paths[0].map(p=>`<circle cx="${x(p)}" cy="${y(p)}" r="2.5" fill="currentColor"/>`).join(''):
+        `<path stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" fill-rule="evenodd" fill="${shape.kind==='area'?'currentColor':'none'}" fill-opacity=".16" d="${shape.paths.map(path=>path.map((p,i)=>(!i||starts.has(i)?'M':'L')+x(p)+' '+y(p)).join('')+(shape.kind==='area'?'Z':'')).join('')}"/>`;
+      return `<svg viewBox="0 0 56 36" role="img" aria-label="Aperçu du tracé">${plot}</svg>`;
+    }
+    const citeIndex=new Map();
+    function citations(sources,product){
+      return sources.map((source,i)=>{
+        if(!citeIndex.has(source))citeIndex.set(source,citeIndex.size);
+        return `<div class="qt-source">${thumbnail(source)}<span>${source.id?'Mesure '+(i+1):'Feuille'}<small>${esc(reference(source))}</small></span>
+          ${source.id?'<strong>'+esc(amount(source.net,product))+'</strong>':''}
+          ${source.documentKey&&source.page&&openSource?`<button type="button" data-qt-source="${citeIndex.get(source)}" ${busy?'disabled':''}>${source.id?'Voir sur le plan':'Ouvrir la feuille'}</button>`:''}</div>`;
+      }).join('');
+    }
+    dialog.addEventListener('click',async event=>{
+      const trigger=event.target.closest('[data-qt-source]');
+      if(!trigger||busy)return;
+      const source=[...citeIndex.keys()][Number(trigger.dataset.qtSource)];
+      if(!source)return;
+      trigger.disabled=true;
+      try{
+        fresh();
+        const select=await openSource(source);
+        if(alive()){closeDialog();select?.();}
+      }catch(e){if(alive()){$('qtError').textContent=e.message;trigger.disabled=false;}}
+    });
+    function unitDetails(level,firstOpen=false){
+      if(!level.units.length)return '<p class="qt-faint">Aucun relevé pour ce fini.</p>'+citations(level.sources,level.product);
+      return level.units.map((key,i)=>{
+        const unit=unitIndex.get(key);
+        const label=unit.unit?'Unité '+unit.unit:unit.product.scope==='common'?'Espace commun':'Unité à affecter';
+        const n=unit.sources.length;
+        return `<details ${firstOpen&&i===0?'open':''}><summary>${esc(label)} <span class="qt-faint">${n} mesure${n>1?'s':''}</span><strong>${esc(amount(unit.net,unit.product))}</strong></summary>
+          ${unit.issues.length?'<p class="qt-caution">'+esc(unit.issues.join(' · '))+'</p>':''}${citations(unit.sources,unit.product)}</details>`;
+      }).join('');
+    }
+    function expandRow(button,levels,units,finishes){
+      const row=button.closest('tr'),index=Number(button.dataset.qtExpand);
+      const opening=button.getAttribute('aria-expanded')!=='true';
+      $('qtResult').querySelector('.qt-subrow')?.remove();
+      $('qtResult').querySelector('[data-qt-expand][aria-expanded=true]')?.setAttribute('aria-expanded','false');
+      if(!opening)return;
+      const body=tab==='units'?citations(units[index].sources,units[index].product):
+        tab==='levels'?unitDetails(levels[index],true):
+        levels.filter(level=>level.productKey===finishes[index].product.key).map((level,i)=>{
+          const label=[level.block,levelLabel(level)].filter(Boolean).join(' · ');
+          return `<details ${!i?'open':''}><summary>${esc(label)} <span class="qt-faint">${esc(status(level,level.key))}</span>
+            <strong>${esc(amount(level.net,level.product))}</strong></summary>${unitDetails(level,!i)}</details>`;
+        }).join('');
+      const colspan=row.querySelectorAll('td:not([hidden])').length;
+      row.insertAdjacentHTML('afterend',`<tr class="qt-subrow"><td colspan="${colspan}"><div class="qt-branch">${body}</div></td></tr>`);
+      button.setAttribute('aria-expanded','true');
+      row.scrollIntoView({block:'nearest',inline:'nearest'});
+    }
+
+    // Une décision concerne une ligne réelle : fini, bloc et niveau. Le moteur
+    // existant décide toujours si le transfert du niveau est admissible.
+    let checking=false,scopeKey='',category='',filter='todo',currentKey='',undo=null,notice='';
+    const categoryOf=level=>({floor:'Sols',baseboard:'Plinthes',wall:'Murs',moulding:'Moulures',threshold:'Seuils',backsplash:'Dosserets',count:'Comptages'})[level.product.usage]||'Autres';
+    const pending=level=>reasons.has(level.key)?'flag':reviewed.has(level.key)?'done':'todo';
+    const statusLabel={todo:'À vérifier',flag:'À corriger',done:'Vérifiés'};
+    const missing=level=>!level.units.length&&level.net===null;
+    function decide(key,checked,reason=''){
+      if(busy)return false;
+      try{
+        fresh();
+        if(review){
+          const next=review.set(report,storedReview,key,checked);
+          if(reason)review.validateFollowup({[stamps.get(key)]:reason});
+          if(reason&&!reasons.has(key)&&reasons.size>=10000)throw new Error('Limite des motifs de reprise atteinte.');
+          reviewed=review.checks(report,next);storedReview=next;
+        }else if(checked)reviewed.add(key);else reviewed.delete(key);
+        if(reason)reasons.set(key,reason);else reasons.delete(key);
+        if(review)persistReview();
+        hideIssue();$('qtError').textContent='';return true;
+      }catch(e){$('qtError').textContent=e.message;return false;}
+    }
+    function heatmap(levels){
+      const categories=[...new Set(levels.map(categoryOf))];
+      const groups=new Map();
+      for(const level of levels){
+        if(!groups.has(level.levelKey))groups.set(level.levelKey,{level,cells:new Map()});
+        const cells=groups.get(level.levelKey).cells,type=categoryOf(level);
+        if(!cells.has(type))cells.set(type,[]);
+        cells.get(type).push(level);
+      }
+      const header=categories.map(c=>'<th scope="col">'+esc(c)+'</th>').join('');
+      const rows=[...groups.values()].map(({level,cells})=>{
+        const name=[level.block,levelLabel(level)].filter(Boolean).join(' · ');
+        return `<tr><th scope="row">${esc(name)}</th>${categories.map(type=>{
+          const list=cells.get(type)||[];
+          if(!list.length)return '<td title="Sans données">—</td>';
+          const gap=list.some(missing),n=list.filter(l=>!missing(l)&&pending(l)!=='done').length;
+          const text=gap?(n?n+' + ?':'?'):String(n);
+          const tone=n?Math.min(n,3):gap?'missing':'ok';
+          const label=name+' · '+type+' · '+n+' à contrôler'+(gap?' · relevé incomplet':'');
+          return `<td><button type="button" data-tone="${tone}" data-qt-floor="${esc(level.levelKey)}" data-qt-category="${type}" aria-pressed="${level.levelKey===scopeKey&&type===category}" title="${esc(label)}" aria-label="${esc(label)}">${text}</button></td>`;
+        }).join('')}</tr>`;
+      }).join('');
+      return `<table aria-label="Finis à contrôler par étage"><thead><tr><th scope="col">Niveau</th>${header}</tr></thead><tbody>${rows}</tbody></table>`;
+    }
+    function setMode(mode='table'){
+      checking=mode==='review';
+      dialog.classList.toggle('qt-checking',checking);
+      dialog.classList.toggle('qt-receipt',mode==='receipt');
+      $('qtChecks').hidden=!checking;
+      $('qtReceipt').hidden=mode!=='receipt';
+      $('qtOpenChecks').setAttribute('aria-pressed',String(checking));
+      $('qtOpenChecks').textContent=checking?'Retour au tableau':'Contrôles par étage';
+      $('qtOpenReceipt').setAttribute('aria-pressed',String(mode==='receipt'));
+      $('qtColumns').open=false;
+      if(!checking)hideIssue();
+    }
+    function resetChecks(){
+      scopeKey=category=currentKey=notice='';filter='todo';
+    }
+    function showChecks(){
+      if(!checking)return;
+      const pane=$('qtChecks'),levels=transfer.selected(report,selection());
+      const subset=scopeKey?levels.filter(l=>l.levelKey===scopeKey&&categoryOf(l)===category):levels;
+      const queue=subset.filter(l=>pending(l)===filter);
+      const pos=Math.max(0,queue.findIndex(l=>l.key===currentKey)),level=queue[pos];
+      currentKey=level?.key||'';
+      const tabs=Object.entries(statusLabel).map(([k,label])=>
+        `<button type="button" data-qt-filter="${k}" aria-pressed="${filter===k}">${label} · ${subset.filter(l=>pending(l)===k).length}</button>`).join('');
+      const previousScroll=pane.querySelector('.qt-heat')?.scrollTop||0;
+      const previousLeft=pane.querySelector('.qt-heat')?.scrollLeft||0;
+      const context=scopeKey?[subset[0]?.block,subset[0]&&levelLabel(subset[0]),category].filter(Boolean).join(' · '):'Tous les niveaux';
+      pane.innerHTML=`<div class="qt-review-layout">
+        <section><div class="qt-hline"><h3>Finis à contrôler</h3><button type="button" class="qt-end" id="qtAllLevels" ${scopeKey?'':'disabled'}>Tous les niveaux</button></div>
+        <div class="qt-heat">${levels.length?heatmap(levels):'<p>Aucun fini dans la sélection.</p>'}</div>
+        <p class="qt-faint">0 · Vérifié &nbsp; — · Sans relevé &nbsp; ? · Relevé incomplet</p>
+        <p class="qt-faint">Choisis une case pour voir les mesures. Ce choix ne limite pas l’export Excel.</p>
+        <p class="qt-faint">Excel coordonnateur reprend les finis et blocs sélectionnés. Le gabarit vinyle reprend les niveaux vérifiés.</p>
+        </section>
+        <section aria-label="Décisions par fini"><div class="qt-hline"><h3>${esc(context)}</h3>
+        <span class="qt-pill qt-end">${queue.length?pos+1:0} / ${queue.length}</span></div>
+        <div class="qt-hline qt-group">${tabs}</div>
+        ${level?caseBody(level):'<p>Aucune ligne dans cette catégorie.</p>'}
+        <div class="qt-hline qt-controls-foot"><button type="button" id="qtUndo" ${undo?'':'disabled'}>Annuler le choix</button>
+        <button type="button" class="qt-end" id="qtPrev" ${queue.length<2?'disabled':''}>Précédent</button><button type="button" id="qtNext" ${queue.length<2?'disabled':''}>Suivant</button></div>
+        <p class="qt-faint" role="status">${esc(notice)}</p></section></div>`;
+      const heat=pane.querySelector('.qt-heat');heat.scrollTop=previousScroll;heat.scrollLeft=previousLeft;
+      function select(next,target){
+        currentKey=next?.key||'';showChecks();
+        (pane.querySelector(target)||pane.querySelector('[data-qt-filter][aria-pressed=true]'))?.focus({preventScroll:true});
+      }
+      $('qtAllLevels').onclick=()=>{resetChecks();select(null,'[data-qt-filter][aria-pressed=true]');};
+      for(const button of pane.querySelectorAll('[data-qt-filter]'))button.onclick=()=>{
+        filter=button.dataset.qtFilter;select(null,'[data-qt-filter][aria-pressed=true]');
+      };
+      for(const button of pane.querySelectorAll('[data-qt-floor]'))button.onclick=()=>{
+        scopeKey=button.dataset.qtFloor;category=button.dataset.qtCategory;
+        const matches=levels.filter(l=>l.levelKey===scopeKey&&categoryOf(l)===category);
+        filter=['todo','flag','done'].find(name=>matches.some(l=>pending(l)===name))||'todo';
+        select(null,'[data-qt-floor][aria-pressed=true]');
+      };
+      $('qtNext').onclick=()=>select(queue[(pos+1)%queue.length],'#qtNext');
+      $('qtPrev').onclick=()=>select(queue[(pos+queue.length-1)%queue.length],'#qtPrev');
+      $('qtUndo').onclick=()=>{
+        if(!undo||!decide(undo.key,undo.checked,undo.reason))return;
+        const key=undo.key;undo=null;resetChecks();notice='Dernier choix annulé.';
+        filter=pending(report.levels.find(l=>l.key===key));render();
+        select({key},'[data-qt-filter][aria-pressed=true]');
+      };
+      if(!level)return;
+      function choose(ok){
+        const reason=ok?'':$('qtReason').value.replace(/[\u0000-\u001f\u007f]/g,' ').trim();
+        if(!ok&&!reason){$('qtReason').focus();$('qtReason').setCustomValidity('Indique ce qui est à corriger.');$('qtReason').reportValidity();return;}
+        const before={key:level.key,checked:reviewed.has(level.key),reason:reasons.get(level.key)};
+        if(!decide(level.key,ok,reason))return;
+        undo=before;notice=levelLabel(level)+' · '+level.product.code+' · '+(ok?'Vérifié pour transfert':'À corriger');
+        currentKey=(queue[pos+1]||queue[pos-1])?.key||'';
+        render();showChecks();
+        pane.querySelector('[data-qt-filter][aria-pressed=true]')?.focus({preventScroll:true});
+      }
+      $('qtReason').oninput=()=>{ $('qtReason').setCustomValidity(''); };
+      $('qtFlag').onclick=()=>choose(false);
+      $('qtApprove').onclick=()=>choose(true);
+    }
+    function caseBody(level){
+      const label=[level.block,levelLabel(level),level.product.code].filter(Boolean).join(' · ');
+      const notes=level.issues.join(' · '),marked=reviewed.has(level.key);
+      return `<div class="qt-hline"><span class="qt-case-title">${esc(label)}</span>
+        <span class="qt-end qt-pill ${marked?'qt-positive':'qt-pending'}">${esc(amount(level.net,level.product))}</span></div>
+        <p>${esc(level.product.label)}</p>
+        ${notes?'<p class="qt-caution">'+esc(notes)+'</p>':''}
+        <div class="qt-queue-items qt-branch">${unitDetails(level,true)}</div>
+        <label for="qtReason">Motif de reprise</label>
+        <input id="qtReason" type="text" maxlength="160" class="qt-note-input" placeholder="Ex. plinthe dans le passage de porte" value="${esc(reasons.get(level.key))}">
+        <div class="qt-hline"><button type="button" id="qtFlag">${reasons.has(level.key)?'Enregistrer le motif':'À corriger'}</button>
+        <button type="button" class="qt-approve" id="qtApprove" ${!level.eligible||marked?'disabled':''}>${marked?'Déjà vérifié':'Vérifier pour transfert'}</button></div>
+        <p class="qt-faint">Ce choix vise ce fini sur ce niveau. Le tracé et le métré restent inchangés.</p>`;
+    }
+
+    function showReceipt(result){
+      const a=result.audit;
+      const value=v=>v===''?'Vide':typeof v==='number'?v.toLocaleString('fr-CA',{maximumSignificantDigits:16}):esc(v);
+      const changed=a.cells.filter(c=>c.changed).length;
+      const recalc=result.manualCalculation?'Calcul manuel. Appuie sur F9 dans Excel pour actualiser les formules.':'Excel recalculera les formules à l’ouverture.';
+      $('qtReceipt').innerHTML=`<div class="qt-hline"><h3>Contrôle de la copie Excel</h3><span class="qt-pill qt-positive">Valeurs vérifiées</span>
+        <button class="qt-end" type="button" id="qtBack">Retour au tableau</button></div>
+        <p>${esc(result.sheetName)} · ${a.sourceCount} mesures · ${a.unitCount} logements · ${a.levelCount} niveaux · <b>${number(a.net)} pi² nets</b></p>
+        <div class="qt-audit-body"><table aria-label="Cellules du dernier transfert"><thead><tr><th>Cellule</th><th>Contenu</th><th>Avant</th><th>Après vérification</th></tr></thead><tbody>
+        ${a.cells.map(c=>`<tr><td>${esc(c.address)}</td><td>${c.level?esc(c.level)+(c.address[0]==='C'?' · logements':' · pi² nets'):'Produit'}</td><td>${value(c.before)}</td><td>${value(c.after)}</td></tr>`).join('')}</tbody></table></div>
+        <p>${changed} cellule${changed===1?' modifiée':'s modifiées'} sur ${a.cells.length} vérifiées. Les formules et les autres feuilles sont intactes.</p>
+        ${a.otherCells?.length?'<p class="qt-error">Hors sélection, des valeurs existantes restent dans '+esc(a.otherCells.join(', '))+'. Vérifie leur effet sur le total.</p>':''}
+        <p class="qt-faint">${recalc} Ce rapport décrit le dernier fichier généré.</p>`;
+      $('qtOpenReceipt').hidden=false;
+      $('qtBack').onclick=()=>{setMode();render();$('qtOpenReceipt').focus();};
+      setMode('receipt');
+      $('qtBack').focus({preventScroll:true});
+    }
+    $('qtOpenChecks').onclick=()=>{
+      if(busy)return;
+      hideIssue();
+      if(checking){setMode();render();return;}
+      resetChecks();setMode('review');showChecks();
+    };
+    $('qtOpenReceipt').onclick=()=>{
+      if(busy)return;
+      setMode($('qtReceipt').hidden?'receipt':'table');render();
+    };
+    $('qtChecks').addEventListener('keydown',event=>{
+      if(busy||event.altKey||event.ctrlKey||event.metaKey||event.target.closest('input,textarea,select'))return;
+      const id={j:'qtNext',k:'qtPrev'}[event.key];
+      if(id){event.preventDefault();event.stopPropagation();$(id).click();}
+    });
+
     function render(){
       const normalize=value=>String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(),query=normalize(search.trim());
       const levels=transfer.selected(report,selection()),unitKeys=new Set(levels.flatMap(level=>level.units)),units=report.units.filter(unit=>unitKeys.has(unit.key));
@@ -36154,7 +36893,8 @@ const quantityTransferUIFactory = (function createQuantityTransferUI({document,g
       for(const row of units){const total=totals.get(row.product.quantityUnit);if(!total)continue;if(row.net===null)total.unknown=true;else total.known+=row.net;}
       for(const row of levels)if(row.net===null){const total=totals.get(row.product.quantityUnit);if(total)total.unknown=true;}
       for(const [unit,id]of [['pi²','qtTotalArea'],['pi','qtTotalLength'],['u','qtTotalCount']]){const total=totals.get(unit);$(id).textContent=number(total.known)+(total.unknown?' + ?':'');}
-      $('qtScope').textContent=finishes.length+' finis · '+levels.length+' lignes par niveau · '+units.length+' lignes par unité';
+      const count=(n,noun)=>n+' '+noun+(n>1?'s':'');
+      $('qtScope').textContent=count(finishes.length,'fini')+' · '+count(levels.length,'ligne')+' par niveau · '+count(units.length,'ligne')+' par unité';
       $('qtExportScope').textContent='Totaux et Excel : '+($('qtProduct').value?report.products.find(p=>p.key===$('qtProduct').value).code:'tous les finis')+' · '+($('qtBlock').value?report.blocks.find(b=>b.key===$('qtBlock').value).label:'tous les blocs');
       for(const [name,id]of definitions){$(id).setAttribute('aria-selected',String(tab===name));$(id).tabIndex=tab===name?0:-1;}
       $('qtResult').setAttribute('aria-labelledby',definitions.find(([name])=>name===tab)[1]);$('qtResult').dataset.view=tab;
@@ -36181,25 +36921,25 @@ const quantityTransferUIFactory = (function createQuantityTransferUI({document,g
         return `<tr data-qt-row data-qt-key="${esc(identity)}" aria-describedby="${controlId}">`+ordered.map(key=>{
           const index=indexOf(key),cell=row[index],attributes=`id="${rowId+'-'+key}" data-qt-column="${key}" headers="${headId(key)}" ${columnVisible(key)?'':'hidden'}`;
           if(key==='review')return `<td ${attributes}><label class="qt-review-check"><input type="checkbox" data-qt-level="${esc(cell.key)}" aria-label="${esc(levelLabel(cell))} vérifié pour transfert" aria-describedby="${controlId}" ${reviewed.has(cell.key)?'checked':''} ${cell.eligible?'':'disabled'}><span aria-hidden="true">✓</span></label></td>`;
-          return `<td ${attributes} ${key==='finish'?'title="'+esc(control)+'"':''} class="${numeric.includes(index)?'qt-amount':index>=heads.length-2?'qt-note':''}">${esc(cellText(cell))}</td>`;
+          return `<td ${attributes} ${key==='finish'?'title="'+esc(control)+'"':''} class="${numeric.includes(index)?'qt-amount':index>=heads.length-2?'qt-note':''}">${key==='finish'?`<button type="button" class="qt-expand" aria-label="Déplier les mesures de ${esc(cellText(cell))}" aria-expanded="false" data-qt-expand="${sourceIndex}"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16"><path d="m6 3 5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></button>`:''}${esc(cellText(cell))}</td>`;
         }).join('')+'</tr>';
       }).join('')+(!visibleRows.length?'<tr><td colspan="'+ordered.filter(columnVisible).length+'" class="qt-empty">Aucune ligne ne correspond à ce filtre d’affichage.</td></tr>':'')+'</tbody></table>';
       $('qtResult').querySelectorAll('[data-qt-sort]').forEach(button=>button.onclick=()=>{const column=Number(button.dataset.qtSort);sorting={column,direction:sorting.column===column?-sorting.direction:1};render();$('qtResult').querySelector('[data-qt-sort="'+column+'"]').focus({preventScroll:true});});
       $('qtResult').querySelectorAll('[data-qt-level]').forEach(box=>box.onchange=()=>{
         const key=box.dataset.qtLevel;
-        try{
-          fresh();
-          if(review){storedReview=review.set(report,storedReview,key,box.checked);reviewed=review.checks(report,storedReview);persistReview();}
-          else if(box.checked)reviewed.add(key);else reviewed.delete(key);
-        }catch(e){box.checked=reviewed.has(key);$('qtError').textContent=e.message;return;}
+        if(!decide(key,box.checked)){box.checked=reviewed.has(key);return;}
+        undo=null;
+        $('qtResult').querySelector('.qt-subrow')?.remove();
+        $('qtResult').querySelector('[data-qt-expand][aria-expanded=true]')?.setAttribute('aria-expanded','false');
         hideIssue();const row=box.closest('tr'),text=box.checked?'Vérifié pour transfert':'À vérifier';
         row.querySelector('td[data-qt-column="control"]').textContent=text;row.querySelector('td[data-qt-column="finish"]').title=text;
         reviewProgress();buttons();
       });
+      $('qtResult').querySelectorAll('[data-qt-expand]').forEach(button=>button.onclick=()=>expandRow(button,levels,units,finishes));
       bindColumnResizing();applyColumnWidths();grid.reset();buttons();
     }
-    $('qtProduct').onchange=$('qtBlock').onchange=()=>{hideIssue();render();};$('qtSearch').oninput=event=>{search=event.target.value;render();};
-    const tabs=definitions.map(([,id])=>$(id));tabs.forEach((button,index)=>{button.onclick=()=>{tab=definitions[index][0];sorting={column:null,direction:1};render();};button.onkeydown=event=>{if(['ArrowLeft','ArrowRight','Home','End'].includes(event.key)){event.preventDefault();event.stopPropagation();const target=event.key==='Home'?0:event.key==='End'?tabs.length-1:(index+(event.key==='ArrowRight'?1:tabs.length-1))%tabs.length;tabs[target].click();tabs[target].focus();}};});
+    $('qtProduct').onchange=$('qtBlock').onchange=()=>{hideIssue();resetChecks();undo=null;if(!$('qtReceipt').hidden)setMode();render();showChecks();};$('qtSearch').oninput=event=>{search=event.target.value;render();};
+    const tabs=definitions.map(([,id])=>$(id));tabs.forEach((button,index)=>{button.onclick=()=>{setMode();tab=definitions[index][0];sorting={column:null,direction:1};render();};button.onkeydown=event=>{if(['ArrowLeft','ArrowRight','Home','End'].includes(event.key)){event.preventDefault();event.stopPropagation();const target=event.key==='Home'?0:event.key==='End'?tabs.length-1:(index+(event.key==='ArrowRight'?1:tabs.length-1))%tabs.length;tabs[target].click();tabs[target].focus();}};});
     $('qtClose').onclick=closeDialog;
     $('qtCoordinator').onclick=async()=>{try{
       fresh();const chosen=selection(),name=filename(projectName())+'_quantites_unites_niveaux.xlsx';busy=true;buttons();
@@ -36213,7 +36953,8 @@ const quantityTransferUIFactory = (function createQuantityTransferUI({document,g
         busy=true;buttons();$('qtError').textContent='Transfert des quantités en cours…';
         const data=await file.arrayBuffer();if(!alive())return;fresh();
         const result=await transfer.fillTemplate(data,report,chosen);if(!alive())return;fresh();
-        downloadBlob(result.blob,name);
+        if(!result.audit?.verified)throw new Error('Contrôle de la copie impossible. Transfert annulé.');
+        downloadBlob(result.blob,name);showReceipt(result);
         $('qtError').textContent='';toast(result.manualCalculation?'Copie remplie. Utilise F9 dans Excel pour recalculer tes formules.':'Copie du gabarit remplie. Excel recalculera ses formules à l’ouverture.');
       }catch(e){if(alive()){$('qtError').textContent='';showIssue(e,$('qtTemplate'));}}finally{busy=false;buttons();}
     };
@@ -36223,7 +36964,8 @@ const quantityTransferUIFactory = (function createQuantityTransferUI({document,g
       if(event.shiftKey&&document.activeElement===first){event.preventDefault();last?.focus();}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first?.focus();}
     });
     render();
-    if(!error&&previousReview&&JSON.stringify(storedReview)!==JSON.stringify(previousReview))persistReview();
+    if(!error&&((previousReview&&JSON.stringify(storedReview)!==JSON.stringify(previousReview))||
+        (savedReasons&&Object.keys(savedReasons).length!==reasons.size)))persistReview();
   }
   return {open,copyRows,exportRows};
 });
@@ -41812,7 +42554,7 @@ async function exportExcel(){const items=activePlanItems(),rows=items.map(i=>[pa
 
 // Fenêtre de transfert : réutilise les mesures nettes et rattachements existants.
 // Les vérifications de pertes/calepinage d'achat n'interviennent pas dans le net.
-function quantityTransferReport() {
+function quantityTransferReport(sourceShapes) {
   const records=[],states=projectStates();
   for(const state of states)for(const item of state.items) {
     const resolved=workOf(item,state),location=quantityTransfer.locationFor(item,state,resolved),work={...resolved,...location};
@@ -41829,6 +42571,9 @@ function quantityTransferReport() {
     const vinylConfig=item.vinylBaseboard?.config;
     const sheet=state.sheetNames?.[item.page],label=vinylConfig?vinylBaseboardLabel(vinylConfig,state):pendingFinish?'Fini à choisir':entry?[entry.label,entry.manufacturer,entry.model,entry.formatText].filter(Boolean).join(' · '):product?[product.name,product.format].filter(Boolean).join(' · '):profile(item.material).name||item.material;
     const sheetLabel=crop?displaySheetName(sheet,item.page):typeof sheet==='string'?sheet:[sheet?.code,sheet?.title].filter(Boolean).join(' · ');
+    sourceShapes?.set(JSON.stringify([state.documentKey||'legacy',item.id,item.page]),()=>({
+      kind:item.kind,paths:item.kind==='area'?[...areaContours(item),...getHoles(item)]:[item.points],starts:item.sectionStarts
+    }));
     records.push({id:item.id,documentKey:state.documentKey||'legacy',document:state.fileName||'Plan',page:item.page,...(crop?{physicalPage:crop.sourcePage}:{}),sheet:sheetLabel,revision:typeof reference?.revision==='string'?reference.revision:'',
       blockId:work.blockId,floorId:work.floorId,unitId:work.unitId,block:work.block,level:work.level,unit:work.unit,type:work.type,repeat:work.repeat,
       code:pendingFinish?'':entry?.code||product?.code||product?.reference||item.material,label,family:pendingFinish?'':entry?.family||specificationFamily(item),scope:work.locationScope==='common'?'common':entry?.scope||(work.unit||work.unitId||item.spaceType==='dwelling'?'units':'common'),usage,quantityUnit:usage==='floor'||usage==='wall'||usage==='backsplash'?'pi²':item.kind==='count'?'u':'pi',
@@ -47412,6 +48157,7 @@ function validateEstimation(value) {
   if(!value||typeof value!=='object'||Array.isArray(value)||!['project','floor','unit','zone'].includes(value.group)||!value.catalog||typeof value.catalog!=='object'||Array.isArray(value.catalog))throw new Error('Catalogue d’assemblages invalide.');
   if(value.workspace)projects.validate(value.workspace);
   quantityReview.validate(value.quantityReview);
+  quantityReview.validateFollowup(value.quantityFollowup);
   if(value.specifications!==undefined)specificationCatalog.validate(value.specifications);
   if(value.offcuts!==undefined)offcuts.available(value.offcuts,'import-validation');
   if(value.manualCosts!==undefined)orders.validateManualCosts(value.manualCosts);
@@ -50102,14 +50848,29 @@ const releveComparison=releveComparisonFactory({activePlanItems,workOf,measureFo
   locationFor:quantityTransfer.locationFor,summarizeMdf:unitBaseboards.summarizeMdf});
 const quantityTransferUI=quantityTransferUIFactory({document,getReport:quantityTransferReport,transfer:quantityTransfer,
   openHistory:releveAuditDialog,review:quantityReview,getReview:()=>S.estimation.quantityReview,
-  saveReview:async value=>{S.estimation={...S.estimation,quantityReview:value};return saveReleveAndWait();},
+  getFollowup:()=>S.estimation.quantityFollowup,
+  saveReview:async (value,followup)=>{S.estimation={...S.estimation,quantityReview:value};
+    if(followup&&Object.keys(followup).length)S.estimation.quantityFollowup=followup;
+    else delete S.estimation.quantityFollowup;
+    return saveReleveAndWait();},
   openSource:async source=>{
     const blocked=planTabNavigationBlock(source);if(blocked)throw new Error(blocked);
     if(S.documentKey!==source.documentKey||S.page!==source.page){
       const result=await navigatePlanTab(source,null);if(!result.ok)throw new Error(result.reason);
       planTabsUI.sync();
     }
-    return ()=>{if(source.id&&S.items.some(item=>item.id===source.id&&item.page===source.page))selectItem(source.id);canvas.focus({preventScroll:true});};
+    const item=source.id&&S.items.find(row=>row.id===source.id&&row.page===source.page);
+    if(source.id&&!item)throw new Error('Mesure introuvable sur cette feuille. Actualise le tableau.');
+    return ()=>{
+      if(item){
+        setSelection([item.id]);S.anchorId=item.id;
+        if(visibleOnPlan(item))workspaceAppearance?.showInFolders([item.id]);
+        if(S.plan)zoomSelection();
+        refresh();refreshZoomText();
+        if(!visibleOnPlan(item))toast('Ce tracé est masqué. Vérifie la visibilité de son dossier.');
+      }
+      canvas.focus({preventScroll:true});
+    };
   },encodeWorkbook:sheets=>workbooks.encode(sheets),downloadBlob,openDialog,closeDialog,toast,projectName:()=>S.project});
 const supervised=supervisedFactory({journal:correctionJournal,model:correctionExamples,motifs:correctionMotifs,
   review:learningReview,storage:releveStorage,folder:projectDirectory,sharedRoot:()=>sharedFolderMemory?.root,
