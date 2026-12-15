@@ -4562,6 +4562,8 @@ function openDetectionSettings(pending=null,mode='area') {
       if(row.frame)details.push((row.tiny?'petit cadre':'cadre actif')+(row.width?' de '+fmt(row.width,2)+' × '+fmt(row.height,2)+' pi':''));
       if(row.rejected&&!sanitary)details.push(row.rejected+' refus mémorisés'+(!row.floors?' et aucun sol enregistré':''));
       if(row.rejectedCounts)details.push(row.rejectedCounts+' refus de comptage sanitaire');
+      if(!sanitary&&row.stairs)details.push(row.stairs+' contour(s) en escalier à vérifier sur les murs inclinés');
+      if(!sanitary&&row.unlinked)details.push(row.unlinked+' zone(s) de tapis en circulation sans plinthe liée');
       if(row.edited)details.push(row.edited+' sols corrigés ou confirmés à conserver');
       if(details.length)lines.push(pageName(row.page)+' · '+details.join(' · '));
     }
@@ -4570,6 +4572,8 @@ function openDetectionSettings(pending=null,mode='area') {
     if(shared.includes('empty-refusals')&&rows.some(row=>row.rejected&&!row.floors)&&!sanitary)reminders.push('Les refus restent actifs sauf si vous les réexaminez.');
     if(shared.includes('floor-links')&&!sanitary&&rows.some(row=>row.edited))
       reminders.push('Après une découpe ou une fusion, vérifiez les liens dans Analyse des plinthes.');
+    if(shared.includes('raster-stairs')&&!sanitary)reminders.push('Vérifiez les murs inclinés et les retours des poteaux.');
+    if(shared.includes('carpet-corridor')&&!sanitary)reminders.push('Contrôlez chaque aile du corridor et les plinthes du fini choisi.');
     if(shared.includes('door-stop')&&!sanitary)reminders.push('Contrôlez les arrêts de plinthe aux portes.');
     if(shared.includes('edited-floor')&&rows.some(row=>row.edited))reminders.push('Les retouches manuelles restent prioritaires.');
     if(reminders.length)lines.push('Mémoire commune · '+reminders.join(' '));
@@ -4661,8 +4665,8 @@ async function detectionSource(pageNumber) {
   const [,info]=await Promise.all([page.render({canvasContext:offscreen.getContext('2d'),viewport}).promise,inspectPdfScale(page,!isCrop)]);
   return {image:offscreen,info};
 }
-const LOCAL_ROOM_ENGINE_VERSION='local-rooms-45-entrance-joints';
-const ROOM_WORKER_PLAN=/* BEGIN GENERATED ROOM WORKER */{"offset":2505213,"ranges":[[2233331,2233529],[2233530,2233653],[2233654,2234006],[2234007,2234881],[2235618,2235762],[2235763,2236134],[2236135,2236353],[2236354,2236613],[2236614,2236823],[2236824,2237066],[2237067,2237355],[2237356,2238078],[2238079,2238210],[2238211,2238491],[2244590,2245382],[2245383,2246006],[2246007,2246403],[2246404,2247357],[2247358,2249261],[2249262,2249835],[2249836,2251567],[2251568,2253483],[2253929,2254446],[2254852,2255945],[2255946,2258753],[2261923,2262646],[2262647,2263019],[2263020,2265902],[2265903,2266808],[2266810,2271045],[2271046,2272495],[2272496,2274414],[2274415,2285017],[2285018,2290408],[2300964,2301871],[2301872,2301927],[2301928,2304214],[2304516,2307805],[2308036,2310391],[2310392,2312630],[2318957,2324226],[2324228,2326537],[2326538,2327605],[2327606,2328564],[2328565,2329746],[2329747,2336353],[2336517,2336763],[2349475,2349511],[2349512,2350264],[2350265,2352012],[2352013,2352714],[2506206,2508295],[3022350,3029214],[3031281,3055286],[3055287,3073591],[3073592,3079629],[3272022,3277875],[3277876,3343084],[3421407,3425924],[3528777,3548246],[3880054,3914004],[3914005,3944246],[3944247,4001913],[4001914,4038394],[4038395,4047836],[4047837,4079562],[4079563,4113181],[4113182,4131905],[4140800,4174867],[4174868,4182160],[4205484,4214701],[4239339,4255160],[4255161,4272663],[4401382,4406978],[5089020,5089298],[5089328,5089855],[5092502,5092608],[5092609,5092662],[5092663,5092704],[5092705,5092995],[5484429,5484550],[5484645,5486567],[5488312,5489205],[5489206,5491004],[5491005,5491157],[5491158,5491248],[5491249,5492274],[5492275,5493274],[5493275,5493757],[5493950,5495203],[5495204,5495624],[5499448,5501981],[5501982,5502404],[5505862,5506695],[5506696,5507073],[5614063,5614162]],"handler":"self.onmessage = ({data:{context,input}}) => {\n      try {\n        S = {page:context.page,settings:input.settings,estimation:{materialLibrary:input.materialLibrary}};\n        if(input.wallInspection||input.wallSampling) {\n          const calculate = input.wallSampling ? calculateWallSampling : calculateWallInspection;\n          const result = calculate(input.image,input.info,input.scale,input.settings,input.dividers,input.bounds,context.page);\n          self.postMessage({result},input.wallSampling?[result.mask.buffer]:[]);\n          return;\n        }\n        const result = analyzeLocalRooms({context,input});\n        const model = result.diagnostics.model;\n        const buffers = [model.mask,model.wallMask,model.labels,model.structuralEnvelope?.mask,model.structuralEnvelope?.labels]\n          .filter(value => ArrayBuffer.isView(value)).map(value => value.buffer);\n        self.postMessage({result,sanitaryCache:input.info?.sanitaryCache},[...new Set(buffers)]);\n      } catch (error) {\n        self.postMessage({error:error.message});\n      } finally {input.image.close();}\n    };"}/* END GENERATED ROOM WORKER */;
+const LOCAL_ROOM_ENGINE_VERSION='local-rooms-46-corridor-cuts';
+const ROOM_WORKER_PLAN=/* BEGIN GENERATED ROOM WORKER */{"offset":2505704,"ranges":[[2233331,2233529],[2233530,2233653],[2233654,2234006],[2234007,2234881],[2235618,2235762],[2235763,2236134],[2236135,2236353],[2236354,2236613],[2236614,2236823],[2236824,2237066],[2237067,2237355],[2237356,2238078],[2238079,2238210],[2238211,2238491],[2244590,2245382],[2245383,2246006],[2246007,2246403],[2246404,2247357],[2247358,2249261],[2249262,2249835],[2249836,2251567],[2251568,2253483],[2253929,2254446],[2254852,2255945],[2255946,2258753],[2261923,2262646],[2262647,2263019],[2263020,2265902],[2265903,2266808],[2266810,2271045],[2271046,2272495],[2272496,2274414],[2274415,2285017],[2285018,2290408],[2300964,2301871],[2301872,2301927],[2301928,2304214],[2304516,2307805],[2308036,2310391],[2310392,2312630],[2318957,2324226],[2324228,2326537],[2326538,2327605],[2327606,2328564],[2328565,2329746],[2329747,2336353],[2336517,2336763],[2349475,2349511],[2349512,2350264],[2350265,2352012],[2352013,2352714],[2506697,2508786],[3022841,3029705],[3031772,3055777],[3055778,3076641],[3076642,3082679],[3275072,3280925],[3280926,3346134],[3424457,3428974],[3533703,3553172],[3884980,3918930],[3918931,3949172],[3949173,4006839],[4006840,4043805],[4043806,4054008],[4054009,4085734],[4085735,4119353],[4119354,4138077],[4146972,4181039],[4181040,4188332],[4211656,4220873],[4245511,4261332],[4261333,4278835],[4407554,4413150],[5095192,5095470],[5095500,5096027],[5098674,5098780],[5098781,5098834],[5098835,5098876],[5098877,5099167],[5490601,5490722],[5490817,5492739],[5494484,5495377],[5495378,5497176],[5497177,5497329],[5497330,5497420],[5497421,5498446],[5498447,5499446],[5499447,5499929],[5500122,5501375],[5501376,5501796],[5505620,5508153],[5508154,5508576],[5512034,5512867],[5512868,5513245],[5620235,5620334]],"handler":"self.onmessage = ({data:{context,input}}) => {\n      try {\n        S = {page:context.page,settings:input.settings,estimation:{materialLibrary:input.materialLibrary}};\n        if(input.wallInspection||input.wallSampling) {\n          const calculate = input.wallSampling ? calculateWallSampling : calculateWallInspection;\n          const result = calculate(input.image,input.info,input.scale,input.settings,input.dividers,input.bounds,context.page);\n          self.postMessage({result},input.wallSampling?[result.mask.buffer]:[]);\n          return;\n        }\n        const result = analyzeLocalRooms({context,input});\n        const model = result.diagnostics.model;\n        const buffers = [model.mask,model.wallMask,model.labels,model.structuralEnvelope?.mask,model.structuralEnvelope?.labels]\n          .filter(value => ArrayBuffer.isView(value)).map(value => value.buffer);\n        self.postMessage({result,sanitaryCache:input.info?.sanitaryCache},[...new Set(buffers)]);\n      } catch (error) {\n        self.postMessage({error:error.message});\n      } finally {input.image.close();}\n    };"}/* END GENERATED ROOM WORKER */;
 let localRoomEngine=null;
 function localDetectionContext({page,image,info,requestId,generation,settings=S.settings,material=S.material,bounds=S.detectBounds[page]||null,dividers=S.dividers[page]||[],point=null}) {
   const meta=S.scaleMeta[page]||{},sheet=S.pageInfo[page]||info;
@@ -15220,13 +15224,13 @@ const corridorRooms = (function createCorridorRooms() {
     }));
   }
 
-  function corridorSection({ room, model, axes, scale }) {
+  function corridorSection({ room, model, axes, scale, chain }) {
     const { width, height, labels, wallMask, factor } = model;
     const feetPerCell = scale / factor, step = Math.max(1, Math.round(.9 / feetPerCell));
     const limit = Math.ceil(8 / feetPerCell);
     if (limit > 256 || (room.right - room.x) * (room.bottom - room.y) > step * step * 35000) return null;
     const sameRoom = (x, y) => x >= 0 && x < width && y >= 0 && y < height &&
-      labels[y * width + x] === room.id && !wallMask[y * width + x];
+      (chain ? chain.has(labels[y * width + x]) : labels[y * width + x] === room.id) && !wallMask[y * width + x];
     function distanceToBoundary(x, y, dx, dy) {
       for (let n = 1; n <= limit; n++) if (!sameRoom(Math.floor(x + dx * n), Math.floor(y + dy * n))) return (n - .5) * feetPerCell;
       return Infinity;
@@ -15372,7 +15376,7 @@ const corridorRooms = (function createCorridorRooms() {
         if (axes.length) proof = corridorSection({ room: byId.get(id), model, axes, scale });
         // The auxiliary envelope can paint real floor as wall. In that case
         // require a full physical section or a junction between proven ends.
-        if (!evidence.inside && proof === 'short-section') proof = null;
+        if (!evidence.inside && proof === 'short-section') proof = 'masked-short-section';
       }
       if (proofs.size < 96) proofs.set(id, proof);
       return proof;
@@ -15393,6 +15397,46 @@ const corridorRooms = (function createCorridorRooms() {
     }
     const queue = [...sources].filter(id => !protectedIds.has(id) && !exteriorRoomIds?.has(id)), known = new Set(queue);
     const add = id => { known.add(id); accepted.add(id); queue.push(id); };
+    // Un découpage auxiliaire peut séparer plusieurs petits tronçons entre
+    // deux sections du même corridor. Reprendre seulement une chaîne simple
+    // à pleine largeur. Aucun pixel n'est ajouté aux sols ni retiré aux murs.
+    function acrossCuts(source, id) {
+      if (!sameParent(source, id) || !axes?.length) return;
+      const chain = new Set(), region = { ...byId.get(id) };
+      let previous = source, reach = 0;
+      while (chain.size < 4 && !known.has(id) && !chain.has(id) && accepted.size + chain.size < 96) {
+        const room = byId.get(id), evidence = floorEvidence?.get(id);
+        if (evidence?.outside !== 0 || protectedIds.has(id) || unitEvidence?.has(id) ||
+            exteriorRoomIds?.has(id) || !sameParent(source, id)) return;
+        chain.add(id);
+        region.x = Math.min(region.x, room.x);
+        region.y = Math.min(region.y, room.y);
+        region.right = Math.max(region.right, room.right);
+        region.bottom = Math.max(region.bottom, room.bottom);
+        if (chain.size > 1 && proofFor(id) === 'section') {
+          inspected += (region.right - region.x) * (region.bottom - region.y);
+          if (inspected <= 750000 && corridorSection({ room: region, model, axes, scale, chain }) === 'section') {
+            for (const part of chain) add(part);
+          }
+          return;
+        }
+        if (Math.hypot(room.right - room.x, room.bottom - room.y) * scale / factor > 13) return;
+        const contacts = contactsFor(id), from = contacts.get(previous);
+        if (!from || contacts.size !== 2) return;
+        const [next, to] = [...contacts].find(([other]) => other !== previous);
+        const width = edge => Math.hypot(edge.dx, edge.dy) * scale / factor;
+        const a = width(from), b = width(to);
+        if (Math.min(a, b) < 4 || Math.max(a, b) > 8 || Math.abs(a - b) > .65 ||
+            (from.dx * to.dx + from.dy * to.dy) * (scale / factor) ** 2 > -.94 * a * b) return;
+        const dx = (to.x / to.length - from.x / from.length) * scale / factor;
+        const dy = (to.y / to.length - from.y / from.length) * scale / factor;
+        const span = Math.hypot(dx, dy);
+        reach += span;
+        if (span < 1.5 || reach > 16 || dx * to.dx + dy * to.dy < .55 * span * Math.hypot(to.dx, to.dy)) return;
+        previous = id;
+        id = next;
+      }
+    }
     for (let index = 0; index < queue.length && accepted.size < 96 && inspected <= 750000; index++) {
       const source = queue[index];
       for (const [id, edge] of contactsFor(source)) {
@@ -15402,7 +15446,10 @@ const corridorRooms = (function createCorridorRooms() {
             (proof === 'short-section' || proof === 'junction-with-faces') && leadsToTerminal(source, id, edge)) {
           add(id); continue;
         }
+        if (proof === 'masked-short-section') { acrossCuts(source, id); continue; }
         if (!['junction', 'junction-with-faces'].includes(proof) || !sameParent(source, id)) continue;
+        acrossCuts(source, id);
+        if (known.has(id)) continue;
         // A short artificial cut may lack a wall station. Keep it only when
         // wide openings on opposite ends join two supported sections.
         const contacts = contactsFor(id), from = contacts.get(source);
@@ -20511,6 +20558,8 @@ const detectionChecks = (function createDetectionChecks(){
     'empty-refusals':'Feuille sans sol après des refus',
     'edited-floor':'Conserver les contours corrigés',
     'floor-links':'Revoir les plinthes après une découpe ou une fusion',
+    'raster-stairs':'Contrôler les zigzags le long des murs inclinés',
+    'carpet-corridor':'Vérifier la continuité du tapis et des plinthes du corridor',
     'door-stop':'Vérifier les arrêts de plinthe aux portes'
   };
   function merge(previous,added){
@@ -20536,12 +20585,46 @@ const detectionChecks = (function createDetectionChecks(){
   function isFloor(i){
     return i.kind==='area'&&!i.measureOnly&&!i.wallTakeoff&&!i.work?.roomBoundary&&(i.work?.layer||'finish')==='finish';
   }
+  // Repère de révision seulement. Une suite de petites marches monotones
+  // ne justifie jamais de redessiner un mur sans appui physique.
+  function hasRasterStairs(points,scale){
+    if(!(scale>0)||!points||points.length<9)return false;
+    let last=0,x=0,y=0,run=0;
+    for(let j=0;j<points.length+7;j++){
+      const a=points[j%points.length],b=points[(j+1)%points.length];
+      const dx=(b.x-a.x)*scale,dy=(b.y-a.y)*scale;
+      const axis=Math.abs(dx)<1e-6?2:Math.abs(dy)<1e-6?1:0;
+      const step=axis===1?dx:dy;
+      if(!axis||Math.abs(step)>1||Math.abs(step)<.01){last=x=y=run=0;continue;}
+      if(last===axis||step*(axis===1?x:y)<0)x=y=run=0;
+      if(axis===1)x=step;else y=step;
+      last=axis;
+      if(++run>=8)return true;
+    }
+    return false;
+  }
   function inspect(state,pages){
     const byPage=new Map(pages.map(page=>[page,{page,floors:0,edited:0,rejected:0,rejectedCounts:0,frame:state.detectBounds[page]}]));
+    const links=new Map();
+    for(const line of state.items){
+      if(!byPage.has(line.page)||line.kind!=='linear'||line.work?.included===false||line.measureOnly)continue;
+      for(const ref of line.floorBaseboardSources||[])links.set(ref.id,line.page);
+    }
     for(const i of state.items){
       const row=byPage.get(i.page);
       if(!row||!isFloor(i))continue;
       row.floors++;
+      if(i.work?.included!==false){
+        if([i.points,...i.holes||[],...i.extraContours||[]].some(ring=>hasRasterStairs(ring,state.scales[i.page])))
+          row.stairs=(row.stairs||0)+1;
+        if(i.spaceType==='circulation'&&i.material==='TAP-01'){
+          row.carpet=true;
+          const settings=state.settings.baseboardAnalysis;
+          const family=settings?.areas?.[i.id]??settings?.finishes?.[i.material]??'carpet';
+          if(family==='carpet'&&links.get(i.id)!==i.page&&!i.work?.baseboard?.enabled)
+            row.unlinked=(row.unlinked||0)+1;
+        }
+      }
       if(i.geometryEdited||i.status==='confirmée')row.edited++;
     }
     for(const choice of state.settings.detectionChoices||[]){
@@ -20561,6 +20644,8 @@ const detectionChecks = (function createDetectionChecks(){
   function signals(state){
     const result=new Set();
     for(const row of inspect(state,[...new Set([...Object.keys(state.scales).map(Number),...state.items.map(i=>i.page),...(state.settings.detectionChoices||[]).map(c=>rejectionPage(c,state.documentKey)).filter(Boolean)])])){
+      if(row.stairs)result.add('raster-stairs');
+      if(row.carpet)result.add('carpet-corridor');
       if(row.tiny)result.add('small-frame');
       if(!row.floors&&row.rejected)result.add('empty-refusals');
       if(row.edited)result.add('edited-floor');
@@ -25453,7 +25538,11 @@ const roomWallFaces = (function createRoomWallFaces() {
               direction > 0 ? Math.max(lower, after) : lower, direction > 0 ? upper : Math.min(upper, -after), true));
             return pieces.filter(Boolean);
           };
-          return { start, end, edges, singleEdge, first, last, support, bounded: support !== face, length: distance(source[start], source[end]),
+          // Deux pièces peuvent partager un bout de la marche raster. Si
+          // le voisin refuse le raccord, réessayer le milieu une seule fois,
+          // en conservant les deux bouts et les limites exactes du support.
+          const inset = !beside ? null : () => runAt((start + 2) % count, edges - 4, direction, low, high, true);
+          return { start, end, edges, singleEdge, first, last, support, bounded: support !== face, inset, length: distance(source[start], source[end]),
             offset: Math.abs(weightedOffset) / span, beside };
         }
         for (let start = 0; start < count; start++) {
@@ -25549,6 +25638,10 @@ const roomWallFaces = (function createRoomWallFaces() {
           if (previousFirst) replacements.set(start, previousFirst);
           if (previousLast) replacements.set(end, previousLast);
           if (obstacle && run.beside) runs.push(...run.beside(obstacle));
+          if (!obstacle && run.inset) {
+            const middle = run.inset();
+            if (middle) runs.push(middle);
+          }
           continue;
         }
         if (!left) ends.set(start, run);
@@ -25759,11 +25852,15 @@ const passageSplittingFactory = (function createPassageSplitting({ segmentRooms,
       // des noyaux ne doit pas retirer du sol à la comptabilité des pièces.
       const remaining = segmentRooms(Uint8Array.from(mask, (blocked, p) => blocked || labels[p] ? 1 : 0), width, height, 1);
       const usedIds = new Map(), circulationCores = new Set(), sanitaryCores = new Set(), roomOnlyCores = new Set(), labelledRest = new Set();
-      const adjacentCores = new Map(), restToCore = new Map();
+      const adjacentCores = new Map(), restToCore = new Map(), sportsCores = new Set(), otherCores = new Set();
       for (const label of groups.get(room.id) || []) {
         const x = Math.floor(label.cx * model.factor) - offsetX, y = Math.floor(label.cy * model.factor) - offsetY;
         if (x < 0 || y < 0 || x >= width || y >= height) continue;
         const p = y * width + x;
+        if (labels[p]) {
+          const sport = /^(?:GYM(?:NASE)?|SALLE (?:DE SPORT|D[’']ENTRAÎNEMENT))(?:\s+\d+-\d+)?$/i.test(label.text.trim());
+          (sport ? sportsCores : otherCores).add(labels[p]);
+        }
         if (labels[p] && spaceTypeFromName(label.text) === 'circulation') circulationCores.add(labels[p]);
         if (labels[p] && label.source === 'sanitary-room-pattern' && spaceTypeFromName(label.text) === 'bathroom') sanitaryCores.add(labels[p]);
         if (labels[p] && label.source === 'sanitary-room-only' && spaceTypeFromName(label.text) === 'bathroom') roomOnlyCores.add(labels[p]);
@@ -25789,7 +25886,7 @@ const passageSplittingFactory = (function createPassageSplitting({ segmentRooms,
       // An alcove or an oblique wall return can lose its core during erosion.
       // Rejoin a residue to its sole direct sanitary neighbor. A threshold
       // between two cores stays independent.
-      if (singleSanitary || sanitaryCores.size || roomOnlyCores.size) {
+      if (singleSanitary || sanitaryCores.size || roomOnlyCores.size || sportsCores.size) {
         for (let y = 1; y < height - 1; y++) for (let x = 1; x < width - 1; x++) {
           const p = y * width + x, id = remaining.labels[p];
           if (mask[p] || labels[p] || !id) continue;
@@ -25803,7 +25900,12 @@ const passageSplittingFactory = (function createPassageSplitting({ segmentRooms,
           const { id, pixels } = residual, neighbors = adjacentCores.get(id);
           if (labelledRest.has(id) || neighbors?.size !== 1) continue;
           const neighbor = neighbors.values().next().value;
-          if (singleSanitary || roomOnlyCores.has(neighbor) || sanitaryCores.has(neighbor) && pixels * feetPerCell ** 2 <= 2) restToCore.set(id, neighbor);
+          // Dans un gymnase, les poteaux et les coins obliques laissent
+          // des fragments après érosion. Ne réunir que le sol libre du même
+          // parent, sans repère, à voisin unique. Les poteaux restent masqués.
+          const sportsCorner = sportsCores.has(neighbor) && !otherCores.has(neighbor) &&
+            pixels * feetPerCell ** 2 <= 16 && Math.hypot(residual.right - residual.x, residual.bottom - residual.y) * feetPerCell <= 10;
+          if (sportsCorner || singleSanitary || roomOnlyCores.has(neighbor) || sanitaryCores.has(neighbor) && pixels * feetPerCell ** 2 <= 2) restToCore.set(id, neighbor);
         }
       }
 
@@ -45317,7 +45419,8 @@ function baseboardWallModel(info,page){
   const excluded=new Set([...doors.openings,...doors.symbols,...fragments.symbols].flatMap(s=>s.excludePathIndices));
   const leaves=baseboardWalls.leaves(lineSegments(paths,0,150,.025/scale),scale);
   const physical=physicalWallGeometry(segments.filter(s=>!excluded.has(s.pathIndex)),scale,paths).faces;
-  const faces=baseboardWalls.withoutLeaves(physical,leaves,scale).map(f=>({...f,width:paths[f.pathIndex]?.width}));
+  const returns=roomWallFaces.withPostReturns(physical,paths,scale);
+  const faces=baseboardWalls.withoutLeaves(returns,leaves,scale).map(f=>({...f,width:paths[f.pathIndex]?.width}));
   const axes=mdfEntranceAxes(info,activePlanItems(),page);
   const openings=doors.openings.flatMap(d=>d.closures);
   for(const row of axes)openings.push({a:row.points[0],b:row.points[1]},...row.faces||[]);
