@@ -47,6 +47,15 @@ button:focus-visible,input:focus-visible,select:focus-visible,[tabindex]:focus-v
 #lcRoot .lc-pair{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:10px 0}
 #lcRoot figure{margin:0;background:#f6f8fb;color:#203c55;text-align:center;font-size:12px;font-weight:bold;padding:6px}
 #lcRoot svg{width:100%;max-height:146px}
+#lcRoot .lc-auto{display:flex;align-items:center;gap:8px;font-weight:600}
+#lcRoot .lc-auto input{min-height:auto;margin:0;width:16px;height:16px;accent-color:#146f68}
+#lcRoot .lc-summary{background:#ebf5f3;color:#145651;border-radius:6px;padding:9px 12px}
+#lcRoot .lc-feedback{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}
+#lcRoot .lc-feedback button[aria-pressed=true]{background:#146f68;border-color:#146f68}
+#lcRoot .lc-scroll{max-height:275px;overflow:auto}
+#lcRoot .lc-quiet{font-size:12px;color:var(--aite-muted,#526579)}
+#learningCenterBtn[data-lessons]{position:relative}
+#learningCenterBtn[data-lessons]::after{content:attr(data-lessons);position:absolute;right:0;top:0;min-width:14px;padding:1px 3px;border-radius:10px;background:#146f68;color:white;font-size:10px;line-height:14px}
 #lcRoot h3{font-size:14px;margin:15px 0 7px}
 #lcMessage:not(:empty){background:#eff5fa;color:#274b69;border-left:3px solid #376f9f;padding:10px}
 #lcReport{overflow:auto}#lcReport table{font-size:12px;min-width:100%;width:auto}
@@ -3421,6 +3430,7 @@ function takeoffLessons() {
   try{takeoffLearning.validate(stored);return stored;}catch{return takeoffLearning.empty();}
 }
 function learnConfirmedTakeoff(items) {
+  supervised.approved(items,releveSaveDone);
   let lessons=takeoffLessons(),changed=false;
   for(const item of items){
     if(item.status!=='confirmée'||!item.bathroom)continue;
@@ -4711,7 +4721,7 @@ async function detectionSource(pageNumber) {
   return {image:offscreen,info};
 }
 const LOCAL_ROOM_ENGINE_VERSION='local-rooms-46-corridor-cuts';
-const ROOM_WORKER_PLAN=/* BEGIN GENERATED ROOM WORKER */{"offset":2505704,"ranges":[[2233331,2233529],[2233530,2233653],[2233654,2234006],[2234007,2234881],[2235618,2235762],[2235763,2236134],[2236135,2236353],[2236354,2236613],[2236614,2236823],[2236824,2237066],[2237067,2237355],[2237356,2238078],[2238079,2238210],[2238211,2238491],[2244590,2245382],[2245383,2246006],[2246007,2246403],[2246404,2247357],[2247358,2249261],[2249262,2249835],[2249836,2251567],[2251568,2253483],[2253929,2254446],[2254852,2255945],[2255946,2258753],[2261923,2262646],[2262647,2263019],[2263020,2265902],[2265903,2266808],[2266810,2271045],[2271046,2272495],[2272496,2274414],[2274415,2285017],[2285018,2290408],[2300964,2301871],[2301872,2301927],[2301928,2304214],[2304516,2307805],[2308036,2310391],[2310392,2312630],[2318957,2324226],[2324228,2326537],[2326538,2327605],[2327606,2328564],[2328565,2329746],[2329747,2336353],[2336517,2336763],[2349475,2349511],[2349512,2350264],[2350265,2352012],[2352013,2352714],[2506697,2508786],[3023894,3030758],[3032825,3056830],[3056831,3077694],[3077695,3083732],[3290765,3296618],[3296619,3361827],[3440150,3444667],[3549396,3568865],[3932148,3966098],[3966099,3996340],[3996341,4054007],[4054008,4090973],[4090974,4101176],[4101177,4132902],[4132903,4166521],[4166522,4185245],[4194140,4228207],[4228208,4235500],[4258824,4268041],[4292679,4308500],[4308501,4326003],[4454722,4460318],[5142487,5142765],[5142795,5143322],[5145969,5146075],[5146076,5146129],[5146130,5146171],[5146172,5146462],[5541301,5541422],[5541517,5543439],[5545184,5546077],[5546078,5547876],[5547877,5548029],[5548030,5548120],[5548121,5549146],[5549147,5550146],[5550147,5550629],[5550822,5552075],[5552076,5552496],[5556320,5558853],[5558854,5559276],[5562734,5563567],[5563568,5563945],[5670935,5671034]],"handler":"self.onmessage = ({data:{context,input}}) => {\n      try {\n        S = {page:context.page,settings:input.settings,estimation:{materialLibrary:input.materialLibrary}};\n        if(input.wallInspection||input.wallSampling) {\n          const calculate = input.wallSampling ? calculateWallSampling : calculateWallInspection;\n          const result = calculate(input.image,input.info,input.scale,input.settings,input.dividers,input.bounds,context.page);\n          self.postMessage({result},input.wallSampling?[result.mask.buffer]:[]);\n          return;\n        }\n        const result = analyzeLocalRooms({context,input});\n        const model = result.diagnostics.model;\n        const buffers = [model.mask,model.wallMask,model.labels,model.structuralEnvelope?.mask,model.structuralEnvelope?.labels]\n          .filter(value => ArrayBuffer.isView(value)).map(value => value.buffer);\n        self.postMessage({result,sanitaryCache:input.info?.sanitaryCache},[...new Set(buffers)]);\n      } catch (error) {\n        self.postMessage({error:error.message});\n      } finally {input.image.close();}\n    };"}/* END GENERATED ROOM WORKER */;
+const ROOM_WORKER_PLAN=/* BEGIN GENERATED ROOM WORKER */{"offset":2505749,"ranges":[[2233331,2233529],[2233530,2233653],[2233654,2234006],[2234007,2234881],[2235618,2235762],[2235763,2236134],[2236135,2236353],[2236354,2236613],[2236614,2236823],[2236824,2237066],[2237067,2237355],[2237356,2238078],[2238079,2238210],[2238211,2238491],[2244590,2245382],[2245383,2246006],[2246007,2246403],[2246404,2247357],[2247358,2249261],[2249262,2249835],[2249836,2251567],[2251568,2253483],[2253929,2254446],[2254852,2255945],[2255946,2258753],[2261923,2262646],[2262647,2263019],[2263020,2265902],[2265903,2266808],[2266810,2271045],[2271046,2272495],[2272496,2274414],[2274415,2285017],[2285018,2290408],[2300964,2301871],[2301872,2301927],[2301928,2304214],[2304516,2307805],[2308036,2310391],[2310392,2312630],[2318957,2324226],[2324228,2326537],[2326538,2327605],[2327606,2328564],[2328565,2329746],[2329747,2336353],[2336517,2336763],[2349475,2349511],[2349512,2350264],[2350265,2352012],[2352013,2352714],[2506742,2508831],[3025359,3032223],[3034290,3058295],[3058296,3079159],[3079160,3085197],[3292230,3298083],[3298084,3363292],[3441615,3446132],[3550861,3570330],[4003380,4037330],[4037331,4067572],[4067573,4125239],[4125240,4162205],[4162206,4172408],[4172409,4204134],[4204135,4237753],[4237754,4256477],[4265372,4299439],[4299440,4306732],[4330056,4339273],[4363911,4379732],[4379733,4397235],[4525954,4531550],[5213719,5213997],[5214027,5214554],[5217201,5217307],[5217308,5217361],[5217362,5217403],[5217404,5217694],[5613859,5613980],[5614075,5615997],[5617742,5618635],[5618636,5620434],[5620435,5620587],[5620588,5620678],[5620679,5621704],[5621705,5622704],[5622705,5623187],[5623380,5624633],[5624634,5625054],[5628878,5631411],[5631412,5631834],[5635292,5636125],[5636126,5636503],[5743493,5743592]],"handler":"self.onmessage = ({data:{context,input}}) => {\n      try {\n        S = {page:context.page,settings:input.settings,estimation:{materialLibrary:input.materialLibrary}};\n        if(input.wallInspection||input.wallSampling) {\n          const calculate = input.wallSampling ? calculateWallSampling : calculateWallInspection;\n          const result = calculate(input.image,input.info,input.scale,input.settings,input.dividers,input.bounds,context.page);\n          self.postMessage({result},input.wallSampling?[result.mask.buffer]:[]);\n          return;\n        }\n        const result = analyzeLocalRooms({context,input});\n        const model = result.diagnostics.model;\n        const buffers = [model.mask,model.wallMask,model.labels,model.structuralEnvelope?.mask,model.structuralEnvelope?.labels]\n          .filter(value => ArrayBuffer.isView(value)).map(value => value.buffer);\n        self.postMessage({result,sanitaryCache:input.info?.sanitaryCache},[...new Set(buffers)]);\n      } catch (error) {\n        self.postMessage({error:error.message});\n      } finally {input.image.close();}\n    };"}/* END GENERATED ROOM WORKER */;
 let localRoomEngine=null;
 function localDetectionContext({page,image,info,requestId,generation,settings=S.settings,material=S.material,bounds=S.detectBounds[page]||null,dividers=S.dividers[page]||[],point=null}) {
   const meta=S.scaleMeta[page]||{},sheet=S.pageInfo[page]||info;
@@ -14649,6 +14659,32 @@ const projectDirectory = (function createProjectDirectory() {
       return combined;
     });
   }
+  function backupCorrections(root, raw, lastRevision) {
+    return queued(root, async () => {
+      const entry=JSON.parse(raw),path=['JMC-BN','Journaux des corrections'];
+      if(!/^[a-f0-9]{32}$/.test(entry.log?.journalId))throw Error('Journal de corrections invalide.');
+      const file='Corrections-'+entry.log.journalId+'.json';
+      const previous=(await textAt(root,path,file)).raw;
+      if(previous===raw)return;
+      if(previous!==null){
+        const old=JSON.parse(previous);
+        if(old.format!==entry.format||old.documentKey!==entry.documentKey||old.project!==entry.project||
+           old.log?.journalId!==entry.log.journalId||old.log.revision!==lastRevision)throw conflict();
+      }
+      await writeEntry(root,path,file,raw,previous);
+    });
+  }
+  function mergeLearning(root, examples, model) {
+    return queued(root, async () => {
+      const path=memoryPath(true),file='Apprentissage V2.json';
+      const previous=(await textAt(root,path,file)).raw;
+      if(previous!==null&&previous.length>24*1024*1024)throw Error('Bibliothèque V2 trop volumineuse.');
+      const combined=model.merge(previous===null?model.empty():JSON.parse(previous),examples);
+      const raw=JSON.stringify(combined);
+      if(raw!==previous&&(previous!==null||raw!==JSON.stringify(model.empty())))await writeEntry(root,path,file,raw,previous);
+      return combined;
+    });
+  }
   function mergeExamples(root, examples, model) {
     return queued(root, async () => {
       const path=memoryPath(true),file='Exemples de tracés.json';
@@ -14659,7 +14695,7 @@ const projectDirectory = (function createProjectDirectory() {
       return combined;
     });
   }
-  return { scan, read, write, writeStandalone, recordName, readMemory, writeMemory, writeStandaloneMemory, mergeChecks, mergeExamples };
+  return { scan, read, write, writeStandalone, recordName, readMemory, writeMemory, writeStandaloneMemory, mergeChecks, mergeExamples, mergeLearning, backupCorrections };
 })();
 const geometry = (function createGeometry() {
   const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
@@ -23993,11 +24029,1044 @@ const correctionExamples = (function createCorrectionExamples() {
   }
   return {empty,validate,learn,merge,search};
 })();
-const learningReview = (function createLearningReview(geometry,clip) {
+const correctionMotifs = (function createCorrectionMotifs() {
+  const limit = 80, tolerance = 1/12, anchor = .002; // pieds, un pouce au plus
+  const finishes = ['vinyl','ceramic','carpet','mdf','laminate','wood','other'];
+  const round = n => Math.round(n*10000)/10000;
+  const dist = (a,b) => Math.hypot(a.x-b.x,a.y-b.y);
+  const interpolate = (a,b,t) => ({x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t});
+  const cross = (a,b,c) => (b.x-a.x)*(c.y-a.y)-(b.y-a.y)*(c.x-a.x);
+  const near = (a,b) => dist(a,b)<=anchor;
+  const at = (points,i) => points[(i%points.length+points.length)%points.length];
+  const record = (o,fields) => o && typeof o==='object' && [Object.prototype,null].includes(Object.getPrototypeOf(o)) &&
+    Reflect.ownKeys(o).length===fields.length && fields.every(k=>Object.hasOwn(o,k));
+  const array = (v,max) => Array.isArray(v) && v.length<=max && Reflect.ownKeys(v).length===v.length+1 && !v.includes(undefined);
+  const isPoint = p => Number.isFinite(p?.x) && Number.isFinite(p?.y);
+  const validStarts = (starts,n) => array(starts,n/2) && starts.every((i,j)=>Number.isInteger(i) &&
+    i>=(starts[j-1]||0)+2 && i<=n-2);
+  const sections = (points,starts) => [0,...starts].map((s,i)=>points.slice(s,starts[i]));
+  const edges = paths => paths.flatMap(path=>path.slice(1).map((p,i)=>[path[i],p]));
+  function distance(p,a,b) {
+    const x=b.x-a.x,y=b.y-a.y;
+    const t=Math.max(0,Math.min(1,((p.x-a.x)*x+(p.y-a.y)*y)/(x*x+y*y||1)));
+    return Math.hypot(p.x-a.x-t*x,p.y-a.y-t*y);
+  }
+  function context(item={}) {
+    const code=item.material||'';
+    const finish=item.vinylBaseboard || /^(VP-|VIN)/.test(code) ? 'vinyl' :
+      item.ceramicBaseboard || /^CER/.test(code) ? 'ceramic' :
+      item.carpetBaseboard || /^TAP/.test(code) ? 'carpet' :
+      code==='PL-MDF' || item.mdfSource || item.analysisBaseboard==='mdf' ? 'mdf' :
+      /^LAM/.test(code) ? 'laminate' : /^BOI/.test(code) ? 'wood' : 'other';
+    return finish+(item.bathroom || item.fixtureCuts?.length || item.fixturePending?.length ||
+      item.sanitaryEvidence?.length ? '-bath' : '');
+  }
+  function usable(item) {
+    if (!item || item.measureOnly || item.work?.included===false || item.work?.roomBoundary ||
+        item.wallTakeoff || item.parentId || item.needsSeparation || item.mixedBathroom || item.overlapReview) return false;
+    if (item.kind==='area') return (item.work?.layer||'finish')==='finish' && item.sectionStarts===undefined;
+    return item.kind==='linear' && item.mouldingPointFeet===undefined && item.work?.lineRole!=='wall' &&
+      !item.work?.mouldingPlacement && (item.work?.lineRole==='baseboard' || item.analysisBaseboard ||
+       item.mdfSource || item.vinylBaseboard || item.ceramicBaseboard || item.carpetBaseboard ||
+       ['PL-MDF','PL-01'].includes(item.material));
+  }
+  // Retirer les poignées alignées dans chaque section séparément. Deux
+  // extrémités identiques de sections différentes restent deux extrémités.
+  function clean(raw,ring) {
+    const p=[];
+    for (const q of raw) {
+      if (p.length && dist(p.at(-1),q)<.0005) continue;
+      while (p.length>1 && distance(p.at(-1),p.at(-2),q)<.0005) p.pop();
+      p.push(q);
+    }
+    if (ring) {
+      while (p.length>2 && distance(p[0],p.at(-1),p[1])<.0005) p.shift();
+      while (p.length>2 && distance(p.at(-1),p.at(-2),p[0])<.0005) p.pop();
+      const area=p.reduce((s,a,i)=>s+cross(p[0],a,at(p,i+1)),0);
+      if (Math.abs(area)<.01) return [];
+      if (area<0) p.reverse(); // fixe le côté intérieur, même après un miroir
+    }
+    return p;
+  }
+  function prepare(item,scale,origin) {
+    if (!usable(item) || !isPoint(origin) || !array(item.points,8192)) return null;
+    let budget=16384;
+    function feet(path,ring) {
+      if (!array(path,8192) || (budget-=path.length)<0 || !path.every(isPoint)) return [];
+      const points=path.map(p=>({x:(p.x-origin.x)*scale,y:(p.y-origin.y)*scale}));
+      if (points.some(p=>Math.abs(p.x)>10000 || Math.abs(p.y)>10000)) return [];
+      return clean(points,ring);
+    }
+    if (item.kind==='linear') {
+      const starts=item.sectionStarts===undefined?[]:item.sectionStarts;
+      if (!validStarts(starts,item.points.length)) return null;
+      const lines=sections(item.points,starts).map(line=>feet(line,false));
+      if (lines.some(line=>line.length<2)) return null;
+      return {lines,segments:lines.flatMap((line,index)=>edges([line]).map(pair=>({pair,index})))};
+    }
+    if (!array(item.extraContours??[],128) || !array(item.holes??[],512)) return null;
+    const outer=[item.points,...item.extraContours||[]].map(p=>feet(p,true));
+    if (outer.some(r=>r.length<3)) return null;
+    // Jamais de découpe sanitaire, de sous-zone ou d’indice d’appareil
+    // dans un exemple. Le parement extérieur reste examinable.
+    const holes=context(item).endsWith('-bath') ? [] :
+      (item.holes||[]).map(p=>feet(p,true)).filter(p=>p.length>=3 && p.length<=32);
+    return {outer,holes};
+  }
+  function distinctive(path) {
+    let left=false,right=false;
+    for (let i=1;i<path.length-1;i++) {
+      const a=path[i-1],b=path[i],c=path[i+1],turn=cross(a,b,c)/(dist(a,b)*dist(b,c));
+      if (turn>.25) left=true;
+      if (turn<-.25) right=true;
+    }
+    return left && right;
+  }
+  function deviation(a,b,cap) {
+    const first=edges(a),second=edges(b);
+    function directed(src,dst) {
+      let max=0;
+      for (const [p,q] of src) for (const t of [0,.25,.5,.75,1]) {
+        const x=interpolate(p,q,t);
+        let min=Infinity;
+        for (const [u,v] of dst) {
+          min=Math.min(min,distance(x,u,v));
+          if (min<=max) break;
+        }
+        max=Math.max(max,min);
+        if (max>=cap) return cap;
+      }
+      return max;
+    }
+    const d=directed(first,second);
+    if (d>=cap) return cap;
+    let result=Math.max(d,directed(second,first));
+    // Une petite ouverture peut tomber entre deux points échantillonnés.
+    // Son milieu ne témoigne d’une coupure que s’il était sur le trait.
+    if (b.length>a.length) for (let i=1;i<b.length;i++) {
+      const midpoint=interpolate(b[i-1].at(-1),b[i][0],.5);
+      if (first.some(([p,q])=>distance(midpoint,p,q)<=anchor))
+        result=Math.max(result,Math.min(cap,...second.map(([p,q])=>distance(midpoint,p,q))));
+    }
+    return result;
+  }
+  function simple(path) {
+    for (let i=1;i<path.length;i++) {
+      const a=path[i-1],b=path[i];
+      if (dist(a,b)<.0005) return false;
+      if (i>1 && (distance(b,path[i-2],a)<.0001 || distance(path[i-2],a,b)<.0001)) return false;
+      for (let j=1;j<i-1;j++) {
+        const c=path[j-1],d=path[j];
+        if (i===path.length-1 && j===1 && dist(b,c)<.0001) continue;
+        if (Math.max(c.x,d.x)<Math.min(a.x,b.x) || Math.max(a.x,b.x)<Math.min(c.x,d.x) ||
+            Math.max(c.y,d.y)<Math.min(a.y,b.y) || Math.max(a.y,b.y)<Math.min(c.y,d.y)) continue;
+        if (cross(a,b,c)*cross(a,b,d)<0 && cross(c,d,a)*cross(c,d,b)<0 ||
+            Math.min(distance(a,c,d),distance(b,c,d),distance(c,a,b),distance(d,a,b))<.0001) return false;
+      }
+    }
+    return true;
+  }
+  const fields=['family','kind','role','context','side','before','after','beforeStarts','afterStarts'];
+  function valid(e) {
+    if (!record(e,fields) || !finishes.some(f=>e.context===f || e.context===f+'-bath')) return false;
+    if (e.kind==='area') {
+      if (e.side!==1 || !['outer','hole'].includes(e.role) ||
+          (e.role==='hole' ? e.family!=='exclusion'||e.context.endsWith('-bath') :
+           !['wall','door','floor','unit'].includes(e.family))) return false;
+    } else if (e.kind!=='linear' || e.side!==0 || e.role!=='line' || !['wall','door','baseboard'].includes(e.family)) return false;
+    for (const key of ['before','after']) {
+      const path=e[key],starts=e[key+'Starts'];
+      if (!array(path,limit) || path.length<2 || !validStarts(starts,path.length) ||
+          !path.every(p=>record(p,['x','y']) && [p.x,p.y].every(n=>Number.isFinite(n) && Math.abs(n)<=128 && round(n)===n)) ||
+          !sections(path,starts).every(simple)) return false;
+    }
+    if (e.before[0].x!==0 || e.before[0].y!==0) return false;
+    const a=sections(e.before,e.beforeStarts),b=sections(e.after,e.afterStarts);
+    if (e.role==='outer' && (a.length!==1 || b.length!==1 || !distinctive(a[0]))) return false;
+    if (e.role==='hole' && (a.length!==2 || b.length>2 || a[0].length<4 || !near(a[0][0],a[0].at(-1)) ||
+        a[1].length!==3 || b.at(-1).length!==3 || !a[1].every((p,i)=>near(p,b.at(-1)[i])))) return false;
+    if (e.role==='line' && a.length>1) {
+      if (a.length!==3 || a[1].length!==2 || a[2].length!==2 || b.length<3 ||
+          !e.before.slice(-4).every((p,i)=>near(p,e.after.at(i-4)))) return false;
+      if (a.slice(1).every(pair=>pair.every(p=>Math.abs(cross(a[0][0],a[0][1],p))<.01))) return false;
+    } else if (e.role==='line' && !distinctive(a[0])) return false;
+    const change=deviation(a,b,tolerance/.4);
+    if (change<=.01) return false;
+    // Une translation d’un décroché sans autre repère laisserait le
+    // même motif après correction. Ne pas le proposer une seconde fois.
+    if (a.length===1 && b.length===1 && a[0].length===b[0].length) {
+      for (const order of [1,-1]) {
+        const target=order===1?b[0]:[...b[0]].reverse();
+        for (const sign of e.kind==='area'?[order]:[1,-1]) {
+          const {project}=alignment(a[0],target,sign);
+          if (errorOf(a[0].map(project),target)<=.4*change) return false;
+        }
+      }
+    }
+    return true;
+  }
+  function make(family,kind,role,code,before,after) {
+    const origin=before[0][0];
+    const e={family,kind,role,context:code,side:kind==='area'?1:0};
+    for (const [key,paths] of [['before',before],['after',after]]) {
+      e[key]=[]; e[key+'Starts']=[];
+      for (const path of paths) {
+        if (e[key].length) e[key+'Starts'].push(e[key].length);
+        for (const p of path) e[key].push({x:round(p.x-origin.x),y:round(p.y-origin.y)});
+      }
+    }
+    return valid(e)?e:null;
+  }
+  function arm(a,b,length=1.5) {
+    return interpolate(a,b,Math.min(1,length/(dist(a,b)||1)));
+  }
+  function trim(path) {
+    const p=path.slice();
+    if (p.length>=4) {
+      p[0]=arm(p[1],p[0]); p[p.length-1]=arm(p.at(-2),p.at(-1));
+    }
+    return p;
+  }
+  function arc(points,start,length) {
+    return Array.from({length:length+1},(_,i)=>at(points,start+i));
+  }
+  // Deux sommets conservés bornent chaque modification. Ne pas découper
+  // un grand remplacement en petites corrections dont on ignore le sens.
+  function differences(before,after,ring,emit) {
+    // Indexer les sommets après correction pour les grands tracés.
+    const key=(x,y)=>x+':'+y,grid=new Map();
+    for (let i=0;i<after.length;i++) {
+      const k=key(Math.floor(after[i].x/anchor),Math.floor(after[i].y/anchor));
+      if (!grid.has(k)) grid.set(k,[]);
+      grid.get(k).push(i);
+    }
+    const shared=[];
+    for (let i=0;i<before.length;i++) {
+      const p=before[i],x=Math.floor(p.x/anchor),y=Math.floor(p.y/anchor);
+      const matches=[];
+      for (let u=x-1;u<=x+1;u++) for (let v=y-1;v<=y+1;v++) {
+        for (const j of grid.get(key(u,v))||[]) if (near(p,after[j])) matches.push(j);
+      }
+      if (matches.length===1) shared.push({i,j:matches[0]});
+    }
+    if (shared.length<2) return;
+    for (let k=0;k<shared.length-(ring?0:1);k++) {
+      const {i,j}=shared[k],next=at(shared,k+1);
+      let n=(next.i-i+before.length)%before.length,m=(next.j-j+after.length)%after.length;
+      if (!n || !m || n===1 && m===1 || n>limit-3 || m>limit-3) continue;
+      let start=i,other=j;
+      // Ajouter les faces voisines en conservant des bras de 18 po au plus.
+      if (n<4) {
+        if ((ring || i>0 && j>0) && near(at(before,i-1),at(after,j-1))) {
+          start--; other--; n++; m++;
+        }
+        if ((ring || next.i+1<before.length && next.j+1<after.length) &&
+            near(at(before,next.i+1),at(after,next.j+1))) { n++; m++; }
+      }
+      if (n>=before.length || m>=after.length || n<3) continue;
+      const a=trim(arc(before,start,n)),b=trim(arc(after,other,m));
+      if (distinctive(a)) emit(a,b);
+    }
+  }
+  const closed = path => [...path,path[0]];
+  // Un trou manuel n’est reconnaissable qu’avec un coin du même sol.
+  function corner(ring,i) {
+    const p=ring[i];
+    return [arm(p,at(ring,i-1)),p,arm(p,at(ring,i+1))];
+  }
+  function exclusions(a,b,emit) {
+    for (const h of a.holes) {
+      if (b.holes.some(q=>q.length===h.length && h.every(p=>q.some(v=>near(p,v))))) continue;
+      const matched=b.holes.filter(q=>q.some(p=>h.some(v=>near(p,v))));
+      if (matched.length>1) continue;
+      let best=null,min=4;
+      for (const ring of a.outer) for (let i=0;i<ring.length;i++) {
+        const d=Math.min(...h.map(p=>dist(p,ring[i])));
+        if (d<min) { best=corner(ring,i); min=d; }
+      }
+      if (!best || !b.outer.some(ring=>ring.some((p,i)=>near(p,best[1]) &&
+          corner(ring,i).every((q,j)=>near(q,best[j]))))) continue;
+      emit([closed(h),best],matched.length?[closed(matched[0]),best]:[best]);
+    }
+  }
+  function lineContext(line,index,segments) {
+    // Le voisinage est spatial. Aucune liaison artificielle entre les
+    // tronçons d’une plinthe, même quand deux sommets coïncident.
+    const nearest=[];
+    for (const s of segments) {
+      if (s.index===index) continue;
+      const d=Math.min(...s.pair.map(p=>Math.min(dist(p,line[0]),dist(p,line.at(-1)))));
+      if (d>5) continue;
+      nearest.push({d,pair:s.pair});
+    }
+    return nearest.sort((a,b)=>a.d-b.d).slice(0,2).map(s=>s.pair);
+  }
+  function sameEdge([a,b],[p,q],tol=anchor) {
+    return dist(a,p)<=tol && dist(b,q)<=tol || dist(a,q)<=tol && dist(b,p)<=tol;
+  }
+  function extract(before,after,scale,family) {
+    if (!Number.isFinite(scale) || scale<=0 || !before || !after || before.kind!==after.kind ||
+        before.id!==after.id || before.page!==after.page || before.documentKey!==after.documentKey ||
+        before.material!==after.material || context(before)!==context(after)) return [];
+    const origin=before.points?.[0],a=prepare(before,scale,origin),b=prepare(after,scale,origin);
+    if (!a || !b) return [];
+    const out=[],seen=new Set(),code=context(before);
+    function add(role,x,y) {
+      if (out.length>=16) return;
+      const e=make(family,before.kind,role,code,x,y);
+      if (!e) return;
+      const key=JSON.stringify(e);
+      if (!seen.has(key)) { seen.add(key); out.push(e); }
+    }
+    if (a.outer) {
+      if (family==='exclusion') exclusions(a,b,(x,y)=>add('hole',x,y));
+      else for (const [i,ring] of a.outer.entries()) {
+        if (b.outer[i]) differences(ring,b.outer[i],true,(x,y)=>add('outer',[x],[y]));
+      }
+    } else {
+      for (const [i,line] of a.lines.entries()) {
+        if (out.length>=16) break;
+        const next=b.lines[i];
+        if (!next) continue;
+        if (line.length===next.length && line.every((p,j)=>near(p,next[j]))) continue;
+        const count=out.length;
+        differences(line,next,false,(x,y)=>add('line',[x],[y]));
+        if (out.length>count || line.length>limit-4) continue;
+        const changed=[next];
+        if (a.lines.length!==b.lines.length) {
+          if (!near(line[0],next[0])) continue;
+          while (changed.length<=4 && !near(line.at(-1),changed.at(-1).at(-1)) && b.lines[i+changed.length])
+            changed.push(b.lines[i+changed.length]);
+          if (!near(line.at(-1),changed.at(-1).at(-1))) continue;
+        } else if (!line.some(p=>next.some(q=>near(p,q)))) continue;
+        if (distinctive(line)) {
+          if (changed.length>1) add('line',[line],changed);
+          else {
+            // Une extrémité retouchée ne peut être reconnue qu’au bout
+            // d’une section. Conserver les coudes qui la précèdent.
+            for (const reverse of [false,true]) {
+              const p=reverse?[...line].reverse():line,q=reverse?[...next].reverse():next;
+              if (near(p.at(-1),q.at(-1)) || !near(p.at(-2),q.at(-2))) continue;
+              const x=p.slice(-6),y=q.slice(-6);
+              if (x.length===y.length && x.slice(0,-1).every((v,k)=>near(v,y[k]))) add('line',[x],[y]);
+            }
+          }
+          if (out.length>count) continue;
+        }
+        const arms=lineContext(line,i,a.segments);
+        if (arms.length!==2 || !arms.every(edge=>b.segments.some(s=>sameEdge(edge,s.pair)))) continue;
+        add('line',[line,...arms],[...changed,...arms]);
+      }
+    }
+    return out;
+  }
+
+  // Indexer une arête intérieure mesurée, indépendante des deux bras dont
+  // les longueurs peuvent varier si le reste de la pièce est différent.
+  function compile(e,index) {
+    const before=sections(e.before,e.beforeStarts),after=sections(e.after,e.afterStarts);
+    const source=before[0];
+    const terminal=e.role==='line' && before.length===1 && after.length===1 &&
+      source.length===after[0].length && source.slice(0,-1).every((p,i)=>near(p,after[0][i]));
+    const clip=e.role==='outer' || e.role==='line' && before.length===1 && after.length===1 && !terminal;
+    const last=source.length-1,skip=clip?1:0;
+    let edge=skip,length=0;
+    for (let i=skip;i<last-skip;i++) {
+      const d=dist(source[i],source[i+1]);
+      if (d>length) { edge=i; length=d; }
+    }
+    // Pour une correction fine, rester strictement plus près de l’état
+    // initial que de la géométrie corrigée.
+    const epsilon=.4*deviation(before,after,tolerance/.4);
+    return {e,index,before,source,clip,terminal,last,edge,length,epsilon};
+  }
+  const bucket = length => Math.round(4*length);
+  function indexPaths(paths,ring) {
+    const map=new Map();
+    for (let index=0;index<paths.length;index++) {
+      const path=paths[index];
+      for (let i=0;i<path.length-(ring?0:1);i++) {
+        const length=dist(path[i],at(path,i+1)),key=bucket(length);
+        if (!map.has(key)) map.set(key,[]);
+        map.get(key).push({path,index,ring,i,length});
+      }
+    }
+    return map;
+  }
+  function windowFor(m,c,step) {
+    const {path,ring}=c;
+    const start=step>0 ? c.i-m.edge : c.i+1+m.edge;
+    if (m.e.role==='hole') {
+      if (path.length!==m.last) return null;
+    } else if (ring) {
+      if (path.length<=m.last) return null;
+    } else {
+      if (m.terminal && start+step*m.last!==(step>0?path.length-1:0)) return null;
+      if (!m.clip && !m.terminal && path.length!==m.last+1) return null;
+      if (start<0 || start>=path.length || start+step*m.last<0 || start+step*m.last>=path.length) return null;
+    }
+    if (m.clip) {
+      // Garde peu coûteuse avant le calcul du recalage complet.
+      for (let i=1;i<m.last-1;i++) {
+        const length=dist(at(path,start+step*i),at(path,start+step*(i+1)));
+        if (Math.abs(length-dist(m.source[i],m.source[i+1]))>2*m.epsilon) return null;
+      }
+    }
+    const segment=m.source.map((_,i)=>at(path,start+step*i));
+    if (m.clip) {
+      segment[0]=arm(segment[1],segment[0],dist(m.source[1],m.source[0]));
+      segment[m.last]=arm(segment[m.last-1],segment[m.last],dist(m.source[m.last-1],m.source[m.last]));
+    }
+    return segment;
+  }
+  // Ajustement orthogonal aux moindres carrés, sans changement d’échelle.
+  function alignment(a,b,sign) {
+    const center=pts=>pts.reduce((c,p)=>({x:c.x+p.x/pts.length,y:c.y+p.y/pts.length}),{x:0,y:0});
+    const ca=center(a),cb=center(b);
+    let dot=0,wedge=0;
+    for (let i=0;i<a.length;i++) {
+      const x=a[i].x-ca.x,y=sign*(a[i].y-ca.y),u=b[i].x-cb.x,v=b[i].y-cb.y;
+      dot+=x*u+y*v;
+      wedge+=x*v-y*u;
+    }
+    const angle=Math.atan2(wedge,dot),cos=Math.cos(angle),sin=Math.sin(angle);
+    const project=p=>({
+      x:cb.x+cos*(p.x-ca.x)-sin*sign*(p.y-ca.y),
+      y:cb.y+sin*(p.x-ca.x)+cos*sign*(p.y-ca.y)
+    });
+    return {project,rotation:Math.round(360+angle*180/Math.PI)%360,mirrored:sign===-1};
+  }
+  function errorOf(a,b) {
+    return Math.max(...a.map((p,i)=>dist(p,b[i])));
+  }
+  function supportError(m,query,index,project,step) {
+    if (m.e.role==='hole') {
+      const support=m.before[1].map(project);
+      let best=Infinity;
+      for (const ring of query.outer) for (let i=0;i<ring.length;i++) {
+        if (dist(ring[i],support[1])>m.epsilon) continue;
+        const points=corner(ring,i);
+        best=Math.min(best,errorOf(support,step>0?points:points.reverse()));
+      }
+      return best;
+    }
+    let worst=0;
+    const used=new Set();
+    for (const arm of m.before.slice(1)) {
+      const [p,q]=arm.map(project);
+      let best=Infinity,found;
+      for (const s of query.segments) {
+        if (s.index===index || used.has(s)) continue;
+        const [a,b]=s.pair;
+        const error=Math.min(Math.max(dist(a,p),dist(b,q)),Math.max(dist(b,p),dist(a,q)));
+        if (error<best) { best=error; found=s; }
+      }
+      if (best>m.epsilon) return Infinity;
+      worst=Math.max(worst,best);
+      used.add(found);
+    }
+    return worst;
+  }
+  function candidates(m,query,map,budget) {
+    const matches=new Map(),key=bucket(m.length);
+    for (let bin=key-1;bin<=key+1;bin++) for (const c of map.get(bin)||[]) {
+      if (--budget.edges<0) return [...matches.values()];
+      if (Math.abs(m.length-c.length)>2*m.epsilon) continue;
+      for (const step of [1,-1]) {
+        const segment=windowFor(m,c,step);
+        if (!segment) continue;
+        for (const sign of c.ring?[step]:[1,-1]) {
+          const {project,rotation,mirrored}=alignment(m.source,segment,sign);
+          let error=errorOf(m.source.map(project),segment);
+          if (error>m.epsilon) continue;
+          if (m.before.length>1) {
+            budget.edges-=query.segments?.length||query.outer.reduce((n,r)=>n+r.length,0);
+            error=Math.max(error,supportError(m,query,c.index,project,step));
+          }
+          if (error>m.epsilon || !simple(segment)) continue;
+          const first=step>0?c.i-m.edge:c.i+1+m.edge-m.last;
+          const slot=c.index+':'+(m.e.role==='hole'?0:(first+c.path.length)%c.path.length);
+          const prior=matches.get(slot);
+          if (!prior || error<prior.error) matches.set(slot,{segment,rotation,mirrored,error,ambiguous:!!prior});
+          else prior.ambiguous=true;
+          if (matches.size>=16) return [...matches.values()];
+        }
+      }
+    }
+    return [...matches.values()];
+  }
+  function search(examples,items,scales,scaleMeta) {
+    if (!array(examples,512) || !Array.isArray(items)) return [];
+    const motifs=examples.flatMap((e,i)=>valid(e)?[compile(e,i)]:[]);
+    if (!motifs.length) return [];
+    const budget={points:200000,edges:2000000},results=[];
+    for (const item of items.slice(0,3000)) {
+      if (item?.status!=='à valider' || typeof item.id!=='string' || !item.id ||
+          !Number.isSafeInteger(item.page) || item.page<1 || scaleMeta?.[item.page]?.verified!==true) continue;
+      const scale=scales?.[item.page],origin=item.points?.[0];
+      if (!Number.isFinite(scale) || scale<=0 || !usable(item)) continue;
+      const compatible=motifs.filter(m=>m.e.kind===item.kind && m.e.context===context(item));
+      if (!compatible.length) continue;
+      const query=prepare(item,scale,origin);
+      if (!query) continue;
+      const paths=query.lines||[...query.outer,...query.holes];
+      budget.points-=paths.reduce((s,p)=>s+p.length,0);
+      if (budget.points<0 || budget.edges<0) break;
+      const indexes={};
+      for (const m of compatible) {
+        const role=m.e.role;
+        if (!indexes[role]) indexes[role]=indexPaths(query.lines||(role==='hole'?query.holes:query.outer),!query.lines);
+        for (const option of candidates(m,query,indexes[role],budget)) {
+          const segment=option.segment.map(p=>({x:origin.x+p.x/scale,y:origin.y+p.y/scale}));
+          results.push({...JSON.parse(JSON.stringify(m.e)),...option,error:round(option.error),segment,
+            local:true,reviewOnly:true,index:m.index,id:item.id,page:item.page});
+          if (results.length>=150) return results;
+        }
+      }
+    }
+    return results;
+  }
+  return {extract,valid,search,context};
+})();
+const correctionJournal = (function createCorrectionJournal() {
+  const identity=i=>JSON.stringify([i.page,i.kind,i.id]);
+  const xy=p=>({x:p.x,y:p.y});
+  const path=points=>points.map(xy);
+  function trace(i){
+    const value={id:i.id,page:i.page,kind:i.kind,material:i.material||'',name:i.name||'',
+      points:path(i.points),status:i.status};
+    for(const k of ['holes','extraContours'])if(i[k]?.length)value[k]=i[k].map(path);
+    if(i.sectionStarts?.length)value.sectionStarts=[...i.sectionStarts];
+    for(const k of ['bathroom','spaceType','mixedBathroom','needsSeparation','overlapReview','parentId',
+      'fixtureCuts','fixturePending','sanitaryEvidence','subzones','analysisBaseboard','vinylBaseboard','ceramicBaseboard','carpetBaseboard']){
+      if(i[k]!==undefined)value[k]=structuredClone(i[k]);
+    }
+    if(i.kind==='linear')value.work={lineRole:'baseboard'};
+    return value;
+  }
+  const shape=i=>JSON.stringify([i.points,i.holes||[],i.extraContours||[],i.sectionStarts||[],i.fixtureCuts||[],i.subzones||{}]);
+  const same=(i,j)=>i.material===j.material && shape(i)===shape(j);
+  // Un sommet ajouté sur la même droite ne constitue pas un exemple.
+  // Chaque coupure de ligne démarre sa propre série.
+  function straight(points,ring){
+    const keep=[];
+    for(const p of points){
+      while(keep.length>1 && between(keep.at(-2),keep.at(-1),p))keep.pop();
+      keep.push(p);
+    }
+    if(ring){
+      while(keep.length>3&&between(keep.at(-2),keep.at(-1),keep[0]))keep.pop();
+      while(keep.length>3&&between(keep.at(-1),keep[0],keep[1]))keep.shift();
+    }
+    return keep;
+  }
+  function between(a,p,b){
+    return Math.abs((p.x-a.x)*(b.y-a.y)-(p.y-a.y)*(b.x-a.x))<1e-7 &&
+      (p.x-a.x)*(p.x-b.x)+(p.y-a.y)*(p.y-b.y)<=0;
+  }
+  function simplified(i){
+    const cuts=[0,...(i.sectionStarts||[]),i.points.length];
+    return JSON.stringify([cuts.slice(0,-1).map((s,n)=>straight(i.points.slice(s,cuts[n+1]),i.kind==='area')),
+      ...(i.holes||[]).map(h=>straight(h,true)),i.extraContours||[],i.fixtureCuts||[],i.subzones||{}]);
+  }
+  function change(a,b){
+    if(!a)return 'ajout';
+    if(!b)return 'retrait';
+    if(identity(a)!==identity(b))throw Error('Les mesures ne correspondent pas.');
+    if(simplified(a)===simplified(b)){
+      if(a.material!==b.material)return 'fini';
+      return same(a,b)?'identique':'point aligné';
+    }
+    if(b.kind==='linear')return 'plinthe';
+    return JSON.stringify(a.points)===JSON.stringify(b.points)?'découpe':'contour';
+  }
+  function crop(s,page){return JSON.stringify(s.settings?.pageCrops?.[page]||null);}
+  function differences(from,to,usable){
+    if(!from.documentKey||from.documentKey!==to.documentKey)throw Error('Utilisez le même plan pour les deux relevés.');
+    const table=s=>new Map(s.items.filter(usable).map(i=>[identity(i),i]));
+    const a=table(from),b=table(to),rows=[];
+    for(const key of new Set([...a.keys(),...b.keys()])){
+      const first=a.get(key),last=b.get(key),item=last||first,page=item.page;
+      if(first&&last&&same(first,last))continue;
+      const before=first&&trace(first),after=last&&trace(last),reason=change(before,after);
+      if(reason==='identique')continue;
+      const comparable=crop(from,page)===crop(to,page)&&from.scales?.[page]===to.scales?.[page]&&to.scales?.[page]>0;
+      rows.push({before,after,reason,comparable,page});
+    }
+    return rows;
+  }
+  return {identity,trace,shape,same,change,crop,differences};
+})();
+const supervisedFactory = (function createSupervisedLearning({journal,model,motifs,review,storage,folder,sharedRoot,getState,
+  issues,notify,privateRoot=()=>null,changed=()=>{},nonce=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),
+    b=>b.toString(16).padStart(2,'0')).join('')}) {
+  const commonKey='jmc-bn-exemples-v2',pref='jmc-bn-auto-v2',prefix='jmc-bn-corrections-v2:';
+  const project=s=>prefix+JSON.stringify([s.estimation?.workspace?.project?.id||'',s.documentKey]);
+  const enabled=()=>storage.getItem(pref)!=='off';
+  const empty=()=>({version:2,lessons:[],votes:[],retired:[]});
+  const privateEmpty=()=>({version:2,events:[],edits:[],history:[],reviews:[]});
+  const token=x=>typeof x==='string' && /^[0-9a-f]{32}$/.test(x);
+  const fields=(v,keys)=>v&&typeof v==='object'&&!Array.isArray(v)&&
+    Object.keys(v).length===keys.length&&keys.every(k=>Object.hasOwn(v,k));
+  const list=(v,fn)=>Array.isArray(v)&&v.length<=50000&&v.every(fn);
+  const invalid=()=>{throw Error('Mémoire V2 invalide ou trop volumineuse. Fichier préservé.');};
+  const encode=v=>{
+    const raw=JSON.stringify(v);
+    if(raw.length>24*1024*1024)invalid();
+    return raw;
+  };
+  function validLesson(l){
+    if(!fields(l,['token','details','exact','context'])||!token(l.token)||
+      typeof l.context!=='string'||!/^(vinyl|ceramic|carpet|mdf|laminate|wood|other)(-bath)?$/.test(l.context)||
+      !list(l.details,d=>motifs.valid(d)&&d.context===l.context)||
+      l.details.length>32||(!l.details.length&&!l.exact))return false;
+    if(l.exact!==null)model.validate({version:1,examples:[l.exact]});
+    return true;
+  }
+  function validate(data){
+    if(!fields(data,['version','lessons','votes','retired'])||data.version!==2||
+       !list(data.lessons,validLesson)||!list(data.retired,token)||
+       !list(data.votes,v=>fields(v,['token','lesson','helpful'])&&token(v.token)&&token(v.lesson)&&typeof v.helpful==='boolean'))invalid();
+    const seen=new Set(data.retired);
+    for(const r of [...data.lessons,...data.votes]){
+      if(seen.has(r.token))invalid();
+      seen.add(r.token);
+    }
+    encode(data);
+    return data;
+  }
+  function merge(first,second){
+    validate(first);validate(second);
+    const retired=new Set([...first.retired,...second.retired]);
+    const combine=key=>{
+      const index=new Map();
+      for(const row of [...first[key],...second[key]]){
+        if(retired.has(row.token))continue;
+        if(index.has(row.token)&&JSON.stringify(index.get(row.token))!==JSON.stringify(row))invalid();
+        index.set(row.token,row);
+      }
+      return [...index.values()];
+    };
+    const lessons=combine('lessons'),votes=combine('votes').filter(v=>!retired.has(v.lesson));
+    return validate({version:2,lessons,votes,retired:[...retired]});
+  }
+  function read(key,initial){
+    const raw=storage.getItem(key);
+    if(raw===null)return initial();
+    if(raw.length>24*1024*1024)invalid();
+    try{return JSON.parse(raw);}catch{invalid();}
+  }
+  const library=()=>validate(read(commonKey,empty));
+  function local(key=project(getState())){
+    const log=read(key,privateEmpty);
+    if(!log||log.version!==2||!['events','edits','history','reviews'].every(k=>Array.isArray(log[k])))invalid();
+    return log;
+  }
+  let pending=Promise.resolve(),lastError='';
+  function serial(fn){
+    const work=pending.then(fn);
+    pending=work.catch(e=>{
+      lastError=e?.message||'Mémoire V2 indisponible.';
+      notify('Apprentissage · '+lastError);
+    });
+    return work;
+  }
+  let backupError='';
+  async function backup(key,log,previous){
+    if(!log.journalId||key!==project(getState()))return;
+    const root=privateRoot();
+    if(!root)return;
+    const [id,documentKey]=JSON.parse(key.slice(prefix.length));
+    try{
+      const marker='jmc-bn-journal-sauve:'+log.journalId;
+      const last=storage.getItem(marker)||previous;
+      await folder.backupCorrections(root,JSON.stringify({format:'jmc-bn-journal-prive',project:id,documentKey,log}),last);
+      await storage.batch(()=>storage.setItem(marker,log.revision));
+      backupError='';
+    }catch{backupError='Copie du journal privé à vérifier. Exportez le journal dans Suivi.';notify(backupError);}
+  }
+  async function write(key,log,data){
+    const previous=log?.revision;
+    if(log){log.journalId??=nonce();log.revision=nonce();}
+    if(data)validate(data);
+    await storage.batch(()=>{
+      if(log)storage.setItem(key,encode(log));
+      if(data)storage.setItem(commonKey,encode(data));
+    });
+    lastError='';
+    if(data)changed();
+    if(log)await backup(key,log,previous);
+  }
+  async function synchronize(root){
+    if(!root||root!==sharedRoot())return;
+    const combined=await folder.mergeLearning(root,library(),{merge,empty});
+    if(root!==sharedRoot())return;
+    const latest=library(),next=merge(combined,latest);
+    if(encode(latest)!==encode(next))await write(null,null,next);
+    lastError='';changed();
+  }
+  async function share(root){
+    if(!root)return;
+    try{await synchronize(root);}
+    catch(e){lastError='Exemples locaux conservés. Synchronisation à reprendre. '+e.message;notify(lastError);}
+  }
+  const sync=()=>serial(async()=>{
+    const key=project(getState()),log=local(key);
+    await backup(key,log,log.revision);
+    await synchronize(sharedRoot());
+  });
+  // L’échelle et la révision doivent être les mêmes au début et à la fin.
+  const stamp=(s,i)=>JSON.stringify([journal.identity(i),s.scales?.[i.page],journal.crop(s,i.page)]);
+  const edits=new Set(),undoTokens=new WeakMap();
+  let membersChanged=false;
+  function members(){membersChanged=true;}
+  function edited(item){if(item?.id)edits.add(item);}
+  function afterSave(ok){
+    if(!edits.size&&!membersChanged)return;
+    const checkMembers=membersChanged;membersChanged=false;
+    const touched=[...edits];edits.clear();
+    const s=getState(),frame=s.history.at(-1);
+    if(!s.plan||s.loading||!frame||!enabled())return;
+    const key=project(s),updates=[];
+    for(const item of touched){
+      if(!s.items.includes(item)||!review.usable(item))continue;
+      const old=frame.items.find(i=>journal.identity(i)===journal.identity(item));
+      if(!old||!review.usable(old)||stamp(frame,old)!==stamp(s,item))continue;
+      const before=journal.trace(old),after=journal.trace(item);
+      if(journal.same(before,after))continue;
+      updates.push({stamp:stamp(s,item),before,after,time:Date.now()});
+    }
+    const events=[];
+    if(checkMembers){
+      const old=new Map(frame.items.filter(review.usable).map(i=>[i.id,i]));
+      const current=new Map(s.items.filter(review.usable).map(i=>[i.id,i]));
+      for(const [id,i] of old)if(!current.has(id))events.push({action:'retrait',time:Date.now(),item:journal.trace(i)});
+      for(const [id,i] of current)if(!old.has(id))events.push({action:'ajout',time:Date.now(),item:journal.trace(i)});
+    }
+    if(!updates.length&&!events.length)return;
+    return serial(async()=>{
+      if(await ok===false)return;
+      const log=local(key);
+      log.events.push(...events);
+      for(const update of updates){
+        const prior=log.edits.findLast(e=>e.stamp===update.stamp);
+        if(prior&&!prior.closed&&journal.same(prior.after,update.before))update.origin=prior.origin||prior.before;
+        log.edits.push(update);
+      }
+      await write(key,log);
+    });
+  }
+  function details(before,after,scale,family){
+    const result=motifs.extract(before,after,scale,family);
+    if(after.kind==='area'&&family!=='exclusion'&&JSON.stringify(before.holes)!==JSON.stringify(after.holes))
+      result.push(...motifs.extract(before,after,scale,'exclusion'));
+    return result;
+  }
+  function lesson(before,after,scale,family){
+    const context=motifs.context(before);
+    if(context!==motifs.context(after))return null;
+    const parts=details(before,after,scale,family);
+    const result=model.learn(model.empty(),{before,after,scale,scaleVerified:true,family});
+    const exact=result.learned?result.memory.examples[0]:null;
+    return parts.length||exact?{token:nonce(),details:parts,exact,context}:null;
+  }
+  function prepare(before,after,scale,type){
+    const reason=journal.change(before,after);
+    const family=type||(after.kind==='linear'?'baseboard':reason==='découpe'?'exclusion':'floor');
+    const canUse=before.material===after.material&&!['point aligné','identique','fini'].includes(reason);
+    return {reason,family,example:canUse?lesson(before,after,scale,family):null};
+  }
+  function confirmed(items,ok,manual=null){
+    const s=getState();
+    if(!s.plan||s.loading||(!manual&&!enabled()))return;
+    const frame=s.history.at(-1),key=project(s),root=sharedRoot();
+    const inputs=items.filter(i=>review.usable(i)&&i.status==='confirmée'&&s.items.includes(i)&&
+      Number.isFinite(s.scales[i.page])&&s.scales[i.page]>0&&s.scaleMeta[i.page]?.verified===true&&!issues(i).length)
+      .map(i=>({after:journal.trace(i),scale:s.scales[i.page],stamp:stamp(s,i)}));
+    if(!inputs.length)return;
+    return serial(async()=>{
+      if(await ok===false)return;
+      const now=getState();
+      if(project(now)!==key||now.loading||(!manual&&!enabled()))return;
+      const log=local(key),data=library(),created=[];
+      for(const input of inputs){
+        const {after,scale}=input;
+        const item=now.items.find(i=>journal.identity(i)===journal.identity(after));
+        if(!item||item.status!=='confirmée'||stamp(now,item)!==input.stamp||now.scaleMeta[item.page]?.verified!==true||
+          !journal.same(journal.trace(item),after)||issues(item).length)continue;
+        const prior=log.edits.findLast(e=>e.stamp===input.stamp&&journal.same(e.after,after));
+        const edit=prior&&!prior.closed?prior:null;
+        if(!manual&&!edit)continue;
+        const before=manual?.before||edit.origin||edit.before;
+        const {example,reason,family}=prepare(before,after,scale,manual?.family);
+        if(['point aligné','identique'].includes(reason))continue;
+        if(log.history.some(e=>!e.retired&&e.stamp===input.stamp&&journal.same(e.before,before)&&journal.same(e.after,after)))continue;
+        const entry={...input,before,reason,family,time:Date.now(),token:example?.token||nonce(),shared:!!example};
+        log.history.push(entry);created.push(entry);
+        if(edit)edit.closed=entry.token;
+        if(example)data.lessons.push(example);
+      }
+      if(!created.length)return 0;
+      const count=created.filter(e=>e.shared).length;
+      await write(key,log,count?data:null);
+      if(frame&&!manual)undoTokens.set(frame,{key,tokens:created.map(e=>e.token)});
+      if(!manual&&key===project(getState()))notify(count?
+        'Apprentissage · '+count+' correction(s) disponible(s) pour les prochains projets.':
+        'Correction conservée dans ce projet. Aucun détail transférable avec certitude.');
+      if(count&&key===project(getState()))await share(root||sharedRoot());
+      return created.length;
+    });
+  }
+  function retire(key,tokens,undo=false){
+    const root=sharedRoot();
+    return serial(async()=>{
+      const log=local(key),data=library();
+      const rows=log.history.filter(e=>tokens.includes(e.token)&&!e.retired);
+      if(!rows.length)return;
+      for(const row of rows)row.retired=true;
+      if(undo)for(const e of log.edits)if(tokens.includes(e.closed))delete e.closed;
+      const retired=rows.filter(e=>e.shared).map(e=>e.token);
+      const next=merge(data,{...empty(),retired});
+      await write(key,log,next);await share(root);
+    });
+  }
+  function undo(frame,ok){
+    const key=project(getState());
+    pending.then(async()=>{
+      const record=undoTokens.get(frame);
+      if(!record||record.key!==key||await ok===false)return;
+      retire(key,record.tokens,true);
+    }).catch(()=>{});
+  }
+
+  // Une réponse concerne un état précis du tracé cible. Seuls le jeton
+  // aléatoire et la réponse sont comptés dans le classement partagé.
+  function answerKey(s,item,row){
+    return JSON.stringify([stamp(s,item),row.lesson,row.segment||null]);
+  }
+  function feedback(item,row,helpful){
+    const s=getState(),key=project(s),root=sharedRoot();
+    const signature=journal.trace(item),target=answerKey(s,item,row);
+    return serial(async()=>{
+      const data=library(),log=local(key);
+      if(typeof helpful!=='boolean'||project(s)!==key||item.status!=='à valider'||!s.items.includes(item)||
+        !journal.same(signature,journal.trace(item))||!s.scaleMeta[item.page]?.verified||
+        answerKey(s,item,row)!==target||!data.lessons.some(l=>l.token===row.lesson))throw Error('Cas modifié. Relancez la recherche.');
+      const prior=log.reviews.find(v=>v.target===target&&journal.same(v.signature,signature));
+      if(prior){
+        if(prior.helpful===helpful)return;
+        data.retired.push(prior.token);
+        data.votes=data.votes.filter(v=>v.token!==prior.token);
+        log.reviews.splice(log.reviews.indexOf(prior),1);
+      }
+      const vote={token:nonce(),lesson:row.lesson,helpful};
+      data.votes.push(vote);
+      log.reviews.push({...vote,target,time:Date.now(),signature});
+      await write(key,log,data);await share(root);
+    });
+  }
+  function search(items,s=getState()){
+    const data=library();
+    if(!data.lessons.length)return [];
+    const rows=[],parts=[],exact=[],seen=new Set(),log=local(project(s));
+    const lessons=new Map(data.lessons.map(l=>[l.token,{accepted:0,rejected:0}]));
+    for(const v of data.votes){
+      const tally=lessons.get(v.lesson);
+      if(tally)tally[v.helpful?'accepted':'rejected']++;
+    }
+    const targets=new Map(items.map(i=>[i.id,i]));
+    for(const l of data.lessons.slice().reverse()){
+      for(const value of l.details)parts.push({value,token:l.token});
+      if(l.exact)exact.push({value:l.exact,token:l.token,context:l.context});
+    }
+    const localHits=new Set();
+    function add(row,lesson){
+      const item=targets.get(row.id);
+      if(!item||!lesson)return;
+      const ignoredKey=JSON.stringify([item.id,lesson]);
+      if(!row.local&&localHits.has(ignoredKey))return;
+      if(row.local)localHits.add(ignoredKey);
+      const key=JSON.stringify([item.id,row.family,row.before,row.after,row.segment,row.beforeStarts,row.afterStarts]);
+      if(seen.has(key))return;
+      seen.add(key);
+      const target=answerKey(s,item,{...row,lesson});
+      const response=log.reviews.find(v=>v.target===target&&journal.same(v.signature,journal.trace(item)));
+      const tally=lessons.get(lesson);
+      rows.push({...row,lesson,...tally,response:response?.helpful});
+    }
+    // Limiter chaque appel du moteur sans écarter les exemples plus anciens.
+    for(let n=0;n<parts.length&&rows.length<150;n+=512){
+      const batch=parts.slice(n,n+512);
+      for(const hit of motifs.search(batch.map(b=>b.value),items,s.scales,s.scaleMeta))
+        add(hit,batch[hit.index]?.token);
+    }
+    for(let n=0;n<exact.length&&rows.length<150;n+=64){
+      const batch=exact.slice(n,n+64),examples=batch.map(b=>b.value);
+      const hits=model.search({version:1,examples},items,s.scales,s.scaleMeta);
+      const tokens=new Map(batch.map(b=>[b.context+JSON.stringify(b.value),b.token]));
+      for(const {id,page,reviewOnly,rotation,mirrored,error,ambiguous,...e} of hits)
+        add({id,page,reviewOnly,rotation,mirrored,error,ambiguous,...e},tokens.get(motifs.context(targets.get(id))+JSON.stringify(e)));
+    }
+    const priority=r=>(r.response===undefined?1:0);
+    return rows.sort((a,b)=>priority(b)-priority(a)||b.accepted-b.rejected-(a.accepted-a.rejected)||a.error-b.error).slice(0,150);
+  }
+  function setEnabled(on){
+    return serial(async()=>{await storage.batch(()=>storage.setItem(pref,on?'on':'off'));changed();});
+  }
+  function guard(fn){
+    return (...args)=>{
+      try{return fn(...args);}catch(e){lastError=e.message;notify('Apprentissage · '+lastError);}
+    };
+  }
+  return {library,local,merge,validate,empty,enabled,setEnabled,sync,search,feedback,prepare,
+    remove:id=>retire(project(getState()),[id]),edited,afterSave:guard(afterSave),undo:guard(undo),
+    approved:guard(confirmed),members,manual:(item,prior,family)=>confirmed([item],true,{before:journal.trace(prior),family}),
+    wait:()=>pending,error:()=>lastError||backupError};
+});
+const baseboardAgreement = (function createBaseboardAgreement() {
+  // Comme pour les baies de unit-baseboards, ¼ po de jeu transversal.
+  // Les directions doivent coïncider à 1° près, quel que soit le sens du tracé.
+  // Aucune marge longitudinale ne vient combler une ouverture.
+  const margin = 1/48, minCos = Math.cos(Math.PI/180);
+  const byPoint = (a,b) => a.x-b.x || a.y-b.y;
+  const bySegment = (a,b) => byPoint(a.start,b.start) || byPoint(a.end,b.end);
+
+  function segments(items, side, scale, output) {
+    if (!Array.isArray(items) || items.length > 10000) return null;
+    let total = 0, count = 0;
+    for (const item of items) {
+      const points = item?.points, cuts = item?.sectionStarts === undefined ? [] : item.sectionStarts;
+      if ((item?.kind !== undefined && item.kind !== 'linear') || !Array.isArray(points) ||
+          points.length < 2 || points.length > 20000 ||
+          !Array.isArray(cuts) || cuts.length > points.length/2-1) return null;
+      count += points.length;
+      if (count > 50000) return null;
+      let first = 0;
+      for (const end of [...cuts, points.length]) {
+        if (!Number.isInteger(end) || end < first+2 || end > points.length) return null;
+        let previous, nonempty = false;
+        for (let n = first; n < end; n++) {
+          const p = points[n];
+          if (!Number.isFinite(p?.x) || !Number.isFinite(p?.y)) return null;
+          const q = {x:p.x*scale, y:p.y*scale};
+          if (Math.abs(q.x) > 1e9 || Math.abs(q.y) > 1e9) return null;
+          if (previous && byPoint(previous,q)) {
+            const [start,finish] = byPoint(previous,q) < 0 ? [previous,q] : [q,previous];
+            const dx = finish.x-start.x, dy = finish.y-start.y, length = Math.hypot(dx,dy);
+            output.push({side,start,end:finish,length,ux:dx/length,uy:dy/length,
+              low:Math.min(start.y,finish.y),high:Math.max(start.y,finish.y),free:[[0,length]]});
+            nonempty = true;
+            total += length;
+          }
+          previous = q;
+        }
+        if (!nonempty) return null;
+        first = end;
+      }
+    }
+    return total;
+  }
+
+  function candidate(a,b) {
+    if (a.high+margin < b.low || b.high+margin < a.low) return null;
+    const cos = a.ux*b.ux + a.uy*b.uy;
+    if (Math.abs(cos) < minCos) return null;
+    // Projeter sur la bissectrice commune puis revenir en pieds de tracé.
+    // Les deux segments ont le même facteur de projection. Dans le repère
+    // de a, un point à t pieds sur b se trouve à shift + direction*t.
+    const direction = Math.sign(cos), dx = b.start.x-a.start.x, dy = b.start.y-a.start.y;
+    const shift = (dx*(a.ux+direction*b.ux) + dy*(a.uy+direction*b.uy)) / (1+Math.abs(cos));
+    const end = shift + direction*b.length;
+    const lo = Math.max(0, Math.min(shift,end)), hi = Math.min(a.length, Math.max(shift,end));
+    if (hi <= lo) return null;
+    const distance = x => Math.hypot(dx+(x-shift)*direction*b.ux-x*a.ux, dy+(x-shift)*direction*b.uy-x*a.uy);
+    const gap = Math.max(distance(lo), distance(hi));
+    return gap <= margin ? {a,b,shift,direction,gap} : null;
+  }
+
+  // Retirer uniquement les portions consommées, dans l'ordre du tracé.
+  function subtract(free, used) {
+    const rest = [];
+    let n = 0;
+    for (let [start,end] of free) {
+      while (n < used.length && used[n][0] < end) {
+        const [lo,hi] = used[n++];
+        if (lo > start) rest.push([start,lo]);
+        start = hi;
+      }
+      if (start < end) rest.push([start,end]);
+    }
+    return rest;
+  }
+
+  function match({a,b,shift,direction}) {
+    let i = 0, j = direction > 0 ? 0 : b.free.length-1, length = 0;
+    const usedA = [], usedB = [];
+    while (i < a.free.length && j >= 0 && j < b.free.length) {
+      const [left,right] = a.free[i], [u,v] = b.free[j];
+      const start = direction > 0 ? shift+u : shift-v;
+      const end = direction > 0 ? shift+v : shift-u;
+      const lo = Math.max(left,start), hi = Math.min(right,end);
+      if (hi > lo) {
+        length += hi-lo;
+        usedA.push([lo,hi]);
+        usedB.push(direction > 0 ? [Math.max(u,lo-shift),Math.min(v,hi-shift)]
+          : [Math.max(u,shift-hi),Math.min(v,shift-lo)]);
+      }
+      if (right <= end) i++;
+      if (end <= right) j += direction;
+    }
+    if (length) {
+      a.free = subtract(a.free, usedA);
+      b.free = subtract(b.free, direction > 0 ? usedB : usedB.reverse());
+    }
+    return length;
+  }
+
+  function compare(currentItems, referenceItems, scale) {
+    if (!Number.isFinite(scale) || scale <= 0 || !Number.isFinite(1/scale)) return null;
+    const edges = [], pairs = [], active = [new Set(), new Set()];
+    const current = segments(currentItems, 0, scale, edges);
+    const reference = segments(referenceItems, 1, scale, edges);
+    if (current === null || reference === null) return null;
+    // Balayage des boîtes selon x. Bornes explicites pour les plans très
+    // denses et les répétitions superposées. Ne jamais livrer un calcul partiel.
+    let budget = 5000000;
+    for (const edge of edges.sort(bySegment)) {
+      const other = active[1-edge.side];
+      for (const a of other) {
+        if (--budget < 0) return null;
+        if (a.end.x+margin < edge.start.x) { other.delete(a); continue; }
+        const pair = candidate(a,edge);
+        if (pair) {
+          if (pairs.length >= 100000) return null;
+          pairs.push(pair);
+        }
+      }
+      active[edge.side].add(edge);
+    }
+    // Les faces les plus proches passent en premier. Une subdivision peut
+    // couvrir plusieurs portions, un doublon ne réutilise jamais la même.
+    let common = 0;
+    for (const pair of pairs.sort((a,b) => a.gap-b.gap)) {
+      if (!pair.a.free.length || !pair.b.free.length) continue;
+      budget -= pair.a.free.length + pair.b.free.length;
+      if (budget < 0) return null;
+      common += match(pair);
+    }
+    common = Math.min(common, current, reference);
+    // Les deux sommes ne parcourent pas les subdivisions dans le même ordre.
+    // Neutraliser uniquement le bruit d'arrondi, même sur un relevé identique.
+    const remainder = total => total-common <= 32*Number.EPSILON*total ? 0 : total-common;
+    return {missing:remainder(reference), extra:remainder(current), common};
+  }
+  return {compare};
+})();
+const learningReview = (function createLearningReview(geometry,clip,agreement) {
   const usable=i=>!i.measureOnly && i.work?.included!==false && !i.wallTakeoff && !i.work?.roomBoundary &&
     (i.kind==='area' && (i.work?.layer||'finish')==='finish' ||
      i.kind==='linear' && i.work?.lineRole!=='wall' && !i.work?.mouldingPlacement && i.mouldingPointFeet===undefined &&
-      (i.analysisBaseboard || i.mdfSource || i.material==='PL-MDF' || i.material==='PL-01'));
+      (i.work?.lineRole==='baseboard' || i.analysisBaseboard || i.mdfSource || i.material==='PL-MDF' || i.material==='PL-01'));
   function previous(item,state,reference) {
     if (!item || !usable(item)) return null;
     const signature=i=>JSON.stringify([i.points,i.sectionStarts,i.extraContours,geometry.getHoles(i)]);
@@ -24051,7 +25120,7 @@ const learningReview = (function createLearningReview(geometry,clip) {
         draft:reference.some(i=>i.status!=='confirmée')};
       if(kind==='linear'){
         const sum=a=>a.reduce((s,i)=>s+length(i),0)*scale;
-        return {...common,reference:sum(reference),current:sum(current)};
+        return {...common,reference:sum(reference),current:sum(current),spatial:agreement?.compare(current,reference,scale)??null};
       }
       const union=items=>items.length?clip.union(...items.map(net)):[];
       const a=union(reference),b=union(current),total=area(a)*scale**2,now=area(b)*scale**2;
@@ -24062,12 +25131,12 @@ const learningReview = (function createLearningReview(geometry,clip) {
     });
   }
   return {compare,previous,usable};
-})(geometry, surfaceClipper);
+})(geometry, surfaceClipper, baseboardAgreement);
 const learningCenterFactory = (function createLearningCenter({document,esc,fmt,openDialog,closeDialog,toast,getState,activePlanItems,
-  storage,model,review,folder,sharedRoot,checks,sanitary,validateProject,verify,locate,history,saveAndWait,issues}) {
+  storage,model,review,folder,sharedRoot,supervised,journal,redraw,checks,sanitary,validateProject,verify,locate,history,saveAndWait,issues}) {
   const key='jmc-bn-exemples-v1';
   const families={wall:'Murs',door:'Portes',floor:'Planchers',baseboard:'Plinthes',exclusion:'Exclusions',unit:'Unités'};
-  const tabs={learn:'Mes corrections',search:'Cas similaires',compare:'Comparer',memory:'Mémoire commune'};
+  const tabs={learn:'Mes corrections',search:'Cas similaires',compare:'Comparer',progress:'Suivi',archives:'Anciens relevés',memory:'Mémoire commune'};
   const amount=(n,kind)=>fmt(n,2)+(kind==='area'?' pi²':' pi lin.');
   function load() {
     const raw=storage.getItem(key);
@@ -24079,18 +25148,53 @@ const learningCenterFactory = (function createLearningCenter({document,esc,fmt,o
     const x=points.map(p=>p.x),y=points.map(p=>p.y),l=Math.min(...x),t=Math.min(...y);
     const w=Math.max(...x)-l,h=Math.max(...y)-t,s=Math.min(208/Math.max(w,.001),107/Math.max(h,.001));
     const path=(a,starts=[])=>a.map((p,i)=>(!i||starts.includes(i)?'M':'L')+
-      (115+s*(p.x-l-w/2)).toFixed(2)+' '+(62+s*(p.y-t-h/2)).toFixed(2)).join(' ')+(e.kind==='area'?'Z':'');
+      (115+s*(p.x-l-w/2)).toFixed(2)+' '+(62+s*(p.y-t-h/2)).toFixed(2)).join(' ')+(e.kind==='area'&&!e.local?'Z':'');
     return '<div class="lc-pair">'+['before','after'].map((side,i)=>{
       const d=path(e[side],e[side+'Starts'])+(e[side+'Hole']?.length?path(e[side+'Hole']):'');
-      return `<figure><figcaption>${i?'Après correction':'Avant correction'}</figcaption><svg viewBox="0 0 230 124" aria-hidden="true"><path stroke="${i?'#146f68':'#a65222'}" stroke-width="2.4" fill="${e.kind==='linear'?'none':i?'#d2eee6':'#f8e6d7'}" fill-rule="evenodd" d="${d}"/></svg></figure>`;
+      return `<figure><figcaption>${i?'Après correction':'Avant correction'}</figcaption><svg viewBox="0 0 230 124" aria-hidden="true"><path stroke="${i?'#146f68':'#a65222'}" stroke-width="2.4" fill="${e.kind==='linear'||e.local?'none':i?'#d2eee6':'#f8e6d7'}" fill-rule="evenodd" d="${d}"/></svg></figure>`;
     }).join('')+'</div>';
   }
+  let timer,revision='',focus=null;
+  function schedule(tick){
+    const s=getState(),rev=JSON.stringify([s.documentKey,s.page,s.loading,tick,s.estimation?.workspace?.project?.id]);
+    if(tick!==undefined&&rev===revision)return;
+    revision=rev;
+    clearTimeout(timer);
+    timer=setTimeout(()=>{
+      const btn=document.getElementById('learningCenterBtn');
+      if(!btn)return;
+      delete btn.dataset.lessons;
+      try{
+        if(!s.plan||s.loading||!s.scaleMeta[s.page]?.verified||!supervised.enabled())return;
+        const rows=supervised.search(activePlanItems(s).filter(i=>i.page===s.page&&review.usable(i)),s);
+        const n=rows.filter(r=>r.response===undefined).length;
+        if(n)btn.dataset.lessons=String(n);
+      }catch{ /* Le centre présente le diagnostic sans bloquer le plan. */ }
+    },450);
+  }
+  function highlight(ctx){
+    if(!focus)return;
+    const s=getState(),item=focus.item;
+    if(!s.selection.has(item.id)||item.page!==s.page||!s.items.includes(item)||s.documentKey!==focus.doc||
+       s.tool!=='select'||journal.shape(item)!==focus.geometry){focus=null;return;}
+    ctx.save();ctx.lineJoin='round';ctx.lineCap='round';ctx.setLineDash([]);
+    ctx.beginPath();focus.path.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));
+    ctx.lineWidth=9/s.zoom;ctx.strokeStyle='rgba(255,255,255,.85)';ctx.stroke();
+    ctx.lineWidth=4/s.zoom;ctx.strokeStyle='#c34909';ctx.stroke();ctx.restore();
+  }
+  function previewDetails(example){
+    if(!example)return '';
+    return (example.details?.length?example.details:[example.exact]).filter(Boolean).map(m=>
+      figure(m.role?{...m,local:true}:m)).join('');
+  }
+  const nb=(n,label)=>'<span><b>'+n+'</b> '+label+'</span>';
+
   function open(){
     const S=getState();
     if(!S.plan||S.loading||S.draft?.length)return toast('Ouvrez une feuille et terminez le tracé en cours.');
     const page=S.page,doc=S.documentKey,project=S.estimation?.workspace?.project?.id;
     let reference=null,referenceName='',memory;
-    try{memory=load();}catch{return toast('La mémoire locale est illisible. Aucune donnée remplacée.');}
+    try{memory=load();supervised.local();supervised.library();}catch{return toast('La mémoire locale est illisible. Aucune donnée remplacée.');}
     const verified=S.scaleMeta[page]?.verified===true && S.scales[page]>0;
     const items=activePlanItems(S).filter(review.usable),here=items.filter(i=>i.page===page);
     let selected=here.find(i=>S.selection.has(i.id))||here.find(i=>i.status==='confirmée'&&review.previous(i,S))||here[0];
@@ -24113,17 +25217,48 @@ const learningCenterFactory = (function createLearningCenter({document,esc,fmt,o
     find('#lcHistory').onclick=history;
     find('#lcClose').onclick=closeDialog;
     find('#lcScale').onclick=()=>{closeDialog();verify();};
-    function showItem(item){closeDialog();locate(item).catch(error=>toast(error.message));}
+    function showItem(item,segment){
+      closeDialog();focus=null;
+      locate(item).then(()=>{
+        if(segment?.length&&S.documentKey===doc&&S.selection.has(item.id)){
+          focus={item,doc,path:segment,geometry:journal.shape(item)};redraw();
+          toast('Détail à vérifier en orange. Aucune modification du relevé.');
+        }
+      }).catch(error=>toast(error.message));
+    }
     function displayCorrection() {
       const panel=find('#lcPreview'),family=find('#lcFamily').value;
       panel.innerHTML='';message('');
       if(!selected)return;
       const before=review.previous(selected,S,reference);
+      if(!reference&&selected.status==='confirmée'&&supervised.enabled()&&supervised.local().history.some(e=>!e.retired&&e.after.id===selected.id&&journal.same(e.after,journal.trace(selected)))){
+        const entry=supervised.local().history.findLast(e=>!e.retired&&e.after.id===selected.id&&journal.same(e.after,journal.trace(selected)));
+        const example=supervised.library().lessons.find(l=>l.token===entry.token);
+        panel.innerHTML=previewDetails(example);
+        if(find('#lcFamily').value===entry.family)return message(example?'Correction déjà enregistrée dans la mémoire V2.':'Correction conservée dans le projet uniquement.');
+      }
       if(!before) return message(reference?'Aucun contour antérieur différent avec cet identifiant et cette échelle.':'Modifiez un tracé existant puis confirmez-le. Vous pouvez aussi choisir un relevé antérieur dans Comparer.');
       if(!verified||selected.status!=='confirmée'||issues(selected).length)return message('Vérifiez l’échelle et confirmez la mesure corrigée avant de l’enregistrer comme exemple.');
       const input={before,after:selected,scale:S.scales[page],scaleVerified:verified,family};
       const result=model.learn(memory,input);
-      if(!result.learned)return message(result.reason);
+      if(!result.learned||!find('#lcLegacy')?.checked){
+        if(before.material!==selected.material)return message('Le changement de fini reste dans ce projet.');
+        const preview=supervised.prepare(journal.trace(before),journal.trace(selected),S.scales[page],family);
+        if(!preview.example)return message('Le tracé reste dans le projet. Aucun détail local suffisamment caractéristique.');
+        const log=supervised.local();
+        if(log.history.some(e=>!e.retired&&e.after.id===selected.id&&journal.same(e.after,journal.trace(selected)))){
+          panel.innerHTML=previewDetails(preview.example);
+          return message('Correction enregistrée. Consultez Suivi pour vérifier son utilisation.');
+        }
+        panel.innerHTML=previewDetails(preview.example)+'<button id="lcLearnDetail" class="primary" type="button">Mémoriser le détail confirmé</button>';
+        find('#lcLearnDetail').onclick=()=>guard(async()=>{
+          if(!await saveAndWait()||!valid())return;
+          const n=await supervised.manual(selected,before,family);
+          if(valid()){render('progress');message(n?'Correction mémorisée.':'Aucun nouvel exemple.');}
+        });
+        return;
+      }
+      if(before.material!==selected.material)return message('Le changement de fini reste dans ce projet.');
       const example=result.memory.examples.at(-1);
       panel.innerHTML=figure(example)+`<p>Écart net de ${amount(example.delta,example.kind)}. Vérifiez les deux tracés avant de partager cet exemple sans nom ni adresse du plan.</p>
         <button type="button" id="lcLearn" class="primary">Apprendre cette correction</button>`;
@@ -24138,8 +25273,202 @@ const learningCenterFactory = (function createLearningCenter({document,esc,fmt,o
         if(sharedRoot())await sync();
       });
     }
+    function summary(){
+      const log=supervised.local(),all=supervised.library();
+      const active=log.history.filter(e=>!e.retired),yes=log.reviews.filter(r=>r.helpful).length;
+      return {log,all,active,yes};
+    }
+    function progress(){
+      const {log,all,active,yes}=summary();
+      const global=new Map(all.lessons.map(l=>[l.token,l]));
+      const current=active.filter(e=>global.has(e.token));
+      body.innerHTML=`<h3>Ce plan · toutes les feuilles</h3>
+        <div class="lc-counts">${nb(active.length,'corrections confirmées')}${nb(current.length,'partagées dans la mémoire V2')}
+          ${nb(yes,'suggestions utiles')}${nb(log.reviews.length-yes,'écartées')}</div>
+        <p class="lc-quiet">Ces compteurs mesurent les décisions de révision. La précision se vérifie sur une référence indépendante dans Comparer.</p>
+        <h3>Corrections enregistrées</h3><div id="lcEvents"></div>
+        <p>Le journal conserve les retouches et les décisions sur ce poste. Une copie privée est écrite dans le dossier de projet lié, sous JMC-BN → Journaux des corrections.</p>
+        <button id="lcExport" type="button">Exporter le journal du plan</button>`;
+      const list=find('#lcEvents');
+      const additions=log.events.filter(e=>e.action==='ajout').length;
+      if(log.events.length)list.insertAdjacentHTML('afterend',`<p class="lc-quiet">Journal local · ${additions} ajout(s), ${log.events.length-additions} retrait(s) et ${log.edits.length} retouche(s). Les ajouts et retraits restent à examiner.</p>`);
+      if(!log.history.length)list.innerHTML='<p>Aucune correction enregistrée. Modifiez un contour ou une plinthe et confirmez la mesure.</p>';
+      let cursor=log.history.length;
+      function older(){
+        find('#lcOlder')?.remove();
+        const stop=Math.max(0,cursor-25);
+        while(cursor>stop){
+        const e=log.history[--cursor];
+        const row=document.createElement('details'),example=global.get(e.token);
+        const status=e.retired?'retirée':example?'mémoire V2':'projet seulement';
+        row.innerHTML=`<summary>Feuille ${e.after.page} · ${esc(e.after.name)} · ${esc(e.reason)} · ${status}</summary>
+          <p>${esc(new Date(e.time).toLocaleString('fr-CA'))} · ${esc(e.before.material)} → ${esc(e.after.material)}</p>
+          ${example?previewDetails(example):'<p>Le journal conserve les deux états du tracé.</p>'}
+          ${!e.retired?'<button type="button">Retirer de l’apprentissage</button>':''}`;
+        const forget=row.querySelector('button');
+        if(forget)forget.onclick=()=>guard(async()=>{
+          await supervised.remove(e.token);
+          if(valid()){render('progress');message('Exemple retiré. Le relevé reste intact.');}
+        });
+        list.append(row);
+        }
+        if(cursor){
+          list.insertAdjacentHTML('beforeend','<button id="lcOlder" type="button">Voir les corrections précédentes</button>');
+          find('#lcOlder').onclick=older;
+        }
+      }
+      older();
+      find('#lcExport').onclick=()=>{
+        const url=URL.createObjectURL(new Blob([JSON.stringify({format:'jmc-bn-journal-prive',documentKey:doc,...log})],{type:'application/json'}));
+        const link=document.createElement('a');link.href=url;link.download='JMC-BN-Journal-prive.json';link.click();
+        setTimeout(()=>URL.revokeObjectURL(url),30000);
+      };
+      if(supervised.error())message(supervised.error());
+    }
+    // Les anciennes sauvegardes servent de preuves. Aucune validation n’est
+    // déduite d’une différence, d’un fichier reçu ou de son numéro.
+    function planSwift(raw,out){
+      if(raw?.format!=='planswift-vinyle-references'||raw.version!==1||!Array.isArray(raw.references)||
+        !raw.references.length||raw.references.length>3000)throw Error('Ouvrez le fichier de références PlanSwift en JSON.');
+      const items=raw.references;
+      let count=0;
+      for(const item of items){
+        if(!item||item.kind!=='area'||typeof item.name!=='string'||typeof item.pageLabel!=='string'||
+          item.name.length>120||item.pageLabel.length>40||!Array.isArray(item.holes)||item.holes.length>256||
+          !Array.isArray(item.reviewFlags)||item.reviewFlags.length>40)throw Error('Poste PlanSwift invalide.');
+        for(const path of [item.points,...item.holes]){
+          if(!Array.isArray(path)||path.length<3||path.length>20000||(count+=path.length)>300000||
+            path.some(p=>!Number.isFinite(p?.x)||!Number.isFinite(p?.y)||Math.abs(p.x)>1e7||Math.abs(p.y)>1e7))
+            throw Error('Coordonnées PlanSwift invalides.');
+        }
+      }
+      const flagged=items.filter(i=>i.reviewFlags.length);
+      out.innerHTML=`<p class="lc-summary">${items.length} tracés · ${items.reduce((n,i)=>n+i.holes.length,0)} retraits · ${flagged.length} fiches prioritaires</p>
+        <p>Contrôle visuel uniquement. Les retraits apparaissent en blanc. Plan et échelle à rattacher avant tout métré.</p>
+        <label>Tracé PlanSwift<select id="lcSwiftItem"></select></label><div id="lcSwiftDrawing"></div>`;
+      const sorted=[...flagged,...items.filter(i=>!i.reviewFlags.length)];
+      find('#lcSwiftItem').innerHTML=sorted.map((i,n)=>`<option value="${n}">${esc(i.pageLabel)} · ${esc(i.name)} ${i.reviewFlags.length?' · à revoir':''}</option>`).join('');
+      const choose=()=>{
+        const i=sorted[Number(find('#lcSwiftItem').value)];
+        let left=Infinity,top=Infinity,right=-Infinity,bottom=-Infinity;
+        const d=[i.points,...i.holes].map(points=>points.map((p,k)=>{
+          left=Math.min(left,p.x);right=Math.max(right,p.x);top=Math.min(top,p.y);bottom=Math.max(bottom,p.y);
+          return (k?'L':'M')+p.x+' '+p.y;
+        }).join(' ')+'Z').join(' ');
+        const pad=Math.max(right-left,bottom-top,1)/20;
+        find('#lcSwiftDrawing').innerHTML=`<figure><svg viewBox="${left-pad} ${top-pad} ${right-left+2*pad} ${bottom-top+2*pad}" aria-label="Tracé PlanSwift">
+          <path vector-effect="non-scaling-stroke" d="${d}" fill="#bde1dc" fill-rule="evenodd" stroke="#21595d" stroke-width="1.5"/></svg>
+          <figcaption>${esc(i.name)} · ${i.points.length} sommets · ${i.holes.length} retrait(s)${i.reviewFlags.length?' · voir les points de contrôle dans le PDF':''}</figcaption></figure>`;
+      };
+      find('#lcSwiftItem').onchange=choose;choose();
+    }
+    function bundledFiles(type){
+      return Array.from(document.querySelectorAll('script[type="application/octet-stream"][data-jmc-'+type+']')).map(node=>({
+        name:node.dataset.jmcName||'Relevé',size:node.textContent.length*.75,
+        text:async()=>new TextDecoder().decode(Uint8Array.from(atob(node.textContent),s=>s.charCodeAt(0)))
+      }));
+    }
+
+    function archives(){
+      body.innerHTML=`<p>Sélectionnez plusieurs sauvegardes du même plan. Vérifiez leur ordre, de la plus ancienne à la plus récente. Elles restent en lecture seule.</p>
+        <label>Relevés à analyser<input id="lcVersions" type="file" multiple accept=".json"></label>
+        <details id="lcSort"><summary>Ordre des sauvegardes</summary><div id="lcOrder"></div></details><button type="button" id="lcAnalyze" disabled class="primary">Comparer les versions</button>
+        <div id="lcPairs"></div>
+        <details id="lcSwift"><summary>Références PlanSwift</summary><label>Ouvrir les tracés de référence (.json)<input id="lcSwiftFile" type="file" accept=".json"></label><div id="lcSwiftList"></div></details>`;
+      const bundled=bundledFiles('swift');
+      if(bundled.length)find('#lcSwift').ontoggle=()=>guard(async()=>{
+        if(find('#lcSwift').open&&!find('#lcSwiftList').children.length)planSwift(JSON.parse(await bundled[0].text()),find('#lcSwiftList'));
+      });
+      find('#lcSwiftFile').onchange=()=>guard(async()=>{
+        const f=find('#lcSwiftFile').files[0];
+        if(!f)return;
+        find('#lcSwiftList').replaceChildren();
+        if(f.size>32*1024*1024)throw Error('Fichier PlanSwift trop volumineux.');
+        planSwift(JSON.parse(await f.text()),find('#lcSwiftList'));
+      });
+      const files=[],order=find('#lcOrder'),out=find('#lcPairs'),run=find('#lcAnalyze');
+      function arrange(){
+        order.replaceChildren();out.replaceChildren();run.disabled=files.length<2;
+        find('#lcSort summary').textContent=files.length+' relevés · vérifier leur ordre';
+        find('#lcSort').hidden=!files.length;
+        files.forEach((f,n)=>{
+          const line=document.createElement('p');
+          line.innerHTML=`${n+1}. ${esc(f.name)} ${n?'<button type="button">Monter</button>':''}`;
+          if(n)line.querySelector('button').onclick=()=>{files.splice(n-1,0,...files.splice(n,1));arrange();};
+          order.append(line);
+        });
+      }
+      find('#lcVersions').onchange=()=>{
+        files.splice(0,files.length,...Array.from(find('#lcVersions').files).sort((a,b)=>a.name.localeCompare(b.name,'fr',{numeric:true})));
+        arrange();message('');
+      };
+      run.onclick=()=>guard(async()=>{
+        out.replaceChildren();
+        if(files.length>30||files.some(f=>f.size>32*1024*1024))throw Error('Sélectionnez jusqu’à 30 relevés de 32 Mio chacun.');
+        let previous=null,total=0,add=0,remove=0,aligned=0;
+        const rows=[];
+        for(const [index,file] of files.entries()){
+          message('Lecture du relevé '+(index+1)+' sur '+files.length+'…');
+          const state=validateProject(JSON.parse(await file.text()));
+          if(!valid())return;
+          if(previous){
+            for(const d of journal.differences(previous,state,review.usable)){
+              if(!d.before){add++;continue;}
+              if(!d.after){remove++;continue;}
+              total++;
+              if(d.reason==='point aligné')aligned++;
+              const example=d.comparable?supervised.prepare(d.before,d.after,state.scales[d.page]).example:null;
+              rows.push({...d,example,index,scale:state.scales[d.page],crop:journal.crop(state,d.page)});
+            }
+          }
+          previous=state;
+        }
+        const count=rows.filter(d=>d.example).length;
+        out.innerHTML=`<p class="lc-summary"><strong>${count} sur ${total} différences avec un détail reconnaissable.</strong> ${aligned} ajout(s) ou retrait(s) de point aligné sans effet. ${add} entrée(s) et ${remove} sortie(s) à rapprocher séparément.</p>
+          <p>Une entrée ou sortie peut être une découpe ou un changement d’identifiant. Aucun exemple ajouté. Les détails ci-dessous sont des candidats à confirmer.</p>
+          <div class="lc-scroll"></div>`;
+        const list=out.querySelector('.lc-scroll');
+        for(const d of rows){
+          const row=document.createElement('details');
+          row.innerHTML=`<summary>${d.index} → ${d.index+1} · feuille ${d.page} · ${esc(d.after.name)} · ${esc(d.reason)}</summary>`;
+          row.ontoggle=()=>{
+            if(!row.open||row.children.length>1)return;
+            row.insertAdjacentHTML('beforeend',d.example?previewDetails(d.example):
+              '<p>'+(d.comparable?'Aucun détail local suffisamment caractéristique.':'Extrait ou échelle incompatible.')+'</p>');
+            const item=items.find(i=>journal.identity(i)===journal.identity(d.after));
+            if(!item)return;
+            const locate=document.createElement('button');
+            locate.textContent='Voir la mesure actuelle';locate.onclick=()=>showItem(item);row.append(locate);
+            if(!d.example||!journal.same(journal.trace(item),d.after)||!S.scaleMeta[item.page]?.verified||
+              !d.comparable||S.scales[item.page]!==d.scale||journal.crop(S,item.page)!==d.crop||
+              item.status!=='confirmée'||issues(item).length)return;
+            const add=document.createElement('button');add.textContent='Mémoriser ce cas confirmé';
+            add.onclick=()=>guard(async()=>{
+              if(!await saveAndWait()||!valid())return;
+              const n=await supervised.manual(item,d.before);
+              if(valid()){add.disabled=true;message(n?'Correction mémorisée.':'Aucun nouvel exemple.');}
+            });
+            row.append(add);
+          };
+          list.append(row);
+        }
+        message('Analyse terminée. Les mesures du projet restent inchangées.');
+      });
+      files.push(...bundledFiles('history'));
+      arrange();
+      if(files.length>1){run.textContent='Analyser les relevés joints';run.onclick();}
+    }
     function learn() {
-      body.innerHTML=`<p>Choisissez une mesure corrigée et confirmée. L’exemple utilise ${reference?'le relevé choisi dans Comparer':'le dernier contour différent de cette session'}.</p>`;
+      const {active,all}=summary();
+      const count=Number(document.getElementById('learningCenterBtn')?.dataset.lessons||0);
+      body.innerHTML=`<label class="lc-auto"><input type="checkbox" id="lcAuto" ${supervised.enabled()?'checked':''}> Mémoriser automatiquement après confirmation</label>
+        <p class="lc-summary"><strong>Mémoire V2</strong> · ${active.length} correction(s) sur ce plan · ${all.lessons.length} exemple(s) commun(s) ${count?' · '+count+' cas à revoir sur la feuille':''}</p>
+        <p class="lc-quiet">La mémoire commune reçoit des détails ou des contours relatifs et les avis, sans nom, prix ni position absolue. Le journal privé suit le dossier du projet lié.</p>
+        <p>Choisissez une mesure corrigée et confirmée. L’exemple utilise ${reference?'le relevé choisi dans Comparer':'le dernier contour différent de cette session'}.</p>`;
+      find('#lcAuto').onchange=()=>guard(async()=>{
+        await supervised.setEnabled(find('#lcAuto').checked);
+        render('learn');message(supervised.enabled()?'Les prochaines retouches confirmées seront mémorisées.':'Mode manuel activé. Les exemples enregistrés sont conservés.');
+      });
       if(!here.length){message('Aucun sol ou tracé de plinthe sur cette feuille.');return;}
       body.insertAdjacentHTML('beforeend',`<label>Mesure de la feuille<select id="lcItem">${here.map((i,n)=>`<option value="${n}">${esc(i.name)} · ${esc(i.status)}</option>`).join('')}</select></label>
         <label>Type de correction<select id="lcFamily"></select></label><button type="button" id="lcLocate">Voir sur le plan</button><div id="lcPreview"></div>`);
@@ -24150,6 +25479,10 @@ const learningCenterFactory = (function createLearningCenter({document,esc,fmt,o
         if(selected.kind==='area'&&(selected.holes?.length||review.previous(selected,S,reference)?.holes?.length))find('#lcFamily').value='exclusion';
         displayCorrection();
       };
+      if(!supervised.enabled()){
+        find('#lcPreview').insertAdjacentHTML('beforebegin','<details><summary>Compatibilité avec les versions précédentes</summary><label class="lc-auto"><input id="lcLegacy" type="checkbox"> Utiliser le format V1 sans suivi ni retrait V2</label></details>');
+        find('#lcLegacy').onchange=displayCorrection;
+      }
       find('#lcItem').value=String(here.indexOf(selected));
       find('#lcItem').onchange=choose;find('#lcFamily').onchange=displayCorrection;
       find('#lcLocate').onclick=()=>showItem(selected);
@@ -24158,9 +25491,11 @@ const learningCenterFactory = (function createLearningCenter({document,esc,fmt,o
     function search(){
       body.innerHTML='<p>Recherchez les mêmes tracés avant correction dans les brouillons des feuilles à échelle vérifiée. Les formes peuvent être tournées ou en miroir. Aucun tracé ne sera remplacé.</p><button type="button" id="lcSearch" class="primary">Rechercher les cas similaires</button><div id="lcMatches"></div>';
       find('#lcSearch').onclick=()=>{
-        const matches=model.search(memory,items,S.scales,S.scaleMeta),results=find('#lcMatches');
+        const legacy=model.search(memory,items,S.scales,S.scaleMeta);
+        const recent=supervised.search(items,S);
+        const matches=[...recent,...legacy.filter(old=>!recent.some(m=>m.id===old.id&&m.family===old.family))],results=find('#lcMatches');
         const map=new Map(items.map(i=>[i.id,i]));
-        message(matches.length?matches.length+' rapprochement(s) à vérifier.':'Aucune correspondance parmi les brouillons admissibles.');
+        message(matches.length?matches.length+' rapprochement(s) · '+matches.filter(r=>r.response===undefined).length+' sans avis.':'Aucune correspondance parmi les brouillons admissibles.');
         results.innerHTML='';
         let n=0;
         function more(){
@@ -24170,14 +25505,28 @@ const learningCenterFactory = (function createLearningCenter({document,esc,fmt,o
             const e=matches[n],item=map.get(e.id);
             const row=document.createElement('details');
             row.innerHTML=`<summary>Feuille ${item.page} · ${esc(item.name)} · ${families[e.family]}</summary>
-              <p>Exemple mémorisé · ${e.ambiguous?'orientation à vérifier':(e.mirrored?'miroir · ':'')+e.rotation+'°'} · écart maximal des sommets ${fmt(e.error*12,2)} po.</p>
+              <p>${e.local?'Détail local':'Tracé entier'} · ${e.ambiguous?'orientation à vérifier':(e.mirrored?'miroir · ':'')+e.rotation+'°'} · écart maximal des sommets ${fmt(e.error*12,2)} po.</p>
               ${figure(e)}<button type="button">Voir sur le plan</button>`;
-            row.querySelector('button').onclick=()=>showItem(item);results.append(row);
+            row.querySelector('button').onclick=()=>showItem(item,e.segment);
+            if(e.lesson){
+              row.insertAdjacentHTML('beforeend',`<div class="lc-feedback"><button data-answer="yes" type="button">Suggestion utile</button><button data-answer="no" type="button">Sans rapport</button></div>
+                <p class="lc-quiet">Votre avis classe les suggestions. Les mesures restent inchangées.</p>`);
+              const buttons=row.querySelectorAll('[data-answer]');
+              const mark=()=>buttons.forEach(b=>b.setAttribute('aria-pressed',String(e.response===(b.dataset.answer==='yes'))));
+              mark();
+              for(const button of buttons)button.onclick=()=>guard(async()=>{
+                const answer=button.dataset.answer==='yes';
+                await supervised.feedback(item,e,answer);
+                e.response=answer;mark();message('Avis enregistré dans Suivi. La mesure reste à valider.');
+              });
+            }
+            results.append(row);
           }
           if(n<matches.length){results.insertAdjacentHTML('beforeend','<button id="lcMore">Afficher la suite</button>');find('#lcMore').onclick=more;}
         }
         more();
       };
+      find('#lcSearch').onclick();
     }
     function compare(){
       body.innerHTML=`<p>Chargez une sauvegarde du même plan. Elle reste en lecture seule et sert aussi d’état antérieur dans Mes corrections, jusqu’à la fermeture du centre.</p>
@@ -24207,13 +25556,14 @@ const learningCenterFactory = (function createLearningCenter({document,esc,fmt,o
         ${a.length?`<h3>Planchers · pi²</h3><table><thead><tr><th>Fini</th><th>Réf.</th><th>Actuel</th><th>Manque</th><th>En plus</th><th>En commun</th></tr></thead>
           <tbody>${a.map(r=>`<tr><th>${esc(r.material)}</th><td>${val(r.reference)}</td><td>${val(r.current)}</td><td>${val(r.missing)}</td><td>${val(r.extra)}</td><td>${r.agreement===null?'—':val(r.agreement)+' %'}</td></tr>`).join('')}</tbody></table>
           <p>Le pourcentage mesure la surface commune divisée par la réunion des deux tracés, par fini. Chevauchements actuels de même fini comptés en trop avant fusion · ${val(a.reduce((n,r)=>n+r.overlap,0))} pi².</p>`:''}
-        ${b.length?`<h3>Plinthes · pi lin.</h3><table><thead><tr><th>Famille</th><th>Réf.</th><th>Actuel</th><th>Écart</th></tr></thead>
-          <tbody>${b.map(r=>`<tr><th>${esc(r.material)}</th><td>${val(r.reference)}</td><td>${val(r.current)}</td><td>${val(r.current-r.reference)}</td></tr>`).join('')}</tbody></table>
-          <p>Les longueurs excluent les interruptions du tracé. Vérifiez la position des arrêts sur le plan.</p>`:''}`;
+        ${b.length?`<h3>Plinthes · pi lin.</h3><table><thead><tr><th>Famille</th><th>Réf.</th><th>Actuel</th><th>Écart</th><th>Manque</th><th>En trop</th><th>Commun</th></tr></thead>
+          <tbody>${b.map(r=>`<tr><th>${esc(r.material)}</th><td>${val(r.reference)}</td><td>${val(r.current)}</td><td>${val(r.current-r.reference)}</td>${['missing','extra','common'].map(k=>'<td>'+(r.spatial?val(r.spatial[k]):'—')+'</td>').join('')}</tr>`).join('')}</tbody></table>
+          <p>Les interruptions sont exclues. Comparaison des positions à ¼ po transversal et 1° près. Un tiret indique un contrôle indisponible. Vérifiez les arrêts sur le plan.</p>`:''}`;
       });
     }
     async function sync(){
       const handle=sharedRoot();if(!handle)throw Error('Liez le dossier Relevés dans Sauvegarde pour fusionner les exemples.');
+      await supervised.sync();
       const combined=await folder.mergeExamples(handle,load(),model);
       if(!valid())return;
       storage.setItem(key,JSON.stringify(combined));await storage.wait();memory=combined;
@@ -24221,24 +25571,29 @@ const learningCenterFactory = (function createLearningCenter({document,esc,fmt,o
     }
     function library(){
       const common=checks(),cases=[...memory.examples].reverse();
-      body.innerHTML=`<h3>${cases.length} / 64 exemples de tracés</h3><p>Les 64 dernières corrections distinctes restent disponibles sur ce poste. Les noms des projets, les prix et les coordonnées absolues sont exclus.</p>
+      const {all}=summary();
+      body.innerHTML=`<h3>Bibliothèque V2 · ${all.lessons.length} exemple(s)</h3><p>Les exemples restent disponibles entre projets sur ce poste. Vérifiez les fins de mur et la fonction des locaux sur le plan cible.</p>
+        <div class="lc-counts">${nb(all.lessons.reduce((sum,l)=>sum+l.details.length,0),'détails locaux')}${nb(all.lessons.filter(l=>l.exact).length,'contours entiers')}${nb(all.votes.length,'avis')}</div>
+        ${all.lessons.slice(-15).reverse().map(l=>`<details><summary>${families[l.details[0]?.family||l.exact?.family]} · ${l.details.length?l.details.length+' détail(s)':'tracé entier'}</summary>${previewDetails(l)}</details>`).join('')}
+        <h3>Ancienne bibliothèque · ${cases.length} / 64 exemples de tracés</h3>
         <div class="lc-counts">${Object.entries(families).map(([id,name])=>`<span>${name} <b>${cases.filter(v=>v.family===id).length}</b></span>`).join('')}</div>
         ${sharedRoot()?'<button id="lcSync" class="primary">Synchroniser avec Relevés</button>':'<p>Pour partager les exemples, ouvrez Sauvegarde et choisissez « Lier le dossier Relevés ».</p>'}
         ${cases.map(e=>`<details><summary>${families[e.family]} · ${amount(e.delta,e.kind)}</summary>${figure(e)}</details>`).join('')}
         <h3>Autres contrôles</h3><p>${sanitary()} exemple(s) de bain ou douche · ${common.length} rappel(s) de contrôle</p>
         <ul>${common.map(s=>`<li>${esc(s)}</li>`).join('')}</ul>`;
+      if(supervised.error())message(supervised.error());
       if(find('#lcSync'))find('#lcSync').onclick=()=>guard(sync);
     }
     function render(name){
       current=name;
       for(const btn of root.querySelectorAll('[data-lc]'))btn.setAttribute('aria-pressed',String(btn.dataset.lc===current));
       body.replaceChildren();message('');
-      ({learn,search,compare,memory:library})[name]();
+      ({learn,search,compare,progress,archives,memory:library})[name]();
     }
     for(const btn of root.querySelectorAll('[data-lc]'))btn.onclick=()=>render(btn.dataset.lc);
     render('learn');
   }
-  return {open};
+  return {open,schedule,highlight};
 });
 const detectionEngineFactory = (function createDetectionEngine({id,version,analyze}={}) {
   if(typeof id!=='string'||!/^[a-z][a-z0-9-]{0,60}$/.test(id)||typeof version!=='string'||!version||version.length>120||typeof analyze!=='function')throw new Error('Moteur de détection invalide.');
@@ -39985,6 +41340,7 @@ function renderPlanScene() {
   if(cursor?.guide)drawSurfaceTraceGuide(ctx,cursor.guide);
   drawWallSampleFeedback(ctx);
   drawBaseboardSpans(ctx);
+  learningCenter.highlight(ctx);
   drawPageCrop(ctx);
   const hole=selectedSurfaceHole();
   if(hole){
@@ -40312,7 +41668,7 @@ function bindMaterialLibrary(host) {
     toast('Tracez le profilé sur le plan · Entrée pour terminer.');
   };});
 }
-function installFinishSearch(select,{label='Fini · rechercher par code ou nom',placeholder='Code ou nom du fini…',clickToOpen=false}={}) {
+function installFinishSearch(select,{label='Fini · rechercher par code ou nom',placeholder='Code ou nom du fini…',clickToOpen=false,onReselect=null}={}) {
   if(!select||select.dataset.searchableFinish)return;
   select.dataset.searchableFinish='true';
   const optionLabel=option=>{if(!option)return '';const text=option.textContent||'',code=option.value,suffix=' · '+code;return /^[A-Z][A-Z0-9-]*$/.test(code)&&text.endsWith(suffix)?code+' · '+text.slice(0,-suffix.length):text;};
@@ -40339,6 +41695,7 @@ function installFinishSearch(select,{label='Fini · rechercher par code ou nom',
     const entry=visible[index];if(!entry)return;
     close();
     if(select.value!==entry.value){select.value=entry.value;select.dispatchEvent(new Event('change',{bubbles:true}));}
+    else onReselect?.(entry.value);
     const replacement=document.getElementById(input.id);if(replacement){replacement.focus({preventScroll:true});replacement.dispatchEvent(new Event('finish-choice-committed'));}
   }
   function show(query=''){
@@ -40399,13 +41756,22 @@ function renderInspectorBase() {
         if(!value||value==='__keep_surface_finish__')return;
         const entry=finishes.get(value);
         const material=entry?specificationMaterial(entry):value;
-        if(!pendingFinish&&(entry?entry.aliases.includes(finishId):material===item.material&&!finishId&&!item.work?.productId))return;
+        if(!pendingFinish&&(entry?entry.aliases.includes(finishId):material===item.material&&!finishId&&!item.work?.productId)){
+          if(item.materialNeedsReview===true)updateItem(item.id,{materialNeedsReview:false,materialSource:'choix estimateur',status:'à valider'});
+          return;
+        }
         const work={...workOf(item),productId:'',productSignature:'',specificationId:entry?.id||'',
           specificationUsage:entry?'floor':'',specificationOrigin:entry?'manual':'',specificationSignature:entry?specificationSignature(entry):''};
         updateItem(item.id,{material,work,materialSource:'choix estimateur',status:'à valider',...(item.tiling?{tiling:null}:{})});
       };
       input.onchange=()=>apply(input.value);
-      installFinishSearch(input);
+      // Un clic ou Entrée sur le fini proposé est un choix explicite.
+      // Conserver produit, calepinage et perte. La mesure reste à valider.
+      installFinishSearch(input,{onReselect:value=>{
+        if(item.materialNeedsReview===true&&!pendingFinish&&value&&value!=='__keep_surface_finish__'&&
+          (finishId?finishes.get(value)?.aliases.includes(finishId):value===item.material))
+          updateItem(item.id,{materialNeedsReview:false,materialSource:'choix estimateur',status:'à valider'});
+      }});
       if($('#takeoffUsePlanFinish'))$('#takeoffUsePlanFinish').onclick=()=>apply(suggestion.key);
     }
     if($('#itemSpaceType'))$('#itemSpaceType').onchange=event=>updateItem(item.id,{spaceType:event.target.value,bathroom:event.target.value==='bathroom'});
@@ -40568,8 +41934,10 @@ function save(options={}) {
     }else releveSaveDone=writing?.then(()=>{report('local');return true;},()=>{report('error');return false;})??null;
     report(writing||folderWriting?'pending':'local');
     rememberReleveVersion();
+    supervised.afterSave(releveSaveDone);
     return true;
   } catch {
+    supervised.afterSave(false);
     S.estimation=beforeDashboardEstimation;
     releveSaveDone=null;
     report('error');
@@ -40721,6 +42089,7 @@ function undoChange() {
   const previous=S.history.pop(),next=snapshot();
   if(previous.releveAuditChange)next.releveAuditChange=previous.releveAuditChange;
   S.redo.push(next);restoreSnapshot(previous,'annulation');
+  supervised.undo(previous,releveSaveDone);
 }
 function redoChange() {
   const state=S.pointRedo&&pendingPointRedo();
@@ -40741,7 +42110,7 @@ function pushItems(items,createdFolder=null) {
   const oldIds=new Set(S.items.map(item=>item.id));
   applyActiveSpecification(items.filter(item=>!oldIds.has(item.id)));
   if(createdFolder)S.folders.push(createdFolder);
-  S.items=items;save();refresh();
+  S.items=items;supervised.members();save();refresh();
 }
 function setSelection(ids) {
   S.holeSelection=null;
@@ -42290,6 +43659,8 @@ function applyRoomRepair(repair) {
     if(!id){S.history.pop();return toast(result.skipped[0]?.reason||'La salle est déjà relevée.');}
   }
   delete S.reviewByPage[candidate.page];
+  supervised.members();
+  if(update)supervised.edited(S.items.find(i=>i.id===id));
   setSelection([id]);save();refresh();
   toast((comparison.update?'Contour remplacé':'Salle ajoutée')+' · à valider. Ctrl+Z pour annuler.');
 }
@@ -42969,7 +44340,7 @@ function finishArea(points,method='Tracé polygonal',interiorParent=null) {
     if(overlap)item.overlapReview=true;
   }
   remember();if(createdFolder)S.folders.push(createdFolder);
-  S.items=[...items,item];setSelection([item.id]);S.draft=[];S.tool='select';save();refresh();revealTakeoffProperties();
+  S.items=[...items,item];supervised.members();setSelection([item.id]);S.draft=[];S.tool='select';save();refresh();revealTakeoffProperties();
   if(interiorParent){interiorTrace=null;toast('Zone intérieure ajoutée. Choisissez son fini dans les propriétés.');}
   else if(overlap)toast('Surface enregistrée. '+surfaceOverlapMessage(1,!overlap.polygons.length));
 }
@@ -43007,7 +44378,7 @@ function deleteSelection() {
     remember();if(preview.autoSavedId)forgetAutomaticMeasures(new Set([preview.autoSavedId]));S.reviewByPage[S.page].items.splice(S.previewFocus,1);S.previewFocus=null;S.draft=[];S.tool='select';save();refresh();toast('Proposition retirée. Ctrl+Z pour la restaurer.');return;
   }
   const ids=new Set(S.items.filter(i=>i.page===S.page&&S.selection.has(i.id)).map(i=>i.id));if(!ids.size)return;
-  remember();forgetAutomaticMeasures(ids);
+  remember();forgetAutomaticMeasures(ids);supervised.members();
   setSelection([]);save();refresh();toast(ids.size+' mesure(s) supprimée(s). Ctrl+Z pour annuler.');
 }
 function updateItem(id,patch,folderEdit=null) {
@@ -43038,6 +44409,7 @@ function updateItem(id,patch,folderEdit=null) {
   }
   if(hasPendingFixtures(item))item.status='à valider';
   if('material'in patch||'work'in patch&&(item.autoTakeoff||item.sanitarySource||item.takeoffFiling?.mode==='auto'))applyAutomaticFiling([id]);
+  if('material' in patch||'points' in patch||'holes' in patch)supervised.edited(item);
   const saved=save();if(saved&&patch.status==='confirmée')learnConfirmedTakeoff([item]);refresh();return true;
 }
 function recalculatePage(page) {
@@ -43542,6 +44914,7 @@ function validEditedItem(item,peers=S.items,original=null) {
     overlapItems(item,other)&&!(original?.overlapReview&&surfaceOverlapWith(original,other)));
 }
 function syncEditedSurface(item, translated=false) {
+  if(!translated)supervised.edited(item);
   const scale=S.scales[item.page||S.page];
   if(!translated)item.qty=isKitchenElevation(item)?lineLength(item.points)*scale:netArea(item)*scale**2;
   item.status='à valider';
@@ -43721,6 +45094,7 @@ function lineVertexIndices(item,point){
   return [index];
 }
 function syncEditedLine(item){
+  supervised.edited(item);
   item.qty=lineLength(item.points,item.sectionStarts)*S.scales[item.page];
   item.status='à valider';item.geometryEdited=true;
 }
@@ -43994,6 +45368,7 @@ function revealTakeoffProperties() {
   draw();
 }
 function refresh() {
+  learningCenter.schedule(releveSaveAttempt);
   refreshSurfaceOverlaps();
   draw();
   refreshBase();renderPages();$('#stageFile').textContent=S.plan?pageName(S.page):S.fileName;
@@ -44081,6 +45456,8 @@ async function connectSharedFolderMemory(root,owner,signals=[]) {
   await saveCommonChecks(binding,signals);
   await saveSharedFolderMemory(binding,combined);
   owner.common=binding;
+  // Ne pas faire dépendre une sauvegarde du journal qui attend lui-même sa réussite.
+  supervised.sync().catch(()=>{});
 }
 function saveSharedFolderMemory(binding,memory) {
   sharedFolderMemory=binding;binding.memory=memory;
@@ -48734,7 +50111,11 @@ const quantityTransferUI=quantityTransferUIFactory({document,getReport:quantityT
     }
     return ()=>{if(source.id&&S.items.some(item=>item.id===source.id&&item.page===source.page))selectItem(source.id);canvas.focus({preventScroll:true});};
   },encodeWorkbook:sheets=>workbooks.encode(sheets),downloadBlob,openDialog,closeDialog,toast,projectName:()=>S.project});
+const supervised=supervisedFactory({journal:correctionJournal,model:correctionExamples,motifs:correctionMotifs,
+  review:learningReview,storage:releveStorage,folder:projectDirectory,sharedRoot:()=>sharedFolderMemory?.root,
+  getState:()=>S,issues:confirmationIssues,notify:toast,privateRoot:()=>saveDestination()?.root,changed:()=>learningCenter.schedule()});
 const learningCenter=learningCenterFactory({document,esc,fmt,openDialog,closeDialog,toast,getState:()=>S,
+  supervised,journal:correctionJournal,redraw:draw,
   activePlanItems,storage:releveStorage,model:correctionExamples,review:learningReview,folder:projectDirectory,
   sharedRoot:()=>sharedFolderMemory?.root,checks:()=>localTakeoffChecks().map(id=>detectionChecks.names[id]),
   sanitary:()=>takeoffLessons().templates.length,validateProject,verify:openScaleControl,history:releveAuditDialog,
