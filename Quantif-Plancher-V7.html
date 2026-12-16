@@ -890,6 +890,24 @@ body[data-aite-theme="nuit"] {
   border: 1px solid var(--form-control);
   color: var(--form-accent);
 }
+#overlay .surface-pose-controls {
+  display:flex; flex-wrap:wrap; align-items:end; gap:6px; margin-block:6px;
+}
+#overlay .surface-pose-controls label {display:grid; flex:1 1 85px; min-width:0; margin:0; gap:3px; font-size:11px; color:var(--form-ink)}
+#overlay .surface-pose-controls :is(input,select) {min-width:0; width:100%; padding:4px 6px; height:30px; font-variant-numeric:tabular-nums}
+#overlay .v4-dialog button.pose-optimize {
+  display:inline-flex; align-items:center; justify-content:center; gap:5px; min-height:30px;
+  padding:4px 8px; font-size:12px; font-weight:600; color:var(--form-accent);
+  border:1px solid var(--form-control); border-radius:5px; background:var(--form-field);
+}
+#overlay .v4-dialog button.pose-optimize:hover:enabled {background:var(--form-chrome)}
+#overlay .v4-dialog button.pose-optimize:disabled {opacity:.55}
+#overlay .v4-dialog .pose-optimize svg {width:16px;height:16px}
+#overlay .v4-dialog .grid-pose-action {margin:6px 0 4px;display:flex;align-items:center;gap:6px;font-size:12px}
+#overlay .v4-dialog .grid-pose-action button {width:100%}
+#overlay .v4-dialog :is(#surfaceTileMessage,#gridPoseResult):not([hidden]) {
+  margin:5px 0; padding:5px 7px; color:var(--form-ink); background:var(--form-field); border-left:3px solid #108579; line-height:1.35; font-size:12px;
+}
 #overlay .surface-editor-details { margin-top: 7px; }
 #overlay .surface-editor-details > summary { padding: 6px 2px; }
 #overlay .aite-surface-editor #surfaceEditError {
@@ -4726,7 +4744,7 @@ async function detectionSource(pageNumber) {
   return {image:offscreen,info};
 }
 const LOCAL_ROOM_ENGINE_VERSION='local-rooms-50-oblique-passages';
-const ROOM_WORKER_PLAN=/* BEGIN GENERATED ROOM WORKER */{"offset":2506114,"ranges":[[2233331,2233529],[2233530,2233653],[2233654,2234006],[2234007,2234881],[2235618,2235762],[2235763,2236134],[2236135,2236353],[2236354,2236613],[2236614,2236823],[2236824,2237066],[2237067,2237355],[2237356,2238078],[2238079,2238210],[2238211,2238491],[2244590,2245382],[2245383,2246006],[2246007,2246403],[2246404,2247357],[2247358,2249418],[2249419,2249992],[2249993,2251724],[2251725,2253640],[2254086,2254603],[2255009,2256102],[2256103,2258910],[2262080,2262803],[2262804,2263176],[2263177,2266059],[2266060,2266965],[2266967,2271202],[2271203,2272652],[2272653,2274571],[2274572,2285174],[2285175,2290565],[2301121,2302028],[2302029,2302084],[2302085,2304371],[2304673,2307962],[2308193,2310548],[2310549,2312787],[2319114,2324383],[2324385,2326694],[2326695,2327762],[2327763,2328721],[2328722,2329903],[2329904,2336510],[2336674,2336920],[2349632,2349668],[2349669,2350421],[2350422,2352169],[2352170,2352871],[2507107,2509196],[3026381,3033245],[3035312,3059317],[3059318,3080181],[3080182,3086219],[3293252,3299105],[3299106,3364314],[3442637,3447154],[3553312,3572781],[4050430,4084380],[4084381,4114622],[4114623,4172289],[4172290,4209255],[4209256,4230166],[4230167,4261892],[4261893,4295511],[4295512,4314235],[4323130,4357197],[4357198,4364490],[4387814,4397031],[4421669,4437490],[4437491,4454993],[4583712,4589308],[5469037,5469315],[5469345,5469872],[5472544,5472650],[5472651,5472704],[5472705,5472746],[5472747,5473037],[5870791,5870912],[5871007,5872929],[5874674,5875567],[5875568,5877366],[5877367,5877519],[5877520,5877610],[5877611,5878636],[5878637,5879636],[5879637,5880119],[5880312,5881565],[5881566,5881986],[5885810,5888343],[5888344,5888766],[5892224,5893057],[5893058,5893435],[6000435,6000534]],"handler":"self.onmessage = ({data:{context,input}}) => {\n      try {\n        S = {page:context.page,settings:input.settings,estimation:{materialLibrary:input.materialLibrary}};\n        if(input.wallInspection||input.wallSampling) {\n          const calculate = input.wallSampling ? calculateWallSampling : calculateWallInspection;\n          const result = calculate(input.image,input.info,input.scale,input.settings,input.dividers,input.bounds,context.page);\n          self.postMessage({result},input.wallSampling?[result.mask.buffer]:[]);\n          return;\n        }\n        const result = analyzeLocalRooms({context,input});\n        const model = result.diagnostics.model;\n        const buffers = [model.mask,model.wallMask,model.labels,model.structuralEnvelope?.mask,model.structuralEnvelope?.labels]\n          .filter(value => ArrayBuffer.isView(value)).map(value => value.buffer);\n        self.postMessage({result,sanitaryCache:input.info?.sanitaryCache},[...new Set(buffers)]);\n      } catch (error) {\n        self.postMessage({error:error.message});\n      } finally {input.image.close();}\n    };"}/* END GENERATED ROOM WORKER */;
+const ROOM_WORKER_PLAN=/* BEGIN GENERATED ROOM WORKER */{"offset":2506114,"ranges":[[2233331,2233529],[2233530,2233653],[2233654,2234006],[2234007,2234881],[2235618,2235762],[2235763,2236134],[2236135,2236353],[2236354,2236613],[2236614,2236823],[2236824,2237066],[2237067,2237355],[2237356,2238078],[2238079,2238210],[2238211,2238491],[2244590,2245382],[2245383,2246006],[2246007,2246403],[2246404,2247357],[2247358,2249418],[2249419,2249992],[2249993,2251724],[2251725,2253640],[2254086,2254603],[2255009,2256102],[2256103,2258910],[2262080,2262803],[2262804,2263176],[2263177,2266059],[2266060,2266965],[2266967,2271202],[2271203,2272652],[2272653,2274571],[2274572,2285174],[2285175,2290565],[2301121,2302028],[2302029,2302084],[2302085,2304371],[2304673,2307962],[2308193,2310548],[2310549,2312787],[2319114,2324383],[2324385,2326694],[2326695,2327762],[2327763,2328721],[2328722,2329903],[2329904,2336510],[2336674,2336920],[2349632,2349668],[2349669,2350421],[2350422,2352169],[2352170,2352871],[2507107,2509196],[3026754,3033618],[3035685,3059690],[3059691,3080554],[3080555,3086592],[3293625,3299478],[3299479,3364687],[3443010,3447527],[3553685,3573154],[4050803,4084753],[4084754,4114995],[4114996,4172662],[4172663,4209628],[4209629,4230539],[4230540,4262265],[4262266,4295884],[4295885,4314608],[4323503,4357570],[4357571,4364863],[4388187,4397404],[4422042,4437863],[4437864,4455366],[4584085,4589681],[5472037,5472315],[5472345,5472872],[5475544,5475650],[5475651,5475704],[5475705,5475746],[5475747,5476037],[5877333,5877454],[5877549,5879471],[5881216,5882109],[5882110,5883908],[5883909,5884061],[5884062,5884152],[5884153,5885178],[5885179,5886178],[5886179,5886661],[5886854,5888107],[5888108,5888528],[5892352,5894885],[5894886,5895308],[5898766,5899599],[5899600,5899977],[6011948,6012047]],"handler":"self.onmessage = ({data:{context,input}}) => {\n      try {\n        S = {page:context.page,settings:input.settings,estimation:{materialLibrary:input.materialLibrary}};\n        if(input.wallInspection||input.wallSampling) {\n          const calculate = input.wallSampling ? calculateWallSampling : calculateWallInspection;\n          const result = calculate(input.image,input.info,input.scale,input.settings,input.dividers,input.bounds,context.page);\n          self.postMessage({result},input.wallSampling?[result.mask.buffer]:[]);\n          return;\n        }\n        const result = analyzeLocalRooms({context,input});\n        const model = result.diagnostics.model;\n        const buffers = [model.mask,model.wallMask,model.labels,model.structuralEnvelope?.mask,model.structuralEnvelope?.labels]\n          .filter(value => ArrayBuffer.isView(value)).map(value => value.buffer);\n        self.postMessage({result,sanitaryCache:input.info?.sanitaryCache},[...new Set(buffers)]);\n      } catch (error) {\n        self.postMessage({error:error.message});\n      } finally {input.image.close();}\n    };"}/* END GENERATED ROOM WORKER */;
 let localRoomEngine=null;
 function localDetectionContext({page,image,info,requestId,generation,settings=S.settings,material=S.material,bounds=S.detectBounds[page]||null,dividers=S.dividers[page]||[],point=null}) {
   const meta=S.scaleMeta[page]||{},sheet=S.pageInfo[page]||info;
@@ -5053,6 +5071,7 @@ function surfaceToolIcon(tool) {
     split:'<path d="M4 8V5h16v2.5m0 8.5v3H4v-2.5"/><path d="M2.5 13.5h5l3-4 3 5 3-4h5" stroke-dasharray="2.35 1.38"/>',
     merge:'<path d="M3.5 7H11V4h9.5v13H13v3.2H3.5Z"/><path d="M12 6v4m0 4v4" stroke-dasharray="1.4 1.7"/><path d="m7.2 9.8 2.3 2.2-2.3 2.2m9.6-4.4-2.3 2.2 2.3 2.2"/>',
     interior:'<path d="M12.034 12.681a.498.498 0 0 1 .647-.647l9 3.5a.5.5 0 0 1-.033.943l-3.444 1.068a1 1 0 0 0-.66.66l-1.067 3.443a.5.5 0 0 1-.943.033z"/><path d="M5 3a2 2 0 0 0-2 2M19 3a2 2 0 0 1 2 2M5 21a2 2 0 0 1-2-2M9 3h1m-1 18h2m3-18h1M3 9v1m18-1v2M3 14v1"/>',
+    optimize:'<path d="M11.5 4H3v17h17v-8.5M3 12.5h11M11.5 9v12"/><path fill="#108579" stroke="#108579" d="M18 1.6l1.25 3.9 3.65 1.2-3.65 1.25L18 11.8l-1.2-3.85-3.75-1.25 3.75-1.2Z"/>',
     direction:'<path d="M3.7 4.5h11.4v11.4H3.7zM9.4 4.5v11.4M3.7 10.2h11.4"/><path d="m12.8 20 7.5-7.5m-3.4 0h3.4v3.4"/>',
     'crop-page':'<path d="M6 3v13a2 2 0 0 0 2 2h13M3 6h13a2 2 0 0 1 2 2v3M21 12h-6v9m3-6v6"/>',
     offset:'<path d="M22 11.1H17.5V5.6L14.7 2.9H9.6L6.8 5.6V11.1H4.3L2 13.5V18.7L4.4 21.1H22 M22 13.5H15.1V6.4L14.1 5.3H10.2L9.25 6.4V13.5H5.6L4.4 14.8V17.5L5.55 18.7H22" stroke-width="1.45"/>',
@@ -5185,6 +5204,10 @@ function initManualUI() {
   detection.insertAdjacentHTML('beforeend',manualButton('learningCenterBtn','book-open-check','Apprentissage','Centre d’apprentissage'));
   $('#learningCenterBtn').onclick=()=>learningCenter.open();
   $('#reportErrorBtn').onclick=()=>traceReportsUI.start(S.selection.size===1?S.items.find(i=>i.id===S.selected&&visibleOnPlan(i)):null);
+  $('#surfaceOptimizeBtn').onclick=()=>{
+    const target=actionableSurface();
+    if(target&&!target.preview&&canOptimizePose(target.item))surfaceEditor(target.item.id,false,true);
+  };
   $('#surfaceReportErrorBtn').onclick=()=>traceReportsUI.start(actionableSurface()?.item);
   detection.insertAdjacentHTML('beforeend',manualButton('wallTakeoffBtn','panel-top','Mural','Proposer les dosserets et la céramique murale'));
   detection.insertAdjacentHTML('beforeend',manualButton('detectSanitaryBtn','shower-head','Douches et bains-douches','Repérer les appareils et vérifier leur emprise au sol'));
@@ -37078,11 +37101,69 @@ const quantityTemplateFactory = (function createQuantityTemplate() {
     });
   }
 
+  // Le résumé et la copie Excel lisent les mêmes taux et les mêmes contenances.
+  // Une ligne incomplète peut afficher son taux sans devenir exportable.
+  function calculator({ sheets }) {
+    const rates = new Map();
+    function invalid(s, a, reason) {
+      throw new Error(sheets[s].name + '!' + a + ' — ' + reason);
+    }
+    for (let i = 3; i <= 22; i++) {
+      const a = 'E' + i, cell = sheets[0].formulas[a];
+      const ref = formula(cell).match(/^\$?E\$?(\d+)$/);
+      const rate = cell ? rates.get(Number(ref?.[1])) : sheets[0].values[a];
+      if (!Number.isFinite(rate) || rate < 0 || rate >= 1) invalid(0, a, 'Taux de perte absent ou invalide.');
+      rates.set(i, rate);
+    }
+    const slots = new Map();
+    for (const [category, section] of Object.entries(sections)) {
+      const { first, last, sheet, pack } = section;
+      const coverage = pack ? sheets[sheet].values[pack] : 5.98 * 9;
+      if (pack && (sheets[sheet].formulas[pack] || !Number.isFinite(coverage) || coverage <= 0)) {
+        invalid(sheet, pack, 'Contenance de boîte absente ou invalide.');
+      }
+      for (let i = first; i <= last; i++) {
+        const a = 'A' + i, level = levelKey(reference[sheet].values[a]);
+        if (sheets[sheet].formulas[a] || levelKey(sheets[sheet].values[a]) !== level) invalid(sheet, a, 'Niveau absent ou déplacé.');
+        slots.set(category + '/' + level, { sheet, index: i, coverage });
+      }
+    }
+    return row => {
+      const { category, level, net } = row;
+      const slot = slots.get(category + '/' + levelKey(level));
+      const rate = category === 'floor' && slot ? rates.get(slot.index) : null;
+      const missing = problem => ({ category, coverage: slot?.coverage, loss: rate, gross: null, boxes: null, ordered: null, problem });
+      if (!slot) return missing((row.label || category) + ' — niveau absent du gabarit pour ce poste (' + level + ').');
+      const { coverage } = slot;
+      if (!Number.isFinite(net) || net <= 0) return missing('Quantité nette à vérifier.');
+      const area = category === 'baseboard' ? net / 3 : net;
+      const gross = category === 'floor' ? net / (1 - rate) : row.gross;
+      if (!Number.isFinite(gross) || gross < area - area * 1e-12 || gross <= 0)
+        return missing('Besoin avec perte à préciser dans l’aperçu Excel.');
+      // Écarter uniquement les résidus numériques à la précision d’Excel.
+      const boxes = Math.ceil(Number((gross / coverage).toPrecision(15)));
+      const ordered = boxes * coverage;
+      if (!Number.isSafeInteger(boxes) || boxes < 1 || !Number.isFinite(ordered)) return missing('Nombre de boîtes invalide.');
+      return { ...row, ...slot, gross, boxes, ordered, loss: rate ?? Math.max(0, 1 - area / gross) };
+    };
+  }
+
+  // Le total du gabarit inclut l’arrondi des boîtes, sauf pour les vanités.
+  function totals(lines) {
+    const category = lines[0]?.category;
+    if (!category || lines.some(l => l?.category !== category || !Number.isFinite(l.ordered))) return null;
+    const sum = key => lines.reduce((a, l) => a + l[key], 0);
+    const gross = sum('gross'), boxes = sum('boxes'), ordered = sum('ordered');
+    const area = sum('net') / (category === 'baseboard' ? 3 : 1);
+    const loss = 1 - area / (category === 'vanity' ? gross : ordered);
+    return { gross, boxes, ordered, loss: Math.max(0, loss) };
+  }
+
   function plan(book, rows) {
     if (!Array.isArray(book?.sheets) || book.sheets.length !== 3) throw new Error('Le gabarit doit contenir les trois feuilles de quantités.');
     const { sheets } = book;
     const changes = [], warnings = [], repairs = new Set(), lines = [];
-    const selected = new Map(), occupied = new Set(), rates = new Map();
+    const selected = new Map(), occupied = new Set();
     let previousSplashes = false;
     const location = (s, a) => sheets[s].name + '!' + a;
     function invalid(s, a, reason) {
@@ -37140,48 +37221,18 @@ const quantityTemplateFactory = (function createQuantityTemplate() {
       }
     }
 
-    for (let i = 3; i <= 22; i++) {
-      const a = 'E' + i, cell = sheets[0].formulas[a];
-      const ref = formula(cell).match(/^\$?E\$?(\d+)$/);
-      const rate = cell ? rates.get(Number(ref?.[1])) : sheets[0].values[a];
-      if (!Number.isFinite(rate) || rate < 0 || rate >= 1) invalid(0, a, 'Taux de perte absent ou invalide.');
-      rates.set(i, rate);
-    }
-    const slots = new Map();
-    for (const [category, section] of Object.entries(sections)) {
-      const { first, last, sheet, pack } = section;
-      const coverage = pack ? sheets[sheet].values[pack] : 5.98 * 9;
-      if (pack && (sheets[sheet].formulas[pack] || !Number.isFinite(coverage) || coverage <= 0)) {
-        invalid(sheet, pack, 'Contenance de boîte absente ou invalide.');
-      }
-      for (let i = first; i <= last; i++) {
-        const a = 'A' + i, level = levelKey(reference[sheet].values[a]);
-        if (sheets[sheet].formulas[a] || levelKey(sheets[sheet].values[a]) !== level) invalid(sheet, a, 'Niveau absent ou déplacé.');
-        slots.set(category + '/' + level, { sheet, index: i, coverage });
-      }
-    }
+    const estimate = calculator(book);
     for (const row of rows) {
-      const { category, level, net } = row;
-      const slot = slots.get(category + '/' + levelKey(level));
-      if (!slot) throw new Error((row.label || category) + ' — niveau absent du gabarit pour ce poste (' + level + ').');
-      const { sheet, index, coverage } = slot, key = sheet + '/' + index;
+      const line = estimate(row);
+      if (line.problem) throw new Error(line.problem);
+      const { category, level, net, sheet, index } = line, key = sheet + '/' + index;
       if (selected.has(key)) invalid(sheet, 'A' + index, 'Plusieurs lignes pour le même poste et le même niveau.');
-      if (!Number.isFinite(net) || net <= 0) invalid(sheet, 'A' + index, 'Quantité nette absente ou invalide.');
-      const area = category === 'baseboard' ? net / 3 : net;
-      const gross = category === 'floor' ? net / (1 - rates.get(index)) : row.gross;
-      if (!Number.isFinite(gross) || gross < area - area * 1e-12 || gross <= 0) invalid(sheet, 'A' + index, 'Besoin avec perte absent ou inférieur au net.');
       const count = field => {
         const value = row[field];
         if (!Number.isSafeInteger(value) || value < 0) invalid(sheet, 'A' + index, 'Décompte absent ou invalide.');
         return value;
       };
       count('units');
-      // Un quotient comme 3,0000000000000004 représente exactement trois boîtes
-      // à la précision d'Excel. Les surfaces elles-mêmes restent inchangées.
-      const boxes = Math.ceil(Number((gross / coverage).toPrecision(15)));
-      const ordered = boxes * coverage;
-      if (!Number.isSafeInteger(boxes) || boxes < 1 || !Number.isFinite(ordered)) invalid(sheet, 'A' + index, 'Nombre de boîtes invalide.');
-      const line = { ...row, ...slot, gross, boxes, ordered, loss: category === 'floor' ? rates.get(index) : Math.max(0, 1 - area / gross) };
       if (category === 'wall') line.mouldings = (count('baths') + count('combined') + count('showers')) * 2;
       if (category === 'baseboard') line.mouldings = Math.ceil(net / 8);
       if (category === 'carpet') count('corridors');
@@ -37296,7 +37347,7 @@ const quantityTemplateFactory = (function createQuantityTemplate() {
     return { changes, lines, warnings, repairs: [...repairs] };
   }
 
-  return { plan, template };
+  return { plan, template, calculator, totals };
 });
 const quantitySummaryFactory = (function createQuantitySummary() {
   const categories={
@@ -38725,14 +38776,18 @@ const quantitySummaryExcelFactory = (function createQuantitySummaryExcel({idx,mo
       Object.assign(r,edits.get(r.key)||{});
       for(const d of r.details)for(const s of d.sources)assigned.add(s.id);
     }
-    return cache={...rows,byLevel,assigned,stamp,previews:new Map()};
+    return cache={...rows,byLevel,assigned,stamp,estimate:template.calculator(book),previews:new Map()};
   }
   function line(l){
     const data=current(),rs=data.byLevel.get(l.key);
-    if(rs?.length!==1||!l.net||Math.abs(rs[0].net-l.net)>1e-6||!l.eligible)return null;
+    if(!rs?.length)return null;
     if(!data.previews.has(l.key)){
-      let view=null;
-      try{view=template.plan(book,rs).lines[0];}catch{/* Les données à compléter sont détaillées dans l’aperçu. */}
+      // Un net absent du rapport (doublon, retrait en attente…) doit rester
+      // inconnu même si les surfaces sources se laissent additionner.
+      const [r]=rs;
+      const view=rs.length!==1||l.sources.some(s=>!data.assigned.has(model.id(s)))?
+        {problem:'Plusieurs postes à distinguer dans l’aperçu Excel.'}:
+        data.estimate({...r,net:Number.isFinite(l.net)&&Number.isFinite(r.net)&&Math.abs(r.net-l.net)<=1e-6?l.net:null});
       data.previews.set(l.key,view);
     }
     return data.previews.get(l.key);
@@ -38847,7 +38902,7 @@ const quantitySummaryExcelFactory = (function createQuantitySummaryExcel({idx,mo
     }
     redraw();
   }
-  return {open,line,appendix};
+  return {open,line,appendix,get name(){return name;}};
 });
 const quantitySummaryUIFactory = (function createQuantitySummaryUI({document,states,describe,model,finishGuide,transfer,summary,template,workbook,blank,
   projectName,excelFactory,files,plans,downloadBlob,append,closeDialog}) {
@@ -38924,6 +38979,8 @@ const quantitySummaryUIFactory = (function createQuantitySummaryUI({document,sta
 #qtSummaryPanel .qs-sub b{margin-left:auto;white-space:nowrap}
 #qtSummaryPanel .qs-sub small{margin-left:9px;max-width:245px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #qtSummaryPanel .qs-calc{background:#f5f9fc;border:1px solid var(--ql);padding:11px 14px;margin:14px;border-radius:6px;justify-content:space-between}
+#qtSummaryPanel .qs-calc span:last-child b{color:#165c95}
+#qtSummaryPanel .qs-calc span{white-space:nowrap}
 #qtSummaryPanel .qs-pad{padding:11px 15px}
 #qtSummaryPanel .qs-pane{background:#fafcfd;border-left:1px solid var(--ql);padding:13px 15px;overflow-wrap:anywhere;min-width:0}
 #qtSummaryPanel .qs-pane h3{font-size:19px}
@@ -39006,7 +39063,7 @@ const quantitySummaryUIFactory = (function createQuantitySummaryUI({document,sta
         const sel=selection(),target=uSource&&idx.bySource.get(model.id(uSource));
         block=target?.blockKey||sel.blockKey||'';
         search='';focus=null;zoom=false;returnTo=trigger;
-        product=products.find(p=>p.key===sel.productKey)||products.find(p=>visibleLevels(p).length&&productKind(p)==='floor')||products[0];
+        product=products.find(p=>p.key===sel.productKey)||products.find(p=>p.scope==='units'&&visibleLevels(p).length&&productKind(p)==='floor')||products.find(p=>visibleLevels(p).length&&productKind(p)==='floor')||products[0];
         opened=visibleLevels(product)[0];
         if(target)choose(target);
         dialog.classList.add('qs-active');host.hidden=false;button.setAttribute('aria-expanded','true');
@@ -39082,7 +39139,7 @@ const quantitySummaryUIFactory = (function createQuantitySummaryUI({document,sta
             if(key==='carpet'&&p.scope!=='common')name='Tapis';
             if(key==='tile'&&p.scope!=='units')name='Céramique au sol';
             if(key==='wall'&&p.scope!=='units')name='Céramique murale';
-            html+=`<button type="button" data-qs-p="${products.indexOf(p)}" data-qs-kind="${key}" aria-pressed="${product===p}" title="${esc(join(p.code,p.label,p.color))}">${swatch(key)}<span>${esc(name)}${['threshold','moulding'].includes(key)?`<small>${esc(join(p.code,p.model||p.label))}</small>`:list.length>1?`<small>${esc(join(p.code,folder&&!p.label.includes(p.format)?p.format:'',p.color))}</small>`:''}</span></button>`;
+            html+=`<button type="button" data-qs-p="${products.indexOf(p)}" data-qs-kind="${key}" aria-pressed="${product===p}" title="${esc(join(p.code,p.label,p.color))}">${swatch(key)}<span>${esc(name)}${['threshold','moulding'].includes(key)?`<small>${esc(join(p.code,p.model||p.label))}</small>`:list.length>1?`<small>${esc(join(p.code,key==='floor'?(p.scope==='units'?'Logements':'Espaces communs'):'',folder&&!p.label.includes(p.format)?p.format:'',p.color))}</small>`:''}</span></button>`;
           }
           if(folder)html+='</details>';
         }
@@ -39098,8 +39155,16 @@ const quantitySummaryUIFactory = (function createQuantitySummaryUI({document,sta
     function table(ls){
       const p=product,kind=productKind(p);
       const netText=n=>p.quantityUnit==='u'&&Number.isInteger(n)?String(n):fmt(n);
-      const breakdown=ls.map(l=>excel.line(l)),show=breakdown.some(Boolean);
-      const total=key=>breakdown.every(b=>Number.isFinite(b?.[key]))?breakdown.reduce((n,b)=>n+b[key],0):null;
+      const breakdown=ls.map(l=>excel.line(l));
+      // Le poste du gabarit détermine les colonnes, même si tous les montants restent à vérifier.
+      const show=breakdown.some(line=>line!==null);
+      const total=template.totals(breakdown);
+      const coverage=breakdown.find(line=>line?.coverage)?.coverage;
+      const percent=rate=>Number.isFinite(rate)?(100*rate).toLocaleString('fr-CA',{maximumFractionDigits:2})+' %':'—';
+      const factor=value=>value.toLocaleString('fr-CA',{minimumFractionDigits:2,maximumFractionDigits:10});
+      const columns=b=>show?`<td>${percent(b?.loss)}</td><td>${fmt(b?.gross)}</td><td><b>${b?.boxes??'—'}</b></td><td><b>${fmt(b?.ordered)}</b></td>`:'';
+      const incomplete=show&&!total;
+      const label=ls.length===1?'1 niveau':ls.length+' niveaux';
       const net=ls.every(l=>Number.isFinite(l.net))?ls.reduce((n,l)=>n+l.net,0):null;
       const check=ls.filter(isChecked).length;
       const title=role(p)?(normalize(p.label).startsWith(normalize(role(p)))?p.label:join(role(p),p.label||p.code)):kind==='sport'?join('Revêtement de sport',p.code==='GYM-DALLES'?'Dalles':'Rouleau'):p.label||p.code||'Fini à préciser';
@@ -39108,26 +39173,31 @@ const quantitySummaryUIFactory = (function createQuantitySummaryUI({document,sta
         const units=l.units.map(k=>idx.units.get(k)).filter(match);
         const checkTitle=isChecked(l)?'Vérifié pour transfert':l.issues.join(' · ')||'À vérifier';
         return `<tr class="qs-row ${open?'qs-focus':''}" data-qs-level="${levelList.indexOf(l)}"><td><button type="button" class="qs-plain" aria-expanded="${open}">${icon(open?'down':'right')}${esc(name)}</button></td>
-          <td>${l.units.length}</td><td><b>${netText(l.net)}</b></td>${show?`<td>${b?fmt(100*b.loss)+' %':'—'}</td><td>${fmt(b?.gross)}</td><td>${b?.boxes??'—'}</td><td><b>${fmt(b?.ordered)}</b></td>`:''}
+          <td>${l.units.length}</td><td><b>${netText(l.net)}</b></td>${columns(b)}
           <td><input type="checkbox" aria-label="Vérifier ${esc(name)} pour Excel" title="${esc(checkTitle)}" data-qs-check="${levelList.indexOf(l)}" ${isChecked(l)?'checked':''} ${l.eligible?'':'disabled'}></td></tr>
           ${open?`<tr class="qs-sub"><td colspan="${show?8:4}">${units.map(u=>btnUnit(u)).join('')}</td></tr>`:''}`;
       }).join('');
-      const b=breakdown[ls.indexOf(opened)],status=opened?.issues.join(' · ');
+      const b=breakdown[ls.indexOf(opened)];
+      const status=[...new Set([...(opened?.issues||[]),b?.problem].filter(Boolean))].join(' · ');
+      const packing=coverage&&breakdown.every(line=>!line?.coverage||line.coverage===coverage)?factor(coverage)+' pi² par boîte':'';
       const surfaces=focus?.sources.filter(s=>Number.isFinite(idx.meta(s).surface))||[];
       const breakdownTable=surfaces.length&&surfaces.some(s=>idx.meta(s).cuts||idx.meta(s).sport)?
         `<div class="qs-pad"><div class="qs-cap">${esc(idx.label(focus))} · Détail des surfaces</div></div><div class="qs-scroll">
         <table aria-label="Surfaces et retraits"><thead><tr><th>Mesure</th><th>Brut (pi²)</th><th>Découpes</th><th>Retrait (pi²)</th><th>Net (pi²)</th></tr></thead><tbody>
         ${surfaces.map(s=>{const m=idx.meta(s);return `<tr><td>${esc(m.name)}</td><td>${fmt(m.surface)}</td><td>${m.cuts}</td><td>${fmt(m.deduction)}</td><td><b>${fmt(s.net)}</b></td></tr>`;}).join('')}</tbody></table>
         </div><div class="qs-pad">${small('Le retrait net tient compte des découpes qui se chevauchent. Les surfaces sont arrondies pour l’affichage.')}</div>`:'';
-      return `<section class="qs-box"><div class="qs-title qs-flex">${swatch(kind)}<div><h3>${esc(title)}</h3>${small(join(head(p),b?fmt(b.coverage)+' pi² par boîte':''))}</div>
+      return `<section class="qs-box"><div class="qs-title qs-flex">${swatch(kind)}<div><h3>${esc(title)}</h3>${small(join(head(p),packing,show?excel.name:''))}</div>
         ${small(check+' / '+ls.length+' niveaux vérifiés')}</div>
-        <div class="qs-scroll"><table aria-label="Quantités du fini par étage"><thead><tr><th>Étage</th><th>${p.scope==='units'?'Logements':'Locaux'}</th><th>Net (${suffix(p)})</th>${show?'<th>Perte</th><th>Besoin (pi²)</th><th>Boîtes</th><th>Commande (pi²)</th>':''}<th>Vérifié</th></tr></thead><tbody>${tableRows}</tbody>
-        <tfoot><tr><td>Total</td><td>${ls.reduce((a,l)=>a+l.units.length,0)}</td><td>${netText(net)}</td>${show?`<td>—</td><td>${fmt(total('gross'))}</td><td>${total('boxes')??'—'}</td><td>${fmt(total('ordered'))}</td>`:''}<td></td></tr></tfoot></table></div>
+        <div class="qs-scroll"><table aria-label="Quantités du fini par étage"><thead><tr><th>Étage</th><th>${p.scope==='units'?'Logements':'Locaux'}</th><th>Net (${suffix(p)})</th>${show?'<th>Perte</th><th>Avec perte (pi²)</th><th>Boîtes</th><th>Commande (pi²)</th>':''}<th>Vérifié</th></tr></thead><tbody>${tableRows}</tbody>
+        <tfoot><tr><td>Total · ${label}</td><td>${ls.reduce((a,l)=>a+l.units.length,0)}</td><td>${netText(net)}</td>${columns(total)}<td></td></tr></tfoot></table></div>
         ${finishGuide.panel(kind,p)}
         ${breakdownTable}
-        ${b?`<div class="qs-flex qs-calc"><b>${esc(opened.level)}</b><span>${small(b.category==='floor'?'Net ÷ (1 − perte)':'Net')}<b>${b.category==='floor'?fmt(b.net)+' ÷ '+fmt(1-b.loss):amount(b.net,p)}</b></span>${icon('right')}<span>${small('Avec perte')}<b>${fmt(b.gross)} pi²</b></span>${icon('right')}<span>${small('Boîtes × pi²')}<b>${b.boxes} × ${fmt(b.coverage)}</b></span>${icon('right')}<span>${small('Commande')}<b>${fmt(b.ordered)} pi²</b></span></div>`:''}
+        ${Number.isFinite(b?.ordered)?`<div class="qs-flex qs-calc"><b>${esc(opened.level)}</b><span>${small(b.category==='floor'?'Net ÷ (1 − perte)':'Net')}<b>${b.category==='floor'?fmt(b.net)+' ÷ '+factor(1-b.loss):amount(b.net,p)}</b></span>${icon('right')}<span>${small('Avec perte')}<b>${fmt(b.gross)} pi²</b></span>${icon('right')}<span>${small('Boîtes × pi² par boîte')}<b>${b.boxes} × ${factor(b.coverage)}</b></span>${icon('right')}<span>${small('Commande')}<b>${fmt(b.ordered)} pi²</b></span></div>`:''}
         <div class="qs-pad">${status?`<p class="qs-message">${esc(status)}</p>`:''}
-        ${small(kind==='sport'?'Le conditionnement dépend du produit et de son calepinage. Le gym figure dans le détail des locaux.':show?'Simulation selon le gabarit Excel. Arrondi des boîtes par étage.':'Quantités nettes. Les besoins manquants se précisent dans l’aperçu Excel.')}
+        ${incomplete?small('Total incomplet. Un tiret indique une valeur à vérifier ou à compléter.'):''}
+        ${small(kind==='sport'?'Le conditionnement dépend du produit et de son calepinage. Le gym figure dans le détail des locaux.':show?
+          join(check<ls.length?'Estimation provisoire':'Estimation selon le gabarit Excel','Boîtes arrondies par étage',total&&kind!=='vanity'?'La perte totale inclut l’arrondi des boîtes.':''):
+          'Quantités nettes. Ce poste ne suit pas le calcul par boîte du gabarit.')}
         ${small(search?'La recherche repère les locaux. Les totaux restent ceux des étages affichés en entier.':'Ouvre un étage puis sélectionne un local. Les cases vérifient les quantités nettes pour le transfert Excel.')}</div></section>`;
     }
     function draw(){
@@ -45441,6 +45511,7 @@ function renderSurfaceQuickActions(finishCopy) {
     copyButton.title=label;
   }
   const measured=target&&!target.preview?target.item:null;
+  $('#surfaceOptimizeBtn').disabled=!canOptimizePose(measured);
   $('#surfaceReportErrorBtn').disabled=!measured||!learningReview.usable(measured);
   const roll=canEditSportRollLayout(measured);
   syncSurfacePoseButtons('Origin',roll?'roll':canSetTileOrigin(measured)?'surface':'unavailable');
@@ -46855,6 +46926,8 @@ function tileDimensions({width,height}) {
 function gridMaterial(family,{width,height}) {return family==='carpet'?'TAP-01':width===12&&height===24?'CER-12X24':'CER-01';}
 const GRID_POSES={straight:'Droite',checkerboard:'Damier',brick:'Brique'};
 const FINISH_ANGLE_FORMAT=new Intl.NumberFormat('fr-CA',{useGrouping:false,maximumFractionDigits:15});
+// Les deux fiches montrent la même direction. Conserver l’angle exact tant que le champ reste intact.
+const POSE_ANGLE_FORMAT=new Intl.NumberFormat('fr-CA',{useGrouping:false,maximumFractionDigits:4});
 function layoutWithGridDirection(item,trace) {
   if(trace.direction===null)return item.layout;
   const frames=finishFrames(item,gridFamily(item)),frame=frames.sections[0]?.frame;
@@ -46876,6 +46949,34 @@ function applyGridFinish(item,trace,entry) {
   item.status='à valider';
   return item;
 }
+function poseComparison({before,after,changed,tested}) {
+  const counts=before.complete&&before.consumedTiles!==after.consumedTiles
+    ?before.consumedTiles+' → '+after.consumedTiles:after.consumedTiles;
+  const cut=after.minCutWidthInches;
+  return (changed?'Départ proposé':'Départ actuel retenu')+' · '+counts+' dalles consommées'
+    +(cut===null?'':' · plus petite coupe '+fmt(cut,2)+' po')+' · '+tested+' départs calculés';
+}
+function poseLock(item) {
+  if(item.tiling?.source?.startsWith('architectural-'))return 'Départ architectural conservé.';
+  if(item.fixturePending?.length)return 'Délimitez les emprises sanitaires avant d’optimiser la pose.';
+  if(!(S.scales[item.page]>0))return 'Calibrez cette feuille avant d’optimiser la pose.';
+  if(tileTakeoff.corridorPose(item,tileFormatOf(item),S.scales[item.page]*12))return 'Sens du corridor automatique. Réglez le suivi dans le calepinage.';
+  return '';
+}
+function canOptimizePose(item) {
+  return item?.kind==='area'&&!offsetFinishPending(item)&&tileTakeoff.eligible(item,S)&&!!tileFormatOf(item)&&!poseLock(item);
+}
+// Une proposition ne change jamais la surface enregistrée avant confirmation.
+function optimizePose(item) {
+  const proposal=tileTakeoff.suggestOrigin(item,S);
+  let patch=null;
+  if(proposal.changed){
+    const tiling={...item.tiling,source:'proposed',reviewedSignature:''};
+    delete tiling.sourceRef;
+    patch={tiling,layout:{...tileLayout(item),origin:proposal.origin,manualOrigin:true},status:'à valider'};
+  }
+  return {patch,message:poseComparison(proposal),result:proposal.after};
+}
 function openGridTrace() {
   if(!S.plan||S.loading||S.detectJob)return;
   if(S.draft.length)return toast('Terminez le tracé en cours avant de choisir un format.');
@@ -46887,7 +46988,7 @@ function openGridTrace() {
   const choices=new Map([['ceramic',{family:'ceramic'}],['carpet',{family:'carpet'}],...entries.map(entry=>[entry.id,{family:entry.family,entry}])]);
   const assigned=existing&&specificationEntry(existing),initial=assigned&&choices.has(assigned.id)?assigned.id:gridFamily(existing)||'ceramic';
   const currentFrame=existing&&finishFrames(existing,gridFamily(existing)).sections[0]?.frame;
-  const currentDirection=currentFrame?FINISH_ANGLE_FORMAT.format(finishDirectionAngle(currentFrame)):'';
+  const currentDirection=currentFrame?POSE_ANGLE_FORMAT.format(finishDirectionAngle(currentFrame)):'';
   openDialog('Grille',`<form id="gridTraceForm"><div class="trace-fields">
     <label class="trace-field"><span class="trace-caption">Fini</span><select id="gridFinish"><optgroup label="Par défaut"><option value="ceramic">Céramique</option><option value="carpet">Tapis en dalles</option></optgroup>
     ${entries.length?`<optgroup label="Finis détectés dans le devis">${entries.map(entry=>`<option value="${esc(entry.id)}">${esc([entry.code,entry.label,entry.formatText].filter(Boolean).join(' · '))}</option>`).join('')}</optgroup>`:''}</select></label>
@@ -46900,6 +47001,8 @@ function openGridTrace() {
     <label class="trace-field"><span class="trace-caption">Pose</span><select id="gridPose">${Object.entries(GRID_POSES).map(([value,label])=>`<option value="${value}">${label}</option>`).join('')}</select></label>
     <label class="trace-field"><span class="trace-caption grid-direction-caption">${surfaceToolIcon('direction')}Direction (°)</span><input id="gridDirection" type="text" inputmode="decimal" maxlength="32" value="${esc(currentDirection)}" placeholder="${existing?'Actuelle':'Automatique'}" aria-describedby="gridDirectionHelp"></label>
     </div><p id="gridDirectionHelp">0° horizontal · 90° vertical</p>
+    ${existing?`<div class="grid-pose-action"><button type="button" class="pose-optimize" id="gridOptimizePose">${surfaceToolIcon('optimize')}Optimiser la pose</button></div>
+    <p id="gridPoseResult" role="status" hidden></p>`:`<label class="grid-pose-action"><input id="gridOptimizePose" type="checkbox">Optimiser la pose après le tracé</label>`}
     ${planFilingDetails('grid',existing)}
     ${planColorDetails(existing?.traceColor)}
     <p id="gridTraceError" class="v4-error" role="alert" hidden></p><div class="modal-actions"><button type="button" id="gridTraceCancel">Annuler</button><button type="submit" class="primary">${existing?'Appliquer':'Commencer le tracé'}</button></div></form>`,'grid-settings-dialog trace-setup-dialog trace-compact');
@@ -46932,19 +47035,54 @@ function openGridTrace() {
   const form=$('#gridTraceForm');
   bindPlanFiling(form,'grid');bindPlanColor(form);
   $('#gridTraceCancel').onclick=closeDialog;
-  form.onsubmit=event=>{
-    event.preventDefault();
-    try {
+  const optimize=$('#gridOptimizePose'),output=$('#gridPoseResult');
+  const readGrid=()=>{
       const size=readSize();
       if(!size)throw new Error('Indiquez deux dimensions positives comprises entre 0,1 et 240 po.');
-      const angleText=directionInput.value.trim(),angle=angleText?readFinishAngle(angleText):null;
+      const angleText=directionInput.value.trim();
+      const angle=currentFrame&&angleText===currentDirection?finishDirectionAngle(currentFrame):angleText?readFinishAngle(angleText):null;
       if(angleText&&angle===null){directionInput.focus();throw new Error('Saisissez un angle en degrés, par exemple 32,5 ou 270.');}
       const {family,entry}=choices.get(finish.value),tiling={version:1,reuse:'zone',rotateCuts:false,source:'proposed',...existing?.tiling,...size,pattern:pose.value,reviewedSignature:''};
       const filing=readPlanFiling(form,'grid'),traceColor=readPlanColor(form);
       const trace={family,entryId:entry?.id,filing,traceColor,tiling,direction:angle===null?null:normalizeFinishAngle(angle),explicitDirection:angle!==null&&angleText!==currentDirection};
       tileTakeoff.validate(tiling);
+      return {trace,entry};
+  };
+  const formState=()=>JSON.stringify([readPlanColor(form),...Array.from(form.querySelectorAll('input,select'),field=>field.value)]);
+  const original=existing?.tiling&&formState();
+  let proposal=null;
+  if(existing){
+    const notice=text=>{output.textContent=text;output.hidden=!text;};
+    const locked=poseLock(existing);
+    optimize.disabled=!!locked;
+    notice(locked);
+    const invalidate=event=>{
+      if(![finish,preset,units,width,height,pose,directionInput].includes(event.target))return;
+      proposal=null;notice(locked);
+    };
+    form.addEventListener('input',invalidate);form.addEventListener('change',invalidate);
+    optimize.onclick=()=>{
+      proposal=null;
+      try{
+        const {trace,entry}=readGrid();
+        const candidate=applyGridFinish(structuredClone(existing),trace,entry);
+        const {patch,message}=optimizePose(candidate);
+        proposal=patch;
+        notice(message);
+        $('#gridTraceError').hidden=true;
+      }catch(error){notice(error.message);}
+    };
+  }
+  form.onsubmit=event=>{
+    event.preventDefault();
+    try {
+      const {trace,entry}=readGrid(),{family,filing,traceColor}=trace;
       if(existing) {
+        if(!proposal&&original===formState()){
+          closeDialog();resumeArea(existing.id);return;
+        }
         const updated=applyGridFinish({...existing},trace,entry);
+        if(proposal)Object.assign(updated,proposal);
         if(!entry&&family!==gridFamily(existing)&&existing.work?.productId)updated.work={...updated.work,productId:'',productSignature:''};
         const initialLocation=surfaceLocation(existing,workOf(existing));
         const sameLocation=filing.scope===initialLocation.scope&&(filing.scope!=='unit'||filing.unit===initialLocation.known);
@@ -46952,10 +47090,11 @@ function openGridTrace() {
         const folderEdit=filing.folder!==(existing.folderId||'')?{id:created?.id||filing.folder,created}:null;
         if(!sameLocation&&filing.scope==='auto')updated.work=classificationLocation(workOf(updated),initialLocation,'auto','');
         if(!updateItem(existing.id,{name:updated.name,traceColor:traceColor||undefined,material:updated.material,work:updated.work,
-          tiling,...(updated.layout!==existing.layout?{layout:updated.layout}:{}),status:'à valider'},folderEdit))return;
+          tiling:updated.tiling,...(updated.layout!==existing.layout?{layout:updated.layout}:{}),status:'à valider'},folderEdit))return;
         closeDialog();resumeArea(existing.id);return;
       }
       closeDialog();if(S.reviewOpen)closeReview();
+      trace.optimizePose=optimize.checked;
       setSelection([]);S.tileGrid=true;activateTool('area',null,trace);
     }catch(error){const message=$('#gridTraceError');message.textContent=error.message;message.hidden=false;}
   };
@@ -46978,6 +47117,9 @@ function tileProductCode(item,baseCode,state=S) {
   const product=state.estimation?.workspace?.products.find(p=>p.id===item.work?.productId),entry=specificationEntry(item,state),p=profile(baseCode),format=tileTakeoff.parseFormat(product?.format||entry?.formatText||p.format||'')||(baseCode==='CER-12X24'?{width:12,height:24}:baseCode==='CER-01'?{width:24,height:24}:null),a=[item.tiling.width,item.tiling.height].sort((x,y)=>x-y),b=format&&[format.width,format.height].sort((x,y)=>x-y);
   return b&&a.every((n,i)=>Math.abs(n-b[i])<1e-7)?baseCode:'tile:'+encodeURIComponent(baseCode)+':'+item.tiling.width+'x'+item.tiling.height;
 }
+function defaultTileSettings(item,format) {
+  return {version:1,...format,reuse:item.material==='GYM-DALLES'?'none':'zone',rotateCuts:false,source:item.layout?.manualOrigin?'manual':'proposed',reviewedSignature:''};
+}
 const tileProposalItems=new WeakMap();
 function tileCalculation(item,state=S) {
   if(!item||!tileTakeoff.eligible(item,state))return null;
@@ -46986,7 +47128,7 @@ function tileCalculation(item,state=S) {
   if(!format)return {complete:false,issues:['Format des dalles à renseigner']};
   // Read the current geometry even when the estimator edits the original item.
   const candidate=tileProposalItems.get(item)||Object.create(item);
-  candidate.tiling={version:1,...format,reuse:item.material==='GYM-DALLES'?'none':'zone',rotateCuts:false,source:item.layout?.manualOrigin?'manual':'proposed',reviewedSignature:''};
+  candidate.tiling=defaultTileSettings(item,format);
   tileProposalItems.set(item,candidate);
   return {...tileEvaluation(candidate,state),proposal:true};
 }
@@ -47438,10 +47580,10 @@ function tileModal(preferCalculated=false,returnToSurface=false) {
         <option value="perpendicular">Perpendiculaire à la rive la plus longue</option>
       </select></label>
       <label>Coupe minimale pour la recherche (po)<input id="tileMinCut" type="number" min="0" max="240" step="any" placeholder="Facultatif"></label>
-      <div><button type="button" id="tileOptimizeOrigin">Optimiser le départ</button></div>
+      <div><button class="pose-optimize" type="button" id="tileOptimizeOrigin">${surfaceToolIcon('optimize')}Optimiser la pose</button></div>
     </div>
     <p id="tileOptimizationResult" role="status"></p>`:'';
-  openDialog('Calepinage et pertes par tuiles',`<form id="tileForm"><p id="tileFormulaHint" class="tile-loss-rule">Surface avec perte = dalles consommées × surface d’une dalle.<br>Perte (%) = 100 × (1 − surface nette ÷ surface avec perte)</p><p id="tilePreview" role="status"></p>${item.kind==='area'?`<div id="tileEquivalentBlock" hidden><p id="tileEquivalentPreview" class="tile-count-summary" role="status"></p>${tileCountLegend}</div>`:''}<div class="v4-fields"><label>Méthode<select id="tileMode">${automaticFloor?'':`<option value="percent" ${!countTiles?'selected':''}>Taux saisi · historique</option>`}<option value="tiles" ${countTiles?'selected':''}>Tuiles consommées et coupes</option></select></label><label>Format nominal<select id="tileFormat">${tilePresetOptions(preset)}</select></label><label>Largeur nominale (po)<input id="tileWidth" type="number" min="0.1" max="240" step="any" value="${format.width}" required></label><label>Longueur nominale (po)<input id="tileHeight" type="number" min="0.1" max="240" step="any" value="${format.height}" required></label><label>Angle de pose (°)<input id="tileAngle" type="number" min="-360" max="360" step="any" value="${angle}"></label><label>Décalage horizontal (po)<input id="tileOffsetX" type="number" step="any" value="${(origin.x-b.x)*plane.factor}"></label><label>Décalage vertical (po)<input id="tileOffsetY" type="number" step="any" value="${(origin.y-b.y)*plane.factor}"></label><label>Réutiliser les coupes<select id="tileReuse"><option value="zone" ${c?.reuse!=='none'?'selected':''}>Dans cette zone seulement</option><option value="none" ${c?.reuse==='none'?'selected':''}>Aucun réemploi</option></select></label><label>Départ de pose<select id="tileStartSource">${[['proposed','Proposition · à vérifier'],['manual','Choisi par l’estimateur'],['architectural-point','Point indiqué dans le plan'],['architectural-grid','Grille dessinée dans le plan']].map(([v,t])=>`<option value="${v}" ${(c?.source||(layout.manualOrigin?'manual':'proposed'))===v?'selected':''}>${t}</option>`).join('')}</select></label></div>${optimizationFields}<div id="tileSourceFields" class="v4-fields"><label>Document source<select id="tileSourceDocument">${documents.map(d=>`<option value="${esc(d.key)}" ${(c?.sourceRef?.documentKey||S.documentKey)===d.key?'selected':''}>${esc(d.name)}</option>`).join('')}</select></label><label>Page source<input id="tileSourcePage" type="number" min="1" step="1" value="${c?.sourceRef?.page||item.page}"></label><label>Détail / repère<input id="tileSourceLabel" maxlength="500" value="${esc(c?.sourceRef?.label||'')}" placeholder="Ex. repère de départ, détail 3"></label></div><label class="check-label" ${automaticPose?'':'hidden'}><input id="tileFollowCorridor" type="checkbox" ${followsCorridor?'checked':''}> Suivre le sens du corridor${automaticPose?.seams.length?' et son joint de fractionnement':''}</label><label class="check-label"><input id="tileRotateCuts" type="checkbox" ${c?.rotateCuts?'checked':''}> Autoriser la rotation des coupes de 90° · seulement si le sens le permet</label><label class="check-label"><input id="tileReviewed" type="checkbox" ${c&&tileEvaluation(item).reviewed?'checked':''}> Départ, contours, coupes et réemploi vérifiés</label><p>Le point de départ architectural prime, puis la grille dessinée. Le calcul standard utilise les dimensions nominales sans ajouter les joints. La perte calculée est la part de la surface des tuiles consommées qui dépasse la surface nette.</p><p id="tileError" class="v4-error" role="alert" hidden></p><div class="modal-actions"><button type="button" id="tileReset">Remettre le départ au coin</button><button type="submit" class="primary">Appliquer</button></div></form>`);
+  openDialog('Calepinage et pertes par tuiles',`<form id="tileForm"><p id="tileFormulaHint" class="tile-loss-rule">Surface avec perte = dalles consommées × surface d’une dalle.<br>Perte (%) = 100 × (1 − surface nette ÷ surface avec perte)</p><p id="tilePreview" role="status"></p>${item.kind==='area'?`<div id="tileEquivalentBlock" hidden><p id="tileEquivalentPreview" class="tile-count-summary" role="status"></p>${tileCountLegend}</div>`:''}<div class="v4-fields"><label>Méthode<select id="tileMode">${automaticFloor?'':`<option value="percent" ${!countTiles?'selected':''}>Taux saisi · historique</option>`}<option value="tiles" ${countTiles?'selected':''}>Tuiles consommées et coupes</option></select></label><label>Format nominal<select id="tileFormat">${tilePresetOptions(preset)}</select></label><label>Largeur nominale (po)<input id="tileWidth" type="number" min="0.1" max="240" step="any" value="${format.width}" required></label><label>Longueur nominale (po)<input id="tileHeight" type="number" min="0.1" max="240" step="any" value="${format.height}" required></label><label>Angle de pose (°) · axe de largeur<input id="tileAngle" type="number" min="-360" max="360" step="any" value="${angle}"></label><label>Décalage horizontal (po)<input id="tileOffsetX" type="number" step="any" value="${(origin.x-b.x)*plane.factor}"></label><label>Décalage vertical (po)<input id="tileOffsetY" type="number" step="any" value="${(origin.y-b.y)*plane.factor}"></label><label>Réutiliser les coupes<select id="tileReuse"><option value="zone" ${c?.reuse!=='none'?'selected':''}>Dans cette zone seulement</option><option value="none" ${c?.reuse==='none'?'selected':''}>Aucun réemploi</option></select></label><label>Départ de pose<select id="tileStartSource">${[['proposed','Proposition · à vérifier'],['manual','Choisi par l’estimateur'],['architectural-point','Point indiqué dans le plan'],['architectural-grid','Grille dessinée dans le plan']].map(([v,t])=>`<option value="${v}" ${(c?.source||(layout.manualOrigin?'manual':'proposed'))===v?'selected':''}>${t}</option>`).join('')}</select></label></div>${optimizationFields}<div id="tileSourceFields" class="v4-fields"><label>Document source<select id="tileSourceDocument">${documents.map(d=>`<option value="${esc(d.key)}" ${(c?.sourceRef?.documentKey||S.documentKey)===d.key?'selected':''}>${esc(d.name)}</option>`).join('')}</select></label><label>Page source<input id="tileSourcePage" type="number" min="1" step="1" value="${c?.sourceRef?.page||item.page}"></label><label>Détail / repère<input id="tileSourceLabel" maxlength="500" value="${esc(c?.sourceRef?.label||'')}" placeholder="Ex. repère de départ, détail 3"></label></div><label class="check-label" ${automaticPose?'':'hidden'}><input id="tileFollowCorridor" type="checkbox" ${followsCorridor?'checked':''}> Suivre le sens du corridor${automaticPose?.seams.length?' et son joint de fractionnement':''}</label><label class="check-label"><input id="tileRotateCuts" type="checkbox" ${c?.rotateCuts?'checked':''}> Autoriser la rotation des coupes de 90° · seulement si le sens le permet</label><label class="check-label"><input id="tileReviewed" type="checkbox" ${c&&tileEvaluation(item).reviewed?'checked':''}> Départ, contours, coupes et réemploi vérifiés</label><p>Le point de départ architectural prime, puis la grille dessinée. Le calcul standard utilise les dimensions nominales sans ajouter les joints. La perte calculée est la part de la surface des tuiles consommées qui dépasse la surface nette.</p><p id="tileError" class="v4-error" role="alert" hidden></p><div class="modal-actions"><button type="button" id="tileReset">Remettre le départ au coin</button><button type="submit" class="primary">Appliquer</button></div></form>`);
   const configuration=()=>{
     const source=$('#tileStartSource').value,ref=source.startsWith('architectural-')?{documentKey:$('#tileSourceDocument').value,page:Number($('#tileSourcePage').value),label:$('#tileSourceLabel').value.trim()}:undefined;
     if(ref){const doc=documents.find(d=>d.key===ref.documentKey);if(!doc||ref.page>doc.pages)throw new Error('Page source hors du document.');}
@@ -47527,13 +47669,7 @@ function tileModal(preferCalculated=false,returnToSurface=false) {
           $('#tileReviewed').checked=false;
           preview();
         }
-        const result=before.complete&&before.consumedTiles!==after.consumedTiles
-          ?before.consumedTiles+' → '+after.consumedTiles+' dalles consommées'
-          :after.consumedTiles+' dalles consommées';
-        const cut=after.minCutWidthInches;
-        optimizationResult.textContent=(changed?'Départ proposé':'Départ actuel retenu')+' · '+result
-          +(cut===null?'':' · plus petite coupe '+fmt(cut,2)+' po')
-          +' · '+proposal.tested+' départs calculés';
+        optimizationResult.textContent=poseComparison({...proposal,before,changed});
       }catch(error){optimizationResult.textContent=error.message;}
     };
   }
@@ -48403,6 +48539,7 @@ function finishArea(points,method='Tracé polygonal',interiorParent=null) {
   S.items=[...items,item];supervised.members();setSelection([item.id]);S.draft=[];S.tool='select';save();refresh();revealTakeoffProperties();
   if(interiorParent){interiorTrace=null;toast('Zone intérieure ajoutée. Choisissez son fini dans les propriétés.');}
   else if(overlap)toast('Surface enregistrée. '+surfaceOverlapMessage(1,!overlap.polygons.length));
+  else if(grid?.optimizePose)surfaceEditor(item.id,false,true);
 }
 function forgetAutomaticMeasures(ids) {
   // The review pack is transient. A reopened draft still retains its original
@@ -51065,7 +51202,11 @@ function appendTakeoffClassification(host,item) {
     };
   }
 }
-function surfaceEditor(id,showDetails=false) {
+function surfaceTileDetails(result) {
+  if(!result?.complete)return `<p>${esc(result?.issues.join(' · ')||'Indiquez le format des dalles.')}</p>`;
+  return `<p id="surfaceTileEquivalentSummary" class="tile-count-summary">${esc(tileEquivalentText(result))}</p><p>${result.proposal?'Calcul automatique · ':''}Débit réel · ${result.consumedTiles} dalles consommées ${tileLossEquation(result)?`· <strong>${esc(tileLossEquation(result))}</strong>`:''}</p>`;
+}
+function surfaceEditor(id,showDetails=false,optimizeOnOpen=false) {
   const item=S.items.find(i=>i.id===id&&i.kind==='area'&&i.page===S.page);if(!item)return;
   const sportRoll=item.material==='GYM-ROULEAU',verifiedRoll=sportRoll?sportRollResult(item):null,
     rollResult=sportRoll?(verifiedRoll||sportRollProposal(item)):null,
@@ -51097,6 +51238,9 @@ function surfaceEditor(id,showDetails=false) {
     }
   }
   const sportColor=sportColorFinish?.color||'#373c46';
+  const poseFrame=tileSurface&&format&&calculated&&finishFrames(item,gridFamily(item)).sections[0]?.frame;
+  const poseAngle=poseFrame?POSE_ANGLE_FORMAT.format(finishDirectionAngle(poseFrame)):'';
+  const lockedPose=poseFrame?poseLock(item):'';
   openDialog('Modifier la surface',`<form id="surfaceEditForm" class="aite-surface-editor"><div class="surface-editor-body">
     <section class="surface-product-summary" aria-label="Produit et feuille"><div><strong>${esc(pendingFinish?'Fini à choisir':product?.name||entry?.label||mat(item.material).name)}</strong><p>${esc(productLine)}</p></div><span>${esc(pageName(item.page))}</span></section>
     <section class="surface-qty-grid${sportRoll?' surface-roll-qty-grid':''}" aria-label="Quantités de la surface">
@@ -51122,8 +51266,13 @@ function surfaceEditor(id,showDetails=false) {
     ${finishOnPlanNotice(detectedFinish,'surfaceUsePlanFinish')}
     ${tileSurface?`<section class="surface-editor-tiles" id="surfaceTileCalculation" aria-labelledby="surfaceTileHeading">
       <div class="surface-editor-section-heading"><h3 id="surfaceTileHeading">Calepinage et pertes</h3><button type="button" id="surfaceOpenTileCalculation">Ouvrir le calepinage</button></div>
+      ${poseFrame?`<div class="surface-pose-controls">
+        <label>Pose<select id="surfacePosePattern">${Object.entries(GRID_POSES).map(([value,label])=>`<option value="${value}" ${value===poseFrame.pattern?'selected':''}>${label}</option>`).join('')}</select></label>
+        <label>Angle de pose (°)<input type="text" inputmode="decimal" id="surfacePoseAngle" title="Direction de la grille · 0° horizontal · 90° vertical" maxlength="32" value="${esc(poseAngle)}"></label>
+        <button class="pose-optimize" type="button" id="surfaceOptimizePose" ${lockedPose?'disabled':''}>${surfaceToolIcon('optimize')}Optimiser la pose</button>
+      </div>`:''}
       ${compact?'<details><summary>Détail du calcul</summary>':''}<p>Perte (%) = 100 × (1 − surface nette ÷ surface avec perte)</p>
-      ${calculation?.complete?`<p id="surfaceTileEquivalentSummary" class="tile-count-summary">${esc(tileEquivalentText(calculation))}</p><p>${calculation.proposal?'Calcul automatique · ':''}Débit réel · ${calculation.consumedTiles} dalles consommées ${tileLossEquation(calculation)?`· <strong>${esc(tileLossEquation(calculation))}</strong>`:''}</p>`:`<p>${esc(calculation?.issues.join(' · ')||'Indiquez le format des dalles.')}</p>`}
+      <div id="surfaceTileDetails">${surfaceTileDetails(calculation)}</div>
       ${compact?'</details>':''}
       <p id="surfaceTileMessage" role="status" hidden></p></section>`:''}
     <details class="surface-editor-details" ${showDetails?'open':''}><summary>Détails du relevé</summary><div class="surface-editor-fields">
@@ -51156,11 +51305,99 @@ function surfaceEditor(id,showDetails=false) {
     });
   }
   finishField.focus({preventScroll:true});
+  let posePatch=null,preparePose=null;
   if(tileSurface){
     const fields=$$('#surfaceEditForm input,#surfaceEditForm select'),
       value=field=>field.type==='checkbox'?field.checked:field.value,initial=fields.map(value);
+    if(poseFrame){
+      const angleField=$('#surfacePoseAngle'),pattern=$('#surfacePosePattern'),button=$('#surfaceOptimizePose'),
+        message=$('#surfaceTileMessage'),status=$('#surfaceStatus'),initialStatus=status.value,initialFinish=finishField.value;
+      const notice=text=>{message.textContent=text;message.hidden=!text;};
+      const render=(result,text)=>{
+        $('#surfaceWaste').value=result?.wastePercent==null?'':Number(result.wastePercent.toFixed(4));
+        $('#surfaceNeed').textContent=result?.complete?fmt(result.requiredSqft,2)+' pi²':'À compléter';
+        $('#surfaceTileDetails').innerHTML=surfaceTileDetails(result);
+        notice(text);
+      };
+      let prepared;
+      preparePose=(optimize=false)=>{
+        const angleText=angleField.value.trim(),changedFinish=finishField.value!==initialFinish;
+        const key=JSON.stringify([angleText,pattern.value,finishField.value]);
+        if(!optimize&&prepared===key)return;
+        prepared=undefined;
+        if(posePatch){
+          status.value=initialStatus;
+          status.disabled=false;
+        }
+        posePatch=null;
+        button.disabled=!!lockedPose||changedFinish;
+        angleField.disabled=pattern.disabled=changedFinish;
+        if(changedFinish){
+          prepared=key;
+          render(null,'Enregistrez le nouveau fini pour régler sa pose.');
+          return;
+        }
+        const angle=readFinishAngle(angleText);
+        if(angle===null){
+          render(calculation,'');
+          throw new Error('Saisissez un angle en degrés, par exemple 32,5 ou 270.');
+        }
+        const direction=normalizeFinishAngle(angle),turn=direction-finishDirectionAngle(poseFrame);
+        const rotate=angleText!==poseAngle&&Math.abs(turn)>1e-9;
+        if(!rotate&&pattern.value===poseFrame.pattern&&!optimize){
+          prepared=key;
+          render(calculation,lockedPose);
+          return;
+        }
+        const tiling={...(item.tiling||defaultTileSettings(item,format)),pattern:pattern.value,reviewedSignature:''};
+        const candidate={...item,tiling};
+        const patch={tiling,status:'à valider'};
+        if(rotate)candidate.layout=patch.layout=rotatedFinishLayout(item,turn);
+        let result,description;
+        if(optimize){
+          const proposal=optimizePose(candidate);
+          posePatch=proposal.patch||((rotate||pattern.value!==poseFrame.pattern)?patch:null);
+          result=proposal.result;
+          description=proposal.message;
+        }else{
+          result=tileEvaluation(candidate);
+          posePatch=patch;
+          description=lockedPose||'Aperçu de la pose · à enregistrer et à valider';
+        }
+        if(posePatch){
+          status.value='à valider';
+          status.disabled=true;
+        }
+        prepared=key;
+        render(result,description);
+      };
+      const preview=optimize=>{
+        try{preparePose(optimize);$('#surfaceEditError').textContent='';}
+        catch(error){
+          if(optimize)try{preparePose();}catch{}
+          notice(error.message);
+        }
+      };
+      // Ne pas agrandir la fiche au retrait du focus, entre l’appui et le clic sur Enregistrer.
+      let pendingAngle;
+      angleField.oninput=()=>{
+        clearTimeout(pendingAngle);
+        message.hidden=true;
+        $('#surfaceEditError').textContent='';
+        if(readFinishAngle(angleField.value)===null)return;
+        pendingAngle=setTimeout(()=>{
+          if(angleField.isConnected&&document.activeElement===angleField)preview(false);
+        },250);
+      };
+      angleField.onblur=()=>clearTimeout(pendingAngle);
+      pattern.onchange=()=>preview(false);
+      finishField.addEventListener('change',()=>preview(false));
+      button.onclick=()=>preview(true);
+      notice(lockedPose);
+      if(optimizeOnOpen&&!button.disabled)preview(true);
+    }
     $('#surfaceOpenTileCalculation').onclick=()=>{
-      if(fields.some((field,index)=>value(field)!==initial[index])){
+      if(posePatch||fields.some((field,index)=>value(field)!==initial[index])){
         const message=$('#surfaceTileMessage');message.textContent='Enregistrez les propriétés modifiées avant de recalculer les dalles.';message.hidden=false;return;
       }
       tileModal(true,true);
@@ -51194,6 +51431,7 @@ function surfaceEditor(id,showDetails=false) {
   };
   $('#surfaceCancel').onclick=closeDialog;
   $('#surfaceEditForm').onsubmit=event=>{event.preventDefault();try{
+    if(preparePose)preparePose();
     const name=$('#surfaceName').value.trim(),field=$('#surfaceWaste'),waste=field.valueAsNumber,
       wasteChanged=!calculated&&wasteEdited&&field.value!==''&&(waste!==item.waste||item.wasteConfirmed===false),
       bath=$('#surfaceBathroom')?.checked??bathroom,status=$('#surfaceStatus').value,
@@ -51227,7 +51465,7 @@ function surfaceEditor(id,showDetails=false) {
       }
     }
     const patch={name,traceColor:readPlanColor($('#surfaceEditForm'))||undefined,...(keepsPending?{}:{material}),status,bathroom:bath,...(wasteChanged?{waste}:{}),...(workChanged?{work:nextWork}:{}),...(changedFinish&&item.tiling?{tiling:null}:{}),
-      ...(sportColorPatch?{sportFinish:sportColorPatch}:{})},issues=status==='confirmée'?confirmationIssues({...item,...patch,...(wasteChanged?{wasteConfirmed:true}:{}),materialNeedsReview:keepsPending}):[];
+      ...(!changedFinish&&posePatch?posePatch:{}),...(sportColorPatch?{sportFinish:sportColorPatch}:{})},issues=patch.status==='confirmée'?confirmationIssues({...item,...patch,...(wasteChanged?{wasteConfirmed:true}:{}),materialNeedsReview:keepsPending}):[];
     if(issues.length)throw new Error('Confirmation impossible. '+issues.join(' · ')+'.');
     if(updateItem(id,patch,folderEdit)){
       closeDialog();
@@ -53823,6 +54061,7 @@ canvas.insertAdjacentHTML('afterend',`<div id="surfaceQuickActions" role="group"
   </div>
   <button type="button" id="surfaceOriginBtn" data-surface-action="origin" aria-label="Point de départ du calepinage" disabled><i data-lucide="locate-fixed"></i></button>
   <button type="button" id="surfaceRotateBtn" data-surface-action="rotate" aria-label="Tourner le sens de pose de 90°" disabled>${surfaceToolIcon('direction')}</button>
+  <button type="button" id="surfaceOptimizeBtn" aria-label="Optimiser la pose" title="Optimiser la pose" disabled>${surfaceToolIcon('optimize')}</button>
   <button type="button" id="surfaceReportErrorBtn" aria-label="Signaler une erreur" title="Signaler une erreur">${surfaceToolIcon('report')}</button>
   <button type="button" class="manual-button" id="surfaceCopyFinishBtn" aria-label="Copier le fini" title="Copier le fini" disabled>${finishCopyIcon}</button>
   <button type="button" class="manual-button" id="surfaceCopyPropertiesBtn" aria-label="Copier les propriétés" title="Copier les propriétés" disabled><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="3" width="8" height="4" rx="1"/><path d="M8 5H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2M8 11h8m-8 5h8"/></svg></button>
