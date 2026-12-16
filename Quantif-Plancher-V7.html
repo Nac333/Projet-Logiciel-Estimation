@@ -402,6 +402,21 @@ button:focus-visible,input:focus-visible,select:focus-visible,[tabindex]:focus-v
 @media(prefers-reduced-motion:reduce){.manual-ribbon{scroll-behavior:auto}}
 
 /* Folder controls belong to the measurement sidebar, never to plan geometry. */
+#measureSearchBar{display:flex;align-items:center;gap:5px;flex-shrink:0;padding:4px 8px 6px;min-width:0;border-bottom:1px solid var(--aite-line,#ccd6df)}
+#measureSearchBar .measure-search-field{display:flex;align-items:center;flex:1;min-width:0;gap:5px;padding-inline:7px 3px;min-height:29px;border:1px solid var(--aite-border,#b7c7d5);border-radius:5px;background:var(--aite-paper,#fff);color:var(--aite-muted,#526578)}
+#measureSearchBar .measure-search-field:focus-within{outline:2px solid var(--aite-blue,#206aab);outline-offset:1px}
+#measureSearchBar svg{width:14px;height:14px;flex:none}
+#measureSearchBar #measureSearch{flex:1;min-width:0;width:100%;border:0;outline:0;background:transparent;padding:4px 0;font:inherit;font-size:12px;color:var(--aite-ink,inherit);box-shadow:none}
+#measureSearch::placeholder{color:var(--aite-muted,#536477)}
+#measureSearch::-webkit-search-cancel-button{display:none}
+#measureSearchBar button:not([hidden]){display:inline-flex;align-items:center;justify-content:center;gap:4px;padding:0 5px;min-width:24px;height:25px;border:0;border-radius:4px;color:var(--aite-blue,#1c598c);background:transparent}
+#measureSearchBar #measureSearchHidden:not([hidden]){height:29px;border:1px solid var(--aite-line,#ccd6df);font-size:11px}
+#measureSearchBar #clearMeasureSearch{font-size:17px}
+#measureSearchBar button:hover{background:var(--aite-hover,#e7f1fa)}
+#measureSearchBar.has-query + #unitInventoryFolder{display:none}
+.measure-search-count{font-size:11px;padding:7px 10px;color:var(--aite-muted,#536477);background:var(--aite-surface,#f3f6fa)}
+#measureTree .measure-search-results .measure-row-label b{white-space:normal;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;text-wrap:balance}
+#measureTree .measure-search-results .is-masked small{font-weight:600;color:var(--aite-blue,#1c598c)}
 .measure-folder-tools{display:flex;flex-shrink:0;gap:4px;padding:5px 7px;background:var(--v7-paper);border-bottom:1px solid var(--v7-line);min-width:0}
 .measure-folder-tools button{display:flex;align-items:center;justify-content:center;gap:5px;flex:1;min-width:0;min-height:29px;padding:4px;border:1px solid #7b8b81;border-radius:4px;background:#fff;color:var(--v7-ink);font:600 10px/1.3 Arial,sans-serif;cursor:pointer}
 .measure-folder-tools svg{width:15px;height:15px;flex-shrink:0;color:var(--v7-accent)}
@@ -4759,7 +4774,7 @@ async function detectionSource(pageNumber) {
   return {image:offscreen,info};
 }
 const LOCAL_ROOM_ENGINE_VERSION='local-rooms-50-oblique-passages';
-const ROOM_WORKER_PLAN=/* BEGIN GENERATED ROOM WORKER */{"offset":2506964,"ranges":[[2233331,2233529],[2233530,2233653],[2233654,2234006],[2234007,2234881],[2235751,2235895],[2235896,2236267],[2236268,2236486],[2236487,2236746],[2236747,2236956],[2236957,2237199],[2237200,2237488],[2237489,2238211],[2238212,2238343],[2238344,2238624],[2244723,2245515],[2245516,2246139],[2246140,2246536],[2246537,2247490],[2247491,2249551],[2249552,2250125],[2250126,2251857],[2251858,2253773],[2254219,2254736],[2255142,2256235],[2256236,2259043],[2262213,2262936],[2262937,2263309],[2263310,2266192],[2266193,2267098],[2267100,2271335],[2271336,2272785],[2272786,2274704],[2274705,2285307],[2285308,2290698],[2301254,2302161],[2302162,2302217],[2302218,2304504],[2304806,2308095],[2308326,2310681],[2310682,2312920],[2319247,2324516],[2324518,2326827],[2326828,2327895],[2327896,2328854],[2328855,2330036],[2330037,2336643],[2336807,2337053],[2350482,2350518],[2350519,2351271],[2351272,2353019],[2353020,2353721],[2507957,2510046],[3028697,3035561],[3037628,3061633],[3061634,3082497],[3082498,3088535],[3298105,3303958],[3303959,3369167],[3447490,3452007],[3558165,3577634],[4055283,4089233],[4089234,4119475],[4119476,4177142],[4177143,4214108],[4214109,4235019],[4235020,4266745],[4266746,4300364],[4300365,4319088],[4327983,4362050],[4362051,4369343],[4392667,4401884],[4426522,4442343],[4442344,4459846],[4588565,4594161],[5478605,5478883],[5478913,5479440],[5482132,5482238],[5482239,5482292],[5482293,5482334],[5482335,5482625],[5892046,5892167],[5892262,5894184],[5895929,5896822],[5896823,5898621],[5898622,5898774],[5898775,5898865],[5898866,5899891],[5899892,5900891],[5900892,5901374],[5901567,5902820],[5902821,5903241],[5907065,5909598],[5909599,5910021],[5913479,5914312],[5914313,5914690],[6027188,6027287]],"handler":"self.onmessage = ({data:{context,input}}) => {\n      try {\n        S = {page:context.page,settings:input.settings,estimation:{materialLibrary:input.materialLibrary}};\n        if(input.wallInspection||input.wallSampling) {\n          const calculate = input.wallSampling ? calculateWallSampling : calculateWallInspection;\n          const result = calculate(input.image,input.info,input.scale,input.settings,input.dividers,input.bounds,context.page);\n          self.postMessage({result},input.wallSampling?[result.mask.buffer]:[]);\n          return;\n        }\n        const result = analyzeLocalRooms({context,input});\n        const model = result.diagnostics.model;\n        const buffers = [model.mask,model.wallMask,model.labels,model.structuralEnvelope?.mask,model.structuralEnvelope?.labels]\n          .filter(value => ArrayBuffer.isView(value)).map(value => value.buffer);\n        self.postMessage({result,sanitaryCache:input.info?.sanitaryCache},[...new Set(buffers)]);\n      } catch (error) {\n        self.postMessage({error:error.message});\n      } finally {input.image.close();}\n    };"}/* END GENERATED ROOM WORKER */;
+const ROOM_WORKER_PLAN=/* BEGIN GENERATED ROOM WORKER */{"offset":2506964,"ranges":[[2233331,2233529],[2233530,2233653],[2233654,2234006],[2234007,2234881],[2235751,2235895],[2235896,2236267],[2236268,2236486],[2236487,2236746],[2236747,2236956],[2236957,2237199],[2237200,2237488],[2237489,2238211],[2238212,2238343],[2238344,2238624],[2244723,2245515],[2245516,2246139],[2246140,2246536],[2246537,2247490],[2247491,2249551],[2249552,2250125],[2250126,2251857],[2251858,2253773],[2254219,2254736],[2255142,2256235],[2256236,2259043],[2262213,2262936],[2262937,2263309],[2263310,2266192],[2266193,2267098],[2267100,2271335],[2271336,2272785],[2272786,2274704],[2274705,2285307],[2285308,2290698],[2301254,2302161],[2302162,2302217],[2302218,2304504],[2304806,2308095],[2308326,2310681],[2310682,2312920],[2319247,2324516],[2324518,2326827],[2326828,2327895],[2327896,2328854],[2328855,2330036],[2330037,2336643],[2336807,2337053],[2350482,2350518],[2350519,2351271],[2351272,2353019],[2353020,2353721],[2507957,2510046],[3034043,3040907],[3042974,3066979],[3066980,3087843],[3087844,3093881],[3303451,3309304],[3309305,3374513],[3452836,3457353],[3563511,3582980],[4060629,4094579],[4094580,4124821],[4124822,4182488],[4182489,4219454],[4219455,4240365],[4240366,4272091],[4272092,4305710],[4305711,4324434],[4333329,4367396],[4367397,4374689],[4398013,4407230],[4431868,4447689],[4447690,4465192],[4593911,4599507],[5483951,5484229],[5484259,5484786],[5487478,5487584],[5487585,5487638],[5487639,5487680],[5487681,5487971],[5897392,5897513],[5897608,5899530],[5901275,5902168],[5902169,5903967],[5903968,5904120],[5904121,5904211],[5904212,5905237],[5905238,5906237],[5906238,5906720],[5906913,5908166],[5908167,5908587],[5912411,5914944],[5914945,5915367],[5918825,5919658],[5919659,5920036],[6032882,6032981]],"handler":"self.onmessage = ({data:{context,input}}) => {\n      try {\n        S = {page:context.page,settings:input.settings,estimation:{materialLibrary:input.materialLibrary}};\n        if(input.wallInspection||input.wallSampling) {\n          const calculate = input.wallSampling ? calculateWallSampling : calculateWallInspection;\n          const result = calculate(input.image,input.info,input.scale,input.settings,input.dividers,input.bounds,context.page);\n          self.postMessage({result},input.wallSampling?[result.mask.buffer]:[]);\n          return;\n        }\n        const result = analyzeLocalRooms({context,input});\n        const model = result.diagnostics.model;\n        const buffers = [model.mask,model.wallMask,model.labels,model.structuralEnvelope?.mask,model.structuralEnvelope?.labels]\n          .filter(value => ArrayBuffer.isView(value)).map(value => value.buffer);\n        self.postMessage({result,sanitaryCache:input.info?.sanitaryCache},[...new Set(buffers)]);\n      } catch (error) {\n        self.postMessage({error:error.message});\n      } finally {input.image.close();}\n    };"}/* END GENERATED ROOM WORKER */;
 let localRoomEngine=null;
 function localDetectionContext({page,image,info,requestId,generation,settings=S.settings,material=S.material,bounds=S.detectBounds[page]||null,dividers=S.dividers[page]||[],point=null}) {
   const meta=S.scaleMeta[page]||{},sheet=S.pageInfo[page]||info;
@@ -5967,11 +5982,92 @@ function assignFolderDialog() {
     closeDialog();assignMeasuresToFolder(items,folderId);$('#assignMeasureFolder')?.focus();
   };
 }
+// La recherche ne change ni les dossiers enregistrés ni les mesures affichées sur le plan.
+let measureSearchDocument=null,measureSearchIndex=null,measureSearchScroll=0;
+function normalizeMeasureSearch(text) {
+  return String(text).normalize('NFD').replace(/\p{M}/gu,'').toLowerCase()
+    .replace(/[‐‑‒–—−]/g,'-').replace(/(\d)\s*[.,]\s*(?=\d)/g,'$1.').trim();
+}
+function indexMeasureSearch(items) {
+  const folders=new Map(),pages=new Map();
+  return items.map(item=>{
+    const work=workOf(item),unit=String(work.unit||'').trim(),code=displayCodeForItem(item);
+    if(!folders.has(item.folderId))folders.set(item.folderId,measureFolders.path(S.folders,item.folderId).map(folder=>folder.name).join(' '));
+    if(!pages.has(item.page))pages.set(item.page,pageName(item.page));
+    const hidden=!workspaceAppearance.isMeasureVisible(item.id);
+    const title=unit&&!item.name.includes(unit)?'Unité '+unit+' · '+item.name:item.name;
+    const detail=[hidden?'Masqué':'',code,work.level||pages.get(item.page)].filter(Boolean).join(' · ');
+    const text=normalizeMeasureSearch([title,detail,item.material,labelForItem(item),work.type,work.block,unit?'logement unité '+unit:'',
+      folders.get(item.folderId),pages.get(item.page),item.status,itemQuantityText(item)].join(' '));
+    return {item,title,detail,text,hidden};
+  });
+}
+function renderMeasureResults(items) {
+  const field=$('#measureSearch'),tree=$('#measureTree'),query=normalizeMeasureSearch(field.value);
+  $('#clearMeasureSearch').hidden=!field.value;
+  $('#measureSearchBar').classList.toggle('has-query',!!query);
+  if(!query){measureSearchIndex=null;return false;}
+  const words=query.split(/\s+/);
+  measureSearchIndex??=indexMeasureSearch(items);
+  const hits=measureSearchIndex.filter(row=>words.every(word=>word==='masque'?row.hidden:row.text.includes(word)));
+  const count=hits.length?hits.length+' relevé'+(hits.length>1?'s':'')+' · tous niveaux':'Aucun relevé trouvé';
+  tree.innerHTML='<div class="measure-search-results"><div role="status" class="measure-search-count">'+count+'</div>'+
+    hits.map(hit=>folderMeasureRow(hit.item,hit)).join('')+'</div>';
+  return true;
+}
+function initMeasureSearch() {
+  $('#measureFolderTools').insertAdjacentHTML('afterend',`<div id="measureSearchBar" role="search" aria-label="Mesures du plan">
+    <div class="measure-search-field">
+      <i data-lucide="search" aria-hidden="true"></i>
+      <input type="search" id="measureSearch" aria-label="Rechercher un relevé" placeholder="Rechercher un relevé…" autocomplete="off" spellcheck="false" maxlength="100" aria-controls="measureTree" title="Logement, nom, fini, étage, feuille, quantité ou dossier">
+      <button type="button" id="clearMeasureSearch" title="Effacer la recherche · Échap" aria-label="Effacer la recherche" hidden>×</button>
+    </div>
+    <button type="button" id="measureSearchHidden" hidden title="Voir les tracés masqués" aria-label="Voir les tracés masqués"><i data-lucide="eye-off" aria-hidden="true"></i><span></span></button>
+  </div>`);
+  const field=$('#measureSearch'),tree=$('#measureTree');
+  function update(){
+    const wasSearching=!!tree.querySelector('.measure-search-results');
+    if(!wasSearching)measureSearchScroll=tree.scrollTop;
+    if(renderMeasureResults(measureSearchIndex?null:activePlanItems()))tree.scrollTop=0;
+    else if(wasSearching){
+      renderMeasureTree(S.items.filter(item=>item.page===S.page));
+      tree.scrollTop=measureSearchScroll;
+    }else return;
+    bindMeasureRowEvents(tree);
+  }
+  function search(value){field.value=value;update();field.focus({preventScroll:true});}
+  field.oninput=update;
+  field.onkeydown=event=>{
+    if(event.isComposing)return;
+    if(event.key==='Escape'&&field.value){event.preventDefault();event.stopPropagation();search('');}
+    if(event.key==='ArrowDown'||event.key==='Enter'){
+      event.preventDefault();event.stopPropagation();
+      const first=tree.querySelector('.measure-search-results [data-item]');
+      if(event.key==='ArrowDown')first?.focus();else first?.click();
+    }
+  };
+  $('#clearMeasureSearch').onclick=()=>search('');
+  $('#measureSearchHidden').onclick=()=>search('Masqué');
+}
+function refreshMeasureSearch(items) {
+  const field=$('#measureSearch');
+  if(!field)return false;
+  if(measureSearchDocument!==S.documentKey){
+    measureSearchDocument=S.documentKey;field.value='';measureSearchScroll=0;
+  }
+  measureSearchIndex=null;
+  const hidden=workspaceAppearance?items.filter(item=>!workspaceAppearance.isMeasureVisible(item.id)).length:0;
+  const shortcut=$('#measureSearchHidden');
+  shortcut.hidden=!hidden;
+  shortcut.querySelector('span').textContent=String(hidden);
+  return renderMeasureResults(items);
+}
 function initFoldersUI() {
   if(!Array.isArray(S.folders))S.folders=[];
   if($('#measureFolderTools'))return;
   $('#measureTree').insertAdjacentHTML('beforebegin',`<div id="measureFolderTools" class="measure-folder-tools" aria-label="Organisation des mesures"><button type="button" id="newMeasureFolder" title="Créer un dossier de mesures"><i data-lucide="folder-plus" aria-hidden="true"></i><span>Dossier +</span></button><button type="button" id="assignMeasureFolder" title="Classer les mesures sélectionnées"><i data-lucide="folder-input" aria-hidden="true"></i><span>Classer</span></button></div>`);
   $('#measureTree').insertAdjacentHTML('beforebegin',`<details id="unitInventoryFolder" class="finish-measure-group" hidden><summary>${measureFolders.svg('folder')}<span class="finish-group-name"><b>Nombre d’unités</b><small id="unitInventoryScope">Document actif</small></span><b id="unitInventoryTotal"></b></summary><div id="unitInventoryContents"></div></details>`);
+  initMeasureSearch();
   $('#newMeasureFolder').onclick=()=>folderDialog(null,selectedFolderItems().length>0);
   $('#assignMeasureFolder').onclick=assignFolderDialog;
   lucide.createIcons();
@@ -6011,23 +6107,30 @@ function renderUnitInventory() {
     return `<details class="finish-measure-level" data-unit-level="${page}" ${opened.has(String(page))?'open':''}><summary title="${esc(pageName(page))}">${measureFolders.svg('folder')}<span>${esc([name,level.code].filter(Boolean).join(' · '))}</span><strong>${units.length}</strong></summary>${rows||'<p class="measure-folder-empty">Aucun repère de logement reconnu.</p>'}</details>`;
   }).join('')||`<p class="measure-folder-empty">${scanning?'Lecture des numéros de logement en cours.':'Aucun repère de logement reconnu sur les feuilles analysées.'}</p>`;
 }
-function folderMeasureRow(item) {
+function folderMeasureRow(item,result=null) {
   const nature=item.measureOnly?'Cote':isWallTakeoff(item)?'Mural':item.kind==='area'?'Surface':item.kind==='linear'?'Linéaire':'Comptage',symbol=measureFolders.symbolFor({...item,name:labelForItem(item),usage:isWallTakeoff(item)?item.wallTakeoff?.type:''});
   const tiled=gridFamily(item),format=tiled&&item.tiling?tileDimensions(item.tiling):'';
   const icon=nature==='Surface'||nature==='Linéaire'?measureFolders.measurementIcon(tiled?'grid':item.kind):measureFolders.svg(symbol);
-  return `<div class="measure-visibility-entry" data-measure-visibility-scope><div class="measure-row ${S.selection.has(item.id)?'active':''}" data-item="${item.id}" data-measure-page="${item.page}" data-measure-kind="${item.kind}" tabindex="0" role="button" aria-pressed="${S.selection.has(item.id)}" title="${esc([item.name,pageName(item.page),nature,format,item.status].filter(Boolean).join(' · '))}"><span class="measure-symbol" style="--measure-color:${colorForItem(item)}" aria-label="${esc(tiled?'Grille':nature)}">${icon}</span><span class="measure-row-label"><b>${esc(item.name)}</b><small>${esc(displayCodeForItem(item))} · ${esc(item.page===S.page?([format,item.status].filter(Boolean).join(' · ')):pageName(item.page))}</small></span><strong>${itemQuantityText(item)}</strong></div>${workspaceAppearance?.visibilityButton([item],'item:'+item.id,item.name)||''}</div>`;
+  return `<div class="measure-visibility-entry" data-measure-visibility-scope><div class="measure-row ${result?.hidden?'is-masked ':''}${S.selection.has(item.id)?'active':''}" data-item="${item.id}" data-measure-page="${item.page}" data-measure-kind="${item.kind}" tabindex="0" role="button" aria-pressed="${S.selection.has(item.id)}" title="${esc([item.name,pageName(item.page),nature,format,item.status].filter(Boolean).join(' · '))}"><span class="measure-symbol" style="--measure-color:${colorForItem(item)}" aria-label="${esc(tiled?'Grille':nature)}">${icon}</span><span class="measure-row-label"><b>${esc(result?.title||item.name)}</b><small>${esc(result?.detail||[displayCodeForItem(item),item.page===S.page?([format,item.status].filter(Boolean).join(' · ')):pageName(item.page)].join(' · '))}</small></span><strong>${itemQuantityText(item)}</strong></div>${workspaceAppearance?.visibilityButton([item],'item:'+item.id,result?.title||item.name)||''}</div>`;
 }
 async function selectFolderMeasure(id,event={},edit=false) {
   const item=S.items.find(value=>value.id===id);if(!item||folderBusy())return;
-  const resume=!edit&&(event.type==='click'||event.key===' ')?'measure':false;
+  const locating=!edit&&!!event.target?.closest?.('.measure-search-results')&&!event.ctrlKey&&!event.metaKey&&!event.shiftKey;
+  if(locating&&!measureListReady())return toast('Terminez le tracé en cours avant de repérer cette mesure.');
+  const resume=!locating&&!edit&&(event.type==='click'||event.key===' ')?'measure':false;
   if(item.page!==S.page){
     if(S.draft.length)return toast('Terminez le tracé en cours avant de changer de feuille.');
     const key=S.documentKey,pdf=S.pdf,page=item.page,render=S.renderVersion+1;
     if(!pdf)return;
     await showPage(page,{preserveView:true,preserveQuantities:true});
     if(S.documentKey!==key||S.pdf!==pdf||S.page!==page||S.renderVersion!==render||!S.items.some(value=>value.id===id&&value.page===page))return;
-    selectItem(id,event,resume);
-  }else selectItem(id,event,resume);
+  }
+  if(locating&&S.tool!=='select')activateTool('select');
+  selectItem(id,locating?{}:event,resume);
+  if(locating&&S.selected===id){
+    if(visibleOnPlan(item)){zoomSelection();refreshZoomText();draw();}
+    else toast('Tracé masqué. Cliquez sur le voyant de la ligne pour le réafficher.');
+  }
   if(edit)openItemEditor(id);
 }
 let lastFolderSelection='';
@@ -6036,6 +6139,13 @@ function renderMeasureTree(visibleItems) {
   renderUnitInventory();
   const selectedIds=JSON.stringify(selectedFolderItems().map(item=>[item.id,item.folderId||'']));if(selectedIds!==lastFolderSelection){lastFolderSelection=selectedIds;for(const item of selectedFolderItems())for(const folder of measureFolders.path(S.folders,item.folderId))folder.collapsed=false;}
   const tree=$('#measureTree'),busy=folderBusy(),folderIds=new Set(S.folders.map(folder=>folder.id)),activeItems=activePlanItems();
+  if($('#newMeasureFolder')){
+    $('#newMeasureFolder').disabled=busy;
+    $('#newMeasureFolder').title=!S.plan?'Ouvrez un plan pour créer ses dossiers.':busy?'Attendez la fin du chargement ou de l’analyse.':'Créer un dossier de mesures';
+    $('#assignMeasureFolder').disabled=busy||!selectedFolderItems().length;
+    $('#assignMeasureFolder').title=!selectedFolderItems().length?'Sélectionnez une ou plusieurs mesures à classer.':'Classer les mesures sélectionnées';
+  }
+  if(refreshMeasureSearch(activeItems))return;
   const unclassified=item=>!folderIds.has(item.folderId),unfiled=visibleItems.filter(unclassified),allUnfiled=activeItems.filter(unclassified).length;
   const rows=activeItems.map(item=>({folderId:item.folderId,net:displayQuantityForItem(item),unit:item.measureOnly?'pi · cote':unitForItem(item)}));
   const renderFolder=folder=>{
@@ -6047,12 +6157,6 @@ function renderMeasureTree(visibleItems) {
   const groups=S.folders.filter(folder=>!folder.parentId).map(renderFolder);
   if(unfiled.length||!S.folders.length||allUnfiled)groups.push(`<section class="measure-folder measure-folder-unfiled"><div class="measure-unfiled-heading"><span>Non classées</span><small title="Mesures de cette feuille / du projet">${unfiled.length}/${allUnfiled}</small></div>${unfiled.length?unfiled.map(folderMeasureRow).join(''):'<p class="measure-folder-empty">Aucune mesure sur cette feuille.</p>'}</section>`);
   tree.innerHTML=groups.join('');
-  if($('#newMeasureFolder')){
-    $('#newMeasureFolder').disabled=busy;
-    $('#newMeasureFolder').title=!S.plan?'Ouvrez un plan pour créer ses dossiers.':busy?'Attendez la fin du chargement ou de l’analyse.':'Créer un dossier de mesures';
-    $('#assignMeasureFolder').disabled=busy||!selectedFolderItems().length;
-    $('#assignMeasureFolder').title=!selectedFolderItems().length?'Sélectionnez une ou plusieurs mesures à classer.':'Classer les mesures sélectionnées';
-  }
   $$('[data-folder-toggle]',tree).forEach(button=>button.onclick=()=>{
     const folder=S.folders.find(entry=>entry.id===button.dataset.folderToggle);if(!folder)return;
     remember();folder.collapsed=!folder.collapsed;save();refresh();
@@ -50749,12 +50853,17 @@ function measureCopyShortcut(event,key) {
   if(key==='c')copyMeasure(item);else insertMeasureCopy(measureCopySource(item),'duplicate');
   return true;
 }
-function bindMeasureRowEvents() {
-  $$('[data-item]').forEach(row=>{
+function bindMeasureRowEvents(host=document) {
+  const itemsById=new Map(S.items.map(item=>[item.id,item]));
+  $$('[data-item]',host).forEach(row=>{
     const inTree=!!row.closest('#measureTree');
-    const item=S.items.find(item=>item.id===row.dataset.item);
-    const resumes=canResumeLine(item)||inTree&&canResumeSurface(item);
-    row.title=(inTree&&row.title?row.title+' · ':'')+(resumes?'Clic : reprendre le tracé · ':'')+'Double-clic ou Entrée : modifier cette mesure';
+    const item=itemsById.get(row.dataset.item),result=row.closest('.measure-search-results');
+    const resumes=!result&&(canResumeLine(item)||inTree&&canResumeSurface(item));
+    if(result)row.onkeydown=event=>{
+      if(event.key==='Enter'||event.key===' '){event.preventDefault();event.stopPropagation();row.click();}
+    };
+    row.title=(inTree&&row.title?row.title+' · ':'')+(result?'Clic ou Entrée pour repérer · Double-clic pour modifier':
+      (resumes?'Clic : reprendre le tracé · ':'')+'Double-clic ou Entrée : modifier cette mesure');
     row.onclick=event=>{S.lastMeasureClick={id:row.dataset.item,x:event.clientX,y:event.clientY,time:Date.now()};if(event.detail<2||!event.detail){if(inTree)selectFolderMeasure(row.dataset.item,event);else selectItem(row.dataset.item,event,true);}};
   });
   const edit=event=>{
