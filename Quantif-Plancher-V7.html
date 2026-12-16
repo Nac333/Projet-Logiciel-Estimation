@@ -1471,8 +1471,13 @@ function overlapItems(a,b) {
 function traceRing(context,points) {
   points.forEach((p,i)=>i?context.lineTo(p.x,p.y):context.moveTo(p.x,p.y));context.closePath();
 }
-function traceItem(context,item) {
-  context.beginPath();areaContours(item).forEach(ring=>traceRing(context,ring));getHoles(item).forEach(ring=>traceRing(context,ring));
+function traceItem(context,item,openRing=null) {
+  context.beginPath();
+  for(const ring of areaContours(item)){
+    if(ring===openRing)ring.forEach((p,i)=>i?context.lineTo(p.x,p.y):context.moveTo(p.x,p.y));
+    else traceRing(context,ring);
+  }
+  getHoles(item).forEach(ring=>traceRing(context,ring));
 }
 function clipItem(context,item) {
   context.beginPath();areaContours(item).forEach(ring=>traceRing(context,ring));context.clip(item.extraContours?.length?'evenodd':'nonzero');
@@ -2970,6 +2975,12 @@ function refreshSurfaceLegend() {
   $('#carpetTexture').value=carpetTexture();
   const selected=S.selection.size===1&&S.items.find(item=>item.id===S.selected&&item.page===S.page),shortcut=$('#tileLossShortcut');
   const calculation=selected&&gridFamily(selected)?tileCalculation(selected):null;
+  const markerControl=$('#tileMarksControl'),markers=$('#tileCountMarks');
+  markerControl.hidden=!selected||!canSetTileOrigin(selected);
+  markers.disabled=!tileMarksAvailable(selected);
+  markers.checked=S.tileCountMarks&&!markers.disabled;
+  markerControl.title=markers.disabled?'Repères suspendus pendant le tracé ou quand la trame est masquée.':
+    'Carrés verts pour les sommets du contour, ronds pour le comptage des tuiles. La grille reste visible.';
   shortcut.hidden=!calculation;
   if(calculation)shortcut.textContent=calculation.complete&&calculation.wastePercent!==null?
     `Perte par dalle · ${fmt(calculation.wastePercent,2)} %${calculation.proposal?' · à vérifier':''}`:'Calcul des dalles';
@@ -2983,6 +2994,10 @@ function initSurfaceLegend() {
   $('#surfaceLabels').onchange=event=>{S.settings.surfaceLabels=event.target.checked;save();refresh();};
   $('.surface-legend-note').insertAdjacentHTML('beforebegin','<button type="button" id="tileLossShortcut" class="tile-loss-shortcut" hidden>Calcul des dalles</button>');
   $('#tileLossShortcut').onclick=()=>tileModal(true);
+  $('#tileLossShortcut').insertAdjacentHTML('beforebegin',`<label id="tileMarksControl" hidden>
+    <input id="tileCountMarks" type="checkbox"> Repères de tuiles
+  </label>`);
+  $('#tileCountMarks').onchange=event=>setTileCountMarks(event.target.checked);
 }
 function finishOpacity(){return Number.isFinite(S.settings.finishOpacity)?Math.min(85,Math.max(0,S.settings.finishOpacity)):50;}
 function carpetTexture(){return S.settings.carpetTexture==='b'?'b':'a';}
@@ -4744,7 +4759,7 @@ async function detectionSource(pageNumber) {
   return {image:offscreen,info};
 }
 const LOCAL_ROOM_ENGINE_VERSION='local-rooms-50-oblique-passages';
-const ROOM_WORKER_PLAN=/* BEGIN GENERATED ROOM WORKER */{"offset":2506114,"ranges":[[2233331,2233529],[2233530,2233653],[2233654,2234006],[2234007,2234881],[2235618,2235762],[2235763,2236134],[2236135,2236353],[2236354,2236613],[2236614,2236823],[2236824,2237066],[2237067,2237355],[2237356,2238078],[2238079,2238210],[2238211,2238491],[2244590,2245382],[2245383,2246006],[2246007,2246403],[2246404,2247357],[2247358,2249418],[2249419,2249992],[2249993,2251724],[2251725,2253640],[2254086,2254603],[2255009,2256102],[2256103,2258910],[2262080,2262803],[2262804,2263176],[2263177,2266059],[2266060,2266965],[2266967,2271202],[2271203,2272652],[2272653,2274571],[2274572,2285174],[2285175,2290565],[2301121,2302028],[2302029,2302084],[2302085,2304371],[2304673,2307962],[2308193,2310548],[2310549,2312787],[2319114,2324383],[2324385,2326694],[2326695,2327762],[2327763,2328721],[2328722,2329903],[2329904,2336510],[2336674,2336920],[2349632,2349668],[2349669,2350421],[2350422,2352169],[2352170,2352871],[2507107,2509196],[3026754,3033618],[3035685,3059690],[3059691,3080554],[3080555,3086592],[3293625,3299478],[3299479,3364687],[3443010,3447527],[3553685,3573154],[4050803,4084753],[4084754,4114995],[4114996,4172662],[4172663,4209628],[4209629,4230539],[4230540,4262265],[4262266,4295884],[4295885,4314608],[4323503,4357570],[4357571,4364863],[4388187,4397404],[4422042,4437863],[4437864,4455366],[4584085,4589681],[5472037,5472315],[5472345,5472872],[5475544,5475650],[5475651,5475704],[5475705,5475746],[5475747,5476037],[5877333,5877454],[5877549,5879471],[5881216,5882109],[5882110,5883908],[5883909,5884061],[5884062,5884152],[5884153,5885178],[5885179,5886178],[5886179,5886661],[5886854,5888107],[5888108,5888528],[5892352,5894885],[5894886,5895308],[5898766,5899599],[5899600,5899977],[6011948,6012047]],"handler":"self.onmessage = ({data:{context,input}}) => {\n      try {\n        S = {page:context.page,settings:input.settings,estimation:{materialLibrary:input.materialLibrary}};\n        if(input.wallInspection||input.wallSampling) {\n          const calculate = input.wallSampling ? calculateWallSampling : calculateWallInspection;\n          const result = calculate(input.image,input.info,input.scale,input.settings,input.dividers,input.bounds,context.page);\n          self.postMessage({result},input.wallSampling?[result.mask.buffer]:[]);\n          return;\n        }\n        const result = analyzeLocalRooms({context,input});\n        const model = result.diagnostics.model;\n        const buffers = [model.mask,model.wallMask,model.labels,model.structuralEnvelope?.mask,model.structuralEnvelope?.labels]\n          .filter(value => ArrayBuffer.isView(value)).map(value => value.buffer);\n        self.postMessage({result,sanitaryCache:input.info?.sanitaryCache},[...new Set(buffers)]);\n      } catch (error) {\n        self.postMessage({error:error.message});\n      } finally {input.image.close();}\n    };"}/* END GENERATED ROOM WORKER */;
+const ROOM_WORKER_PLAN=/* BEGIN GENERATED ROOM WORKER */{"offset":2506963,"ranges":[[2233331,2233529],[2233530,2233653],[2233654,2234006],[2234007,2234881],[2235751,2235895],[2235896,2236267],[2236268,2236486],[2236487,2236746],[2236747,2236956],[2236957,2237199],[2237200,2237488],[2237489,2238211],[2238212,2238343],[2238344,2238624],[2244723,2245515],[2245516,2246139],[2246140,2246536],[2246537,2247490],[2247491,2249551],[2249552,2250125],[2250126,2251857],[2251858,2253773],[2254219,2254736],[2255142,2256235],[2256236,2259043],[2262213,2262936],[2262937,2263309],[2263310,2266192],[2266193,2267098],[2267100,2271335],[2271336,2272785],[2272786,2274704],[2274705,2285307],[2285308,2290698],[2301254,2302161],[2302162,2302217],[2302218,2304504],[2304806,2308095],[2308326,2310681],[2310682,2312920],[2319247,2324516],[2324518,2326827],[2326828,2327895],[2327896,2328854],[2328855,2330036],[2330037,2336643],[2336807,2337053],[2350481,2350517],[2350518,2351270],[2351271,2353018],[2353019,2353720],[2507956,2510045],[3028696,3035560],[3037627,3061632],[3061633,3082496],[3082497,3088534],[3298104,3303957],[3303958,3369166],[3447489,3452006],[3558164,3577633],[4055282,4089232],[4089233,4119474],[4119475,4177141],[4177142,4214107],[4214108,4235018],[4235019,4266744],[4266745,4300363],[4300364,4319087],[4327982,4362049],[4362050,4369342],[4392666,4401883],[4426521,4442342],[4442343,4459845],[4588564,4594160],[5478604,5478882],[5478912,5479439],[5482131,5482237],[5482238,5482291],[5482292,5482333],[5482334,5482624],[5892154,5892275],[5892370,5894292],[5896037,5896930],[5896931,5898729],[5898730,5898882],[5898883,5898973],[5898974,5899999],[5900000,5900999],[5901000,5901482],[5901675,5902928],[5902929,5903349],[5907173,5909706],[5909707,5910129],[5913587,5914420],[5914421,5914798],[6027296,6027395]],"handler":"self.onmessage = ({data:{context,input}}) => {\n      try {\n        S = {page:context.page,settings:input.settings,estimation:{materialLibrary:input.materialLibrary}};\n        if(input.wallInspection||input.wallSampling) {\n          const calculate = input.wallSampling ? calculateWallSampling : calculateWallInspection;\n          const result = calculate(input.image,input.info,input.scale,input.settings,input.dividers,input.bounds,context.page);\n          self.postMessage({result},input.wallSampling?[result.mask.buffer]:[]);\n          return;\n        }\n        const result = analyzeLocalRooms({context,input});\n        const model = result.diagnostics.model;\n        const buffers = [model.mask,model.wallMask,model.labels,model.structuralEnvelope?.mask,model.structuralEnvelope?.labels]\n          .filter(value => ArrayBuffer.isView(value)).map(value => value.buffer);\n        self.postMessage({result,sanitaryCache:input.info?.sanitaryCache},[...new Set(buffers)]);\n      } catch (error) {\n        self.postMessage({error:error.message});\n      } finally {input.image.close();}\n    };"}/* END GENERATED ROOM WORKER */;
 let localRoomEngine=null;
 function localDetectionContext({page,image,info,requestId,generation,settings=S.settings,material=S.material,bounds=S.detectBounds[page]||null,dividers=S.dividers[page]||[],point=null}) {
   const meta=S.scaleMeta[page]||{},sheet=S.pageInfo[page]||info;
@@ -5401,6 +5416,13 @@ function refreshRibbonOverflowState() {
   state.toggle.classList.toggle('contains-active-tool',active);
 }
 function manualStatusText(point=S.mouseWorld) {
+  const contour=contourDraft();
+  if(contour?.mode==='resume'){
+    const n=S.draft.length-contour.count;
+    return 'Reprise · '+contour.item.name+' · '+(n?n+' point'+(n>1?'s':'')+' ajouté'+(n>1?'s':''):'Continuez depuis le point orange')+' · Entrée pour terminer · Échap pour annuler';
+  }
+  if(contour?.mode==='box')return 'Retrait rectangulaire · Glissez ou cliquez deux coins opposés. Échap pour annuler.';
+  if(contour?.mode==='arc')return S.draft.length?'Cliquez sur le passage de l’arc · Échap pour annuler.':'Arc · Cliquez le côté à courber, puis un point sur l’arc.';
   if(S.tool==='baseboardSpan')return 'Plinthes · cliquez sur les deux extrémités le long du mur. Échap pour annuler.';
   if(S.tool==='cropPage')return 'Glissez autour de la zone à extraire. Relâchez pour créer la page. Échap pour annuler.';
   if(!S.plan)return 'Ouvrez un plan pour commencer le relevé manuel.';
@@ -5583,7 +5605,8 @@ function refreshManualUI() {
   });
   for(const id of ['manualFit','manualZoomIn','manualZoomOut'])$('#'+id).disabled=busy;
   const undo=$('#manualUndo'),redo=$('#manualRedo'),pointRedo=pendingPointRedo();
-  undo.disabled=busy||(!S.draft.length&&!S.history.length);
+  const continuation=contourDraft(),atAnchor=continuation?.mode==='resume'&&S.draft.length<=continuation.count;
+  undo.disabled=busy||atAnchor||(!S.draft.length&&!S.history.length);
   redo.disabled=busy||(!pointRedo&&(!!S.draft.length||!S.redo.length));
   undo.title=S.draft.length?'Retirer le dernier point · Ctrl+Z':'Annuler la dernière modification · Ctrl+Z';
   redo.title=pointRedo?'Rétablir le dernier point · Ctrl+Y ou Ctrl+Maj+Z':'Rétablir la modification · Ctrl+Y ou Ctrl+Maj+Z';
@@ -5619,7 +5642,7 @@ function refreshManualUI() {
   for(const id of ['wallTakeoffBtn','traceWallBtn']){$('#'+id).disabled=busy||!S.scale;$('#'+id).title=busy?(!S.plan?'Ouvrez un plan pour relever la céramique murale.':'Attendez la fin du chargement ou de l’analyse.'):!S.scale?'Calibrez le plan avant de calculer les surfaces murales.':$('#'+id).getAttribute('aria-label');}
   const interior=S.tool==='interiorArea',dragRectangle=interior&&interiorTrace.mode==='rectangle';
   const cropping=S.tool==='cropPage';
-  const finishable=interior||cropping||['area','linear','split','exclude','extendSurface','rectangle','segment','count','dimension','wallTrace'].includes(S.tool);
+  const finishable=interior||cropping||S.tool==='surfaceArc'||['area','linear','split','exclude','extendSurface','rectangle','segment','count','dimension','wallTrace'].includes(S.tool);
   $('#manualActions').hidden=!finishable;
   refreshRapidTrace();
   $('#traceDirectionMode').hidden=busy||!usesTraceDirection();
@@ -5629,8 +5652,8 @@ function refreshManualUI() {
   $('#traceOrthoMode').setAttribute('aria-pressed',String(orthogonalTrace));
   const n=S.draft.length;
   const stopArea=S.tool==='area'&&!n&&!!activeAreaTrace();
-  $('#manualFinish').hidden=dragRectangle||cropping;
-  $('#manualFinish').disabled=busy||(!stopArea&&(interior||['area','exclude','extendSurface'].includes(S.tool)?n<3:S.tool==='count'?n<1:S.tool==='segment'?n===1:S.tool!=='linear'&&n<2));
+  $('#manualFinish').hidden=dragRectangle||cropping||S.tool==='surfaceArc';
+  $('#manualFinish').disabled=busy||atAnchor||(!stopArea&&(interior||['area','exclude','extendSurface'].includes(S.tool)?n<3:S.tool==='count'?n<1:S.tool==='segment'?n===1:S.tool!=='linear'&&n<2));
   const finishLabel=!cutTracing&&(S.tool==='linear'||stopArea)?'Arrêter · Entrée':'Terminer · Entrée';
   if($('#manualFinish').textContent!==finishLabel)$('#manualFinish').textContent=finishLabel;
   $('#manualCancel').disabled=busy;
@@ -5688,7 +5711,7 @@ function finishManualTool() {
   } else if(tool==='rectangle') {
     if(S.draft.length!==2){toast('Cliquez deux coins opposés pour mesurer le rectangle.');return true;}
     const b=boundsOf(S.draft);
-    if(b.right-b.x<=.5||b.bottom-b.y<=.5){S.draft=S.draft.slice(0,1);refreshManualUI();toast('Choisissez un coin opposé formant un rectangle non nul.');return true;}
+    if(b.right-b.x<=.5||b.bottom-b.y<=.5){S.draft.length=1;refreshManualUI();toast('Choisissez un coin opposé formant un rectangle non nul.');return true;}
     finishArea([{x:b.x,y:b.y},{x:b.right,y:b.y},{x:b.right,y:b.bottom},{x:b.x,y:b.bottom}],'Rectangle manuel');
   } else if(tool==='segment'||tool==='dimension') {
     if(tool==='segment'&&!S.draft.length){S.tool='select';refresh();return true;}
@@ -5831,9 +5854,16 @@ function traceCursor() {
 function traceMeasurement(point) {
   const {draft,tool,scale}=S,last=draft.at(-1),distance=dist(last,point);
   const segment=distance>.5?distance:0;
-  if(tool==='rectangle')return {label:'Surface provisoire',value:fmt(Math.abs((point.x-last.x)*(point.y-last.y))*scale**2,2)+' pi²'};
+  if(tool==='rectangle')return {label:contourDraft()?.mode==='box'?'Rectangle de retrait':'Surface provisoire',value:fmt(Math.abs((point.x-last.x)*(point.y-last.y))*scale**2,2)+' pi²'};
   if(tool==='area'&&draft.length>1){
     const points=segment?[...draft,point]:draft;
+    const state=contourDraft();
+    if(state?.mode==='resume'){
+      try{
+        const net=netArea({...state.item,...contourPatch(state,points)})*scale**2;
+        return {label:'Net provisoire',value:fmt(net,2)+' pi²'};
+      }catch{return {label:'Net provisoire',value:'À vérifier'};}
+    }
     return {label:'Aire du tracé',value:fmt(area(points)*scale**2,2)+' pi²'};
   }
   const line=activeLinearTrace(),previous=(line?lineLength(line.points,line.sectionStarts):0)+lineLength(draft);
@@ -16254,6 +16284,48 @@ const surfaceEditing = (function createSurfaceEditing(geometry, clipping, intege
     });
   }
 
+  // Sommets à insérer entre a et b. Le point choisi sépare les deux arcs
+  // et reste exact, même si leur subdivision n'est pas symétrique.
+  function arcPoints(a,b,through,{tolerance=.1}={}) {
+    const fail=message=>{throw Object.assign(new Error(message),{code:'SURFACE_ARC_INVALID'});};
+    const finite=p=>p&&Number.isFinite(p.x)&&Number.isFinite(p.y);
+    if(![a,b,through].every(finite))fail('Les trois points de l’arc doivent être valides.');
+    if(!Number.isFinite(tolerance)||tolerance<=0)fail('La tolérance de l’arc doit être positive et finie.');
+    const chord=dist(a,b),first=dist(a,through),last=dist(through,b),turn=cross(a,through,b);
+    const span=Math.max(chord,first,last),epsilon=Math.max(cutEpsilon,span*Number.EPSILON*64);
+    if(!Number.isFinite(turn)||Math.min(chord,first,last)<=epsilon||Math.abs(turn)<=span*epsilon)
+      fail('Choisissez trois points distincts et non alignés pour tracer l’arc.');
+
+    // L’angle au centre vaut deux fois l’angle inscrit au sommet opposé.
+    // atan2 conserve le sens et distingue un grand arc d’un petit arc.
+    const sweep=(p,q,o)=>2*Math.atan2(turn,(p.x-o.x)*(q.x-o.x)+(p.y-o.y)*(q.y-o.y));
+    const left=sweep(a,through,b),right=sweep(through,b,a);
+    const diameter=chord*first*last/Math.abs(turn);
+    // Flèche = diamètre × sin²(pas / 4). Refuser le dépassement avant
+    // d’allouer les points, au lieu de dégrader la précision demandée.
+    const step=4*Math.asin(Math.sqrt(Math.min(.5,tolerance/diameter)));
+    const count1=Math.ceil(Math.abs(left)/step),count2=Math.ceil(Math.abs(right)/step);
+    if(!Number.isFinite(count1+count2)||count1+count2>1024)
+      fail('Cet arc exige trop de segments. Rapprochez le point choisi du côté à courber.');
+    const points=[];
+    function subdivide(start,end,angle,count) {
+      // Cordes depuis le départ, sans soustraire les grandes coordonnées
+      // d’un centre lointain lorsque l’arc est presque rectiligne.
+      const direction=Math.atan2(end.y-start.y,end.x-start.x);
+      for(let i=1;i<count;i++){
+        const theta=angle*i/count,length=diameter*Math.sin(Math.abs(theta)/2);
+        const bearing=direction+(theta-angle)/2;
+        const point={x:start.x+length*Math.cos(bearing),y:start.y+length*Math.sin(bearing)};
+        if(!finite(point))fail('Impossible de calculer les points de cet arc.');
+        points.push(point);
+      }
+    }
+    subdivide(a,through,left,count1);
+    points.push({x:through.x,y:through.y});
+    subdivide(through,b,right,count2);
+    return points;
+  }
+
   function translate(item, dx, dy) {
     const move=point=>({...point,x:point.x+dx,y:point.y+dy});
     const ring=points=>points.map(move);
@@ -16294,7 +16366,7 @@ const surfaceEditing = (function createSurfaceEditing(geometry, clipping, intege
     return visible;
   }
 
-  return {append,subtract,extend,merge,netOverlap,offsetContour,joinAtThreshold,midpoints,translate,splitPath,validContours,spacedHandles};
+  return {append,subtract,extend,merge,netOverlap,offsetContour,joinAtThreshold,midpoints,arcPoints,translate,splitPath,validContours,spacedHandles};
 })(geometry, surfaceClipper, contourClipper);
 const entranceFinishes = (function createEntranceFinishes(geometry,editing) {
   const {dist,areaContours,inside,getHoles,netArea,distanceToSegment}=geometry;
@@ -40350,18 +40422,38 @@ const workspaceAppearanceFactory = (function createWorkspaceAppearance({document
   let preferences={collapsed:false,floatingVisible:true,view:'finishes',closed:[],opened:[],toolbarPosition:null,theme:'graphite'},installed=false,focusSnapshot=null,lastRender='';
   let toolbarDrag=null;
   let drawerPinned=false,drawerAnchor=null,drawerTimer=null,lastSelected='';
-  let visibilityKey=null,hiddenMeasures=new Set();
+  let visibilityKey=null,hiddenMeasures=new Set(),lockedContours=new Set();
   const sectionOpen=new Map();
   const save=()=>{try{window.localStorage.setItem(key,JSON.stringify({...preferences,collapsed:focusSnapshot?focusSnapshot.collapsed:preferences.collapsed}));}catch{}};
   function syncVisibility(){
     const documentKey=getDocumentKey?.();
     const nextKey=documentKey?'aite-measure-visibility-v1:'+documentKey:null;
     if(nextKey===visibilityKey)return;
-    visibilityKey=nextKey;hiddenMeasures=new Set();
+    visibilityKey=nextKey;hiddenMeasures=new Set();lockedContours=new Set();
+    try{
+      const saved=visibilityKey&&JSON.parse(window.localStorage.getItem(visibilityKey+':contours'));
+      if(Array.isArray(saved))lockedContours=new Set(saved.filter(id=>typeof id==='string'));
+    }catch{}
     try{
       const saved=visibilityKey&&JSON.parse(window.localStorage.getItem(visibilityKey));
       if(Array.isArray(saved))hiddenMeasures=new Set(saved.filter(id=>typeof id==='string'));
     }catch{}
+  }
+  function isContourLocked(id){syncVisibility();return lockedContours.has(id);}
+  function setContourLock(id,locked){
+    syncVisibility();
+    if(locked)lockedContours.add(id);else lockedContours.delete(id);
+    if(visibilityKey)try{
+      const key=visibilityKey+':contours';
+      if(lockedContours.size)window.localStorage.setItem(key,JSON.stringify([...lockedContours]));
+      else window.localStorage.removeItem(key);
+    }catch{}
+    onRefresh?.();
+  }
+  function showMeasure(id,show){
+    const ids=new Set([id]);
+    setVisibility(ids,show);
+    onVisibilityChange?.(ids,show);
   }
   function isMeasureVisible(id){syncVisibility();return !hiddenMeasures.has(id);}
   function visibilityButton(items,key,label){
@@ -40969,7 +41061,7 @@ const workspaceAppearanceFactory = (function createWorkspaceAppearance({document
     }
     @media(prefers-reduced-motion:reduce){.aite-workspace *{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
   `;}
-  return {install,render,setView,organizeInspector,isMeasureVisible,visibilityButton,showInFolders};
+  return {install,render,setView,organizeInspector,isMeasureVisible,visibilityButton,showInFolders,showMeasure,isContourLocked,setContourLock};
 });
 const wallInspectionUIFactory = (function createWallInspectionUI(options) {
   const doc = options.document, win = options.window || doc.defaultView;
@@ -44334,7 +44426,7 @@ const measurementContextMenuFactory = (function createMeasurementContextMenu(opt
   function show(item, x, y, point, drawing = null) {
     close();
     if (!available() || item && !currentMeasurement(item.id)) return false;
-    const custom=(drawing?.entries || (item?additionalEntries(item,point):pageEntries(point))).slice(0,12).filter(entry=>entry&&typeof entry.id==='string'&&/^custom-[a-z-]{1,60}$/.test(entry.id)&&typeof entry.label==='string'&&typeof entry.run==='function');
+    const custom=(drawing?.entries || (item?additionalEntries(item,point):pageEntries(point))).slice(0,32).filter(entry=>entry&&typeof entry.id==='string'&&/^custom-[a-z-]{1,60}$/.test(entry.id)&&typeof entry.label==='string'&&typeof entry.run==='function');
     if(!item&&!custom.length)return false;
     if(item)selectSurface(item.id);
     const state = getState();
@@ -44354,12 +44446,18 @@ const measurementContextMenuFactory = (function createMeasurementContextMenu(opt
       ['format', 'Format de tuile…'], ['origin', 'Point de départ…'],
     ];
     entries.push(...custom.map(entry=>[entry.id,entry.label]));
+    if(entries.length>9)menu.classList.add('measurement-context-expanded');
     for (const [action, label] of entries) {
       const button = document.createElement('button');
       button.type = 'button'; button.tabIndex = -1;
       button.dataset.measurementAction = action;
       button.setAttribute('role', 'menuitem'); button.textContent = label;
-      if (target.actions.get(action)?.disabled)button.setAttribute('aria-disabled','true');
+      const entry=target.actions.get(action);
+      if(entry?.separatorBefore)button.classList.add('menu-start-group');
+      if(entry?.title)button.title=entry.title;
+      if(entry?.highlight)button.classList.add('menu-continue');
+      if(entry?.danger)button.classList.add('menu-delete');
+      if(entry?.disabled)button.setAttribute('aria-disabled','true');
       if (action === 'origin' && !canSetOrigin(item)) {
         button.setAttribute('aria-disabled', 'true');
         const hint = document.createElement('small');
@@ -44478,6 +44576,10 @@ const measurementContextMenuFactory = (function createMeasurementContextMenu(opt
   }
 
   function viewChanged(event) {
+    // La liste latérale défile pour révéler la mesure sélectionnée au clic droit.
+    // Seul un défilement qui déplace le plan invalide la position de son menu.
+    if (event.type === 'scroll' && menu?.id === 'measurementContextMenu' &&
+        event.target instanceof window.Element && !event.target.contains(canvas)) return;
     if (menu && !(event?.target instanceof window.Node && menu.contains(event.target))) close();
   }
 
@@ -44491,6 +44593,11 @@ const measurementContextMenuFactory = (function createMeasurementContextMenu(opt
         .measurement-context-menu{position:fixed;z-index:1200;box-sizing:border-box;width:256px;overflow:auto;padding:4px;background:var(--v7-paper,#fff);border:1px solid var(--v7-focus,#174b72);border-radius:3px;box-shadow:0 4px 16px #17354d30;color:var(--v7-ink,#17354d);font:13px/1.4 Arial,sans-serif}
         .measurement-context-title{padding:8px 10px;border-bottom:1px solid var(--v7-line,#bfd6e5);color:var(--v7-ink,#17354d);font-size:12px;font-weight:700;overflow-wrap:anywhere}
         .measurement-context-menu button{display:block;box-sizing:border-box;width:100%;min-height:38px;padding:9px 10px;border:0;border-radius:0;background:var(--v7-paper,#fff);color:inherit;text-align:left;white-space:normal;font:inherit;cursor:pointer}
+        .measurement-context-expanded{border-radius:7px;overscroll-behavior:contain;font-family:'Segoe UI',Arial,sans-serif}
+        .measurement-context-expanded button{min-height:30px;padding:5px 10px;border-radius:3px}
+        .measurement-context-menu button.menu-start-group{border-top:1px solid var(--v7-line,#bfd6e5);margin-top:3px;padding-top:7px}
+        .measurement-context-menu button.menu-continue{color:#125b99;font-weight:700}
+        .measurement-context-menu button.menu-delete{color:#982c29}
         .measurement-context-menu button:hover,.measurement-context-menu button:focus{background:#d9efff}
         .measurement-context-menu button:focus-visible{outline:2px solid var(--v7-focus,#174b72);outline-offset:-2px}
         .measurement-context-menu button[aria-disabled="true"]{color:var(--v7-muted,#526b7f);cursor:default}
@@ -44948,7 +45055,7 @@ const MATERIALS = [
 const TOOLS = [['select','mouse-pointer-2','Sélection','V'],['auto','wand-sparkles','Pièce au clic','A'],['area','pentagon','Surface polygonale','S'],['linear','ruler','Ligne / plinthe','L'],['calibrate','maximize','Calibrer','C'],['split','scissors','Fractionner','F']];
 await releveStorage.restore();
 let traceReportsUI=null;
-const S = {plan:null,pdf:null,fileName:'Aucun plan',page:1,pages:1,tool:'select',zoom:.82,pan:{x:40,y:54},scale:null,draft:[],items:readSaved('quantif-items',[]),selected:null,selection:new Set(),material:'VP-01',history:[],redo:[],project:'Projet sans titre',scales:readSaved('quantif-scales',{}),scaleMeta:{},pageInfo:{},tileGrid:true,documentKey:'legacy',loadVersion:0,renderVersion:0,loading:false};
+const S = {plan:null,pdf:null,fileName:'Aucun plan',page:1,pages:1,tool:'select',zoom:.82,pan:{x:40,y:54},scale:null,draft:[],items:readSaved('quantif-items',[]),selected:null,selection:new Set(),material:'VP-01',history:[],redo:[],project:'Projet sans titre',scales:readSaved('quantif-scales',{}),scaleMeta:{},pageInfo:{},tileGrid:true,tileCountMarks:true,documentKey:'legacy',loadVersion:0,renderVersion:0,loading:false};
 let dashboardUI=null,dashboardController=null;
 const folderLinks=new Map();
 const standaloneLinks=new Map();
@@ -45258,7 +45365,128 @@ function floorFinishKind(item) {
 function activeAreaTrace() {
   return S.tool==='area'&&S.areaTraceId?S.items.find(item=>item.id===S.areaTraceId&&item.page===S.page&&canResumeSurface(item)):null;
 }
+// Le brouillon seul porte la reprise. Le relevé, le JSON et l’historique restent
+// inchangés tant que l’estimateur n’a pas terminé un contour valide.
+const contourDrafts=new WeakMap();
+function contourDraft(){return contourDrafts.get(S.draft);}
+function contourLocked(item){
+  return !!item&&!!workspaceAppearance&&(workspaceAppearance.isContourLocked(item.id)||
+    !!item.parentId&&workspaceAppearance.isContourLocked(item.parentId));
+}
+function warnLocked(){toast('Contour verrouillé. Utilisez Déverrouiller au clic droit.');}
+function canContinueContour(item){return canResumeSurface(item)&&!item.wallTakeoff&&!item.measureOnly;}
+function startContourDraft(item,mode,point){
+  if(!canContinueContour(item)||!visibleOnPlan(item)||!S.items.includes(item)||S.draft.length)return;
+  if(contourLocked(item))return warnLocked();
+  if(!S.scale)return calibrationModal();
+  const rings=areaContours(item);
+  const index=point?rings.findIndex(r=>inside(point,r)||onRing(point,r)):-1;
+  const ringIndex=index<0?0:index,ring=rings[ringIndex];
+  const tool={resume:'area',box:'rectangle',arc:'surfaceArc'}[mode];
+  activateTool(tool,item.id);
+  if(S.tool!==tool)return;
+  if(mode==='resume')S.draft=structuredClone(ring);
+  contourDrafts.set(S.draft,{mode,item,ringIndex,ring,count:ring.length,scale:S.scale,key:S.documentKey});
+  refreshManualUI();
+}
+function contourPatch(state,points) {
+  if(!state.ringIndex)return {points};
+  const extraContours=state.item.extraContours.slice();
+  extraContours[state.ringIndex-1]=points;
+  return {extraContours};
+}
+function currentContourTarget(state){
+  const {item,ringIndex,ring}=state;
+  if(state.key!==S.documentKey||state.scale!==S.scale||!visibleOnPlan(item)||!S.items.includes(item)||
+     S.selection.size!==1||S.selected!==item.id||areaContours(item)[ringIndex]!==ring||contourLocked(item))
+    throw new Error('La surface a changé. Annulez et reprenez le tracé.');
+  return item;
+}
+function commitContourDraft(state,points){
+  const item=currentContourTarget(state);
+  if(points.length<=state.count)throw new Error('Ajoutez au moins un point au contour.');
+  const patch=contourPatch(state,points),candidate={...item,...patch};
+  if(allAreaPoints(candidate).length>20000)throw new Error('Ce contour dépasse la limite de 20 000 sommets.');
+  // Les intersections franches sont vérifiées par validEditedItem. Écarter
+  // aussi un retour sur une arête ou un sommet déjà placé.
+  const start=state.mode==='arc'?state.edge:state.count-1;
+  const end=state.mode==='arc'?start+points.length-state.count+1:points.length;
+  for(let i=start;i<end;i++){
+    const j=(i+1)%points.length,a=points[i],b=points[j];
+    if(dist(a,b)<1e-7||points.some((p,k)=>k!==i&&k!==j&&distanceToSegment(p,a,b)<1e-7))
+      throw new Error('Le nouveau segment repasse sur un sommet. Corrigez le dernier point.');
+  }
+  const blockers=validateSurfaceExtension({item,preview:false},candidate);
+  if(blockers.length)throw new Error('Ce tracé recouvre une surface voisine. Corrigez le dernier point.');
+  const previous={qty:item.qty};
+  remember();
+  Object.assign(item,patch);
+  if(item.tiling)item.tiling={...item.tiling,reviewedSignature:''};
+  syncEditedSurface(item);syncEditedParent(item);recordContourAudit(item,previous);
+  S.draft=[];S.tool='select';S.areaTraceId=null;S.pointRedo=null;
+  save();refresh();
+  toast('Contour enregistré · '+itemQuantityText(item)+' · Ctrl+Z pour annuler.');
+}
+function finishContourDraft(state,points) {
+  try{
+    const item=currentContourTarget(state);
+    if(state.mode==='box'){
+      S.tool='exclude';S.draft=[];
+      finishSurfaceSubtraction(points);
+      if(S.tool==='exclude')activateTool('select');
+      return;
+    }
+    if(!state.ring.every((p,i)=>points[i]&&dist(p,points[i])<1e-7))throw new Error('Le contour a changé. Reprenez le tracé.');
+    commitContourDraft(state,points.slice());
+  }catch(error){toast(error.message);}
+}
+function nearestArcEdge(ring,point){
+  let best=-1,distance=16/S.zoom;
+  for(let i=0;i<ring.length;i++){
+    const gap=distanceToSegment(point,ring[i],ring[(i+1)%ring.length]);
+    if(gap<distance){best=i;distance=gap;}
+  }
+  return best;
+}
+function arcDraftPoints(state,point){
+  const {ring,edge}=state;
+  // Flèche maximale de 1/32 po à l’échelle de la feuille.
+  return surfaceEditing.arcPoints(ring[edge],ring[(edge+1)%ring.length],point,{tolerance:1/(384*state.scale)});
+}
+function surfaceArcClick(point) {
+  const state=contourDraft();if(!state)return;
+  try{
+    currentContourTarget(state);
+    if(!S.draft.length){
+      const edge=nearestArcEdge(state.ring,point);
+      if(edge<0)return toast('Cliquez sur le côté à courber.');
+      state.edge=edge;S.draft.push(state.ring[edge]);refreshManualUI();return;
+    }
+    const points=state.ring.slice();
+    points.splice(state.edge+1,0,...arcDraftPoints(state,point));
+    commitContourDraft(state,points);
+  }catch(error){toast(error.message);}
+}
+function drawArcDraft(ctx,point) {
+  const state=contourDraft();
+  if(!state||!point)return;
+  const edge=S.draft.length?state.edge:nearestArcEdge(state.ring,point);
+  if(edge<0)return;
+  const a=state.ring[edge],b=state.ring[(edge+1)%state.ring.length];
+  let arc=[];
+  if(S.draft.length)try{arc=arcDraftPoints(state,point);}catch{}
+  ctx.save();ctx.strokeStyle='#166eaa';ctx.lineWidth=3/S.zoom;ctx.setLineDash([]);
+  ctx.beginPath();ctx.moveTo(a.x,a.y);
+  for(const p of arc)ctx.lineTo(p.x,p.y);
+  ctx.lineTo(b.x,b.y);ctx.stroke();
+  for(const p of [a,b]){
+    ctx.beginPath();ctx.arc(p.x,p.y,4/S.zoom,0,Math.PI*2);
+    ctx.fillStyle='white';ctx.fill();ctx.stroke();
+  }
+  ctx.restore();
+}
 function resumeArea(id) {
+  if(contourLocked(S.items.find(item=>item.id===id)))return warnLocked();
   if(S.draft.length)return toast('Terminez le tracé en cours avant de reprendre la surface.');
   if(!S.scale)return toast('Calibrez la feuille avant de reprendre la surface.');
   if(gridFamily(S.items.find(item=>item.id===id)))S.tileGrid=true;
@@ -45418,7 +45646,8 @@ function renderPlanScene() {
     if(item.kind==='count'){if(!item.sanitarySource)drawCountItem(ctx,item,active);ctx.restore();continue;}
     if(profile&&isMouldingPoint(item)){drawMouldingMarker(ctx,item.points[0],{...profile,color},rotation,active);ctx.restore();continue;}
     if(item.kind==='area') {
-      drawFloorFill(ctx,item);traceItem(ctx,item);
+      const continuation=contourDraft();
+      drawFloorFill(ctx,item);traceItem(ctx,item,continuation?.mode==='resume'?continuation.ring:null);
     }else drawLinePath(ctx,item.points,item.sectionStarts);
     const copyTarget=finishCopy?.targets.has(item.id);
     const board=canResumeLine(item)&&!profile;
@@ -45433,14 +45662,17 @@ function renderPlanScene() {
     else drawManualLineDecorations(ctx,item);
     ctx.restore();
   }
-  if(S.draft.length&&!['count','rectangle','segment','dimension'].includes(S.tool)) {
+  if(S.draft.length&&!['count','rectangle','segment','dimension','surfaceArc'].includes(S.tool)) {
+    const continuation=contourDraft(),resuming=continuation?.mode==='resume';
+    const sketch=resuming?S.draft.slice(continuation.count-1):S.draft;
     const profile=S.tool==='linear'?mouldingOf(activeLinearTrace()?.material||S.activeMoulding):null;
     const color=activePlanTraceColor()||(profile&&mouldingTraceSetup(profile.code)?.color)||(profile?.marker?profile.color:'#df5e43');
     const width=S.tool==='linear'&&!profile?BASEBOARD_STROKE:2;
-    ctx.beginPath();S.draft.forEach((p,index)=>index?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.strokeStyle=color;ctx.lineWidth=width/S.zoom;ctx.setLineDash([8/S.zoom,5/S.zoom]);ctx.stroke();ctx.setLineDash([]);
+    ctx.beginPath();sketch.forEach((p,index)=>index?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.strokeStyle=color;ctx.lineWidth=width/S.zoom;ctx.setLineDash([8/S.zoom,5/S.zoom]);ctx.stroke();ctx.setLineDash([]);
     ctx.lineWidth=2/S.zoom;
-    for(const p of S.draft){
-      if(profile?.marker)drawMouldingMarker(ctx,p,{...profile,color},rotation);
+    for(const p of sketch){
+      if(S.tool==='area')drawContourHandle(ctx,p);
+      else if(profile?.marker)drawMouldingMarker(ctx,p,{...profile,color},rotation);
       else {ctx.beginPath();ctx.arc(p.x,p.y,5/S.zoom,0,Math.PI*2);ctx.fillStyle='#fff';ctx.fill();ctx.strokeStyle=color;ctx.stroke();}
     }
   }
@@ -45517,6 +45749,7 @@ function renderSurfaceQuickActions(finishCopy) {
   syncSurfacePoseButtons('Origin',roll?'roll':canSetTileOrigin(measured)?'surface':'unavailable');
   syncSurfacePoseButtons('Rotate',roll?'roll':canOrientFinish(measured)?'surface':'unavailable');
   $('#surfaceInteriorBtn').disabled=!canTraceInterior(measured);
+  if(contourLocked(measured)){actions.hidden=true;return;}
   if(!target||surfaceActionsHiddenByZoom){actions.hidden=true;return;}
   const anchor=surfaceActionAnchor;
   const point=anchor?.item===target.item&&anchor.page===S.page&&anchor.documentKey===S.documentKey?anchor.point:null;
@@ -46200,7 +46433,8 @@ function pendingPointRedo() {
   return S.pointRedo;
 }
 function undoDraftPoint() {
-  if(!S.draft.length)return;
+  const stateDraft=contourDraft();
+  if(!S.draft.length||stateDraft?.mode==='resume'&&S.draft.length<=stateDraft.count)return;
   if(S.tool==='interiorArea'&&interiorTrace?.pointer!=null){
     cancelInteriorDrag();refreshManualUI();return;
   }
@@ -46263,7 +46497,7 @@ function selectItem(id, event = {}, resumeDrawing = false, surfacePoint = null) 
   const item=visible.find(i=>i.id===id);if(!item)return;
   if(S.tool==='copyFinish')return toggleFinishCopyTarget(item);
   if(resumeDrawing&&visibleOnPlan(item)&&S.tool!=='exclude'&&!event.ctrlKey&&!event.metaKey&&!event.shiftKey) {
-    if(resumeDrawing==='measure'&&canResumeSurface(item))return resumeArea(id);
+    if(resumeDrawing==='measure'&&canResumeSurface(item)&&!contourLocked(item))return resumeArea(id);
     if(canResumeLine(item))return resumeLine(id);
   }
   if(resumeDrawing&&(S.tool==='linear'||activeAreaTrace())) {
@@ -47396,7 +47630,16 @@ function drawTileCheckerboard(context,frame,box) {
   context.imageSmoothingEnabled=false;
   context.fillStyle=paint;context.fillRect(box.x,box.y,box.right-box.x,box.bottom-box.y);
 }
+// Affichage de la séance. Le calepinage et les quantités sont indépendants de ces repères.
+function setTileCountMarks(show){
+  S.tileCountMarks=show;refreshSurfaceLegend();draw();canvas.focus();
+}
+function tileMarksAvailable(item) {
+  return !!item&&['select','tileOrigin'].includes(S.tool)&&
+    (S.tileGrid||S.settings.surfaceDisplay==='materials'&&floorFinishKind(item)==='carpet');
+}
 function drawTileCountMarks(context,item,layout,occupied) {
+  if(!S.tileCountMarks||S.dragging||!tileMarksAvailable(item))return;
   if(!S.plan||S.loading||S.detectJob||S.selection.size!==1||!S.selection.has(item.id))return;
   const frames=layout.sections.map(({frame})=>({frame,radius:Math.min(4,Math.min(frame.width,frame.height)*S.zoom/6)/S.zoom}));
   if(!frames.some(({radius})=>radius*S.zoom>=1.25))return;
@@ -47405,7 +47648,8 @@ function drawTileCountMarks(context,item,layout,occupied) {
   const width=canvas.clientWidth,height=canvas.clientHeight,factor=S.scale*12;
   const transform={width:S.plan.width,height:S.plan.height,rotation:viewRotation(),zoom:S.zoom,pan:S.pan};
   const bounds=boundsOf([{x:0,y:0},{x:width,y:0},{x:width,y:height},{x:0,y:height}].map(point=>view.screenToPlan(point,transform)));
-  const corners=new Map(),cellSize=12/S.zoom;
+  // Les poignées sont saisissables à 10 px. Décaler le disque complet hors de cette zone.
+  const corners=new Map(),cellSize=16/S.zoom;
   if(focusedSurfaceEdit()?.item===item){
     for(const vertex of [...allAreaPoints(item),...(item.holes||[]).flat()]){
       const key=Math.floor(vertex.x/cellSize)+':'+Math.floor(vertex.y/cellSize);
@@ -47420,7 +47664,7 @@ function drawTileCountMarks(context,item,layout,occupied) {
     if(!mark||!section||section.radius*S.zoom<1.25)continue;
     const {frame,radius}=section,anchor=frame.world({x:mark.x/factor,y:mark.y/factor});
     let {x,y}=anchor;
-    const reach=radius+7/S.zoom;
+    const reach=radius+11/S.zoom;
     if(x+reach<bounds.x||x-reach>bounds.right||y+reach<bounds.y||y-reach>bounds.bottom)continue;
     if(corners.size){
       const u=Math.floor(x/cellSize),v=Math.floor(y/cellSize);
@@ -47462,7 +47706,7 @@ function drawTileGrids(context) {
   if(!S.scale)return occupied;
   const textured=S.settings.surfaceDisplay==='materials';
   const surfaces=S.items.filter(i=>visibleOnPlan(i)&&i.kind==='area'&&!offsetFinishPending(i)&&(gridFamily(i)||i.tiling||textured&&floorFinishKind(i)==='wood')),current=activeAreaTrace();
-  if(S.tool==='area'&&S.draft.length>=3) {
+  if(S.tool==='area'&&S.draft.length>=3&&!contourDraft()) {
     if(S.gridTrace){
       const trace=S.gridTrace,draft={kind:'area',page:S.page,points:S.draft,name:trace.family==='carpet'?'Tapis':'Céramique',
         material:gridMaterial(trace.family,trace.tiling),tiling:trace.tiling,traceColor:trace.traceColor};
@@ -47919,6 +48163,7 @@ function finishSurfaceSubtraction(points) {
   }
   const {item}=target;
   try {
+    if(contourLocked(item))return warnLocked();
     const result=surfaceEditing.subtract(item,points);
     if(result.empty) {
       if(item.id&&S.items.some(row=>row.sanitarySource?.parentId===item.id))throw new Error('Cette surface est liée à des équipements. Retirez d’abord leur rattachement pour supprimer la surface entière.');
@@ -48482,6 +48727,8 @@ function confirmOffsetTrace() {
 }
 function finishArea(points,method='Tracé polygonal',interiorParent=null) {
   if(!S.scale)return toast('Calibrez d’abord le plan.');
+  const stateDraft=contourDraft();
+  if(stateDraft)return finishContourDraft(stateDraft,points);
   if(!validPolygon(points))return toast('Tracez au moins trois coins sans croisement.');
   if(S.tool==='exclude')return finishSurfaceSubtraction(points);
   const resumed=activeAreaTrace();
@@ -48563,6 +48810,7 @@ function forgetAutomaticMeasures(ids) {
   });
 }
 function deleteSelection() {
+  if(S.items.some(item=>S.selection.has(item.id)&&contourLocked(item)))return warnLocked();
   if(S.holeSelection)return fillSelectedHole();
   if(S.tool==='copyFinish')return toast('Terminez ou annulez la copie du fini.');
   const previews=selectedPreviewIndices();
@@ -48660,6 +48908,8 @@ function zoomSelection() {
 }
 function activateTool(tool,resumeId=null,gridTrace=null,moulding=null) {
   if(S.loading)return;
+  if(['area','split','edit','moveSurface','extendSurface','mergeSurface','interiorArea','exclude','surfaceArc'].includes(tool)&&
+    (tool!=='area'||resumeId)&&contourLocked(actionableSurface()?.item))return warnLocked();
   if(traceReportsUI?.marking())traceReportsUI.reset();
   S.holeSelection=null;
   rapidTrace=null;
@@ -49056,7 +49306,8 @@ function drawGuides(context,pointer=S.mouseWorld) {
     context.setLineDash(item.needsSeparation||!item.selected?[5/S.zoom,3/S.zoom]:[]);
     traceItem(context,item);context.strokeStyle=item.needsSeparation?'#b73f24':focused?'#101713':surfaceColorForItem(item);context.lineWidth=(focused?3:1.5)/S.zoom;context.stroke();context.restore();
   }
-  if(S.draft.length&&pointer&&!['count','rectangle','segment','dimension'].includes(S.tool)&&
+  if(S.tool==='surfaceArc')drawArcDraft(context,pointer);
+  if(S.draft.length&&pointer&&!['count','rectangle','segment','dimension','surfaceArc'].includes(S.tool)&&
     !(S.tool==='interiorArea'&&interiorTrace.mode==='rectangle')) {
     if(S.tool==='linear'&&!mouldingOf(activeLinearTrace()?.material||S.activeMoulding))context.lineWidth=BASEBOARD_STROKE/S.zoom;
     context.strokeStyle=activePlanTraceColor()||'#b73f24';context.beginPath();const p=S.draft.at(-1);context.moveTo(p.x,p.y);context.lineTo(pointer.x,pointer.y);
@@ -49064,6 +49315,17 @@ function drawGuides(context,pointer=S.mouseWorld) {
     context.stroke();
   }
   context.setLineDash([]);
+  const resumed=contourDraft();
+  if(resumed?.mode==='resume'){
+    const start=S.draft[0],last=S.draft.at(-1);
+    context.save();
+    context.lineWidth=2/S.zoom;
+    context.beginPath();context.arc(start.x,start.y,5/S.zoom,0,Math.PI*2);
+    context.fillStyle='white';context.fill();context.strokeStyle='#126e68';context.stroke();
+    context.beginPath();context.arc(last.x,last.y,6/S.zoom,0,Math.PI*2);
+    context.fillStyle='#da570a';context.fill();context.strokeStyle='#fff';context.stroke();
+    context.restore();
+  }
   if(S.tool==='split')for(const point of S.draft){
     context.beginPath();context.arc(point.x,point.y,3.5/S.zoom,0,Math.PI*2);
     context.fillStyle='#fff';context.strokeStyle='#b73f24';context.lineWidth=1.5/S.zoom;context.fill();context.stroke();
@@ -49078,7 +49340,8 @@ function drawGuides(context,pointer=S.mouseWorld) {
   }
   const editable=focusedSurfaceEdit();
   if(editable) {
-    for(const p of surfaceHandlePoints(editable.item)){const r=(S.tool==='select'&&editable.item.points.length>8?3:4)/S.zoom;context.fillStyle='#ffffff';context.fillRect(p.x-r,p.y-r,r*2,r*2);context.strokeStyle='#256d54';context.lineWidth=1.5/S.zoom;context.strokeRect(p.x-r,p.y-r,r*2,r*2);}
+    const compact=S.tool==='select'&&editable.item.points.length>8;
+    for(const p of surfaceHandlePoints(editable.item))drawContourHandle(context,p,compact);
     for(const ring of editableExclusionRings(editable.item))for(const p of ring){
       const r=4/S.zoom;context.fillStyle='#fff7e8';context.strokeStyle='#a05a19';context.lineWidth=1.5/S.zoom;
       context.fillRect(p.x-r,p.y-r,r*2,r*2);context.strokeRect(p.x-r,p.y-r,r*2,r*2);
@@ -49309,11 +49572,20 @@ function insertLineVertex(item,point){
   syncEditedLine(item);save();refresh();
 }
 function focusedSurfaceEdit() {
+  if(S.selected&&contourLocked(S.items.find(item=>item.id===S.selected)))return null;
   if(!['select','edit'].includes(S.tool)||S.draft.length)return null;
   const kitchen=S.items.find(item=>S.selection.size===1&&S.selection.has(item.id)&&visibleOnPlan(item)&&isKitchenElevation(item));if(kitchen)return {item:kitchen,preview:false};
   return actionableSurface();
 }
 // Une exclusion ne doit jamais intercepter un clic quand ses poignées sont masquées.
+function drawContourHandle(context,p,compact=false) {
+  const r=(compact?4:4.5)/S.zoom,halo=1.75/S.zoom;
+  context.fillStyle='#ffffff';
+  context.fillRect(p.x-r-halo,p.y-r-halo,2*(r+halo),2*(r+halo));
+  context.fillStyle='#16d794';context.fillRect(p.x-r,p.y-r,2*r,2*r);
+  context.strokeStyle='#256d54';context.lineWidth=1.5/S.zoom;
+  context.strokeRect(p.x-r,p.y-r,2*r,2*r);
+}
 function surfaceHandlePoints(item) {
   const points=allAreaPoints(item);
   return points.length<=8||S.tool==='edit'?points:surfaceEditing.spacedHandles(points,15/S.zoom);
@@ -49384,6 +49656,7 @@ function selectSurfaceHoleAt(point) {
 function fillSelectedHole() {
   const hit=selectedSurfaceHole();
   if(!hit||S.loading||S.detectJob||S.dragging)return;
+  if(contourLocked(hit.item))return warnLocked();
   const {item,ring,index}=hit,preview=index!=null;
   const scale=S.scales[S.page];
   if(!(scale>0))return toast('Calibrez la feuille avant de supprimer le trou.');
@@ -49477,6 +49750,7 @@ function finishSurfaceMerge(point) {
   const source=target.item,proposals=S.reviewByPage[S.page]?.items||[];
   const pool=target.preview?proposals:S.items.filter(visibleOnPlan);
   const other=pool.findLast(item=>item!==source&&item.kind==='area'&&(item.page||S.page)===S.page&&!item.duplicate&&insideItem(point,item));
+  if(contourLocked(other)||contourLocked(source))return warnLocked();
   if(!other)return toast('Cliquez dans la deuxième surface à fusionner.');
   try {
     if(target.preview&&linkedDetectedItem(other))throw new Error('Fusionnez deux propositions ou deux mesures du relevé.');
@@ -50435,8 +50709,13 @@ function showMeasureListMenu(event,keyboard=false) {
   entry('rename','Renommer…','<path d="M4 16 16 4a2.8 2.8 0 0 1 4 4L8 20l-5 1zM14 6l4 4M12 21h9"/>',renameSelectedMeasure,{shortcut:'F2'});
   entry('locate','Repérer sur le plan','<circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M10 7v6M7 10h6"/>',()=>{zoomSelection();draw();canvas.focus();},{separatorBefore:true});
   entry('quantities','Voir dans les quantités','<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M3 14h18M10 9v11"/>',()=>revealMeasureQuantity(item));
-  if(canResumeLine(item)||canResumeSurface(item))entry('resume','Reprendre le tracé','<path d="M5 18 11 7l8 9"/><circle cx="4" cy="19" r="2"/><circle cx="11" cy="6" r="2"/><circle cx="20" cy="17" r="2"/>',
-    ()=>canResumeSurface(item)?resumeArea(item.id):resumeLine(item.id),{disabled:!workspaceAppearance.isMeasureVisible(item.id),reason:'Réaffichez ce tracé sur le plan.'});
+  if(canResumeLine(item)||canContinueContour(item))entry('resume','Reprendre le tracé','<path d="M5 18 11 7l8 9"/><circle cx="4" cy="19" r="2"/><circle cx="11" cy="6" r="2"/><circle cx="20" cy="17" r="2"/>',
+    ()=>canContinueContour(item)?startContourDraft(item,'resume'):resumeLine(item.id),{disabled:!workspaceAppearance.isMeasureVisible(item.id)||contourLocked(item),reason:contourLocked(item)?'Déverrouillez le contour.':'Réaffichez ce tracé sur le plan.'});
+  if(canContinueContour(item)){
+    entry('section','Nouvelle section','<path d="M4 5h8v9H4zM14 10h6v9h-6z"/>',()=>resumeArea(item.id),
+      {disabled:!workspaceAppearance.isMeasureVisible(item.id)||contourLocked(item)});
+    entry('lock',contourLocked(item)?'Déverrouiller':'Verrouiller','<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>',()=>toggleContourLock(item));
+  }
   if(item.kind==='area'&&entranceFinishes.role(item))entry('entrances','Raccorder les seuils d’entrée…','<path d="M3 21h18M5 21V4h14v17M9 21V8l7-2v15M12 14h1"/>',entranceDialog);
   if(item.kind==='area'&&(item.bathroom||isBathroom(item.name)))entry('fixtures','Détecter bains et douches…','<path d="M2 11h20M4 11V5a2 2 0 0 1 4 0m-5 6 1 5q1 3 4 3h8q3 0 4-3l1-5M7 19l-1 2m11-2 1 2"/>',()=>fixtureDetectionDialog(item.id));
   entry('folder','Classer dans un dossier…','<path d="M3 18V6q0-2 2-2h5l2 3h7q2 0 2 2v9q0 2-2 2H5q-2 0-2-2Z"/>',assignFolderDialog);
@@ -50448,7 +50727,7 @@ function showMeasureListMenu(event,keyboard=false) {
     entry('send','Envoyer vers une autre feuille…','<path d="M13 8V3l8 8-8 8v-5Q6 14 3 20 3 8 13 8Z"/>',()=>sendMeasureDialog(item),
       {disabled:!S.pdf||availableSheetNumbers().length<2,reason:'Une deuxième feuille est nécessaire.'});
   }
-  entry('delete','Supprimer','<path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7"/>',deleteSelection,{shortcut:'Suppr',separatorBefore:true,danger:true});
+  entry('delete','Supprimer','<path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7"/>',deleteSelection,{shortcut:'Suppr',separatorBefore:true,danger:true,disabled:contourLocked(item)});
   const box=row.getBoundingClientRect();
   measurementContextMenu.showForRow({item,entries,x:keyboard?box.left+24:event.clientX,y:keyboard?box.bottom:event.clientY,restoreFocus,isCurrent});
 }
@@ -53933,6 +54212,10 @@ canvas.onclick=event=>{
   if(activeRapidTrace()&&!$('#rapidTracePanel').hidden&&!closeRapidTrace())return;
   if(S.tool==='offset')return offsetPlanClick(canvasPoint(event),event.pointerType==='touch');
   if(S.tool==='copyFinish')return toggleFinishCopyTarget(surfaceForEdit(canvasPoint(event)));
+  if(S.tool==='surfaceArc')return surfaceArcClick(canvasPoint(event));
+  const continuation=contourDraft();
+  if(continuation?.mode==='resume'&&S.draft.length>continuation.count&&dist(canvasPoint(event),S.draft[0])*S.zoom<=8)
+    return finishManualTool();
   if(S.tool==='interiorArea'){
     if(interiorTrace.mode==='rectangle')return;
     const raw=canvasPoint(event),first=S.draft[0],last=S.draft.at(-1);
@@ -54013,6 +54296,40 @@ canvas.ondblclick=event=>{
   else if(S.tool==='fixturePolygon'&&S.draft.length>=3)finishFixtureDrawing();
   else if(['select','edit','fixtureEdit'].includes(S.tool)){const hit=surfaceForEdit(canvasPoint(event));if(hit)openItemEditor(hit.id);else if(S.tool==='select')zoomSelection();}
 };
+function toggleContourLock(item){
+  if(item.parentId&&workspaceAppearance.isContourLocked(item.parentId))return toast('Déverrouillez d’abord la surface parente.');
+  const locked=!contourLocked(item);
+  workspaceAppearance.setContourLock(item.id,locked);
+  toast(locked?'Contour verrouillé sur ce navigateur.':'Contour déverrouillé.');
+}
+function surfaceContextEntries(item){
+  const locked=contourLocked(item);
+  const edit=(id,label,run,attrs={})=>({id:'custom-'+id,label,run,disabled:locked,...attrs});
+  return [
+    {id:'custom-properties',label:'Propriétés…',run:current=>openItemEditor(current.id),separatorBefore:true},
+    {id:'custom-hide',label:'Masquer',run:current=>workspaceAppearance.showMeasure(current.id,false),title:'Réafficher avec l’œil dans Mesures du plan'},
+    edit('move','Déplacer',()=>activateTool('moveSurface')),
+    {id:'custom-lock',label:locked?'Déverrouiller':'Verrouiller',run:toggleContourLock,title:'Protection du contour dans ce navigateur'},
+    {id:'custom-labels',label:S.settings.surfaceLabels?'Masquer les étiquettes':'Voir les étiquettes',
+      title:'Étiquettes des surfaces sur le plan',run:()=>{
+        if(S.settings.surfaceLabels)setSelection([]);
+        $('#surfaceLabels').click();
+      }},
+    ...(canSetTileOrigin(item)?[{id:'custom-tile-marks',
+      label:S.tileCountMarks?'Masquer les repères de tuiles':'Afficher les repères de tuiles',
+      title:'La trame et les quantités sont conservées',run:()=>setTileCountMarks(!S.tileCountMarks)}]:[]),
+    edit('resume-contour','Reprendre le tracé',(current,point)=>startContourDraft(current,'resume',point),
+      {separatorBefore:true,highlight:true,title:'Ajouter des points depuis le dernier sommet de cette section'}),
+    edit('new-section','Nouvelle section',current=>resumeArea(current.id),{title:'Tracer une zone séparée dans la même mesure'}),
+    edit('subtract','Retirer de la section',()=>activateTool('exclude'),{title:'Délimiter la zone à soustraire par ses sommets'}),
+    edit('subtract-box','Retirer un rectangle',current=>startContourDraft(current,'box')),
+    edit('arc','Ajouter un point d’arc',(current,point)=>startContourDraft(current,'arc',point),
+      {title:'Choisir un côté, puis un point de passage de la courbe'}),
+    {id:'custom-copy',label:'Copier',run:copyMeasure,separatorBefore:true},
+    {id:'custom-paste',label:'Coller',disabled:!validMeasureCopy(measureClipboard),run:()=>insertMeasureCopy(measureClipboard,'paste')},
+    edit('delete','Supprimer',()=>deleteSelection(),{danger:true}),
+  ];
+}
 const measurementContextMenu=measurementContextMenuFactory({
   canvas,interfaceGeometry,getState:()=>S,pointFromEvent:canvasPoint,hitTest:surfaceForEdit,isVisible:visibleOnPlan,
   isBlocked:()=>!!S.detectJob||!!$('#overlay').innerHTML.trim()||!!planOverlayUI?.aligning(),
@@ -54027,6 +54344,10 @@ const measurementContextMenu=measurementContextMenuFactory({
       {id:'custom-resume-line',label:'Reprendre le tracé',run:()=>resumeLine(item.id)},
       {id:'custom-line-properties',label:'Propriétés de la ligne…',run:()=>openItemEditor(item.id)}
     ]:sanitaryMenuEntries(item,point);
+    if(canContinueContour(item)){
+      if(entries.length)entries[0]={...entries[0],separatorBefore:true};
+      entries.unshift(...surfaceContextEntries(item));
+    }
     if(item.kind==='area'&&entranceFinishes.role(item))entries.push({id:'custom-entrances',label:'Raccorder les seuils d’entrée…',run:entranceDialog});
     if(mouldingOf(item.material))entries.push({id:'custom-moulding-placement',label:'Dossier, localisation et fini…',run:()=>mouldingPlacementDialog(item)});
     return entries;
@@ -54040,6 +54361,15 @@ const measurementContextMenu=measurementContextMenuFactory({
       {id:'custom-new-line-section',label:'Nouvelle section',run:()=>finishLine(S.draft,true)},
       {id:'custom-stop-line',label:'Arrêter',run:()=>finishLine(S.draft)},
     ]};
+    const draft=contourDraft();
+    if(draft){
+      const entries=draft.mode==='resume'?[
+        {id:'custom-finish-contour',label:'Terminer le tracé',disabled:state.draft.length<=draft.count,run:finishManualTool},
+        {id:'custom-undo-point',label:'Retirer le dernier point',disabled:state.draft.length<=draft.count,run:undoDraftPoint},
+      ]:[];
+      entries.push({id:'custom-cancel-contour',label:'Annuler',run:()=>activateTool('select')});
+      return {title:draft.item.name,entries};
+    }
     const surface=activeAreaTrace();
     return surface&&!state.draft.length?{title:surface.name,entries:[{id:'custom-stop-surface',label:'Arrêter',run:()=>activateTool('select')}]}:null;
   },
@@ -54265,6 +54595,11 @@ canvas.onpointerdown=event=>{
     }
     return;
   }
+  const rectangleCut=contourDraft();
+  if(rectangleCut?.mode==='box'&&!S.draft.length&&event.isPrimary){
+    rectangleCut.pointer=event.pointerId;S.draft.push(point);S.mouseWorld=point;
+    canvas.setPointerCapture(event.pointerId);event.preventDefault();draw();return;
+  }
   if(S.tool==='interiorArea'){
     if(interiorTrace.mode==='rectangle'&&event.isPrimary){
       interiorTrace.pointer=event.pointerId;S.draft=[point];S.mouseWorld=point;
@@ -54328,7 +54663,7 @@ canvas.onpointermove=event=>{
   const raw=canvasPoint(event),guide=surfaceTraceGuide(raw,event),clearGuide=surfaceGuideNearby;
   surfaceGuideNearby=Boolean(guide);
   const point=snapPoint(raw,event,guide);S.mouseWorld=point;
-  if(S.tool==='wallSamples'||S.draft.length||S.panning||S.selectionBox||S.dragging||surfaceGuideNearby||clearGuide)draw();
+  if(S.tool==='surfaceArc'||S.tool==='wallSamples'||S.draft.length||S.panning||S.selectionBox||S.dragging||surfaceGuideNearby||clearGuide)draw();
   if(S.panning){const cursor=interfaceGeometry.point(event);S.pan={x:S.panning.pan.x+cursor.x-S.panning.x,y:S.panning.pan.y+cursor.y-S.panning.y};return;}
   if(S.tool==='offset'){
     if(event.pointerType!=='touch')updateOffsetPointer(raw);
@@ -54364,6 +54699,16 @@ canvas.onpointerup=event=>{
     void createCroppedPage(first,last);
     return;
   }
+  const rectangleCut=contourDraft();
+  if(rectangleCut?.mode==='box'&&rectangleCut.pointer===event.pointerId){
+    rectangleCut.pointer=null;
+    const last=canvasPoint(event),first=S.draft[0];
+    if(canvas.hasPointerCapture(event.pointerId))canvas.releasePointerCapture(event.pointerId);
+    if(first&&Math.min(Math.abs(last.x-first.x),Math.abs(last.y-first.y))*S.zoom>=3){
+      S.dragged=true;S.draft.push(last);finishManualTool();
+    }else refreshManualUI();
+    return;
+  }
   if(S.tool==='interiorArea'&&interiorTrace.pointer===event.pointerId){
     const first=S.draft[0];
     cancelInteriorDrag();
@@ -54381,7 +54726,7 @@ canvas.onpointerup=event=>{
   if(canvas.hasPointerCapture?.(event.pointerId))canvas.releasePointerCapture(event.pointerId);
 };
 canvas.onpointerleave=()=>{tracePointer=null;surfaceGuideNearby=false;draw();};
-canvas.onpointercancel=()=>{tracePointer=null;surfaceGuideNearby=false;clearPageCropDrag();cancelInteriorDrag();planOverlayUI?.pointerCancel();if(S.dragging){const before=S.dragging.before;S.dragging=null;restoreSnapshot(before);}S.selectionBox=null;S.panning=null;S.dragged=true;draw();};
+canvas.onpointercancel=()=>{if(contourDraft()?.mode==='box')activateTool('select');tracePointer=null;surfaceGuideNearby=false;clearPageCropDrag();cancelInteriorDrag();planOverlayUI?.pointerCancel();if(S.dragging){const before=S.dragging.before;S.dragging=null;restoreSnapshot(before);}S.selectionBox=null;S.panning=null;S.dragged=true;draw();};
 canvas.addEventListener('lostpointercapture',event=>{
   if(pageCropDrag?.pointer===event.pointerId){clearPageCropDrag();draw();}
   if(interiorTrace?.pointer===event.pointerId){cancelInteriorDrag();draw();}
