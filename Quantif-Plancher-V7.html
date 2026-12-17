@@ -4805,7 +4805,7 @@ async function detectionSource(pageNumber) {
   return {image:offscreen,info};
 }
 const LOCAL_ROOM_ENGINE_VERSION='local-rooms-51-stair-refinement';
-const ROOM_WORKER_PLAN=/* BEGIN GENERATED ROOM WORKER */{"offset":2508364,"ranges":[[2233331,2233529],[2233530,2233653],[2233654,2234006],[2234007,2234881],[2235751,2235895],[2235896,2236267],[2236268,2236486],[2236487,2236746],[2236747,2236956],[2236957,2237199],[2237200,2237488],[2237489,2238211],[2238212,2238343],[2238344,2238624],[2244723,2245515],[2245516,2246139],[2246140,2246536],[2246537,2247490],[2247491,2249551],[2249552,2250125],[2250126,2251857],[2251858,2253773],[2254219,2254736],[2255142,2256235],[2256236,2259043],[2262213,2262936],[2262937,2263309],[2263310,2266192],[2266193,2267098],[2267100,2271335],[2271336,2272785],[2272786,2274704],[2274705,2285307],[2285308,2290698],[2302460,2303367],[2303368,2303423],[2303424,2305710],[2306012,2309301],[2309532,2311887],[2311888,2314126],[2320453,2325722],[2325724,2328033],[2328034,2329101],[2329102,2330060],[2330061,2331242],[2331243,2337849],[2338013,2338259],[2351688,2351724],[2351725,2352477],[2352478,2354225],[2354226,2354927],[2509357,2511446],[3038210,3045074],[3047141,3071146],[3071147,3092010],[3092011,3098048],[3316411,3322264],[3322265,3387473],[3465796,3470313],[3577196,3596665],[4074379,4108329],[4108330,4138571],[4138572,4196238],[4196239,4233790],[4233791,4254701],[4254702,4286427],[4286428,4320046],[4320047,4338770],[4347665,4381732],[4381733,4389025],[4412349,4421566],[4446204,4462025],[4462026,4479528],[4608247,4613843],[5498467,5498745],[5498775,5499302],[5502027,5502133],[5502134,5502187],[5502188,5502229],[5502230,5502520],[5923058,5923179],[5923274,5925196],[5926941,5927834],[5927835,5929633],[5929634,5929786],[5929787,5929877],[5929878,5930903],[5930904,5931903],[5931904,5932386],[5932579,5933832],[5933833,5934253],[5938077,5940610],[5940611,5941033],[5944491,5945324],[5945325,5945702],[6058548,6058647]],"handler":"self.onmessage = ({data:{context,input}}) => {\n      try {\n        S = {page:context.page,settings:input.settings,estimation:{materialLibrary:input.materialLibrary}};\n        if(input.wallInspection||input.wallSampling) {\n          const calculate = input.wallSampling ? calculateWallSampling : calculateWallInspection;\n          const result = calculate(input.image,input.info,input.scale,input.settings,input.dividers,input.bounds,context.page);\n          self.postMessage({result},input.wallSampling?[result.mask.buffer]:[]);\n          return;\n        }\n        const result = analyzeLocalRooms({context,input});\n        const model = result.diagnostics.model;\n        const buffers = [model.mask,model.wallMask,model.labels,model.structuralEnvelope?.mask,model.structuralEnvelope?.labels]\n          .filter(value => ArrayBuffer.isView(value)).map(value => value.buffer);\n        self.postMessage({result,sanitaryCache:input.info?.sanitaryCache},[...new Set(buffers)]);\n      } catch (error) {\n        self.postMessage({error:error.message});\n      } finally {input.image.close();}\n    };"}/* END GENERATED ROOM WORKER */;
+const ROOM_WORKER_PLAN=/* BEGIN GENERATED ROOM WORKER */{"offset":2508364,"ranges":[[2233331,2233529],[2233530,2233653],[2233654,2234006],[2234007,2234881],[2235751,2235895],[2235896,2236267],[2236268,2236486],[2236487,2236746],[2236747,2236956],[2236957,2237199],[2237200,2237488],[2237489,2238211],[2238212,2238343],[2238344,2238624],[2244723,2245515],[2245516,2246139],[2246140,2246536],[2246537,2247490],[2247491,2249551],[2249552,2250125],[2250126,2251857],[2251858,2253773],[2254219,2254736],[2255142,2256235],[2256236,2259043],[2262213,2262936],[2262937,2263309],[2263310,2266192],[2266193,2267098],[2267100,2271335],[2271336,2272785],[2272786,2274704],[2274705,2285307],[2285308,2290698],[2302460,2303367],[2303368,2303423],[2303424,2305710],[2306012,2309301],[2309532,2311887],[2311888,2314126],[2320453,2325722],[2325724,2328033],[2328034,2329101],[2329102,2330060],[2330061,2331242],[2331243,2337849],[2338013,2338259],[2351688,2351724],[2351725,2352477],[2352478,2354225],[2354226,2354927],[2509357,2511446],[3038483,3047093],[3049160,3073165],[3073166,3094029],[3094030,3100067],[3320204,3326057],[3326058,3391266],[3469589,3474106],[3581776,3601245],[4078959,4112909],[4112910,4143151],[4143152,4200818],[4200819,4238370],[4238371,4259281],[4259282,4291007],[4291008,4324626],[4324627,4343350],[4352245,4386312],[4386313,4393605],[4416929,4426146],[4450784,4466605],[4466606,4484108],[4612827,4618423],[5506640,5506918],[5506948,5507475],[5510200,5510233],[5510234,5510447],[5510448,5510501],[5510502,5510543],[5510544,5510834],[5933753,5933874],[5933969,5935891],[5937636,5938529],[5938530,5940328],[5940329,5940481],[5940482,5940572],[5940573,5941598],[5941599,5942598],[5942599,5943081],[5943274,5944527],[5944528,5944948],[5948772,5951305],[5951306,5951728],[5955186,5956019],[5956020,5956397],[6069243,6069342]],"handler":"self.onmessage = ({data:{context,input}}) => {\n      try {\n        S = {page:context.page,settings:input.settings,estimation:{materialLibrary:input.materialLibrary}};\n        if(input.wallInspection||input.wallSampling) {\n          const calculate = input.wallSampling ? calculateWallSampling : calculateWallInspection;\n          const result = calculate(input.image,input.info,input.scale,input.settings,input.dividers,input.bounds,context.page);\n          self.postMessage({result},input.wallSampling?[result.mask.buffer]:[]);\n          return;\n        }\n        const result = analyzeLocalRooms({context,input});\n        const model = result.diagnostics.model;\n        const buffers = [model.mask,model.wallMask,model.labels,model.structuralEnvelope?.mask,model.structuralEnvelope?.labels]\n          .filter(value => ArrayBuffer.isView(value)).map(value => value.buffer);\n        self.postMessage({result,sanitaryCache:input.info?.sanitaryCache},[...new Set(buffers)]);\n      } catch (error) {\n        self.postMessage({error:error.message});\n      } finally {input.image.close();}\n    };"}/* END GENERATED ROOM WORKER */;
 let localRoomEngine=null;
 function localDetectionContext({page,image,info,requestId,generation,settings=S.settings,material=S.material,bounds=S.detectBounds[page]||null,dividers=S.dividers[page]||[],point=null}) {
   const meta=S.scaleMeta[page]||{},sheet=S.pageInfo[page]||info;
@@ -6177,10 +6177,20 @@ async function selectFolderMeasure(id,event={},edit=false) {
   if(edit)openItemEditor(id);
 }
 let lastFolderSelection='';
+function revealSelectedFolders(selected){
+  const ids=JSON.stringify(selected.map(item=>[item.id,item.folderId||'']));
+  if(ids===lastFolderSelection)return false;
+  lastFolderSelection=ids;
+  let changed=false;
+  for(const item of selected)for(const folder of measureFolders.path(S.folders,item.folderId)){
+    if(folder.collapsed){folder.collapsed=false;changed=true;}
+  }
+  return changed;
+}
 function renderMeasureTree(visibleItems) {
   if(!Array.isArray(S.folders))S.folders=[];
   renderUnitInventory();
-  const selectedIds=JSON.stringify(selectedFolderItems().map(item=>[item.id,item.folderId||'']));if(selectedIds!==lastFolderSelection){lastFolderSelection=selectedIds;for(const item of selectedFolderItems())for(const folder of measureFolders.path(S.folders,item.folderId))folder.collapsed=false;}
+  revealSelectedFolders(selectedFolderItems());
   const tree=$('#measureTree'),busy=folderBusy(),folderIds=new Set(S.folders.map(folder=>folder.id)),activeItems=activePlanItems();
   if($('#newMeasureFolder')){
     $('#newMeasureFolder').disabled=busy;
@@ -6189,6 +6199,11 @@ function renderMeasureTree(visibleItems) {
     $('#assignMeasureFolder').title=!selectedFolderItems().length?'Sélectionnez une ou plusieurs mesures à classer.':'Classer les mesures sélectionnées';
   }
   if(refreshMeasureSearch(activeItems))return;
+  if(workspaceAppearance?.showsFinishes()){
+    tree.oncontextmenu=null;
+    workspaceAppearance.render(true);
+    return;
+  }
   const unclassified=item=>!folderIds.has(item.folderId),unfiled=visibleItems.filter(unclassified),allUnfiled=activeItems.filter(unclassified).length;
   const rows=activeItems.map(item=>({folderId:item.folderId,net:displayQuantityForItem(item),unit:item.measureOnly?'pi · cote':unitForItem(item)}));
   const renderFolder=folder=>{
@@ -15063,9 +15078,55 @@ const geometry = (function createGeometry() {
     return cross(a,b,c)*cross(a,b,d)<-1e-7&&cross(c,d,a)*cross(c,d,b)<-1e-7;
   }
 
+  // Une rive non adjacente ne peut ni traverser, ni toucher, ni retracer
+  // l'autre. Garder segmentsCross inchangé pour les autres outils.
+  function touchesSegment(a,b,p) {
+    return p.x>=Math.min(a.x,b.x)&&p.x<=Math.max(a.x,b.x)&&p.y>=Math.min(a.y,b.y)&&p.y<=Math.max(a.y,b.y)&&cross(a,b,p)===0;
+  }
+
+  function invalidPair(a,b,c,d) {
+    return segmentsCross(a,b,c,d)||touchesSegment(a,b,c)||touchesSegment(a,b,d)||touchesSegment(c,d,a)||touchesSegment(c,d,b);
+  }
+
   function validPolygon(points) {
-    if(points.length<3||!points.every(p=>Number.isFinite(p.x)&&Number.isFinite(p.y))||area(points)<1)return false;
-    return !points.some((p,i)=>points.some((q,j)=>j>i+1&&!(i===0&&j===points.length-1)&&segmentsCross(p,points[(i+1)%points.length],q,points[(j+1)%points.length])));
+    if(!Array.isArray(points)||points.length<3||!points.every(p=>Number.isFinite(p?.x)&&Number.isFinite(p?.y)))return false;
+    const surface=area(points);
+    if(!Number.isFinite(surface)||surface<1)return false;
+    const same=(p,q)=>p.x===q.x&&p.y===q.y;
+    // Un dernier point identique au départ est une fermeture explicite.
+    const count=points.length-(same(points[0],points[points.length-1])?1:0);
+    // Pour les petits contours courants, éviter de construire et trier une
+    // liste de boîtes. Sur les grands, ne comparer que celles qui se touchent.
+    if(count<=24){
+      for(let i=0;i<count;i++){
+        const a=points[i],b=points[(i+1)%count];
+        if(same(a,b))return false;
+        const limit=i===0?count-1:count;
+        for(let j=i+2;j<limit;j++){
+          if(invalidPair(a,b,points[j],points[(j+1)%count]))return false;
+        }
+      }
+      return true;
+    }
+    const edges=[];
+    for(let i=0;i<count;i++){
+      const a=points[i],b=points[(i+1)%count];
+      if(same(a,b))return false;
+      edges.push({i,a,b,left:Math.min(a.x,b.x),right:Math.max(a.x,b.x),top:Math.min(a.y,b.y),bottom:Math.max(a.y,b.y)});
+    }
+    edges.sort((a,b)=>a.left-b.left);
+    for(let i=0;i<count;i++){
+      const a=edges[i];
+      for(let j=i+1;j<count;j++){
+        const b=edges[j];
+        if(b.left>a.right)break;
+        if(b.bottom<a.top||a.bottom<b.top)continue;
+        const gap=Math.abs(a.i-b.i);
+        if(gap===1||gap===count-1)continue;
+        if(invalidPair(a.a,a.b,b.a,b.b))return false;
+      }
+    }
+    return true;
   }
 
   function lineSections(points, sectionStarts = []) {
@@ -17165,26 +17226,42 @@ const purchasing = (function createPurchasing(quotation, vinylBaseboard) {
 
   function purchaseRows(lines, profile, orderGroup) {
     const groups = new Map();
-    const add = (line, code, p, category, net, demand, labor) => {
-      const group = orderGroup(line), key = JSON.stringify([group, code]);
+    const amount = value => {
+      if (value == null) return null;
+      if (!Number.isFinite(value) || value < 0) throw new Error('Quantité positive ou nulle requise.');
+      return value;
+    };
+    const add = (line, group, code, p, category, unit, net, demand, labor) => {
+      const key = JSON.stringify([group, code, category === 'Consommable']);
+      const coverage = p.coverage ?? null;
+      if (coverage !== null && (!Number.isFinite(coverage) || coverage <= 0)) throw new Error('Couverture strictement positive requise.');
       if (!groups.has(key)) groups.set(key, {
-        group, code, name: p.name, category, unit: profile(line.code).unit,
-        pack: p.pack, coverage: p.coverage, price: p.price, laborRate: labor,
+        group, code, name: p.name, category, unit,
+        pack: p.pack, coverage, price: p.price ?? null, laborRate: labor ?? null,
         net: 0, demand: 0, unknown: false, issues: new Set(), sources: new Set(),
       });
       const row = groups.get(key);
+      if (row.coverage !== coverage || row.pack !== p.pack || row.unit !== unit) throw new Error('Conditionnements incompatibles dans le même groupe.');
       row.sources.add(line.id);
-      if (net === null || demand === null) row.unknown = true;
-      else { row.net += net; row.demand += demand; }
-      for (const note of line.issues) row.issues.add(note);
+      // Un besoin d'achat manquant n'annule pas la pose sur le net connu.
+      row.net = net === null || row.net === null ? null : amount(row.net + net);
+      row.demand = demand === null || row.demand === null ? null : amount(row.demand + demand);
+      row.unknown = row.net === null || row.demand === null;
+      for (const note of line.issues || []) row.issues.add(note);
     };
     for (const line of lines) {
       if (line.vinylBaseboard) continue;
-      const p = profile(line.code);
-      add(line, line.code, p, line.category, line.net, line.demand, p.labor);
+      const p = profile(line.code), group = orderGroup(line), net = amount(line.net);
+      // Même priorité que productIdentity dans quantities.cjs. Une valeur
+      // explicitement inconnue ne doit pas récupérer le rendement par défaut.
+      const field = (key, direct = key) => line.product && Object.hasOwn(line.product, key) ? line.product[key]
+        : Object.hasOwn(line, direct) ? line[direct] : p[key];
+      const unit = field('unit', 'quantityUnit');
+      const product = { name: p.name, price: p.price, coverage: field('coverage'), pack: field('pack') };
+      add(line, group, line.code, product, line.category, unit, net, amount(line.demand), p.labor);
       p.components.forEach((c, index) => add(
-        line, line.code + '-C' + (index + 1), c, 'Consommable', line.net,
-        line.net === null ? null : line.net * (1 + c.waste / 100), null,
+        line, group, line.code + '-C' + (index + 1), c, 'Consommable', unit, net,
+        net === null || c.waste == null ? null : amount(net * (1 + amount(c.waste) / 100)), null,
       ));
     }
     const rows = [...groups.values()].map(r => {
@@ -17192,11 +17269,12 @@ const purchasing = (function createPurchasing(quotation, vinylBaseboard) {
       if (r.price === null) r.issues.add('Prix matière à saisir');
       if (r.category !== 'Consommable' && r.laborRate === null) r.issues.add('Prix de pose à saisir');
       const packs = r.unknown || r.coverage === null ? null : r.demand > 0 ? Math.max(1, Math.ceil(r.demand / r.coverage - 1e-10)) : 0;
+      if (packs !== null && !Number.isSafeInteger(packs)) throw new Error('Nombre d’emballages trop grand pour un calcul fiable.');
+      const purchased = packs === null ? null : amount(packs * r.coverage);
       const materialCost = packs === null || r.price === null ? null : quotation.lineCostCents(packs, r.price) / 100;
-      const laborCost = r.category === 'Consommable' ? 0 : r.unknown || r.laborRate === null ? null : quotation.lineCostCents(r.net, r.laborRate) / 100;
+      const laborCost = r.category === 'Consommable' ? 0 : r.net === null || r.laborRate === null ? null : quotation.lineCostCents(r.net, r.laborRate) / 100;
       return {
-        ...r, net: r.unknown ? null : r.net, demand: r.unknown ? null : r.demand,
-        packs, materialCost, laborCost, purchased: packs === null ? null : packs * r.coverage,
+        ...r, packs, materialCost, laborCost, purchased,
         issues: [...r.issues], sources: [...r.sources],
       };
     });
@@ -17676,7 +17754,13 @@ const documents = (function createDocuments(getIndexedDB, options = {}) {
     if (current) (await current).close();
   }
 
-  return { put, get, list, remove, close, maxBytes };
+  function sameBytes(first, second) {
+    if (!(first instanceof ArrayBuffer) || !(second instanceof ArrayBuffer) || first.byteLength !== second.byteLength) return false;
+    const a = new Uint8Array(first), b = new Uint8Array(second);
+    for (let index = 0; index < a.length; index++) if (a[index] !== b[index]) return false;
+    return true;
+  }
+  return { put, get, list, remove, close, maxBytes, sameBytes };
 })(() => indexedDB);
 const projects = (function createProjects() {
   const collections = {
@@ -21573,17 +21657,30 @@ const floorReview = (function createFloorReview(geometry, decisions) {
   function fingerprint(items,page,context=null) {
     if(!Array.isArray(items)||items.length>MAX_ITEMS||!pageValid(page))return null;
     try {
-      let nodes=0,characters=0;const ancestors=new Set();
+      let nodes=0,characters=0;const ancestors=new Set(),encodedKeys=new Map();
       const stable=(value,depth=0)=>{
         if(++nodes>200000||depth>48)throw new Error('fingerprint-limit');
         if(value===null||value===undefined)return 'null';
-        if(typeof value==='number'){if(!Number.isFinite(value))throw new Error('number');return JSON.stringify(value);}
+        if(typeof value==='number'){if(!Number.isFinite(value))throw new Error('number');return String(value);}
         if(typeof value==='boolean')return String(value);
         if(typeof value==='string'){characters+=value.length;if(characters>4194304)throw new Error('characters');return JSON.stringify(value);}
         if(typeof value!=='object'||ancestors.has(value))throw new Error('object');
+        const keys=Array.isArray(value)?null:Object.keys(value);
+        // Les points dominent les contours et les évidements. Même forme
+        // canonique, mêmes limites que les deux clés et valeurs récursives.
+        if(keys?.length===2&&((keys[0]==='x'&&keys[1]==='y')||(keys[0]==='y'&&keys[1]==='x'))&&
+          Number.isFinite(value.x)&&Number.isFinite(value.y)){
+          nodes+=4;characters+=2;
+          if(nodes>200000||depth>=48||characters>4194304)throw new Error('fingerprint-limit');
+          return '{"x":'+value.x+',"y":'+value.y+'}';
+        }
         ancestors.add(value);
         const text=Array.isArray(value)?'['+value.map(v=>stable(v,depth+1)).join(',')+']':
-          '{'+Object.keys(value).sort().map(k=>stable(k,depth+1)+':'+stable(value[k],depth+1)).join(',')+'}';
+          '{'+keys.sort().map(k=>{
+            if(++nodes>200000||depth>=48||(characters+=k.length)>4194304)throw new Error('fingerprint-limit');
+            if(!encodedKeys.has(k))encodedKeys.set(k,JSON.stringify(k));
+            return encodedKeys.get(k)+':'+stable(value[k],depth+1);
+          }).join(',')+'}';
         ancestors.delete(value);return text;
       };
       const rows=items.filter(item=>item&&item.page===page).map(item=>stable(item)).sort();
@@ -37043,7 +37140,43 @@ const quantityTransfer = (function createQuantityTransfer(ZipConstructor, XMLPar
     return {product,rows};
   }
 
+  function checkTemplateSize(size) {
+    if(size>512*1024*1024)throw transferError('invalid-workbook','Le gabarit Excel dépasse la limite de 512 Mio.');
+  }
+
+  async function readTemplate(file) {
+    checkTemplateSize(file.size);
+    return file.arrayBuffer();
+  }
+
+  // Vérifier les tailles annoncées avant le contrôle CRC. Les deux gabarits
+  // Excel ont la même limite totale, mais le vinyle conserve aussi les images
+  // et les onglets annexes du classeur de l'estimateur.
+  function templateEntryCount(bytes) {
+    const bad=()=>{throw transferError('invalid-workbook','Classeur XLSX illisible, incomplet ou ambigu.');};
+    if(!(bytes instanceof ArrayBuffer||ArrayBuffer.isView(bytes)))bad();
+    checkTemplateSize(bytes.byteLength);
+    const view=bytes instanceof ArrayBuffer?new DataView(bytes):new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);
+    const u16=offset=>view.getUint16(offset,true),u32=offset=>view.getUint32(offset,true);
+    let end=view.byteLength-22;
+    const start=Math.max(0,end-65535);
+    while(end>=start&&(u32(end)!==0x06054b50||end+22+u16(end+20)!==view.byteLength))end--;
+    if(end<start)bad();
+    const count=u16(end+10);
+    let pos=u32(end+16),size=0;
+    if(!count||count===0xffff||u16(end+4)||u16(end+6)||u16(end+8)!==count||pos+u32(end+12)!==end)bad();
+    for(let i=0;i<count;i++){
+      if(pos+46>end||u32(pos)!==0x02014b50||u16(pos+34))bad();
+      size+=u32(pos+24);
+      if(size>1024*1024*1024)throw transferError('invalid-workbook','Le contenu décompressé du gabarit dépasse la limite de 1 Gio.');
+      pos+=46+u16(pos+28)+u16(pos+30)+u16(pos+32);
+    }
+    if(pos!==end)bad();
+    return count;
+  }
+
   function parseXML(value) {
+    if(/<!DOCTYPE|<!ENTITY/i.test(value))throw transferError('invalid-template-xml','Déclaration XML non admise dans le gabarit.');
     const parsed=new XMLParser().parseFromString(value,'application/xml');
     if(parsed.getElementsByTagName('parsererror').length)throw transferError('invalid-template-xml','Le gabarit contient un XML illisible.');return parsed;
   }
@@ -37214,20 +37347,35 @@ const quantityTransfer = (function createQuantityTransfer(ZipConstructor, XMLPar
     const summary=reconcile(report,plan);
     // Conserver les valeurs rapprochées avant la première lecture asynchrone.
     const expected={product:{...plan.product},rows:plan.rows.map(row=>({...row}))};
+    const count=templateEntryCount(bytes);
     let zip;
     try{zip=await ZipConstructor.loadAsync(bytes,{checkCRC32:true});}
     catch(error){throw transferError('invalid-workbook',error.message,null,{reason:'Ouvre un classeur Excel .xlsx valide et réessaie.'});}
+    const files=Object.values(zip.files);
+    if(files.length!==count||files.some(f=>f.unsafeOriginalName&&f.unsafeOriginalName!==f.name))
+      throw transferError('invalid-workbook','Le gabarit contient des composants Excel ambigus.');
     const read=async path=>{const file=zip.file(path);if(!file)throw transferError('template-part-missing','Composant du gabarit absent : '+path);return file.async('string');};
     const bookXML=await read('xl/workbook.xml'),book=parseXML(bookXML);
     const matches=elements(book,'sheet').filter(sheet=>clean(sheet.getAttribute('name'))==='PLANCHERVINYLE');
     if(matches.length!==1)throw transferError(matches.length?'worksheet-ambiguous':'worksheet-not-found',
       'Choisis le classeur contenant le tableau « Plancher vinyle ».',null,{sheet:'Plancher vinyle',...(matches.length?{reason:'Plusieurs feuilles correspondent à « Plancher vinyle ».'}:{})});
     const sheetName=matches[0].getAttribute('name'),relation=matches[0].getAttributeNS(office,'id'),rels=parseXML(await read('xl/_rels/workbook.xml.rels'));
-    const link=[...rels.documentElement.children].find(node=>node.getAttribute('Id')===relation);
-    if(!link||link.getAttribute('TargetMode')==='External')throw transferError('worksheet-not-found','Feuille vinyle introuvable.',null,{sheet:sheetName});
-    const parts=(link.getAttribute('Target').startsWith('/')?'': 'xl/')+link.getAttribute('Target'),segments=[];
-    for(const part of parts.split('/'))if(part==='..')segments.pop();else if(part&&part!=='.')segments.push(part);
-    const sheetPath=segments.join('/');let xml=await read(sheetPath);const sheet=parseXML(xml);
+    const links=[...rels.documentElement.children].filter(node=>node.localName==='Relationship'&&node.namespaceURI==='http://schemas.openxmlformats.org/package/2006/relationships');
+    const candidates=links.filter(node=>node.getAttribute('Id')===relation),[link]=candidates;
+    const missing=()=>{throw transferError('worksheet-not-found','Feuille vinyle introuvable dans le classeur.',null,{sheet:sheetName});};
+    const ambiguous=()=>{throw transferError('worksheet-ambiguous','Plusieurs liens désignent la feuille vinyle. Vérifie le gabarit.',null,{sheet:sheetName});};
+    if(!relation||!link)missing();
+    if(candidates.length!==1||elements(book,'sheet').filter(node=>node.getAttributeNS(office,'id')===relation).length!==1)ambiguous();
+    const pathOf=node=>{
+      const target=node.getAttribute('Target');
+      if(![null,'Internal'].includes(node.getAttribute('TargetMode'))||!target)return null;
+      const path=target.startsWith('/')?target.slice(1):'xl/'+target;
+      return /^xl\/worksheets\/[^/\\:#?]+\.xml$/i.test(path)?path:null;
+    };
+    const sheetPath=pathOf(link);
+    if(!sheetPath||link.hasAttribute('Type')&&link.getAttribute('Type')!==office+'/worksheet')missing();
+    if(links.some(node=>node!==link&&pathOf(node)===sheetPath))ambiguous();
+    let xml=await read(sheetPath);const sheet=parseXML(xml);
     const shared=zip.file('xl/sharedStrings.xml')?elements(parseXML(await read('xl/sharedStrings.xml')),'si').map(node=>elements(node,'t').map(t=>t.textContent).join('')):[];
     const cells=new Map(),repeatedCells=new Set();
     for(const cell of elements(sheet,'c')){
@@ -37295,7 +37443,7 @@ const quantityTransfer = (function createQuantityTransfer(ZipConstructor, XMLPar
     }
   }
 
-  return {boardFamily,boardNames,application,summarize,selected,coordinatorSheets,templatePlan,fillTemplate,levelCode,floorContext,standaloneFloorTitle,explicitFloorTitle,excludedFloorTitle,locationFor,levelInventory,roles,scopes};
+  return {boardFamily,boardNames,application,summarize,selected,coordinatorSheets,templatePlan,readTemplate,fillTemplate,levelCode,floorContext,standaloneFloorTitle,explicitFloorTitle,excludedFloorTitle,locationFor,levelInventory,roles,scopes};
 })(globalThis.JSZip,globalThis.DOMParser,globalThis.XMLSerializer);
 const quantityReview = (function createQuantityReview() {
   const maxChecks = 10000;
@@ -38160,8 +38308,12 @@ const quantityWorkbookFactory = (function createQuantityWorkbook(ZipConstructor,
 
   async function read(data) {
     if (!ZipConstructor?.loadAsync || !XMLParser || !XMLWriter) fail('Lecture locale du classeur indisponible.');
-    if (data instanceof Blob) data = await data.arrayBuffer();
-    const bytes = data instanceof ArrayBuffer ? new Uint8Array(data.slice(0)) :
+    const file = data instanceof Blob;
+    if ((file ? data.size : data?.byteLength) > 512*1024*1024) fail('Le gabarit Excel dépasse la limite de 512 Mio.');
+    // Blob.arrayBuffer fournit déjà une copie privée. Figer uniquement les
+    // octets transmis directement par l'appelant avant la première attente.
+    const bytes = file ? new Uint8Array(await data.arrayBuffer()) :
+      data instanceof ArrayBuffer ? new Uint8Array(data.slice(0)) :
       ArrayBuffer.isView(data) ? new Uint8Array(data.buffer,data.byteOffset,data.byteLength).slice() : fail('Fichier XLSX attendu.');
     const source = await open(bytes);
     const book = Object.freeze({sheets:Object.freeze(source.sheets.map(sheet => sheet.view))});
@@ -40789,7 +40941,7 @@ SOFTWARE.
       const file=event.target.files[0];event.target.value='';if(!file)return;
       try{fresh();const chosen=selection(),product=transfer.templatePlan(report,chosen).product,name=filename(projectName())+'_'+filename(product.code)+'_JMC_vinyle.xlsx';
         busy=true;buttons();$('qtError').textContent='Transfert des quantités en cours…';
-        const data=await file.arrayBuffer();if(!alive())return;fresh();
+        const data=await transfer.readTemplate(file);if(!alive())return;fresh();
         const result=await transfer.fillTemplate(data,report,chosen);if(!alive())return;fresh();
         if(!result.audit?.verified)throw new Error('Contrôle de la copie impossible. Transfert annulé.');
         downloadBlob(result.blob,name);showReceipt(result);
@@ -41045,7 +41197,7 @@ const workspaceAppearanceFactory = (function createWorkspaceAppearance({document
   function render(force=false){
     if(!installed)return;
     if(preferences.view!=='finishes'){lastRender='';revealSelection();return;}
-    const groups=getGroups(),signature=JSON.stringify([groups.map(g=>[g.key,g.code,g.label,g.net,g.knownNet,g.unit,g.pending,g.levels?.map(level=>[level.key,level.levelName,level.net,level.active]),g.items.map(i=>[i.id,getItemMarkup(i)])]),preferences.closed,preferences.opened]);
+    const groups=getGroups(),signature=force?null:JSON.stringify([groups.map(g=>[g.key,g.code,g.label,g.net,g.knownNet,g.unit,g.pending,g.levels?.map(level=>[level.key,level.levelName,level.net,level.active]),g.items.map(i=>[i.id,getItemMarkup(i)])]),preferences.closed,preferences.opened]);
     if(!force&&lastRender===signature)return;lastRender=signature;
     const tree=find('measureTree');
     const primary=groups.filter(group=>group.usageLabel==='Plancher'&&group.scopeLabel==='Unités').sort((a,b)=>(b.knownNet??b.net??0)-(a.knownNet??a.net??0))[0]||groups[0];
@@ -41457,7 +41609,8 @@ const workspaceAppearanceFactory = (function createWorkspaceAppearance({document
     }
     @media(prefers-reduced-motion:reduce){.aite-workspace *{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
   `;}
-  return {install,render,setView,organizeInspector,isMeasureVisible,visibilityButton,showInFolders,showMeasure,isContourLocked,setContourLock};
+  return {install,render,setView,organizeInspector,isMeasureVisible,visibilityButton,showInFolders,showMeasure,isContourLocked,setContourLock,
+    showsFinishes:()=>installed&&preferences.view==='finishes',revealSelection};
 });
 const wallInspectionUIFactory = (function createWallInspectionUI(options) {
   const doc = options.document, win = options.window || doc.defaultView;
@@ -43820,10 +43973,11 @@ const purchaseComparison = (function createPurchaseComparison({ orders, purchasi
 
   return { modes, compare };
 })({orders,purchasing,quantities});
-const archives = (function createArchives(ZipConstructor, getCrypto = () => globalThis.crypto, { maxTotalBytes = 1024 * 1024 * 1024 } = {}) {
+const archives = (function createArchives(ZipConstructor, getCrypto = () => globalThis.crypto, { maxTotalBytes = 1024 * 1024 * 1024, maxDocumentBytes = 512 * 1024 * 1024 } = {}) {
   const MAX_ENTRIES = 10003;
   const allowedTypes = new Set(['application/pdf', 'image/png', 'image/jpeg']);
   if (!Number.isSafeInteger(maxTotalBytes) || maxTotalBytes < 1) throw new Error('Limite de sauvegarde invalide.');
+  if (!Number.isSafeInteger(maxDocumentBytes) || maxDocumentBytes < 1) throw new Error('Limite de document invalide.');
 
   function object(value, label) {
     if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error(`${label} doit être un objet.`);
@@ -43934,7 +44088,7 @@ const archives = (function createArchives(ZipConstructor, getCrypto = () => glob
       const info = metadata(document);
       if (ids.has(info.id)) throw new Error('Identifiant de document en double.');
       ids.add(info.id);
-      const bytes = await bytesOf(document.bytes, maxTotalBytes - total);
+      const bytes = await bytesOf(document.bytes, Math.min(maxDocumentBytes, maxTotalBytes - total));
       total += bytes.byteLength; checkTotal(total);
       documents.push({ ...info, path: `docs/${index}.bin`, bytes: bytes.byteLength, sha256: await sha256(bytes) });
       contents.push(bytes);
@@ -43979,6 +44133,7 @@ const archives = (function createArchives(ZipConstructor, getCrypto = () => glob
       const name = String.fromCharCode(...nameBytes);
       if (!/^(?:manifest\.json|storage\.json|docs\/|docs\/(?:0|[1-9]\d*)\.bin)$/.test(name) || names.has(name)) throw new Error('Partie ZIP inconnue, chemin interdit ou nom en double.');
       if (name === 'docs/' && uncompressed !== 0) throw new Error('Dossier ZIP non vide.');
+      if (name.startsWith('docs/') && uncompressed > maxDocumentBytes) throw new Error('Un document dépasse la limite par fichier.');
       names.add(name); total += uncompressed; checkTotal(total);
       if (offset + 30 > directoryOffset || u32(offset) !== 0x04034b50) throw new Error('En-tête ZIP local invalide.');
       const localNameLength = u16(offset + 26), localExtraLength = u16(offset + 28);
@@ -44062,7 +44217,7 @@ const archives = (function createArchives(ZipConstructor, getCrypto = () => glob
     return result;
   }
 
-  return { encode, decode, maxTotalBytes };
+  return { encode, decode, maxTotalBytes, maxDocumentBytes };
 })(globalThis.JSZip);
 const revisions = (function createRevisions(geometry) {
   for (const name of ['area', 'netArea', 'intersectNet', 'segmentsCross']) {
@@ -45494,7 +45649,11 @@ function setAppDisplayZoom(percent) {
   window.dispatchEvent(new Event('resize'));
   draw();
 }
-const fmt=(n,d=1)=>Number(n||0).toLocaleString('fr-CA',{minimumFractionDigits:d,maximumFractionDigits:d});
+const numberFormatters=new Map();
+function fmt(n,d=1){
+  if(!numberFormatters.has(d))numberFormatters.set(d,new Intl.NumberFormat('fr-CA',{minimumFractionDigits:d,maximumFractionDigits:d}));
+  return numberFormatters.get(d).format(Number(n||0));
+}
 const uid=()=>Math.random().toString(36).slice(2,10);
 const materialLibraryLists=new WeakMap();
 function materialsFor(estimation=S.estimation) {
@@ -46913,7 +47072,7 @@ function selectItem(id, event = {}, resumeDrawing = false, surfacePoint = null) 
     setSelection(next); S.anchorId = id;
   } else { setSelection([id]); S.anchorId = id; }
   if(surfacePoint)rememberSurfaceActionAnchor(surfacePoint);
-  refresh();
+  refresh(S.tool==='select'&&!!event.target&&!S.loading&&!S.indexing&&!S.detectJob&&!S.draft.length);
   if(S.propertyClipboard&&propertyPasteTarget()&&S.propertyPasteDismissed!==propertyPasteKey(item))revealTakeoffProperties();
 }
 function applyScale(scale, meta, allPages = false) {
@@ -47063,8 +47222,7 @@ async function checkOriginalIdentity(key,bytes) {
     return;
   }
   if(existing){
-    const storedBytes=new Uint8Array(existing.bytes),incomingBytes=new Uint8Array(bytes);
-    if(storedBytes.length!==incomingBytes.length||storedBytes.some((byte,index)=>byte!==incomingBytes[index]))throw new Error('Un original différent porte déjà cet identifiant. Le plan et ses relevés sont conservés; importez la nouvelle révision avec un nom distinct pour une image.');
+    if(!documents.sameBytes(existing.bytes,bytes))throw new Error('Un original différent porte déjà cet identifiant. Le plan et ses relevés sont conservés. Importez la nouvelle révision avec un nom distinct pour une image.');
   }else if(readSaved('quantif-document-v3:'+key,{}).items?.length){
     const confirmed=window.confirm('L’original de ces relevés n’est plus conservé dans ce navigateur. Leur identifiant ne suffit pas à prouver que le fichier choisi est le bon. Confirmez-vous qu’il s’agit exactement du document original de ces relevés ? Annulez en cas de doute.');
     if(!confirmed)throw new Error('Association au relevé annulée : le document original doit être confirmé avant sa réutilisation.');
@@ -47408,7 +47566,34 @@ function renderMultipleInspector(element) {
   $('#clearSelection').onclick=()=>{setSelection([]);refresh();}; $('#deleteItem').onclick=deleteSelection;
   if(selected.some(isWallTakeoff))$('.panel-section',element).insertAdjacentHTML('beforeend',`<div class="total-line"><span>Murs et dosserets nets</span><b>${fmt(walls)} pi²${selected.some(item=>isWallTakeoff(item)&&wallTakeoffQuantity(item)===null)?' · à compléter':''}</b></div>`);
 }
-function refreshBase() {
+function updateGridSelection(summary){
+  const grid=$('#gridSummary');
+  if(summary!==undefined)grid.dataset.totals=summary;
+  grid.textContent=grid.dataset.totals+(S.selection.size?' · '+S.selection.size+' sélectionnée(s)':'');
+}
+function refreshSelectionRows(){
+  if($('#measureSearch')?.value||!S.selection.size||!workspaceAppearance)return false;
+  const tree=$('#measureTree'),grid=$('#gridRows');
+  if(!tree||!grid||!$('#gridSummary').dataset.totals)return false;
+  const selected=selectedFolderItems();
+  if(!selected.length||selected.some(item=>!tree.querySelector('[data-item="'+CSS.escape(item.id)+'"]')))return false;
+  if(revealSelectedFolders(selected)&&!workspaceAppearance.showsFinishes())return false;
+  const update=(root,selector,style,attribute)=>{
+    for(const row of $$(selector,root)){
+      const on=S.selection.has(row.dataset.item);
+      if(row.getAttribute(attribute)===String(on))continue;
+      row.classList.toggle(style,on);row.setAttribute(attribute,String(on));
+    }
+  };
+  update(tree,'.measure-row[data-item]','active','aria-pressed');
+  update(grid,'tr[data-item]','selected','aria-selected');
+  const assign=$('#assignMeasureFolder');
+  if(assign){assign.disabled=folderBusy();assign.title='Classer les mesures sélectionnées';}
+  updateGridSelection();
+  workspaceAppearance.revealSelection();
+  return true;
+}
+function refreshBase(selectionOnly=false) {
   const setup=S.surfaceTraceSetup;
   if(setup&&(!sameSurfaceTraceSheet(setup)||S.tool!==(setup.calibrating?'calibrate':setup.tool)))S.surfaceTraceSetup=null;
   if(S.tool!=='linear'||S.linearTraceId&&!activeLinearTrace())S.linearTraceId=null;
@@ -47451,8 +47636,9 @@ function refreshBase() {
   $('#pages').hidden=S.pages<=1; $('#pageNum').textContent=S.settings.pageCrops?`${index+1} / ${activeSheets.length}`:`${S.page} / ${S.pages}`;
   $('#prevPage').disabled=S.loading || index<=0; $('#nextPage').disabled=S.loading || index<0 || index>=activeSheets.length-1;
   $('#deleteSelection').disabled=!hasDeletableSelection() || S.loading;
+  if(selectionOnly===true&&refreshSelectionRows()){renderInspector();return;}
   const visible=S.items.filter(i=>i.page===S.page), surface=visible.filter(i=>i.kind==='area'&&workOf(i).included&&workOf(i).layer==='finish').reduce((sum,i)=>sum+(displayDemandForItem(i)??0),0),walls=visible.filter(isWallTakeoff),wallDemands=walls.map(item=>displayDemandForItem(item)),wallTotal=wallDemands.includes(null)?'à compléter':fmt(wallDemands.reduce((sum,demand)=>sum+demand,0))+' pi²';
-  $('#gridSummary').textContent=`${visible.length} zone${visible.length!==1?'s':''} · ${walls.length?'sol ':''}${fmt(surface)} pi²${walls.length?' · murs '+wallTotal:''}${visible.some(hasPendingFixtures)?' · bain/douche à délimiter':''}${S.selection.size?' · '+S.selection.size+' sélectionnée(s)':''}`;
+  updateGridSelection(`${visible.length} zone${visible.length!==1?'s':''} · ${walls.length?'sol ':''}${fmt(surface)} pi²${walls.length?' · murs '+wallTotal:''}${visible.some(hasPendingFixtures)?' · bain/douche à délimiter':''}`);
   renderMeasureTree(visible);
   $('#gridRows').innerHTML=visible.length ? visible.map(i=>`<tr class="${S.selection.has(i.id)?'selected':''}" data-item="${i.id}" tabindex="0" aria-selected="${S.selection.has(i.id)}"><td><b>${esc(i.name)}</b></td><td>${esc(displayCodeForItem(i))}</td><td>${labelForItem(i)}</td><td>${itemQuantityText(i)}</td><td>${displayWasteForItem(i)===null?'À compléter':fmt(displayWasteForItem(i))+'%'}</td><td><b>${itemQuantityText(i,true)}</b></td><td><span class="badge ${esc(i.status.replace('à ',''))}">${esc(i.status)}</span></td></tr>`).join('') : '<tr><td colspan="7" class="grid-empty">Tracez une surface ou lancez la détection pour commencer.</td></tr>';
   bindMeasureRowEvents(); renderInspector();
@@ -47476,6 +47662,9 @@ async function indexDocument(pdf,options={}) {
     for(let n=1;n<=pdf.numPages;n++) {
       if(token!==S.indexToken||S.pdf!==pdf||S.documentKey!==key)return;
       const readInfo=S.pageInfo[n]||await inspectPdfScale(await pdf.getPage(n));
+      // La lecture continue pendant la copie de secours. Publier le nom et
+      // l’échelle après le contrôle pour éviter un faux conflit d’import.
+      while(S.importCheckpoint&&token===S.indexToken&&S.pdf===pdf&&S.documentKey===key)await S.importCheckpoint;
       if(token!==S.indexToken||S.pdf!==pdf||S.documentKey!==key)return;
       // Le rendu peut enrichir cette page pendant l’attente de l’index texte.
       // Conserver la version la plus récente, notamment ses tracés vectoriels.
@@ -50250,12 +50439,16 @@ function revealTakeoffProperties() {
   const classification=$('#inspector [data-inspector-section="finish"]');if(classification)classification.open=true;
   draw();
 }
-function refresh() {
+function refresh(selectionOnly=false) {
   learningCenter.schedule(releveSaveAttempt);
   refreshSurfaceOverlaps();
   draw();
-  refreshBase();renderPages();$('#stageFile').textContent=S.plan?pageName(S.page):S.fileName;
-  if($('#planSourceFolders'))workspaceUI.renderSourceFolders();
+  refreshBase(selectionOnly);
+  if(selectionOnly!==true){
+    renderPages();
+    if($('#planSourceFolders'))workspaceUI.renderSourceFolders();
+  }
+  $('#stageFile').textContent=S.plan?pageName(S.page):S.fileName;
   planTabsUI?.sync();
   refreshPlanAngles();
   if($('#detachPlanView'))$('#detachPlanView').disabled=!S.plan||S.loading;
@@ -50415,7 +50608,9 @@ function resumeStandaloneDirectory(){
 }
 function writeStandaloneRecord(link,writing,snapshot=false,forceCopy=false){
   const record=currentProjectRecord();
-  const localRaw=JSON.stringify(persistence.record(record));
+  // La transaction locale a déjà sérialisé exactement cette révision.
+  let localRaw;
+  try{localRaw=releveStorage.getItem('quantif-document-v3:'+S.documentKey);}catch{}
   if(link.planDigest)record.folderPlanDigest=link.planDigest;
   const raw=JSON.stringify(record),projectId=S.estimation.workspace?.project.id||'';
   const entry={documentKey:S.documentKey,plan:[S.fileName],releve:link.fileName,...currentFloorMemory()};
@@ -50434,7 +50629,7 @@ function writeStandaloneRecord(link,writing,snapshot=false,forceCopy=false){
     }
     // Ne pas réautoriser une ancienne copie locale à écraser une correction
     // enregistrée uniquement dans le dossier après un échec de stockage.
-    if(!await stored||standaloneLinks.get(link.key)!==link)return;
+    if(!await stored||!localRaw||standaloneLinks.get(link.key)!==link)return;
     try{
       if(link.remembered!==true){
         link.remembered=await savedFolderAccess(link.key,{root:link.root})!==null;
@@ -50722,6 +50917,7 @@ async function protectBeforeImport(data,fromFolder){
 function validateProject(data,documentKey=S.documentKey,physicalPages=S.pdf?.numPages||S.pages) {
   if(data.format!=='quantif-plancher'||!Number.isInteger(data.version)||data.version<4||data.version>18||!Array.isArray(data.items)||data.items.length>3000)throw new Error('Ce fichier n’est pas un relevé Quantif V4 à V18 valide.');
   if(data.documentKey!==documentKey||data.pages!==physicalPages)throw new Error('Ouvrez le PDF ou l’image d’origine avant de restaurer ce relevé.');
+  if(data.scales!=null&&(typeof data.scales!=='object'||Array.isArray(data.scales)))throw new Error('Les échelles du relevé sont invalides.');
   let pages=physicalPages;
   if(data.settings?.pageCrops!==undefined){
     const crops=pageCrops.validate(data.settings.pageCrops,physicalPages);
@@ -50737,6 +50933,7 @@ function validateProject(data,documentKey=S.documentKey,physicalPages=S.pdf?.num
   const points=(ring,min=2)=>Array.isArray(ring)&&ring.length>=min&&ring.length<=20000&&ring.every(p=>Number.isFinite(p.x)&&Number.isFinite(p.y)&&Math.abs(p.x)<100000&&Math.abs(p.y)<100000);
   const ids=new Set();
   for(const item of data.items) {
+    if(typeof item?.id!=='string')throw new Error('Identifiant de mesure invalide.');
     const pointMoulding=isMouldingPoint(item),minPoints=item.kind==='count'||pointMoulding?1:item.kind==='area'?3:2;
     if(!/^[a-z0-9_-]{1,60}$/i.test(item.id)||ids.has(item.id)||!Number.isInteger(item.page)||item.page<1||item.page>pages||!['area','linear','count'].includes(item.kind)||!points(item.points,minPoints)||
       !['confirmée','estimée','à valider'].includes(item.status)||!Number.isFinite(item.waste)||item.waste<0||item.waste>1000||
@@ -50804,14 +51001,25 @@ async function importProject(file,{active,attach}={}) {
       if(!plan?.bytes||await folderDigest(plan.bytes)!==data.folderPlanDigest)throw new Error('Ce fichier requiert le plan original exact.');
     }
     const configured=S.folders?.length||Object.keys(S.scales).length||S.estimation?.workspace||Object.keys(S.detectBounds||{}).length;
-    if((S.items.length||configured)&&!await protectBeforeImport(data,!!attach))return false;
+    if(S.importCheckpoint)throw new Error('Une copie de secours est déjà en cours. Réessayez après sa création.');
+    if(S.items.length||configured){
+      let release;
+      const checkpoint=new Promise(resolve=>{release=resolve;});
+      S.importCheckpoint=checkpoint;
+      try{
+        if(!await protectBeforeImport(data,!!attach))return false;
+      }finally{
+        if(S.importCheckpoint===checkpoint)delete S.importCheckpoint;
+        release();
+      }
+    }
     if(token!==S.loadVersion||key!==S.documentKey||active&&!active())return false;
     if(attach||data.folderPlanDigest||S.estimation?.workspace&&saveDestination())checkRecoveryProject(data);
     traceReportsUI.reset();remember();
     if(S.tool==='cropPage'){clearPageCropDrag();S.tool='select';}
     if(S.propertyClipboard)clearPropertyClipboard();
     if(S.tool==='linear'||S.tool==='mouldingPoint'||activeAreaTrace()||S.surfaceTraceSetup){S.tool='select';S.draft=[];S.linearTraceId=null;S.areaTraceId=null;S.unitBaseboardTrace=null;S.surfaceTraceSetup=null;}
-    S.items=data.items.map(item=>item.sportFinish?withLegacySportName(item):item);S.folders=data.folders||[];S.scales=data.scales;S.scaleMeta=data.scaleMeta||{};S.sheetNames=data.sheetNames||{};
+    S.items=data.items.map(item=>item.sportFinish?withLegacySportName(item):item);S.folders=data.folders||[];S.scales=data.scales??{};S.scaleMeta=data.scaleMeta||{};S.sheetNames=data.sheetNames||{};
     S.dividers=data.dividers||{};S.detectBounds=data.detectBounds||{};S.estimation=data.version>=5?data.estimation:{catalog:{},group:'project'};
     attach?.();
     if(data.settings&&[0,24,30,36,42,48].includes(data.settings.doorInches)&&['CER-01','CER-12X24'].includes(data.settings.bathroomMaterial)&&[135,180,215].includes(data.settings.threshold)&&data.settings.minArea>=1&&data.settings.minArea<=500)S.settings={surfaceDisplay:'materials',surfaceLabels:true,...data.settings};
@@ -55858,7 +56066,8 @@ function projectArchiveDialog() {
         const record=JSON.parse(entry.value);
         validateProject({format:'quantif-plancher',version:projectRecordVersion(record.items,record.settings),documentKey:original.id,pages,...record},original.id,pages);
         const current=releveStorage.getItem(entry.key);if(current!==null&&current!==entry.value)throw new Error('Un relevé différent existe déjà pour '+original.name+'. Utilisez un profil de restauration vierge.');
-        const existing=await documents.get(original.id);if(existing&&(existing.bytes.byteLength!==original.bytes.byteLength||new Uint8Array(existing.bytes).some((byte,index)=>byte!==new Uint8Array(original.bytes)[index])))throw new Error('Un original différent porte le même identifiant.');
+        const existing=await documents.get(original.id);
+        if(existing&&!documents.sameBytes(existing.bytes,original.bytes))throw new Error('Un original différent porte le même identifiant.');
         prepared.push({original,entry,record,pages:pageCrops.total(pages,record.settings?.pageCrops),existing:!!existing});
       }
       if(prepared.length!==decoded.records.length)throw new Error('L’archive contient un relevé sans original correspondant.');
