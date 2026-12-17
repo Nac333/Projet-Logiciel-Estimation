@@ -1509,7 +1509,13 @@ function clipItem(context,item) {
 function normalizeName(text) {
   return String(text).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[’]/g,"'").toUpperCase().trim();
 }
+// Les titres de locaux servent de repères, jamais de preuve d’un fini.
+// Un mot isolé « LOCAL », une note ou une dimension ne suffit pas.
+function isServiceOrRetailLabel(text) {
+  return /^(?:COMMERCE|(?:LOCAL|ESPACE) COMMERCIAL|(?:LOCAL|SALLE) (?:ELECTRIQUE|MECANIQUE|TECHNIQUE|TELECOM(?:MUNICATIONS?)?|(?:A |DE )?VELOS?|D'ENTRETIEN)|(?:ELECTRICAL|MECHANICAL) ROOM|RETAIL)(?:\s+(?:N[°O]\.?\s*|#\s*)?(?:[A-Z]?\d{1,4}[A-Z]?|\d{1,2}-\d{2,3}[A-Z]?|[A-Z]))?$/.test(text);
+}
 function isSharedSpaceName(name) {
+  if(isServiceOrRetailLabel(normalizeName(name)))return true;
   return /^(?:RANGEMENTS? (?:DES? )?LOCATAIRES|RANGEMENTS? COMMUNS?|LOCAL MECANIQUE|SALLE MECANIQUE|LOCAL ELECTRIQUE|SALLE ELECTRIQUE|LOCAL POUBELLES?|(?:LOCAL|SALLE)S? (?:A |DE )?DECHETS?|DECHETS?|SALLE COMMUNAUTAIRE|LOUNGE|GYM|SALLE D'ENTRAINEMENT|COMMON STORAGE|MECHANICAL ROOM|ELECTRICAL ROOM)(?:\b|\s)/.test(normalizeName(name));
 }
 function isPrivateStorageName(name) {
@@ -1534,6 +1540,7 @@ function spaceTypeFromName(name) {
 }
 function isRoomName(name) {
   const text=normalizeName(name);
+  if(isServiceOrRetailLabel(text))return true;
   if(/DOIVENT|PREVOIR|SANS FENETRE|PROJECTION|INSTALLATION|VENTILATION|LIMITE STRUCTURE/.test(text))return false;
   if(/^(?:LOUNGE|GYM|SALLE COMMUNAUTAIRE|SALLE D'ENTRAINEMENT)(?:\s+\d{1,2}-\d{2}[A-Z]?)?$/.test(text))return true;
   return text.length<=56&&(isBathroom(text)||isLaundry(text)||isDwellingName(text)||/^(?:(?:LOCAL|SALLE)S? (?:A |DE )?)?DECHETS?$/.test(text)||/^(?:CHAMBRE|BEDROOM|SALON|SEJOUR|CUISINE|KITCHEN|SALLE A MANGER|DINING|CORRIDOR|CIRCULATION|HALL|ENTREE|VESTIBULE|BUREAU|OFFICE|RECEPTION|AIRE OUVERTE|SALLE FAMILIALE|RANGEMENT|WALK[- ]?IN|BUANDERIE|LAVAGE|GARAGE|LOCAL MECANIQUE|SALLE MECANIQUE|SALLE \d)[A-Z0-9 '\-–.]*$/.test(text));
@@ -1576,10 +1583,10 @@ function extractSheetInfo(items,viewport,pageLabel='') {
       ...(baseline>0?{textBasis:{ux:x/baseline,uy:y/baseline,width:rawWidth*baseline,
         height:rawHeight*Math.hypot(v[0]*vx+v[2]*vy,v[1]*vx+v[3]*vy)}}:{})};
   });
-  const codes=texts.filter(t=>/^[A-Z]{1,3}[-.]?\d{2,4}(?:[.-]\d{1,2})?$/.test(t.text)&&t.cx>viewport.width*.65&&t.cy>viewport.height*.58)
+  const codes=texts.filter(t=>/^[A-Z]{1,3}[-.]?\d{2,4}(?:[.-]\d{1,2}|[a-z])?$/.test(t.text)&&t.cx>viewport.width*.65&&t.cy>viewport.height*.58)
     .sort((a,b)=>(b.height+20*b.cx/viewport.width+20*b.cy/viewport.height)-(a.height+20*a.cx/viewport.width+20*a.cy/viewport.height));
   const code=codes[0],titleCandidates=texts.filter(t=>t.text.length<95&&
-    (/^(?:PLAN\b|D[EÉ]TAILS?\b|[EÉ]L[EÉ]VATIONS?\b|COUPES?\b|FINIS\b|TOIT(?:URE)?\b)/i.test(t.text)||
+    (/^(?:PLAN\b|AGRANDIS?\b|D[EÉ]TAILS?\b|[EÉ]L[EÉ]VATIONS?\b|COUPES?\b|FINIS\b|TOIT(?:URE)?\b)/i.test(t.text)||
       code&&Math.abs(t.cx-code.cx)<viewport.width*.06&&quantityTransfer.standaloneFloorTitle(t.text))&&
     (!code||t.x>viewport.width*.70&&t.y<code.y&&code.y-t.y<viewport.height*.3));
   titleCandidates.sort((a,b)=>code?Math.abs(code.x-a.x)+Math.abs(code.y-a.y)*.3-(Math.abs(code.x-b.x)+Math.abs(code.y-b.y)*.3):b.height-a.height);
@@ -1605,16 +1612,17 @@ function extractSheetInfo(items,viewport,pageLabel='') {
     if(qualifier)title=qualifier;
   }
   let titleText=title?.text||'';
-  if(title&&/[\/&,]\s*$/.test(titleText)) {
+  if(title&&(/^PLAN NIVEAU$/i.test(titleText)||/[\/&,]\s*$/.test(titleText))) {
     const extra=texts.find(t=>Math.abs(t.x-title.x)<8&&t.y>title.y+title.height*.6&&t.y<title.y+title.height*2.5);
-    if(extra)titleText+=' '+extra.text;
+    if(extra&&(!/^PLAN NIVEAU$/i.test(titleText)||/^\d{1,2}(?:[-_ ]|$)/.test(extra.text)))titleText+=' '+extra.text;
   }
   const noteColumn=texts.filter(t=>t.x>viewport.width*.70&&/^(?:NOTE ARCHITECTURALE|NOTE STRUCTURE|NOTE SP[EÉ]CIFIQUE|L[EÉ]GENDE|SUP\.)/i.test(t.text));
   const contentRight=Math.min(code?code.x-viewport.width*.025:viewport.width,...noteColumn.map(t=>t.x-8));
   const joined=joinedLabelRows(texts),labelTexts=[...texts.filter(t=>!joined.some(j=>j.text.includes(t.text)&&t.cx>=j.x&&t.cx<=j.x+j.width&&Math.abs(t.cy-j.cy)<j.height*.4)),...joined];
   const labels=labelTexts.filter(t=>isRoomName(t.text)&&t.cx<contentRight&&t.cy>viewport.height*.06&&t.cy<viewport.height*.94);
-  const context=normalizeName(titleText+' '+pageLabel),eligible=(quantityTransfer.standaloneFloorTitle(titleText)||/\b(?:ETAGES?|NIVEAUX?|RDC|REZ|LEVELS?)(?:\b|\d)/.test(context))&&!quantityTransfer.excludedFloorTitle(context)&&!/\b(?:CUISINE|EBENISTERIE)\b/.test(context);
-  for(const label of physicalUnits.labels(texts,{contentRight,height:viewport.height,eligible})){const duplicate=labels.findIndex(row=>normalizeName(row.text)===normalizeName(label.text)&&Math.hypot(row.cx-label.cx,row.cy-label.cy)<Math.max(row.height,label.height)*6);if(duplicate<0)labels.push(label);else labels[duplicate]=label;}
+  const context=normalizeName(titleText+' '+pageLabel);
+  const eligible=(quantityTransfer.explicitFloorTitle(titleText)||/\b(?:ETAGES?|NIVEAUX?|NIV|RDC|REZ|LEVELS?)(?:\b|\d)/.test(context))&&!quantityTransfer.excludedFloorTitle(context)&&!/\b(?:CUISINE|EBENISTERIE)\b/.test(context);
+  for(const label of physicalUnits.labels(texts,{contentRight,height:viewport.height,eligible,mezzanine:/\bMEZZANINE\b/.test(context)})){const duplicate=labels.findIndex(row=>normalizeName(row.text)===normalizeName(label.text)&&Math.hypot(row.cx-label.cx,row.cy-label.cy)<Math.max(row.height,label.height)*6);if(duplicate<0)labels.push(label);else labels[duplicate]=label;}
   return {code:code?.text||(/^[A-Z].*\d/.test(pageLabel)?pageLabel:''),title:titleText,
     texts,labels,contentRight,width:viewport.width,height:viewport.height};
 }
@@ -1736,6 +1744,25 @@ function sanitaryForPage(info,scale,roi=null) {
       let segments=symbolSegments((info.vectorFixtures||[]).filter(path=>path.stroke));
       if(roi)segments=segments.filter(segment=>[segment.a,segment.b].every(point=>point.x>=roi.x&&point.x<=roi.right&&point.y>=roi.y&&point.y<=roi.bottom));
       value=sanitarySymbols.detect(segments,{scale});
+      // Les grands plans d'ensemble peuvent dépasser le budget du premier
+      // passage. Regrouper les traits de même plume sans relever la limite.
+      if(segments.length>100000&&info.labels?.some(label=>label.physicalUnit)){
+        const groups=new Map();
+        for(const line of segments){
+          if(line.brightness<=60||line.brightness>180||line.width*scale>.1||line.width*scale<.03)continue;
+          const key=Math.round(line.brightness)+':'+Math.round(line.width*100);
+          if(!groups.has(key))groups.set(key,[]);
+          groups.get(key).push(line);
+        }
+        let remaining=100000;
+        for(const group of [...groups.values()].sort((a,b)=>b.length-a.length)){
+          if(group.length<32||group.length>remaining)continue;
+          remaining-=group.length;
+          for(const bath of sanitarySymbols.detect(group,{scale}).baths){
+            if(bath.drainRing.length===24&&!value.baths.some(old=>dist(old.center,bath.center)*scale<1))value.baths.push(bath);
+          }
+        }
+      }
       const showers=showerPans.detect(info.vectorFixtures||[],{scale});
       value.baths=showerPans.combine(value.baths,showers.showers.filter(shower=>!roi||shower.basinRing.every(point=>point.x>=roi.x&&point.x<=roi.right&&point.y>=roi.y&&point.y<=roi.bottom)),{scale});
       value.warnings=[...(value.warnings||[]),...(showers.warnings||[])];
@@ -2180,7 +2207,11 @@ function roomCandidate(model,room,info,material,settings,scale,page=S.page) {
   const patternBathroom=model.sanitaryPatternRoomIds?.has(room.id)&&!spaceNames.length;
   const pairedBathroom=!spaceNames.length&&(model.sanitaryPairRoomIds?.has(room.id)||patternBathroom)&&
     grossArea>=12&&grossArea<=130&&Math.max(room.right-room.x,room.bottom-room.y)*feetPerCell<=16;
-  const bathroom=!!baths.length&&!mixed||!!pairedBathroom,needsSeparation=mixed||dwellingLabels>1||spaceNames.length>1&&!openLiving&&!allCirculation;
+  // Deux repères de local distincts peuvent avoir le même texte. S’ils restent
+  // dans un seul contour après la recherche de passages, demander la séparation.
+  const localLabels=physicalLabels.map(label=>normalizeName(label.text)).filter(name=>isServiceOrRetailLabel(name)||/^(?:BUREAU|OFFICE)(?:\s+[A-Z]?\d+[A-Z]?)?$/.test(name));
+  const repeatedLocal=new Set(localLabels).size<localLabels.length;
+  const bathroom=!!baths.length&&!mixed||!!pairedBathroom,needsSeparation=mixed||repeatedLocal||dwellingLabels>1||spaceNames.length>1&&!openLiving&&!allCirculation;
   let spaceType=bathroom?'bathroom':dwellingLabels===1&&openLiving?'dwelling':types.length===1?types[0]:'room';
   const externalCallout=!names.length&&!bathroom&&!model.unitEvidence?.has(room.id)&&model.exteriorRoomIds?.has(room.id);
   const wallKind=model.wallClassification?.roomKinds[room.id],provenCorridor=!bathroom&&model.provenCorridorIds?.has(room.id);
@@ -2796,7 +2827,12 @@ function doorSymbolsInSanitarySectors(paths,centers,scale) {
 }
 function drawWallPaths(context,paths,factor,threshold,scale,texts=[],doorInches=36,labels=null,wallMode='structure',diagnostics=null,sanitaryBasins=[],maximumBrightness=threshold,capsulePaths=[],guidedSamples=[]) {
   context.strokeStyle='#000000';context.lineCap='square';context.lineJoin='miter';
-  const admitted=pairedWallSegments(paths,threshold,scale,maximumBrightness),
+  // Quand les murs séparatifs sont foncés, les cloisons sanitaires
+  // peuvent employer une plume plus claire, distincte du mobilier.
+  const denseBaths=sanitaryBasins.filter(bath=>bath.drainRing?.length===24);
+  const greyPartitions=maximumBrightness===135&&threshold===180&&denseBaths.length>=2;
+  const walls=greyPartitions?paths.map(entry=>entry.brightness>maximumBrightness&&entry.width*scale<.105?{...entry,stroke:false}:entry):paths;
+  const admitted=pairedWallSegments(walls,threshold,scale,greyPartitions?threshold:maximumBrightness),
     fills=paths.filter(entry=>entry.fill&&entry.fillBrightness<maximumBrightness),
     anchors=lineSegments(fills.map(entry=>({...entry,stroke:true,width:Math.max(entry.width||0,1.2),brightness:0})),0,255),
     retained=structuralWallSegments(admitted,labels||texts.filter(text=>isRoomName(text.text)),scale,wallMode,anchors),
@@ -3886,10 +3922,10 @@ function applySpecificationSuggestions(items) {
   }
 }
 function specificationView() {
-  const data=specificationCatalog.validate(specificationData()),entries=specificationCatalog.entries(data),job=S.specificationJob;
+  const data=specificationCatalog.validate(specificationData()),entries=specificationCatalog.entries(data),job=S.specificationJob||designFinishReader.active()?.progress;
   const current=data.documents.find(doc=>doc.key===S.documentKey);
   return {documents:data.documents,entries,notes:data.documents.flatMap(doc=>doc.notes),job,
-    status:S.specificationError?'Analyse à compléter · '+S.specificationError:job?'Lecture des finis · '+job.done+'/'+job.total+' feuilles':current?(S.specificationCacheReused?'Analyse enregistrée · ':'')+entries.length+' références pertinentes dans le projet':data.documents.length?entries.length+' références repérées · ajoutez les autres sources':'Ajoutez les plans Architecture ou Design. Leurs finis seront recherchés automatiquement.'};
+    status:S.specificationError?'Analyse à compléter · '+S.specificationError:job?(job.name?'Design · '+job.name+' · ':'Lecture des finis · ')+job.done+'/'+job.total+' feuilles':current?(S.specificationCacheReused?'Analyse enregistrée · ':'')+entries.length+' références pertinentes dans le projet':data.documents.length?entries.length+' références repérées · ajoutez les autres sources':'Ajoutez les plans Architecture ou Design. Leurs finis seront recherchés automatiquement.'};
 }
 function specificationQuantities(options={}) {
   const documentScope=options.scope==='document',selected=!documentScope&&options.scope!=='page'&&S.selection.size>0,items=activePlanItems().filter(item=>(documentScope||item.page===S.page)&&(!selected||S.selection.has(item.id))),groups=new Map();
@@ -3939,17 +3975,54 @@ async function showSpecificationSource(id) {
 function specificationBegin(pdf,key,force=false) {
   S.specificationError='';const reused=!force&&specificationCatalog.reusable(specificationData(),key,pdf.numPages);S.specificationCacheReused=reused;
   if(reused){S.specificationJob=null;specificationUI?.render();return null;}
-  const job={key,pdf,indexToken:S.indexToken,total:pdf.numPages,done:0,pages:new Map(),unreadable:0};S.specificationJob=job;specificationUI?.render();return job;
+  const job={key,pdf,force,indexToken:S.indexToken,total:pdf.numPages,done:0,pages:new Map(),unreadable:0};S.specificationJob=job;specificationUI?.render();return job;
 }
 function specificationReadPage(job,info,page) {
   if(!job||S.specificationJob!==job||S.documentKey!==job.key||S.pdf!==job.pdf||S.indexToken!==job.indexToken)return;
+  collectSpecificationPage(job,info,page);
+  specificationUI?.render();
+}
+function collectSpecificationPage(job,info,page) {
   const revision=info.texts?.some(row=>/^EN COURS$/i.test(row.text))?'EN COURS':'';
-  let result;try{const texts=(info.texts||[]).map(row=>({...row,text:row.text.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g,'')}));result=finishSchedules.analyze({documentKey:job.key,page,sheetName:info.code||'',revision,texts,width:info.width,height:info.height});}catch(error){result={entries:[],notes:[],issues:[{message:'Feuille '+page+' : '+error.message}]};}job.pages.set(page,result);job.done=job.pages.size;if(!info.hasText||info.readError)job.unreadable++;specificationUI?.render();
+  let result;
+  try{
+    const texts=(info.texts||[]).map(row=>({...row,text:row.text.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g,'')}));
+    result=finishSchedules.analyze({documentKey:job.key,page,sheetName:info.code||'',revision,texts,width:info.width,height:info.height});
+  }catch(error){result={entries:[],notes:[],issues:[{message:'Feuille '+page+' : '+error.message}]};}
+  job.pages.set(page,result);
+  job.done=job.pages.size;
+  if(!info.hasText||info.readError)job.unreadable++;
 }
 function specificationFinish(job) {
   if(!job||S.specificationJob!==job||S.documentKey!==job.key||S.pdf!==job.pdf||S.indexToken!==job.indexToken)return;
-  const pages=[...job.pages.values()],issues=[...new Set(pages.flatMap(page=>page.issues.map(issue=>issue.message||issue.code||'Lecture à vérifier')))];if(job.unreadable)issues.push(job.unreadable+' feuille(s) sans texte lisible.');if(job.done<job.total)issues.push('Lecture interrompue : '+job.done+'/'+job.total+' feuilles.');
-  try{S.estimation.specifications=specificationCatalog.replaceDocument(specificationData(),{key:job.key,name:S.fileName,pages:job.total,scannedPages:job.done,engineVersion:finishSchedules.version,status:job.done===job.total&&!job.unreadable&&!issues.length?'ready':'partial',entries:pages.flatMap(page=>page.entries),notes:pages.flatMap(page=>page.notes),issues});S.specificationJob=null;S.specificationCacheReused=false;if(!job.readOnly)applySpecificationSuggestions(S.items);save();refresh();}catch(error){S.specificationJob=null;S.specificationError=error.message;refresh();toast('Analyse des finis à compléter : '+error.message);}
+  try{
+    const next=specificationDocument(job,S.fileName),catalog=specificationData();
+    const previous=catalog?.documents?.find(row=>row.key===job.key);
+    // Une nouvelle lecture automatique sans apport ne renomme pas un
+    // document conservé dans un ancien relevé.
+    const unchanged=!job.force&&previous?.pages===next.pages&&previous.scannedPages===next.pages&&
+      previous.status==='ready'&&next.status==='ready'&&!previous.entries.length&&!next.entries.length&&
+      !previous.notes.length&&!next.notes.length&&!previous.issues.length&&!next.issues.length;
+    if(!unchanged)S.estimation.specifications=specificationCatalog.replaceDocument(catalog,next);
+    S.specificationJob=null;S.specificationCacheReused=false;
+    if(!job.readOnly)applySpecificationSuggestions(S.items);
+    save();refresh();
+  }catch(error){
+    S.specificationJob=null;S.specificationError=error.message;refresh();
+    toast('Analyse des finis à compléter : '+error.message);
+  }
+}
+function specificationDocument(job,name) {
+  const pages=[...job.pages.values()],issues=[...new Set(pages.flatMap(page=>page.issues.map(issue=>issue.message||issue.code||'Lecture à vérifier')))];
+  if(job.unreadable)issues.push(job.unreadable+' feuille(s) sans texte lisible.');
+  if(job.done<job.total)issues.push('Lecture interrompue : '+job.done+'/'+job.total+' feuilles.');
+  return {key:job.key,name,pages:job.total,scannedPages:job.done,engineVersion:finishSchedules.version,status:job.done===job.total&&!job.unreadable&&!issues.length?'ready':'partial',entries:pages.flatMap(page=>page.entries),notes:pages.flatMap(page=>page.notes),issues};
+}
+async function rescanProjectSpecifications() {
+  if(S.specificationJob||designFinishReader.active()||S.indexing)return;
+  const token=S.indexToken,key=S.documentKey;
+  await rescanSpecifications({readOnly:true});
+  if(S.indexToken===token&&S.documentKey===key)await designFinishReader.scan(true);
 }
 async function rescanSpecifications({readOnly=false,stopped=()=>false}={}) {
   if(!S.pdf||S.specificationJob)return;const pdf=S.pdf,key=S.documentKey,token=S.indexToken,job=specificationBegin(pdf,key,true);
@@ -4740,7 +4813,7 @@ function openDetectionSettings(pending=null,mode='area') {
   if(sanitary)draft.reviewMode='count';
   const documentFinishes=detectionDocumentFinishes();
   draft.kitchen=structuredClone(draft.kitchen||S.settings.kitchenBacksplash||kitchenBacksplashes.defaults());
-  openDialog('Relevé automatique des planchers',`<form id="detectionForm"><p>Les faces des murs délimitent les surfaces. Vérifiez les limites incertaines avant de valider les quantités.</p><div class="v4-fields"><label>Feuilles à analyser<select id="detectionScope"><option value="active" ${draft.scope==='active'?'selected':''}>Feuille active · ${S.page}</option>${S.pdf&&S.pages>1?`<option value="levels" ${draft.scope==='levels'?'selected':''}>Niveaux du projet · détection groupée</option>`:''}<option value="selected" ${draft.scope==='selected'?'selected':''} ${S.pages===1?'disabled':''}>Choisir plusieurs feuilles</option></select></label><label>Revêtement de plancher principal<select id="detectionFloorMaterial">${finishMaterialOptions(draft.finishes.floor,draft.finishes.specifications?.floor,documentFinishes)}</select></label><label>Salles de bain<select id="detectionBathroomMaterial">${finishMaterialOptions(draft.finishes.bathroom,draft.finishes.specifications?.bathroom,documentFinishes)}</select></label><label>Salle de lavage séparée<select id="detectionLaundryMaterial"><option value="inherit" ${(draft.finishes.laundry||'inherit')==='inherit'?'selected':''}>Automatique selon la localisation</option>${finishMaterialOptions(draft.finishes.laundry==='inherit'?null:draft.finishes.laundry,draft.finishes.specifications?.laundry,documentFinishes)}</select></label></div><p>Le lavage dans une salle de bain prend son fini; le lavage séparé prend celui de l’unité. Un autre fini de lavage est une exception pour le lavage séparé, à valider. Le lavage intégré conserve le fini de la salle de bain.</p><button type="button" id="detectionOtherFinishes">Autres finis, localisations et formats de tuiles</button><p>Les codes de finis reconnus sur le plan et vos corrections restent prioritaires. Une salle de bain reçoit le fini choisi; l’emprise du bain ou de la douche reste à vérifier.</p><div id="levelCoverage" hidden><p id="detectedLevelList"></p><button type="button" id="chooseLevelPages" class="v4-small-button">Vérifier et compléter la sélection</button></div><fieldset id="detectionRecovery" hidden><legend>Avant de lancer le relevé</legend><div id="detectionContext"></div><label hidden><input type="checkbox" id="detectionFullSheets"> Analyser la feuille entière et retirer les petits cadres après réussite</label><label hidden><input type="checkbox" id="detectionReconsider"> Réexaminer les surfaces et lever leurs refus sur les feuilles choisies</label><label hidden><input type="checkbox" id="detectionRecount"> Réexaminer les appareils et lever leurs refus sur les feuilles choisies</label></fieldset><fieldset id="detectionScaleChoices" hidden></fieldset>${kitchenSettingsHTML(draft.kitchen)}<details id="detectionPassages"><summary>Passages et petites surfaces</summary><div class="v4-fields"><label>Fermer les passages jusqu’à<select id="doorGap">${[0,24,30,36,42,48].map(n=>`<option value="${n}" ${n===draft.doorInches?'selected':''}>${n?n+' po':'Ne pas fermer'}</option>`).join('')}</select></label><label>Surface minimale (pi²)<input id="minRoomArea" type="number" min="1" max="500" step="any" value="${draft.minArea}"></label></div><p>Ce réglage n’est pas une mesure de porte. Les murs extérieurs, séparateurs et corridors sont analysés automatiquement.</p></details><fieldset id="detectionPages" class="detection-pages" hidden><legend>Feuilles du projet</legend>${availableSheetNumbers().map(page=>`<label><input type="checkbox" data-detect-page="${page}" ${(draft.selectedPages||[S.page]).includes(page)?'checked':''}> p. ${page} · ${esc(pageName(page))}</label>`).join('')}</fieldset><p>Le mode Niveaux exclut les détails et la toiture. Une feuille type est comptée une fois.</p><p id="detectionError" class="v4-error" role="alert" hidden></p><div class="modal-actions"><button type="button" id="removeDetectionFrame">Retirer le cadre</button><button type="submit" class="primary" id="runDetection">Détecter les surfaces</button></div></form>`);
+  openDialog('Relevé automatique des planchers',`<form id="detectionForm">${!sanitary&&S.estimation.workspace&&S.pdf?'<button type="button" id="openUnitTypes">Répartir par unités types</button>':''}<p>Les faces des murs délimitent les surfaces. Vérifiez les limites incertaines avant de valider les quantités.</p><div class="v4-fields"><label>Feuilles à analyser<select id="detectionScope"><option value="active" ${draft.scope==='active'?'selected':''}>Feuille active · ${S.page}</option>${S.pdf&&S.pages>1?`<option value="levels" ${draft.scope==='levels'?'selected':''}>Niveaux du projet · détection groupée</option>`:''}<option value="selected" ${draft.scope==='selected'?'selected':''} ${S.pages===1?'disabled':''}>Choisir plusieurs feuilles</option></select></label><label>Revêtement de plancher principal<select id="detectionFloorMaterial">${finishMaterialOptions(draft.finishes.floor,draft.finishes.specifications?.floor,documentFinishes)}</select></label><label>Salles de bain<select id="detectionBathroomMaterial">${finishMaterialOptions(draft.finishes.bathroom,draft.finishes.specifications?.bathroom,documentFinishes)}</select></label><label>Salle de lavage séparée<select id="detectionLaundryMaterial"><option value="inherit" ${(draft.finishes.laundry||'inherit')==='inherit'?'selected':''}>Automatique selon la localisation</option>${finishMaterialOptions(draft.finishes.laundry==='inherit'?null:draft.finishes.laundry,draft.finishes.specifications?.laundry,documentFinishes)}</select></label></div><p>Le lavage dans une salle de bain prend son fini; le lavage séparé prend celui de l’unité. Un autre fini de lavage est une exception pour le lavage séparé, à valider. Le lavage intégré conserve le fini de la salle de bain.</p><button type="button" id="detectionOtherFinishes">Autres finis, localisations et formats de tuiles</button><p>Les codes de finis reconnus sur le plan et vos corrections restent prioritaires. Une salle de bain reçoit le fini choisi; l’emprise du bain ou de la douche reste à vérifier.</p><div id="levelCoverage" hidden><p id="detectedLevelList"></p><button type="button" id="chooseLevelPages" class="v4-small-button">Vérifier et compléter la sélection</button></div><fieldset id="detectionRecovery" hidden><legend>Avant de lancer le relevé</legend><div id="detectionContext"></div><label hidden><input type="checkbox" id="detectionFullSheets"> Analyser la feuille entière et retirer les petits cadres après réussite</label><label hidden><input type="checkbox" id="detectionReconsider"> Réexaminer les surfaces et lever leurs refus sur les feuilles choisies</label><label hidden><input type="checkbox" id="detectionRecount"> Réexaminer les appareils et lever leurs refus sur les feuilles choisies</label></fieldset><fieldset id="detectionScaleChoices" hidden></fieldset>${kitchenSettingsHTML(draft.kitchen)}<details id="detectionPassages"><summary>Passages et petites surfaces</summary><div class="v4-fields"><label>Fermer les passages jusqu’à<select id="doorGap">${[0,24,30,36,42,48].map(n=>`<option value="${n}" ${n===draft.doorInches?'selected':''}>${n?n+' po':'Ne pas fermer'}</option>`).join('')}</select></label><label>Surface minimale (pi²)<input id="minRoomArea" type="number" min="1" max="500" step="any" value="${draft.minArea}"></label></div><p>Ce réglage n’est pas une mesure de porte. Les murs extérieurs, séparateurs et corridors sont analysés automatiquement.</p></details><fieldset id="detectionPages" class="detection-pages" hidden><legend>Feuilles du projet</legend>${availableSheetNumbers().map(page=>`<label><input type="checkbox" data-detect-page="${page}" ${(draft.selectedPages||[S.page]).includes(page)?'checked':''}> p. ${page} · ${esc(pageName(page))}</label>`).join('')}</fieldset><p>Le mode Niveaux exclut les détails et la toiture. Une feuille type est comptée une fois.</p><p id="detectionError" class="v4-error" role="alert" hidden></p><div class="modal-actions"><button type="button" id="removeDetectionFrame">Retirer le cadre</button><button type="submit" class="primary" id="runDetection">Détecter les surfaces</button></div></form>`);
   if(sanitary){$('#v4DialogTitle').textContent='Repérer douches et bains-douches';$('#runDetection').textContent='Repérer les appareils';}
   if(!sanitary){
     const checked=draft.baseboardAuto??S.settings.baseboardAnalysis?.auto??true;
@@ -4819,6 +4892,7 @@ function openDetectionSettings(pending=null,mode='area') {
   $$('[data-detect-page]').forEach(input=>input.onchange=refreshScales);
   $('#detectionScope').dispatchEvent(new Event('change'));
   $('#removeDetectionFrame').onclick=()=>{remember();delete S.detectBounds[S.page];S.detectorCache=null;save();refreshScales();toast('Cadre retiré de la feuille active.');};
+  if($('#openUnitTypes'))$('#openUnitTypes').onclick=unitPanel.open;
   $('#detectionForm').onsubmit=async event=>{
     event.preventDefault();const key=S.documentKey,form=event.currentTarget;
     try{
@@ -4877,8 +4951,8 @@ async function detectionSource(pageNumber) {
   const [,info]=await Promise.all([page.render({canvasContext:offscreen.getContext('2d'),viewport}).promise,inspectPdfScale(page,!isCrop)]);
   return {image:offscreen,info};
 }
-const LOCAL_ROOM_ENGINE_VERSION='local-rooms-51-stair-refinement';
-const ROOM_WORKER_PLAN=/* BEGIN GENERATED ROOM WORKER */{"offset":2513261,"ranges":[[2233331,2233529],[2233530,2233653],[2233654,2234006],[2234007,2234881],[2235751,2235895],[2235896,2236267],[2236268,2236486],[2236487,2236746],[2236747,2236956],[2236957,2237199],[2237200,2237488],[2237489,2238211],[2238212,2238343],[2238344,2238624],[2244723,2245515],[2245516,2246139],[2246140,2246536],[2246537,2247490],[2247491,2249551],[2249552,2250125],[2250126,2251857],[2251858,2253773],[2254219,2254736],[2255142,2256235],[2256236,2259043],[2262213,2262936],[2262937,2263309],[2263310,2266192],[2266193,2267098],[2267100,2271335],[2271336,2272785],[2272786,2274704],[2274705,2285307],[2285308,2290698],[2302460,2303367],[2303368,2303423],[2303424,2305710],[2306012,2309301],[2309532,2311887],[2311888,2314126],[2320453,2325722],[2325724,2328033],[2328034,2329101],[2329102,2330060],[2330061,2331242],[2331243,2337849],[2338013,2338259],[2351688,2351724],[2351725,2352477],[2352478,2354225],[2354226,2354927],[2514254,2516343],[3043450,3052060],[3054127,3078132],[3078133,3098996],[3098997,3105034],[3335535,3341388],[3341389,3406597],[3484920,3489437],[3597107,3616576],[4094290,4128240],[4128241,4158482],[4158483,4216149],[4216150,4253701],[4253702,4274612],[4274613,4306338],[4306339,4339957],[4339958,4358681],[4367576,4401643],[4401644,4408936],[4432260,4441477],[4466168,4481989],[4481990,4499492],[4628211,4633807],[5525663,5525941],[5525971,5526498],[5529223,5529256],[5529257,5529470],[5529471,5529524],[5529525,5529566],[5529567,5529857],[5953687,5953808],[5953903,5955825],[5957570,5958463],[5958464,5960262],[5960263,5960415],[5960416,5960506],[5960507,5961532],[5961533,5962532],[5962533,5963015],[5963208,5964461],[5964462,5964882],[5968706,5971239],[5971240,5971662],[5975120,5975953],[5975954,5976331],[6089177,6089276]],"handler":"self.onmessage = ({data:{context,input}}) => {\n      try {\n        S = {page:context.page,settings:input.settings,estimation:{materialLibrary:input.materialLibrary}};\n        if(input.wallInspection||input.wallSampling) {\n          const calculate = input.wallSampling ? calculateWallSampling : calculateWallInspection;\n          const result = calculate(input.image,input.info,input.scale,input.settings,input.dividers,input.bounds,context.page);\n          self.postMessage({result},input.wallSampling?[result.mask.buffer]:[]);\n          return;\n        }\n        const result = analyzeLocalRooms({context,input});\n        const model = result.diagnostics.model;\n        const buffers = [model.mask,model.wallMask,model.labels,model.structuralEnvelope?.mask,model.structuralEnvelope?.labels]\n          .filter(value => ArrayBuffer.isView(value)).map(value => value.buffer);\n        self.postMessage({result,sanitaryCache:input.info?.sanitaryCache},[...new Set(buffers)]);\n      } catch (error) {\n        self.postMessage({error:error.message});\n      } finally {input.image.close();}\n    };"}/* END GENERATED ROOM WORKER */;
+const LOCAL_ROOM_ENGINE_VERSION='local-rooms-52-service-rooms';
+const ROOM_WORKER_PLAN=/* BEGIN GENERATED ROOM WORKER */{"offset":2517296,"ranges":[[2233331,2233529],[2233530,2233653],[2233654,2234006],[2234007,2234881],[2235751,2235895],[2236036,2236367],[2236368,2236801],[2236802,2237020],[2237021,2237280],[2237281,2237490],[2237491,2237733],[2237734,2238022],[2238023,2238792],[2238793,2238924],[2238925,2239205],[2245486,2246278],[2246279,2246902],[2246903,2247299],[2247300,2248253],[2248254,2250314],[2250315,2250888],[2250889,2253647],[2253648,2255563],[2256009,2256526],[2256932,2258025],[2258026,2260833],[2264003,2264726],[2264727,2265099],[2265100,2267982],[2267983,2268888],[2268890,2273125],[2273126,2274575],[2274576,2276494],[2276495,2287097],[2287098,2292907],[2304669,2305576],[2305577,2305632],[2305633,2307919],[2308221,2311510],[2311741,2314096],[2314097,2316335],[2322662,2327931],[2327933,2330242],[2330243,2331310],[2331311,2332269],[2332270,2333451],[2333452,2340526],[2340690,2340936],[2354365,2354401],[2354402,2355154],[2355155,2356902],[2356903,2357604],[2518289,2520378],[3050066,3058676],[3060743,3084748],[3084749,3105612],[3105613,3111650],[3385010,3391980],[3391981,3457189],[3535512,3540029],[3647699,3667168],[4144882,4178832],[4178833,4209074],[4209075,4266741],[4266742,4304293],[4304294,4325204],[4325205,4357848],[4357849,4391467],[4391468,4410191],[4419086,4453153],[4453154,4460446],[4483770,4492987],[4517678,4533499],[4533500,4551002],[4679721,4685317],[5589212,5589490],[5589520,5590047],[5592772,5592805],[5592806,5593019],[5593020,5593073],[5593074,5593115],[5593116,5593406],[6019947,6020068],[6020163,6022085],[6023830,6024723],[6024724,6026522],[6026523,6026675],[6026676,6026766],[6026767,6027792],[6027793,6028792],[6028793,6029275],[6029468,6030721],[6030722,6031142],[6034966,6037499],[6037500,6037922],[6041380,6042213],[6042214,6042591],[6155437,6155536]],"handler":"self.onmessage = ({data:{context,input}}) => {\n      try {\n        S = {page:context.page,settings:input.settings,estimation:{materialLibrary:input.materialLibrary}};\n        if(input.wallInspection||input.wallSampling) {\n          const calculate = input.wallSampling ? calculateWallSampling : calculateWallInspection;\n          const result = calculate(input.image,input.info,input.scale,input.settings,input.dividers,input.bounds,context.page);\n          self.postMessage({result},input.wallSampling?[result.mask.buffer]:[]);\n          return;\n        }\n        const result = analyzeLocalRooms({context,input});\n        const model = result.diagnostics.model;\n        const buffers = [model.mask,model.wallMask,model.labels,model.structuralEnvelope?.mask,model.structuralEnvelope?.labels]\n          .filter(value => ArrayBuffer.isView(value)).map(value => value.buffer);\n        self.postMessage({result,sanitaryCache:input.info?.sanitaryCache},[...new Set(buffers)]);\n      } catch (error) {\n        self.postMessage({error:error.message});\n      } finally {input.image.close();}\n    };"}/* END GENERATED ROOM WORKER */;
 let localRoomEngine=null;
 function localDetectionContext({page,image,info,requestId,generation,settings=S.settings,material=S.material,bounds=S.detectBounds[page]||null,dividers=S.dividers[page]||[],point=null}) {
   const meta=S.scaleMeta[page]||{},sheet=S.pageInfo[page]||info;
@@ -4946,10 +5020,46 @@ function getLocalRoomEngine() {
     analyze:({context,input,signal})=>input.background?analyzeLocalRoomsInBackground(context,input,signal):analyzeLocalRooms({context,input})});
   return localRoomEngine;
 }
-function flagSmallUnnamedFloor(candidate) {
+function flagSmallUnnamedFloor(candidate,uncertain=false) {
   if(candidate.automaticFloorReviewReason||!candidate.unnamed||candidate.bathroom||candidate.spaceType==='circulation'||
-      candidate.detectedUnit||candidate.detectedFinishCodes?.length||candidate.finishSpecificationId||!(candidate.qty<10))return candidate;
+      candidate.detectedFinishCodes?.length||candidate.finishSpecificationId||(!uncertain&&(candidate.detectedUnit||!(candidate.qty<10))))return candidate;
   return {...candidate,selected:false,automaticFloorReviewReason:'small-unnamed-fragment'};
+}
+// L'enveloppe rattache un contour au logement sans prouver qu'il s'agit
+// d'un sol. Laisser cochables les bandes et les petits contours accolés
+// sans mur à une salle de bains. Ne déduire ni appareil ni emprise.
+function reviewSmallFloors(candidates,scale) {
+  const sides=new Map();
+  for(const bath of candidates){
+    const id=bath.detectedUnit?.id;
+    if(!id||!bath.bathroom||!bath.selected||bath.needsSeparation||bath.mixedBathroom)continue;
+    bath.points.forEach((a,i)=>{
+      const b=bath.points[(i+1)%bath.points.length],length=dist(a,b);
+      if(length*scale<3)return;
+      if(!sides.has(id))sides.set(id,[]);
+      sides.get(id).push({a,length,ux:(b.x-a.x)/length,uy:(b.y-a.y)/length});
+    });
+  }
+  return candidates.map(item=>{
+    if(!item.unnamed||item.spaceType!=='room'||item.laundry||item.detectedUnit?.source!=='structural-envelope'||
+       item.floorEvidence?.source!=='local-envelope'||item.qty>22||!(scale>0))return flagSmallUnnamedFloor(item);
+    const box=boundsOf(item.points);
+    const strip=item.qty<10&&Math.min(box.right-box.x,box.bottom-box.y)*scale<.75;
+    const adjacent=item.qty>=6&&sides.get(item.detectedUnit.id)?.some(({a,length,ux,uy})=>{
+      // Projeter sur le côté du bain, y compris sur un plan incliné.
+      // Moins de 2 po entre les deux contours sur au moins 80 % du bord.
+      let left=Infinity,right=-Infinity,near=Infinity,far=-Infinity,depth=0;
+      for(const p of item.points){
+        const x=p.x-a.x,y=p.y-a.y,t=(x*ux+y*uy)*scale,d=Math.abs(x*uy-y*ux)*scale;
+        if(d>3.4)return false;
+        left=Math.min(left,t);right=Math.max(right,t);depth=Math.max(depth,d);
+        if(d<2/12){near=Math.min(near,t);far=Math.max(far,t);}
+      }
+      const width=right-left;
+      return width>=3.5&&width<=7&&depth>=1.25&&Math.min(far,length*scale)-Math.max(near,0)>=width*.8;
+    });
+    return flagSmallUnnamedFloor(item,strip||adjacent);
+  });
 }
 function recordAnalysisSheet(progress,state) {
   if(!state)return;
@@ -4972,6 +5082,17 @@ async function runDetectionPages(pages,mode='area',clockDrafts=new Map(),{full=n
   refreshWorkflow();
   renderWorkbenchProgress();$('#stopDetection').focus();
   renderUnitInventory();
+  if(designFinishReader.active()||designFinishReader.pending().length){
+    progress.detail='Lecture des finis du projet…';renderWorkbenchProgress();
+    // Arrêter le relevé doit rester immédiat, même pendant l’indexation d’un gros PDF.
+    const stopped=new Promise(resolve=>{job.stopWaiting=resolve;});
+    try{
+      if(S.indexing)await Promise.race([S.indexTask,stopped]);
+      if(S.detectJob!==job||S.documentKey!==job.key)return;
+      if(!job.stopRequested&&!job.cancelled)await Promise.race([designFinishReader.scan(),stopped]);
+    }finally{delete job.stopWaiting;}
+    if(S.detectJob!==job||S.documentKey!==job.key)return;
+  }
   const previousFinishes=specificationData()?.documents.find(doc=>doc.key===job.key);
   if(previousFinishes&&previousFinishes.engineVersion<finishSchedules.version) {
     progress.detail='Lecture du tableau des finis…';renderWorkbenchProgress();
@@ -5038,10 +5159,10 @@ async function runDetectionPages(pages,mode='area',clockDrafts=new Map(),{full=n
           automaticContourRefresh.pristine(item,{documentKey:job.key,version:LOCAL_ROOM_ENGINE_VERSION,items:S.items,sanitary:true,allowSameVersion:true}));
       });
       // Un raccord géométrique ne constitue pas une preuve d’usage pour un petit fragment.
-      const rawFloors=groupedFloors.map(flagSmallUnnamedFloor);
+      const rawFloors=reviewSmallFloors(groupedFloors,scale);
       const adjusted=applyAllCandidateWallFaces(rawFloors,model,scale,savedPeers,predecessor);
       const restoreChoice=candidate=>detectionDecisions.apply(decisions,detectionChoiceKey(job.key,page,candidate),candidate,materialsFor().map(entry=>entry.code));
-      candidates=applyBathroomThresholds(adjusted,model,scale,thresholdPeers).map(flagSmallUnnamedFloor).map(restoreChoice);
+      candidates=reviewSmallFloors(applyBathroomThresholds(adjusted,model,scale,thresholdPeers),scale).map(restoreChoice);
       // Une feuille déjà mesurée garde ses contours jusqu’au choix explicite des portes.
       if(!S.items.some(i=>i.page===page&&entranceFinishes.role(i))){
         const axes=entranceAxes(info,candidates,page,scale,bounds);
@@ -17889,6 +18010,29 @@ const projects = (function createProjects() {
   function inspect(workspace) {
     if (!isObject(workspace) || workspace.schemaVersion !== 1 || !isObject(workspace.project)) fail('schéma de projet non pris en charge.');
     text(workspace.project.name, 'nom du projet');
+    if(workspace.project.takeoffMethod!==undefined&&!['types','levels'].includes(workspace.project.takeoffMethod))fail('méthode de relevé invalide.');
+    if(workspace.unitTakeoff!==undefined){
+      const settings=workspace.unitTakeoff, valid=(s,n=160)=>typeof s==='string'&&!!s.trim()&&s.length<=n;
+      const invalid=()=>fail('répartition des logements invalide.');
+      const seen=new Set();
+      if(!isObject(settings)||settings.version!==1||!Array.isArray(settings.sets)||settings.sets.length>128)invalid();
+      for(const set of settings.sets){
+        if(!isObject(set)||!valid(set.levels,512)||!valid(set.details,512))invalid();
+        const pair=JSON.stringify([set.levels,set.details]);if(seen.has(pair))invalid();seen.add(pair);
+        for(const field of ['links','edits']){
+          const ids=new Set();
+          if(!Array.isArray(set[field])||set[field].length>50000)invalid();
+          for(const row of set[field]){
+            if(!isObject(row)||!Number.isSafeInteger(row.page)||row.page<1)invalid();
+            if(field==='links'){if(!valid(row.id)||!valid(row.type))invalid();}
+            else if(!valid(row.code)||!['direct','type','exclude'].includes(row.mode)||
+              row.mode==='type'&&!valid(row.type)||row.type!==undefined&&!valid(row.type)||
+              row.added!==undefined&&typeof row.added!=='boolean')invalid();
+            const id=JSON.stringify([row.page,field==='links'?row.id:row.code]);if(ids.has(id))invalid();ids.add(id);
+          }
+        }
+      }
+    }
     const planTypes = new Map(), planFolders = new Map();
     if (workspace.planLibrary !== undefined) {
       const library = workspace.planLibrary;
@@ -19478,14 +19622,608 @@ const pageCrops = (function createPlanPageCrops() {
   }
   return {validate,total,ordered,get,add,getPage};
 })();
+const unitVariationNotes = (function createUnitVariationNotes() {
+  const norm = text => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase()
+    .replace(/[‐‑–−]/g, '-').replace(/[’ʼ]/g, "'").replace(/[«»“”]/g, '"').replace(/\s+/g, ' ').trim();
+  const scope = /^(?:UNITES?|LOGEMENTS?)\s*#?\s*([X1-9]\d{2,3}(?:\.M)?)\s+(.+)$/;
+  const measure = /^\(?\s*(\d+(?:[.,]\d+)?)\s*MM DE (PLUS|MOINS)\s*\)?\.?$/;
+  const label = /^CONST(?:RUCTION)?\.?\s*(?:&|ET)\s*REF\.?[\s:-]+(.+)$/;
+  const typeCode = /^(?:(?:GR\.)?BAC|[1-9]C[CH])-\d{1,2}[A-Z]?(?:\+DEN|\+M_(?:RDC|2NIV))?(?:\(INV\))?$/;
+
+  function read(info) {
+    if (!Array.isArray(info?.texts) || info.texts.length > 100000) return [];
+    const spans = [], captions = [], seen = new Set(), notes = new Map();
+    for (const item of info.texts) {
+      if (!item || typeof item.text !== 'string' || item.text.length > 300 ||
+          ![item.x, item.y, item.width, item.height].every(Number.isFinite) || item.height <= 0 || item.width <= 0) continue;
+      const text = norm(item.text), key = JSON.stringify([item.x, item.y, text]);
+      if (seen.has(key)) continue;
+      seen.add(key);
+      const span = { text, x: item.x, y: item.y, h: item.height, cx: item.x + item.width / 2 };
+      const type = label.exec(text)?.[1].replace(/\s/g, '');
+      if (type && typeCode.test(type)) captions.push({ ...span, type });
+      spans.push(span);
+    }
+    const add = (span, pattern, note) => {
+      let type;
+      if (pattern.startsWith('X')) {
+        // Un suffixe peut aussi exister dans une autre vue de la même feuille.
+        // Ne jamais le généraliser si deux cartouches sont plausibles.
+        const local = captions.filter(c => c.y >= span.y && c.y - span.y < c.h * 42 &&
+          Math.abs(span.cx - c.cx) < c.h * 16);
+        if (local.length !== 1) return;
+        type = local[0].type;
+      }
+      const key = pattern + ':' + (type || '');
+      if (!notes.has(key)) notes.set(key, { pattern, ...(type ? { type } : {}), parts: new Set() });
+      notes.get(key).parts.add(note);
+    };
+
+    spans.sort((a, b) => a.y - b.y || a.x - b.x || a.text.localeCompare(b.text));
+    for (let i = 0; i < spans.length; i++) {
+      const span = spans[i], unit = scope.exec(span.text);
+      if (unit) {
+        const diff = measure.exec(unit[2]), local = /^SOUFFLAGE "?(\d{1,3}[A-Z]{1,2})"?\.?$/.exec(unit[2]);
+        if (diff) add(span, unit[1], diff[1].replace('.', ',') + ' mm de ' + diff[2].toLowerCase());
+        if (local) add(span, unit[1], 'Soufflage ' + local[1]);
+      }
+      const stair = /^AJOUT D'ESCALIER\b/.test(span.text);
+      if (!stair && !/^CE SOUFFLAGE\b/.test(span.text)) continue;
+      let text = span.text, last = span;
+      // L'ajout d'escalier est parfois centré avec le numéro seul sur
+      // la troisième ligne. Le soufflage est aligné au bord gauche.
+      for (let j = i + 1, count = 0; j < spans.length && !/#\s*[X1-9]\d/.test(text) && count < 2; j++) {
+        const next = spans[j], dy = (next.y - last.y) / span.h;
+        if (dy > 1.8) break;
+        const dx = stair ? next.cx - span.cx : next.x - span.x;
+        if (dy < 0.7 || Math.abs(dx) > 0.5 * span.h || Math.abs(next.h - span.h) > 0.25 * span.h) continue;
+        text += ' ' + next.text;
+        last = next;
+        count++;
+      }
+      if (stair) {
+        const target = /^AJOUT D'ESCALIER (?:UNIQUEMENT|SEULEMENT) POUR #\s*([1-9]\d{2,3}(?:\.M)?)\.?$/.exec(text);
+        if (target) add(span, target[1], 'Ajout d’escalier pour ce logement seulement');
+        continue;
+      }
+      const restricted = /^CE SOUFFLAGE "?(\d{1,3}[A-Z]{1,2})"? (APPARAIT (?:SEULEMENT|UNIQUEMENT) DANS|NON APPLICABLE(?: A(?:UX?)?){1,2}) (?:L'|LES? )?(?:UNITES?|LOGEMENTS?) #(.+)$/.exec(text);
+      if (!restricted) continue;
+      const targets = restricted[3].replace(/\.$/, '').split(/\s*,\s*| ET /).map(s => s.replace(/^#\s*/, '').trim());
+      if (!targets.every(s => /^[X1-9]\d{2,3}(?:\.M)?$/.test(s))) continue;
+      const note = 'Soufflage ' + restricted[1] + (restricted[2].startsWith('NON') ?
+        ' non applicable' : ' seulement pour ' + targets.join(', '));
+      for (const target of targets) add(span, target, note);
+    }
+    return [...notes.values()].map(({ parts, ...target }) => ({ ...target, note: [...parts].join(' · ') }));
+  }
+
+  return { read };
+})();
+const unitDetailIndex = (function createUnitDetailIndex() {
+  const norm = value => String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .toUpperCase().replace(/[‐‑–−]/g, '-').replace(/\s+/g, ' ').trim();
+  const typeOf = text => text.replace(/\s/g, '')
+    .match(/^(?:(?:GR\.)?BAC|[1-9]C[CH])-\d{1,2}[A-Z]?(?:\+DEN|\+M_(?:RDC|2NIV))?(?:\(INV\))?$/)?.[0] || null;
+  const unit = /^[1-9]\d{2,3}(?:\.M)?$/;
+  const compatible = (type, code) => /\+M_2NIV(?:\(INV\))?$/.test(type) === code.endsWith('.M');
+  const aligned = (a, b) => Math.abs(a.cx - b.cx) <= Math.min(a.height, b.height) * 0.5;
+  const similar = (a, b) => a.height >= b.height * 0.8 && a.height <= b.height * 1.25;
+
+  function viewReferences(sheets, views) {
+    // Le numéro de vue est centré au-dessus du code de feuille, à droite
+    // du titre. Ne pas confondre une cote ou le numéro d'un plafond voisin.
+    if (sheets.length > 512 || views.length > 4096) return [];
+    const refs = [];
+    for (const sheet of sheets) {
+      const hits = views.filter(view => {
+        const dy = sheet.cy - view.cy;
+        return aligned(sheet, view) && similar(sheet, view) && dy > sheet.height * 0.6 && dy < sheet.height * 2.5;
+      });
+      if (hits.length === 1) refs.push({ sheet, view: hits[0] });
+    }
+    return refs;
+  }
+
+  function viewNumber(caption, refs) {
+    const h = caption.height;
+    const hits = refs.filter(({ sheet, view }) => sheet.cx > caption.cx && sheet.cx - caption.x <= 24 * h &&
+      sheet.cy > caption.cy && sheet.cy - caption.cy <= 2 * h && Math.abs(view.cy - caption.cy) < h * 0.8);
+    return hits.length === 1 ? hits[0].view.text : null;
+  }
+
+  function apartmentList(header, numbers, listedNumbers) {
+    const rows = numbers.filter(n => Math.abs(n.x - header.x) <= header.height * 0.35 &&
+      n.cy > header.cy && similar(n, header)).sort((a, b) => a.cy - b.cy);
+    const codes = [];
+    let last = header;
+    for (const row of rows) {
+      const gap = (row.cy - last.cy) / header.height;
+      if (gap < 0.7 || gap > 1.9 || !compatible(header.type, row.text)) break;
+      codes.push(row.text);
+      listedNumbers.add(row);
+      last = row;
+    }
+    return { type: header.type, codes, x: header.x, bottom: last.cy };
+  }
+
+  function nearbyList(caption, detail, lists) {
+    // Une liste longue commence parfois bien au-dessus du titre. Comparer
+    // son pied au cartouche et conserver le type qu'elle porte, même différent.
+    const local = lists.filter(l => l.x < caption.x && caption.x - l.x < 38 * caption.height &&
+      Math.abs(l.bottom - caption.cy) < 3 * caption.height);
+    if (local.length === 1) return local[0];
+    const matches = lists.filter(l => l.type === detail.type && l.codes.includes(detail.code));
+    return matches.length === 1 ? matches[0] : null;
+  }
+
+  function read(input = {}) {
+    if (!Array.isArray(input?.texts) || input.texts.length > 100000) return [];
+    const captions = [], headers = [], types = [], numbers = [], sheets = [], views = [], seen = new Set();
+    const sheet = norm(input.code).replace(/[-.]/g, '');
+    for (const row of input.texts) {
+      if (!row || typeof row.text !== 'string' || row.text.length > 160 ||
+          ![row.x, row.y, row.cx, row.cy, row.width, row.height].every(Number.isFinite) ||
+          row.height <= 0 || row.width <= 0) continue;
+      const text = norm(row.text), key = JSON.stringify([text, row.cx, row.cy]);
+      if (seen.has(key)) continue;
+      seen.add(key);
+      const caption = /^CONST(?:RUCTION)?\.?\s*(?:&|ET)\s*REF\.?[\s:–-]+(.+)$/.exec(text);
+      const header = /^NUMEROS? DES (?:APPARTEMENTS|LOGEMENTS)\s*[/:]\s*(.+?)\s*:?$/.exec(text);
+      const type = typeOf(caption?.[1] || header?.[1] || text);
+      if (type) {
+        const group = caption ? captions : header ? headers : types;
+        group.push({ ...row, type });
+      } else if (unit.test(text)) numbers.push({ ...row, text });
+      else if (/^[1-9]\d?$/.test(text)) views.push({ ...row, text });
+      else if (sheet && text.replace(/[-.]/g, '') === sheet) sheets.push(row);
+    }
+    if (!captions.length || captions.length > 256 || headers.length > 256 || types.length > 512) return [];
+    const refs = viewReferences(sheets, views);
+    const listedNumbers = new Set();
+    const lists = headers.map(h => apartmentList(h, numbers, listedNumbers)).filter(l => l.codes.length);
+    const examples = numbers.filter(n => !listedNumbers.has(n));
+    const marks = [];
+    for (const type of types) {
+      // Le numéro est généralement sous le type, parfois juste au-dessus.
+      const paired = examples.filter(n => compatible(type.type, n.text) && aligned(type, n) && similar(type, n) &&
+        Math.abs(n.cy - type.cy) >= 0.75 * type.height && Math.abs(n.cy - type.cy) <= 1.8 * type.height);
+      if (paired.length !== 1) continue;
+      const number = paired[0];
+      marks.push({ type: type.type, code: number.text, x: (type.cx + number.cx) / 2, y: (type.cy + number.cy) / 2 });
+    }
+    const result = [];
+    for (const caption of captions) {
+      const candidates = marks.filter(mark => (mark.type === caption.type || mark.type === caption.type + '+DEN') &&
+        mark.y < caption.cy && caption.cy - mark.y < caption.height * 42 && Math.abs(mark.x - caption.cx) < caption.height * 16);
+      // Un témoin peut être dessiné deux fois. Deux identités différentes
+      // restent ambiguës, même si l'une figure dans la liste.
+      if (!candidates.length || candidates.some(m => m.type !== candidates[0].type || m.code !== candidates[0].code)) continue;
+      const detail = candidates.sort((a, b) => Math.abs(a.x - caption.cx) - Math.abs(b.x - caption.cx) || a.y - b.y)[0];
+      if (result.some(row => row.type === detail.type)) continue;
+      const list = nearbyList(caption, detail, lists);
+      result.push({ ...detail, view: viewNumber(caption, refs),
+        listedType: list?.type || null, listedCodes: list?.codes || [] });
+    }
+    return result.sort((a, b) => Number(a.view || Infinity) - Number(b.view || Infinity) || a.y - b.y || a.x - b.x);
+  }
+
+  return { read };
+})();
+const unitMethod = (function createUnitMethod() {
+  const key=(...parts)=>JSON.stringify(parts);
+  const norm=s=>String(s||'').trim().toUpperCase();
+  const upper=type=>/\+M_2NIV(?:\(INV\))?$/.test(type);
+  const sort=(a,b)=>a.localeCompare(b,'fr-CA',{numeric:true});
+  const identity=r=>key(r.page,r.code);
+  const group=(rows,fn)=>{
+    const index=new Map();
+    for(const row of rows){const k=fn(row);if(!index.has(k))index.set(k,[]);index.get(k).push(row);}
+    return index;
+  };
+  function floor(info,page,context){
+    const units=[];
+    for(const label of info.labels||[]){
+      const code=norm(label.physicalUnit?.code||label.text?.match(/^(?:UNITÉ|UNITE|LOGEMENT|APPARTEMENT)\s+([\w-]+)$/i)?.[1]);
+      if(!code)continue;
+      const type=norm(label.physicalUnit?.type);
+      units.push({code:upper(type)&&!code.endsWith('.M')?code+'.M':code,type,x:label.cx,y:label.cy});
+    }
+    return {page,sheet:info.code||'p. '+page,level:context.level||info.title||'p. '+page,units};
+  }
+  function reconcile(floors,details,edits=[]){
+    const listings=[],rows=[],views=group(details,d=>d.type);
+    for(const d of details)for(const code of d.listedCodes||[])listings.push({code,type:d.listedType,sheet:d.sheet});
+    const listed=group(listings,d=>d.code),changes=new Map(edits.map(e=>[identity(e),e]));
+    const editsByPage=group(edits,e=>e.page);
+    for(const f of floors){
+      const byCode=group(f.units,u=>u.code);
+      for(const e of editsByPage.get(f.page)||[])if(e.added&&!byCode.has(e.code))byCode.set(e.code,[{code:e.code,type:''}]);
+      for(const [code,units] of byCode){
+        const found=units[0],edit=changes.get(identity({page:f.page,code})),matches=listed.get(code)||[];
+        const type=edit?.type||found.type,missing=!matches.length,other=matches.some(m=>m.type!==type);
+        const warnings=[];
+        if(!found.type)warnings.push(edit?.added?'Ajout manuel':'Type absent');
+        if(units.length>1)warnings.push('Repère répété au plan');
+        if(missing)warnings.push('Absent des listes');
+        else if(other)warnings.push('Liste '+[...new Set(matches.map(m=>m.type))].join(' / '));
+        else if(matches.length>1)warnings.push('Liste répétée');
+        if(!views.has(type))warnings.push('Agrandissement absent');
+        if(views.get(type)?.length>1)warnings.push('Plusieurs agrandis');
+        for(const view of views.get(type)||[])for(const v of view.variations||[]){
+          if(v.type&&v.type!==type)continue;
+          if(v.pattern===code||v.pattern.startsWith('X')&&v.pattern.length===code.length&&v.pattern.slice(1)===code.slice(1)){
+            const label=view.sheet+' · '+v.note;
+            if(!warnings.includes(label))warnings.push(label);
+          }
+        }
+        rows.push({...found,page:f.page,sheet:f.sheet,level:f.level,original:found.type,type,
+          upper:code.endsWith('.M'),warnings,mode:edit?.mode||'auto',added:!!edit?.added});
+      }
+    }
+    const byCode=group(rows,r=>r.code);
+    for(const r of rows){
+      const duplicate=byCode.get(r.code).filter(v=>v.mode!=='exclude').length>1;
+      if(duplicate)r.warnings.push('Plusieurs étages');
+      const orphan=r.upper&&!byCode.get(r.code.slice(0,-2))?.some(v=>v.mode!=='exclude');
+      if(orphan)r.warnings.push('Logement de base absent');
+      r.blocked=duplicate||orphan;
+      r.pending=r.mode!=='exclude'&&(r.blocked||
+        r.mode!=='direct'&&(!r.type||r.mode!=='type'&&r.warnings.length>0));
+    }
+    const extras=[...listed].filter(([code])=>!byCode.has(code)).map(([code,list])=>({code,type:list[0].type}));
+    return {rows:rows.sort((a,b)=>a.page-b.page||sort(a.code,b.code)),extras,
+      types:[...new Set([...views.keys(),...rows.map(r=>r.type)])].sort(sort),views,
+      homes:new Set(rows.filter(r=>!r.upper&&r.mode!=='exclude').map(r=>r.code)).size};
+  }
+  function calculate(inventory,config,records,method){
+    const byType=group(config.links,l=>l.type),sources=group(records.filter(r=>r.documentKey===config.details),r=>key(r.page,r.id));
+    const templates=new Set(config.links.map(l=>key(l.page,l.id)));
+    const direct=group(records.filter(r=>r.documentKey===config.levels&&r.unit&&
+      !(r.documentKey===config.details&&templates.has(key(r.page,r.id)))),r=>key(r.page,norm(r.unit).replace(/\.M$/,'')));
+    const result=[],totals=new Map(),multipliers=new Map();
+    for(const row of inventory.rows){
+      const local=method==='levels'||row.mode==='direct',excluded=row.mode==='exclude';
+      const base={...row,local,lines:[]};
+      result.push(base);
+      if(excluded){base.status='Exclu';continue;}
+      if((row.pending&&!local)||row.blocked){
+        base.status='À rapprocher';continue;
+      }
+      const selected=local?direct.get(key(row.page,row.code.replace(/\.M$/,'')))||[]:
+        (byType.get(row.type)||[]).map(l=>{const a=sources.get(key(l.page,l.id));return a?.length===1?a[0]:null;});
+      if(!selected.length){base.status=local?'À mesurer à l’étage':'Type à mesurer';continue;}
+      // Never report a partial type as complete when a linked trace was deleted,
+      // excluded or has no usable scale. A zero net is a valid measured quantity.
+      if(selected.some(r=>!r||!r.code||!Number.isFinite(r.net)||r.net<0)){
+        base.status='Tracé ou échelle à revoir';continue;
+      }
+      base.status=local?'Mesure de l’étage':'Selon le type';
+      if(!local){
+        const k=key(row.page,row.type);
+        if(!multipliers.has(k))multipliers.set(k,{page:row.page,level:row.level,sheet:row.sheet,type:row.type,codes:[],lines:selected});
+        multipliers.get(k).codes.push(row.code);
+      }
+      for(const r of selected){
+        const k=key(row.page,r.usage,r.code,r.label,r.format,r.color,r.quantityUnit);
+        if(!totals.has(k))totals.set(k,{page:row.page,level:row.level,sheet:row.sheet,usage:r.usage,code:r.code,label:r.label,format:r.format,color:r.color,unit:r.quantityUnit,net:0,codes:new Set()});
+        const t=totals.get(k);t.net+=r.net;t.codes.add(row.code);base.lines.push(r);
+      }
+    }
+    return {rows:result,totals:[...totals.values()],multipliers:[...multipliers.values()],covered:result.filter(r=>r.lines.length).length};
+  }
+  // A detail used as a template is not another installed quantity. Reserve
+  // it in every saved pair, including when the estimator switches methods.
+  function sourceIds(workspace,documentKey){
+    const ids=new Set();
+    for(const set of workspace?.unitTakeoff?.sets||[])if(set.details===documentKey){
+      for(const link of set.links)ids.add(link.page+'|'+link.id);
+    }
+    return ids;
+  }
+  return {floor,reconcile,calculate,sourceIds};
+})();
+const unitMethodPanelFactory = (function createUnitMethodPanel({document,model,detailIndex,variationNotes,transfer,getState,documents,readPdf,readSheet,records,
+  persist,openDialog,closeDialog,openSource,openTraces,detect,exportBook,esc,toast}){
+  const fmt=n=>Number.isFinite(n)?n.toLocaleString('fr-CA',{maximumFractionDigits:2}):'—';
+  const count=(n,word)=>n+' '+word+(n>1?'s':'');
+  const select=(value,current,label=value)=>`<option value="${esc(value)}"${value===current?' selected':''}>${esc(label)}</option>`;
+  const net=r=>esc([r.code,r.label].filter(Boolean).join(' · '))+' <b>'+fmt(r.net)+' '+esc(r.quantityUnit)+'</b>';
+  const css=`<style>
+  .v4-dialog.um-dialog{width:min(1110px,96vw);max-width:96vw;padding:0;overflow:auto;max-height:94vh}
+  .um-dialog>header{margin:0;padding:10px 14px;background:#183446;color:white}.um-dialog>header h2{color:white}
+  #umPanel{color:#213d51;font:13px/1.45 system-ui,sans-serif;padding:14px;min-width:0}
+  #umPanel *{box-sizing:border-box}#umPanel [hidden]{display:none}
+  #umPanel :is(button,select,input){font:inherit;line-height:1.25;border:1px solid #bdcdd9;border-radius:5px;padding:6px 9px;color:#194360;background:#fff;margin:0;min-width:0;max-width:100%;min-height:30px}
+  #umPanel :is(button,select){cursor:pointer}#umPanel button:hover,#umPanel button:focus-visible{background:#e2f2ff}
+  #umPanel button[aria-pressed=true],#umPanel .primary{background:#155d92;color:#fff;border-color:#155d92}
+  #umPanel button:disabled{opacity:.6;cursor:wait}#umPanel label{font-size:12px;font-weight:600;color:#456074;margin:0}
+  #umPanel .bar{display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin:0 0 10px}
+  #umPanel .bar label{flex:1 1 190px;min-width:0}#umPanel .bar label select{display:block;width:100%;margin-top:4px}
+  #umPanel .bar .spacer{flex:1}#umPanel .tools{padding:10px;background:#edf4f9;border-radius:6px;align-items:end}
+  #umPanel .metrics{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:12px 0}
+  #umPanel .metrics b{font-size:16px}#umPanel .muted{color:#557086;font-size:12px}
+  #umPanel .warn{color:#864606;background:#fff2de;border-color:#e6bd8a}#umPanel .fine{color:#096552}
+  #umPanel .scroll{overflow:auto;max-height:clamp(190px,47vh,580px);border:1px solid #d2dee7;border-radius:5px}
+  #umPanel table{border-collapse:separate;border-spacing:0;min-width:100%;width:auto;line-height:1.4;margin:0;text-align:left;font-size:13px}
+  #umPanel :is(th,td){padding:7px 10px;vertical-align:middle;text-align:left;white-space:normal;border:0;border-bottom:1px solid #e0e8ee}
+  #umPanel th{position:sticky;top:0;z-index:1;background:#f1f6fa;color:#476277;font-size:12px}
+  #umPanel .floor td{background:#e5f1fb;color:#143f64;font-weight:600}
+  #umPanel .types{display:grid;grid-template-columns:minmax(165px,23%) minmax(0,1fr);gap:14px}
+  #umPanel .side button{display:flex;width:100%;align-items:center;justify-content:space-between;border:0;border-radius:0;padding:8px 10px;text-align:left}
+  #umPanel .side{background:#f6f9fc}#umPanel .side span{font-size:11px}
+  #umPanel .box{padding:12px}#umPanel h3{font-size:17px;margin:0 0 7px;color:#183e59}
+  #umPanel details{margin:7px 0;border:0;padding:4px 0}#umPanel summary{font-weight:600;cursor:pointer}
+  #umPanel input[type=checkbox]{width:16px;height:16px;min-height:0;accent-color:#16679a}
+  #umPanel .trace{display:flex;gap:8px;align-items:center;padding:7px 4px;border-bottom:1px solid #dae4ec}
+  #umPanel .progress{display:block;padding:6px 0;color:#3b5f77}#umPanel .progress:empty{display:none}
+  #umPanel .action{color:#135991;border:0;text-decoration:underline;text-underline-offset:3px;padding:3px;background:none}
+  #umPanel #umLevel,#umPanel .choice select,#umPanel .choice input{width:auto}#umPanel .bar input[type=search]{width:210px}#umPanel .choice{display:flex;gap:5px;align-items:center;flex-wrap:wrap}
+  @media(max-width:680px){#umPanel .types{grid-template-columns:1fr}#umPanel .side{max-height:125px}#umPanel .scroll{max-height:40vh}#umPanel .spacer{display:none}}
+  </style>`;
+  let cache,last;
+  function open(){
+    const state=getState(),workspace=state.estimation?.workspace,project=workspace?.project,docs=documents();
+    if(!project||!docs.length){toast('Ouvrez un projet avec ses plans PDF pour répartir les logements.');return;}
+    const old=workspace.unitTakeoff?.sets||[],saved=old[0],same=last?.project===project.id;
+    let method=project.takeoffMethod||'levels',config,index,data,items=[],floors=[],details=[],phase=0,busy=false;
+    let tab=same?last.tab:'floors',active=same?last.type:'',query='',level='',issues=false,expanded=new Set(),editRow=-1,onlyPage=false;
+    const docFor=(key,rx)=>docs.find(d=>d.key===key)||docs.find(d=>rx.test(d.name))||docs[0];
+    const fileOptions=d=>docs.map(row=>select(row.key,d.key,row.name)).join('');
+    const levelDoc=docFor(saved?.levels,/tage|niveau|level|floor/i),detailDoc=docFor(saved?.details,/unit|agrandi|type/i);
+    openDialog('Tableau des quantités · Logements',css+`<div id="umPanel">
+      <div class="bar"><strong>${esc(project.name)}</strong><span class="spacer"></span><button data-act="detect">Détecter sur le plan</button><button data-act="traces">Tableau des tracés</button><button id="umExport" class="primary" data-act="excel" disabled>Exporter Excel</button></div>
+      <div class="bar tools"><label>Méthode de relevé<select id="umMethod">${select('levels',method,'Par étage')}${select('types',method,'Par unités types')}</select></label>
+        <label>Plans d’étage<select id="umLevels">${fileOptions(levelDoc)}</select></label>
+        <label>Agrandis des unités<select id="umDetails">${fileOptions(detailDoc)}</select></label>
+        <button data-act="recheck">Rapprocher les plans</button></div>
+      <div id="umStatus" class="progress" role="status"></div>
+      <div id="umBody" hidden><div id="umMetrics" class="metrics"></div>
+        <div class="bar"><button data-tab="floors">Par étage</button><button data-tab="types">Par unité type</button><button data-tab="totals">Totaux par fini</button><span class="spacer"></span>
+        <select id="umLevel" aria-label="Filtrer par étage"></select>
+        <input type="search" id="umSearch" aria-label="Rechercher un logement ou un type" placeholder="Nº de logement ou type…"></div>
+        <div id="umContent"></div>
+        <div style="margin-top:9px" class="muted">Quantités nettes provisoires des logements. Vérifiez les variantes, les tracés et les échelles. Les espaces communs restent dans le tableau des tracés. Aucune commande n’est créée.</div>
+      </div></div>`,'um-dialog');
+    const root=document.getElementById('umPanel'),$=id=>root.querySelector('#um'+id);
+    const alive=()=>root.isConnected&&getState().estimation?.workspace?.project?.id===project.id;
+    const message=(s,warn=false)=>{$('Status').textContent=s;$('Status').classList.toggle('warn',warn);};
+    const fail=e=>{if(alive())message(e.message||String(e),true);else toast(e.message);};
+    const save=async(next,mode=method)=>{
+      if(!alive()||busy)return false;
+      busy=true;root.inert=true;
+      const all=getState().estimation.workspace.unitTakeoff?.sets||[];
+      const sets=[next,...all.filter(a=>a.levels!==next.levels||a.details!==next.details)];
+      try{
+        await persist(project.id,mode,{version:1,sets});
+        if(!alive())return false;
+        method=mode;config=next;message('');return true;
+      }finally{busy=false;root.inert=false;}
+    };
+    async function load(force=false){
+      const run=++phase,levels=$('Levels').value,detailsKey=$('Details').value;
+      const pair=JSON.stringify([project.id,...[levels,detailsKey].map(k=>docs.find(d=>d.key===k))]);
+      const current=()=>alive()&&run===phase;
+      $('Body').hidden=true;$('Export').disabled=true;$('Method').disabled=true;
+      const sets=getState().estimation.workspace.unitTakeoff?.sets||[];
+      const next=sets.find(c=>c.levels===levels&&c.details===detailsKey)||{levels,details:detailsKey,links:[],edits:[]};
+      if(!force&&cache?.pair===pair){floors=cache.floors;details=cache.details;}
+      else{
+        const f=[],v=[];
+        for(const key of new Set([levels,detailsKey])){
+          const doc=docs.find(d=>d.key===key);
+          message('Lecture de '+doc.name+'…');
+          const source=await readPdf(key);
+          try{
+            for(let n=1;n<=source.pdf.numPages;n++){
+              if(!current())return;
+              if(doc.excludedPages?.includes(n))continue;
+              message(doc.name+' · '+n+' / '+source.pdf.numPages);
+              const info=await readSheet(source,n),context=transfer.floorContext(info,n);
+              if(key===levels&&context.primary)f.push(model.floor(info,n,context));
+              if(key===detailsKey&&!context.primary){
+                const examples=detailIndex.read(info);
+                if(examples.length){
+                  const variations=variationNotes.read(info);
+                  for(const d of examples)v.push({...d,page:n,sheet:info.code||'p. '+n,variations});
+                }
+              }
+            }
+          }finally{await source.release();}
+          if(!current())return;
+        }
+        floors=f;details=v;cache={pair,floors,details};
+      }
+      if(!current())return;
+      items=records();
+      config=next;
+      level='';editRow=-1;query='';issues=false;expanded.clear();$('Search').value='';
+      $('Level').innerHTML=select('','','Tous les étages')+floors.map(f=>select(String(f.page),'',f.level+' · '+f.sheet)).join('');
+      if(force&&floors.length&&!await save(next))return;
+      message(!floors.length?'Aucun plan d’étage principal reconnu. Vérifiez les PDF ou utilisez le tableau des tracés.':
+        !details.length?'Aucun agrandi reconnu. Vous pouvez associer vos tracés du PDF choisi manuellement.':'',!floors.length||!details.length);
+      $('Body').hidden=false;$('Export').disabled=!floors.length;$('Method').disabled=false;
+      recalc();
+    }
+    function recalc(keep=false){
+      index=model.reconcile(floors,details,config.edits);
+      data=model.calculate(index,config,items,method);
+      if(!index.types.includes(active))active=index.types[0]||'';
+      const typeCount=new Set(data.rows.filter(r=>!r.upper&&r.type&&r.mode!=='exclude').map(r=>r.type)).size;
+      const pending=data.rows.filter(r=>r.pending).length,upper=data.rows.filter(r=>r.upper&&r.mode!=='exclude').length;
+      $('Metrics').innerHTML=`<span><b>${index.homes}</b> logement${index.homes>1?'s':''}</span><span><b>${upper}</b> mezzanine${upper>1?'s':''}</span><span><b>${typeCount}</b> type${typeCount>1?'s':''}</span><span><b>${data.covered}</b> / ${data.rows.filter(r=>r.mode!=='exclude').length} repères chiffrés</span>
+      <button data-act="issues" class="${pending?'warn':'fine'}" aria-pressed="${issues}">${pending} à vérifier${issues?' · Voir tout':''}</button>
+      <button data-act="add">+ Logement</button>${index.extras.length?'<span class="warn">Sans étage · '+esc(index.extras.map(e=>e.code+' '+e.type).join(', '))+'</span>':''}`;
+      render(keep);
+    }
+    const rowLink=(r,i)=>`<button data-unit="${i}" class="action">${esc(r.code)}</button>`;
+    const typeLink=r=>`<button class="action" data-type="${esc(r.type)}">${esc(r.type||'À affecter')}</button>`;
+    const matches=r=>(!level||level===String(r.page))&&(!issues||r.pending)&&(!query||[r.type,r.code,r.original].some(s=>s.includes(query)));
+    const empty='<div class="box muted">Aucun logement pour cette sélection.</div>';
+    const rowNotes=r=>[r.original&&r.original!==r.type?'Plan '+r.original:'',...r.warnings].filter(Boolean).join(' · ');
+    function edit(r,i){
+      return `<tr><td colspan="4"><div class="choice"><strong>${esc(r.code)}</strong><select id="umChoice" aria-label="Source du logement">
+      ${select('auto',r.mode,'Suivre le plan')}${select('type',r.mode,'Type vérifié')}${select('direct',r.mode,'Mesure de l’étage')}${select('exclude',r.mode,'Exclure')}</select>
+      <input id="umAssign" list="umKnown" maxlength="64" value="${esc(r.type)}" aria-label="Type vérifié"><datalist id="umKnown">${index.types.map(t=>select(t,null)).join('')}</datalist>
+      <button class="primary" data-apply="${i}">Appliquer</button><button data-act="cancel">Annuler</button></div>
+      <div class="muted">Une mesure de l’étage remplace tout le type pour ce logement. « Suivre le plan » rétablit le repère d’origine ou retire un ajout manuel.</div></td></tr>`;
+    }
+    function units(rows){
+      return rows.map(r=>{
+        const i=data.rows.indexOf(r);
+        return `<tr><td>${rowLink(r,i)}</td><td>${typeLink(r)}<div class="muted">${esc(rowNotes(r))}</div></td>
+        <td>${r.lines.length?r.lines.map(net).join('<br>'):'—'}</td><td><button data-edit="${i}" class="${r.pending?'warn':''}">${esc(r.status)} ▾</button></td></tr>${editRow===i?edit(r,i):''}`;
+      }).join('');
+    }
+    function byFloor(rows){
+      const sections=floors.map(f=>{
+        const list=rows.filter(r=>r.page===f.page);
+        if(!list.length&&(query||issues||level&&level!==String(f.page)))return '';
+        const shown=expanded.has(f.page)!==!!(query||issues||level);
+        return `<tr class="floor"><td colspan="4"><button data-floor="${f.page}" aria-expanded="${shown}">${shown?'▾':'▸'} ${esc(f.level)}</button> &nbsp; ${esc(f.sheet)} · ${count(list.length,'repère')} · ${count(list.filter(r=>r.lines.length).length,'chiffré')}</td></tr>${shown?units(list):''}`;
+      }).join('');
+      return sections?`<div class="scroll"><table><thead><tr><th>Logement</th><th>Unité type</th><th>Quantités nettes</th><th>Source / correction</th></tr></thead><tbody>${sections}</tbody></table></div>`:empty;
+    }
+    function byType(rows){
+      const types=index.types.filter(t=>rows.some(r=>r.type===t)||!level&&!issues&&t.includes(query));
+      if(!types.length)return empty;
+      if(!types.includes(active))active=types[0];
+      const views=index.views.get(active)||[],links=config.links.filter(l=>l.type===active);
+      const list=rows.filter(r=>r.type===active);
+      const doc=config.details,page=state.documentKey===doc?state.page:null;
+      const traced=items.map((r,i)=>({r,i})).filter(({r})=>r.documentKey===doc);
+      const belongs=(l,r)=>l.page===r.page&&l.id===r.id;
+      const choices=traced.filter(({r})=>links.some(l=>belongs(l,r))||(!onlyPage?views.some(v=>r.page===v.page)||!views.length||r.page===page:r.page===page));
+      const missing=links.filter(l=>!traced.some(({r})=>belongs(l,r)));
+      const mult=data.multipliers.filter(m=>m.type===active&&(!level||String(m.page)===level));
+      const card=views.map(v=>`<button data-detail="${details.indexOf(v)}">Ouvrir ${esc([v.view,v.sheet].filter(Boolean).join(' / '))} · nº ${esc(v.code)}</button>`).join('');
+      const total=mult.reduce((s,m)=>s+m.codes.length,0);
+      const totals=mult.map(m=>esc(m.level)+' × '+m.codes.length).join(' &nbsp; · &nbsp; ');
+      const factors=total?mult[0].lines.map(l=>esc(l.code)+' · '+fmt(l.net)+' × '+total+' = <b>'+fmt(l.net*total)+' '+esc(l.quantityUnit)+'</b>').join('<br>'):'';
+      return `<div class="types"><div class="scroll side">${types.map(t=>`<button data-type="${esc(t)}" aria-pressed="${t===active}">${esc(t||'Sans type')} <span>${rows.filter(r=>r.type===t).length}</span></button>`).join('')}</div>
+      <div class="scroll box"><div class="bar"><h3>${esc(active||'Sans type')}</h3>${card}</div>
+        <div class="muted">${method==='levels'?'Le calcul utilise les mesures des étages. Sélectionnez « Par unités types » pour appliquer les tracés ci-dessous.':'Tracez sur l’agrandi, puis cochez les mesures de ce type. Un tracé associé est retiré des quantités directes et des achats.'}</div>
+        ${!views.length?'<p class="warn">Aucun détail repéré pour ce type. Vérifiez la feuille de chaque tracé.</p>':''}
+        <details open><summary>Tracés associés · ${links.length}</summary>
+          ${page&&views.length?`<label class="trace"><input type="checkbox" id="umPage" ${onlyPage?'checked':''}>Feuille active seulement · p. ${page}</label>`:''}
+          ${missing.map(l=>`<button class="warn" data-unlink="${config.links.indexOf(l)}">Tracé absent p. ${l.page} · Retirer le lien</button>`).join('')}
+          ${choices.map(({r,i})=>{
+            const link=config.links.find(l=>belongs(l,r));
+            return `<label class="trace"><input type="checkbox" data-link="${i}" ${link?.type===active?'checked':''} ${!active||link&&link.type!==active?'disabled':''}><span>p. ${r.page} · ${esc(r.traceName||r.id)} · ${net(r)}${link&&link.type!==active?' · '+esc(link.type):''}</span></label>`;
+          }).join('')||'<div class="muted">Aucun tracé disponible sur cette feuille.</div>'}
+        </details>
+        <strong>${totals||'Aucun report pour le moment'}</strong><div>${factors}</div>
+        <table><thead><tr><th>Logement</th><th>Type</th><th>Net reçu</th><th>Source</th></tr></thead><tbody>${floors.map(f=>{
+          const group=list.filter(r=>r.page===f.page);
+          return group.length?`<tr class="floor"><td colspan="4">${esc(f.level)} · ${esc(f.sheet)}</td></tr>${units(group)}`:'';
+        }).join('')}</tbody></table></div></div>`;
+    }
+    function byFinish(){
+      const list=data.totals.filter(t=>!level||String(t.page)===level);
+      return !list.length?'<div class="box muted">Aucune quantité répartie pour cette sélection.</div>':
+        `<div class="scroll"><table><thead><tr><th>Étage</th><th>Code</th><th>Fini</th><th>Repères</th><th>Net provisoire</th></tr></thead><tbody>${list.map(t=>`<tr><td>${esc(t.level)}</td><td>${esc(t.code)}</td><td>${esc([t.label,t.format,t.color].filter(Boolean).join(' · '))}</td><td>${t.codes.size}</td><td><b>${fmt(t.net)} ${esc(t.unit)}</b></td></tr>`).join('')}</tbody></table></div>`;
+    }
+    function render(keep=false){
+      const position=keep?[...$('Content').querySelectorAll('.scroll')].map(el=>el.scrollTop):[];
+      root.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.tab===tab)));
+      $('Search').hidden=tab==='totals';
+      const rows=data.rows.filter(matches);
+      $('Content').innerHTML=tab==='totals'?byFinish():tab==='types'?byType(rows):byFloor(rows);
+      $('Content').querySelectorAll('.scroll').forEach((el,i)=>{el.scrollTop=position[i]||0;});
+      if(!keep)$('Content').querySelector('.side [aria-pressed=true]')?.scrollIntoView({block:'nearest'});
+      last={project:project.id,type:active,tab};
+    }
+    function sheets(){
+      const note=['JMC-BN',project.name,method==='types'?'Par unités types':'Par étage','Net provisoire · logements uniquement',data.covered+' / '+data.rows.filter(r=>r.mode!=='exclude').length+' repères chiffrés'];
+      return [
+        ['Par étage',[note,['Étage','Feuille','Fini','Désignation','Format','Couleur','Net','Unité','Repères'],...data.totals.map(t=>[t.level,t.sheet,t.code,t.label,t.format,t.color,t.net,t.unit,[...t.codes].join(', ')])]],
+        ['Par logement',[note,['Étage','Feuille','Logement','Type','Source','Fini','Désignation','Net','Unité','PDF source','Page source','Tracé','Contrôle'],...data.rows.flatMap(r=>(r.lines.length?r.lines:[null]).map(l=>[r.level,r.sheet,r.code,r.type,r.status,l?.code,l?.label,l?.net,l?.quantityUnit,l?.document,l?.page,l?.traceName,rowNotes(r)]))]],
+        ['Par unité type',[note,['Type','Étage','Feuille','Multiplicateur','Logements','Fini','Désignation','Net par logement','Unité','Net réparti','Page agrandie','Tracé'],...data.multipliers.flatMap(m=>m.lines.map(l=>[m.type,m.level,m.sheet,m.codes.length,m.codes.join(', '),l.code,l.label,l.net,l.quantityUnit,l.net*m.codes.length,l.page,l.traceName]))]],
+        ['Contrôles',[note,['Étage','Logement','Type au plan','Type retenu','État','Vérifications'],...data.rows.filter(r=>r.warnings.length||r.mode!=='auto'||!r.lines.length).map(r=>[r.level,r.code,r.original,r.type,r.status,rowNotes(r)]),...index.extras.map(e=>['',e.code,'',e.type,'Sans étage'])]]
+      ];
+    }
+    function navigate(doc,d){
+      const source={documentKey:doc,page:d.page};
+      if(Number.isFinite(d.x)&&Number.isFinite(d.y))source.rect={x:d.x-220,right:d.x+220,y:d.y-250,bottom:d.y+250};
+      closeDialog();return openSource(source);
+    }
+    async function change(e){
+      const el=e.target;
+      if(el===$('Levels')||el===$('Details'))return load(true);
+      if(el===$('Method')){
+        if(!config){el.value=method;return;}
+        try{if(await save(config,el.value))recalc();}finally{el.value=method;}
+      }
+      if(el===$('Level')){expanded.clear();level=el.value;editRow=-1;render();}
+      if(el===$('Page')){onlyPage=el.checked;render();}
+      if(el===$('Assign'))$('Choice').value='type';
+      if(el.dataset.link!==undefined){
+        const r=items[+el.dataset.link],links=config.links.filter(l=>l.page!==r.page||l.id!==r.id);
+        if(el.checked)links.push({page:r.page,id:r.id,type:active});
+        try{if(await save({...config,links}))recalc(true);}catch(err){el.checked=!el.checked;throw err;}
+      }
+    }
+    async function click(e){
+      const b=e.target.closest('button');if(!b||busy)return;
+      const d=b.dataset,a=d.act;
+      if(a==='traces'){closeDialog();return openTraces();}
+      if(a==='detect'){closeDialog();return detect();}
+      if(a==='recheck')return load(true);
+      if(!index)return;
+      if(a==='excel')return exportBook(sheets());
+      if(a==='issues'){expanded.clear();issues=!issues;query='';level='';$('Level').value=$('Search').value='';tab='floors';editRow=-1;return recalc();}
+      if(a==='add'){
+        $('Content').innerHTML=`<div class="box"><h3>Ajouter un logement manquant</h3><div class="bar">
+          <select id="umFloor" aria-label="Étage">${floors.map(f=>select(String(f.page),level,f.level+' · '+f.sheet)).join('')}</select>
+          <input id="umNumber" maxlength="40" aria-label="Numéro du logement" placeholder="Numéro">
+          <input id="umNewType" maxlength="64" aria-label="Code du type" placeholder="Type">
+          <button data-act="create" class="primary">Ajouter</button><button data-act="cancel">Annuler</button></div></div>`;return;
+      }
+      if(a==='create'){
+        const page=Number($('Floor').value),code=$('Number').value.trim().toUpperCase(),type=$('NewType').value.trim().toUpperCase();
+        if(!page||!type||!code||data.rows.some(r=>r.code===code))return message('Vérifiez le type, l’étage et le numéro unique du logement.',true);
+        if(await save({...config,edits:[...config.edits,{page,code,type,mode:'type',added:true}]})){
+          expanded.clear();tab='floors';issues=false;$('Search').value=query=code;$('Level').value=level='';recalc();
+        }return;
+      }
+      if(d.tab){expanded.clear();tab=d.tab;editRow=-1;if(tab==='totals'){query='';$('Search').value='';issues=false;return recalc();}return render();}
+      if(d.type!==undefined){
+        if(tab==='floors'){$('Search').value=query='';$('Level').value=level='';issues=false;}
+        active=d.type;tab='types';editRow=-1;return recalc();
+      }
+      if(d.detail!==undefined)return navigate(config.details,details[+d.detail]);
+      if(d.unit!==undefined)return navigate(config.levels,data.rows[+d.unit]);
+      if(d.floor){const n=Number(d.floor);if(expanded.has(n))expanded.delete(n);else expanded.add(n);return render(true);}
+      if(a==='cancel'||d.edit!==undefined){editRow=a==='cancel'?-1:+d.edit;render(true);$('Choice')?.focus();return;}
+      if(d.unlink!==undefined){if(await save({...config,links:config.links.filter((l,i)=>i!==+d.unlink)}))recalc();return;}
+      if(d.apply!==undefined){
+        const row=data.rows[+d.apply],mode=$('Choice').value,type=$('Assign').value.trim().toUpperCase();
+        if(mode==='type'&&!type)return message('Indiquez le type vérifié.',true);
+        const edits=config.edits.filter(r=>r.page!==row.page||r.code!==row.code);
+        if(mode!=='auto')edits.push({page:row.page,code:row.code,mode,...(row.added?{added:true}:{}),...(mode==='type'||row.added?{type:type||row.type}:{})});
+        if(await save({...config,edits})){editRow=-1;recalc(true);}
+      }
+    }
+    $('Search').oninput=e=>{expanded.clear();query=e.target.value.trim().toUpperCase();editRow=-1;render();};
+    root.onclick=e=>click(e).catch(fail);
+    root.onchange=e=>change(e).catch(fail);
+    load().catch(fail);
+  }
+  return {open};
+});
 const physicalUnits = (function createPhysicalUnits() {
   const norm=value=>String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().replace(/\s+/g,' ').trim();
   const legacyNumber=/^(?:\d{2,5}|[A-Z]\d{2,4}[A-Z]?)$/;
   const levelNumber=/^[1-9]\d?-(?:0[1-9]|[1-9]\d)$/;
   const unitNumber=value=>legacyNumber.test(value)||levelNumber.test(value);
-  const unitType=/^(?:[A-Z][A-Z0-9._-]{0,15}|[1-9]CC)$/i;
+  const compactPattern=/^(?:(?:GR\.)?BAC|[1-9]C[CH])-\d{1,2}[A-Z]?(?:\+DEN|\+M_(?:RDC|2NIV))?(?:\(INV\))?$/;
+  const upperLevel=value=>/\+M_2NIV(?:\(INV\))?$/.test(value);
+  const unitType=value=>/^(?:[A-Z][A-Z0-9._-]{0,15}|[1-9]CC)$/i.test(value)||compactPattern.test(value);
   const code=value=>{const match=norm(value).match(/^TYPE\s+([A-Z][A-Z0-9._-]{0,15})$/);return match&&!/^(?:DE|DES|DU|LE|LA|LES|MUR|PORTE|FENETRE|COUPE|DETAIL|NIVEAU)$/.test(match[1])?match[1]:null;};
   const explicitType=value=>norm(value).match(/^UNITE\s+([1-9]CC|STU\.?)$/)?.[1].replace(/\.$/,'')||null;
+  // Repère compact de logement, sans le mot TYPE. Un code seul, une
+  // dimension voisine ou une liste de numéros ne suffit pas.
+  const compactType=value=>norm(value).replace(/[‐‑–−]/g,'-').replace(/\s*-\s*/g,'-')
+    .match(compactPattern)?.[0]||null;
   const valid=row=>row&&typeof row.text==='string'&&['x','y','width','height','cx','cy'].every(k=>Number.isFinite(row[k]))&&row.width>0&&row.height>0;
   const bounds=row=>({x:row.x,y:row.y,width:row.width,height:row.height});
   function unique(rows) {
@@ -19497,22 +20235,28 @@ const physicalUnits = (function createPhysicalUnits() {
     if(options.eligible===false)return [];
     const right=Number.isFinite(options.contentRight)?options.contentRight:Infinity,height=Number.isFinite(options.height)?options.height:Infinity;
     const rows=texts.filter(valid).filter(t=>t.cx<right&&t.cy>(Number.isFinite(height)?height*.06:0)&&t.cy<height*.94);
-    const types=rows.filter(t=>code(t.text)||explicitType(t.text)),tokens=rows.filter(t=>norm(t.text)==='TYPE');
+    const types=rows.filter(t=>code(t.text)||explicitType(t.text)||compactType(t.text)),tokens=rows.filter(t=>norm(t.text)==='TYPE');
     for(const token of tokens) {
       const near=rows.filter(t=>code('TYPE '+t.text)&&t.x>=token.x+token.width-.1&&t.x-token.x-token.width<=token.height*2&&Math.abs(t.cy-token.cy)<=Math.min(t.height,token.height)*.35);
       if(near.length!==1)continue;
       const value=near[0],x=token.x,y=Math.min(token.y,value.y),width=value.x+value.width-x,h=Math.max(token.y+token.height,value.y+value.height)-y;
       types.push({text:'TYPE '+value.text.trim(),x,y,width,height:h,cx:x+width/2,cy:y+h/2});
     }
-    const names=unique(types.slice(0,512)),numbers=unique(rows.filter(t=>unitNumber(norm(t.text))).slice(0,8192)),pairs=[];
+    // La mezzanine est le prolongement d'un logement numéroté à l'étage inférieur.
+    const mezzanine=options.mezzanine===true;
+    const names=unique(types.slice(0,512)),numbers=unique(rows.filter(t=>unitNumber(norm(t.text))||mezzanine&&/^[1-9]\d{2,3}\.M$/.test(norm(t.text))).slice(0,8192)),pairs=[];
     for(const type of names) {
-      const explicit=explicitType(type.text);
+      const explicit=explicitType(type.text),compact=compactType(type.text);
+      const upper=upperLevel(compact);
+      if(upper&&!mezzanine)continue;
       for(const number of numbers) {
-        if(!(explicit?levelNumber:legacyNumber).test(norm(number.text)))continue;
+        const value=norm(number.text);
+        if(upper?!/^[1-9]\d{2,3}\.M$/.test(value):!(explicit?levelNumber:legacyNumber).test(value))continue;
         const h=Math.max(type.height,number.height),minimum=Math.min(type.height,number.height),dy=number.cy-type.cy,dx=Math.abs(number.cx-type.cx),ratio=number.height/type.height;
         // Un libellé UNITÉ n'associe que le numéro de niveau-série imprimé
         // immédiatement dessous, centré et dans un corps comparable.
-        if(explicit&&(dy<minimum*.8||dy>h*1.8||dx>minimum*.5||ratio<.8||ratio>1.25))continue;
+        if(compact&&((!upper&&!/^[1-9]\d{2,3}$/.test(value))||number.width>type.width*1.15))continue;
+        if((explicit||compact)&&(dy<minimum*.8||dy>h*1.8||dx>minimum*.5||ratio<.8||ratio>1.25))continue;
         if(dy<minimum*.3||dy>h*2.5||dx>h*.65||ratio<.5||ratio>2.5)continue;
         pairs.push({type,number,score:dy/h+dx/h*3});
       }
@@ -19521,14 +20265,15 @@ const physicalUnits = (function createPhysicalUnits() {
       const ranked=list.filter(p=>p[field]===value).sort((a,b)=>a.score-b.score);
       // Pour le nouveau format explicite, chaque ligne doit avoir un seul
       // partenaire admissible ; la proximité ne tranche pas deux numéros.
-      if((explicitType(value.text)||levelNumber.test(norm(value.text)))&&ranked.length!==1)return null;
+      if((explicitType(value.text)||ranked.some(p=>compactType(p.type.text))||levelNumber.test(norm(value.text)))&&ranked.length!==1)return null;
       return ranked.length&&(!ranked[1]||ranked[1].score-ranked[0].score>.6)?ranked[0]:null;
     };
     const result=[];
     for(const type of names) {
       const pair=winner(pairs,'type',type);if(!pair||winner(pairs,'number',pair.number)!==pair)continue;
-      const explicit=explicitType(type.text);
-      result.push({...type,text:'UNITÉ '+norm(pair.number.text),physicalUnit:{code:norm(pair.number.text),type:explicit||code(type.text),typeLabel:explicit||type.text.trim().split(/\s+/).at(-1),source:'type-number-pair',typeBounds:bounds(type),numberBounds:bounds(pair.number)}});
+      const explicit=explicitType(type.text),compact=compactType(type.text);
+      const number=norm(pair.number.text).replace(/\.M$/,'');
+      result.push({...type,text:'UNITÉ '+number,physicalUnit:{code:number,type:explicit||compact||code(type.text),typeLabel:explicit||compact||type.text.trim().split(/\s+/).at(-1),source:'type-number-pair',typeBounds:bounds(type),numberBounds:bounds(pair.number)}});
     }
     return result;
   }
@@ -19540,13 +20285,13 @@ const physicalUnits = (function createPhysicalUnits() {
   function roster(units) {
     const numbers=new Map();
     for(const unit of units) {
-      if(!unit)continue;
+      if(!unit||upperLevel(unit.type||unit.typeLabel||''))continue;
       const number=norm(unit.code)||norm(unit.label).match(/^(?:UNITE|LOGEMENT|APPARTEMENT) (\S+)$/)?.[1];
       if(!unitNumber(number))continue;
       const type=unit.typeLabel||unit.type;
       if(!numbers.has(number))numbers.set(number,new Map());
       const types=numbers.get(number);
-      if(typeof type==='string'&&unitType.test(type)&&!types.has(norm(type)))types.set(norm(type),type);
+      if(typeof type==='string'&&unitType(type)&&!types.has(norm(type)))types.set(norm(type),type);
     }
     return [...numbers].sort(([a],[b])=>a.localeCompare(b,'fr-CA',{numeric:true})||a.localeCompare(b)).map(([code,types])=>({
       code,type:types.size===1?types.values().next().value:null
@@ -19558,7 +20303,7 @@ const physicalUnits = (function createPhysicalUnits() {
     for(const [page,units] of Object.entries(inventory)) {
       if(!/^[1-9]\d*$/.test(page)||+page>pages||!Array.isArray(units)||units.length>3000)fail();
       if(units.some(unit=>!unit||typeof unit.code!=='string'||!unitNumber(unit.code)||
-        (unit.type!==null&&(typeof unit.type!=='string'||!unitType.test(unit.type))))||
+        (unit.type!==null&&(typeof unit.type!=='string'||!unitType(unit.type))))||
         new Set(units.map(unit=>unit.code)).size!==units.length)fail();
     }
   }
@@ -30077,6 +30822,13 @@ const sanitarySymbols = (function createSanitarySymbols() {
         const ratio = physicalLength / physicalWidth;
         if (physicalLength >= 2.8 && physicalLength <= 6.8 && physicalWidth >= 1.1 && physicalWidth <= 3.2 &&
           ratio >= 1.5 && ratio <= 3.8 && shape.corners >= 8 && shape.maxTurn < 1.55) basins.push(shape);
+        // Les exportations CAO représentent aussi le drain par un petit
+        // cercle régulier à 24 segments. Refuser les attributs irréguliers.
+        if (shape.corners===24 && ring.length===24 && physicalWidth>=.1 && physicalLength<=.28 &&
+            ratio<=1.05 && shape.minTurn>.17 && shape.maxTurn<.36 && shape.longestEdge/shape.shortestEdge<1.22) {
+          const radii=ring.map(p=>Math.hypot(p.x-shape.center.x,p.y-shape.center.y));
+          if(Math.max(...radii)<=1.035*Math.min(...radii))drains.push(shape);
+        }
         if (shape.corners === 8 && physicalLength >= 0.1 && physicalLength <= 0.45 &&
           physicalWidth >= 0.1 && ratio <= 1.3 && shape.minTurn > 0.35 && shape.maxTurn < 1.2 &&
           shape.longestEdge / shape.shortestEdge < 1.8) drains.push(shape);
@@ -30095,6 +30847,12 @@ const sanitarySymbols = (function createSanitarySymbols() {
           drain.bounds.right >= bounds.right || drain.bounds.bottom >= bounds.bottom) continue;
         if (!drain.ring.every(point => contains(basin.ring, point, spend))) continue;
         const { center, axes } = basin;
+        if(drain.corners===24){
+          const x=drain.center.x-center.x,y=drain.center.y-center.y;
+          const offset=Math.abs(x*axes.major.x+y*axes.major.y)/axes.length;
+          const side=Math.abs(x*axes.minor.x+y*axes.minor.y)/axes.width;
+          if(basin.interruption||axes.length*scale<3.5||axes.length*scale>6.2||offset<.18||offset>.46||side>.15)continue;
+        }
         const rim = !basin.interruption && basins.find(other => {
           spend();
           if (other.interruption) return false;
@@ -35377,8 +36135,8 @@ const finishSchedules = (function createFinishSchedules() {
     return value;
   }
 
-  function coordinate(value, label) {
-    if (typeof value !== 'number' || !Number.isFinite(value) || value < 0 || value > LIMITS.coordinate) {
+  function coordinate(value, label, allowNegative = false) {
+    if (typeof value !== 'number' || !Number.isFinite(value) || value < (allowNegative ? -LIMITS.coordinate : 0) || value > LIMITS.coordinate) {
       throw new TypeError(label + ' : coordonnées de source invalides.');
     }
     return value;
@@ -35440,16 +36198,18 @@ const finishSchedules = (function createFinishSchedules() {
       right: Math.max(...words.map(w => w.right)), bottom: Math.max(...words.map(w => w.bottom)) };
   }
 
-  function positionedWords(items) {
+  function positionedWords(items, pageWidth, pageHeight) {
     const words = [], seen = new Set();
+    const bounded = pageWidth > 0 && pageHeight > 0;
     let chars = 0;
     for (const item of items) {
       object(item, 'Texte positionné');
       const text = string(item.text, 'Texte positionné', 12000, true);
-      for (const key of ['x', 'y', 'width', 'height']) coordinate(item[key], 'Texte positionné');
+      for (const key of ['x', 'y']) coordinate(item[key], 'Texte positionné', bounded);
+      for (const key of ['width', 'height']) coordinate(item[key], 'Texte positionné');
       if (item.x + item.width > LIMITS.coordinate || item.y + item.height > LIMITS.coordinate) throw new TypeError('Texte positionné : coordonnées hors limite.');
-      if (item.cx !== undefined) coordinate(item.cx, 'Centre du texte');
-      if (item.cy !== undefined) coordinate(item.cy, 'Centre du texte');
+      if (item.cx !== undefined) coordinate(item.cx, 'Centre du texte', bounded);
+      if (item.cy !== undefined) coordinate(item.cy, 'Centre du texte', bounded);
       chars += text.length;
       if (chars > LIMITS.chars) return null;
       if (!text.trim() || !item.width || !item.height) continue;
@@ -35460,7 +36220,14 @@ const finishSchedules = (function createFinishSchedules() {
         const width = item.width * match[0].length / text.length;
         const token = { text: clean(match[0]), x, y: item.y, right: x + width, bottom: item.y + item.height, height: item.height,
           cx: x + width / 2, cy: item.y + item.height / 2 };
-        const key = [token.text, x, token.y, token.right, token.bottom].join('\u0001');
+        // Un repère de rive peut dépasser de quelques dixièmes de point.
+        // Ramener le bord négatif à l’origine sans décaler les autres mots.
+        if (bounded && (token.x < 0 || token.y < 0)) {
+          if (token.cx < 0 || token.cy < 0) continue;
+          token.x = Math.max(0, token.x);
+          token.y = Math.max(0, token.y);
+        }
+        const key = [token.text, token.x, token.y, token.right, token.bottom].join('\u0001');
         if (!seen.has(key)) { words.push(token); seen.add(key); }
         if (words.length > LIMITS.words) return null;
       }
@@ -35506,13 +36273,17 @@ const finishSchedules = (function createFinishSchedules() {
   function headings(lines) {
     const result = [];
     for (const line of lines) for (const group of segments(line)) {
-      const start = group.findIndex(word => norm(word.text) === 'TABLEAU' || norm(word.text) === 'NOTES');
+      const start = group.findIndex(word => /^(TABLEAU|LEGENDE|NOTES)$/.test(norm(word.text)));
       if (start < 0) continue;
       const words = group.slice(start), text = fieldText(words), s = norm(text);
-      if (!/^TABLEAU\b/.test(s) && !/^NOTES? GENERALES? FINIS\b/.test(s)) continue;
+      const legend = /^LEGENDE (?:DES )?(?:FINIS|FINITIONS|REVETEMENTS)\b/.test(s);
+      if (!legend && !/^TABLEAU\b/.test(s) && !/^NOTES? GENERALES? FINIS\b/.test(s)) continue;
       const rect = bounds(words);
-      const kind = /^NOTES/.test(s) ? 'notes' : /\bBOISERIES?\b/.test(s) ? 'woodwork' : /\bQUINCAILLERIE\b/.test(s) ? 'hardware' : /\bFINIS\b/.test(s) ? 'finishes' : 'other';
-      result.push({ ...rect, cx: (rect.x + rect.right) / 2, height: rect.bottom - rect.y, text, kind, scope: scopeOf(text) });
+      const kind = /^NOTES/.test(s) ? 'notes' : /\bBOISERIES?\b/.test(s) ? 'woodwork' : /\bQUINCAILLERIE\b/.test(s) ? 'hardware' :
+        legend || /\bFINIS\b/.test(s) ? 'finishes' : 'other';
+      const floorOnly = /\b(?:DE|DU) (?:PLANCHERS?|SOLS?)\b/.test(s) &&
+        !/\b(MURS?|MURALE?S?|MURAUX|PLAFONDS?|DOSSERETS?|PLINTHES?)\b/.test(s);
+      result.push({ ...rect, cx: (rect.x + rect.right) / 2, height: rect.bottom - rect.y, text, kind, legend, floorOnly, scope: scopeOf(text) });
     }
     return result.sort((a, b) => a.y - b.y || a.x - b.x);
   }
@@ -35520,7 +36291,7 @@ const finishSchedules = (function createFinishSchedules() {
   function headerName(text) {
     const s = norm(text).replace(/[^A-Z]/g, '');
     if (s === 'TYPE' || s === 'CODE') return 'code';
-    if (s === 'DESCRIPTION' || s === 'DESIGNATION') return 'label';
+    if (['DESCRIPTION', 'DESIGNATION', 'MATERIAU', 'REVETEMENT'].includes(s)) return 'label';
     if (['COMPAGNIE', 'CIE', 'FABRICANT', 'MANUFACTURIER'].includes(s)) return 'manufacturer';
     if (s === 'SERIE') return 'series';
     if (s === 'MODELE') return 'model';
@@ -35562,9 +36333,9 @@ const finishSchedules = (function createFinishSchedules() {
       const header = candidates.sort((a, b) => a.y - b.y || Math.abs((a.x + a.right) / 2 - head.cx) - Math.abs((b.x + b.right) / 2 - head.cx))[0];
       if (!header) continue;
       const next = heads.find(other => other.y > header.bottom && other.cx > header.x && other.cx < header.right);
-      tables.push({ ...header, kind: head.kind, scope: head.scope, bottom: next ? next.y : bottom, title: head.text, titleY: head.y });
+      tables.push({ ...header, head, bottom: next ? next.y : bottom });
     }
-    return tables.sort((a, b) => a.titleY - b.titleY || a.x - b.x);
+    return tables.sort((a, b) => a.head.y - b.head.y || a.x - b.x);
   }
 
   function cellsFor(words, columns) {
@@ -35590,21 +36361,59 @@ const finishSchedules = (function createFinishSchedules() {
     return '';
   }
 
-  function classify(label, category, kind) {
+  function classify(label, category, kind, floorHeading = false) {
     const s = norm(label);
-    if (/\b(ARMOIRES?|EBENISTERIE|COMPTOIRS?|CAISSONS?|VANITES?|LAVABOS?|ROBINETS?|EVIERS?)\b/.test(s)) return null;
+    if (/\b(ARMOIRES?|EBENISTERIE|COMPTOIRS?|CAISSONS?|VANITES?|LAVABOS?|ROBINETS?|EVIERS?|TAPIS ROULANTS?|PEINTURES?|PAPIER PEINT)\b/.test(s)) return null;
     if (/\bSEUILS?\b/.test(s)) return { family: 'threshold', usages: ['threshold'] };
     if (/\bQUARTZ\b/.test(s)) return null;
     if (/\bPLINTHES?\b/.test(s)) return { family: 'baseboard', usages: ['baseboard'] };
     if (/\bMOULURES?\b/.test(s)) return { family: 'moulding', usages: ['moulding'] };
-    if (kind !== 'finishes' || !families.has(category)) return null;
+    if (kind !== 'finishes') return null;
+    // Dans une légende sans rubrique, la description doit nommer une
+    // seule matière. Ne jamais la déduire du préfixe du code.
+    const explicitSection = !!category;
+    if (!category) {
+      const materials = new Set(s.split(/[^A-Z]+/).map(categoryOf).filter(Boolean));
+      if (materials.size !== 1) return null;
+      [category] = materials;
+    }
+    if (!families.has(category)) return null;
     const result = [];
-    if (/\b(PLANCHERS?|SOL|FLOOR)\b/.test(s)) result.push('floor');
-    if (/\b(MURS?|MURALE?S?|WALLS?)\b/.test(s)) result.push('wall');
+    if (/\b(PLANCHERS?|SOLS?|FLOOR)\b/.test(s)) result.push('floor');
+    if (/\b(MURS?|MURALE?S?|MURAUX|WALLS?)\b/.test(s)) result.push('wall');
     if (/\b(DOSSERETS?|DOSSERTS?|BACKSPLASH)\b/.test(s)) result.push('backsplash');
-    if (!result.length && ['ceramic', 'carpet'].includes(category) && /\b(LOBBY|CORRIDORS?|TAPIS|MOQUETTE)\b/.test(s)) result.push('floor');
+    if (!result.length && (floorHeading || ['ceramic', 'carpet'].includes(category) &&
+      (/\b(LOBBY|CORRIDORS?)\b/.test(s) || explicitSection && /\b(TAPIS|MOQUETTE)\b/.test(s)))) result.push('floor');
     if (!result.length) return null;
     return { family: category, usages: result };
+  }
+
+  // Certaines légendes n'ont que deux colonnes, sans en-tête. Partir
+  // du bord gauche du titre et suivre les codes alignés juste en dessous.
+  function* legendRows(head, lines) {
+    let x = head.x, bottom = head.bottom;
+    for (const line of lines) {
+      if (line.y < bottom) continue;
+      if (line.y - bottom > head.height * 3) break;
+      const start = line.words.findIndex(word => Math.abs(word.x - x) <= head.height);
+      if (start < 0) continue;
+      const first = line.words[start], code = first.text.replace(/:$/, '');
+      if (bottom === head.bottom && headerName(code) === 'code' && headerName(line.words[start + 1]?.text || '') === 'label') {
+        bottom = line.bottom;
+        continue;
+      }
+      if (!codePattern.test(code)) break;
+      const row = [first];
+      for (let i = start + 1; i < line.words.length; i++) {
+        const word = line.words[i];
+        if (word.x - row.at(-1).right > line.height * (row.length === 1 ? 7 : 3.5) || codePattern.test(word.text)) break;
+        row.push(word);
+      }
+      if (row.length === 1) break;
+      yield { code, row };
+      x = first.x;
+      bottom = line.bottom;
+    }
   }
 
   function analyze(input) {
@@ -35618,7 +36427,7 @@ const finishSchedules = (function createFinishSchedules() {
     const stats = { inputTexts: input.texts.length, words: 0, tables: 0, skippedRows: 0 };
     const budget = () => ({ entries: [], notes: [], issues: [{ code: 'input-budget', message: 'Limite de travail atteinte : page non analysée.' }], stats: { ...stats, budgetExceeded: true } });
     if (input.texts.length > LIMITS.items) return budget();
-    const words = positionedWords(input.texts);
+    const words = positionedWords(input.texts, input.width, input.height);
     if (!words) return budget();
     stats.words = words.length;
     if (!words.length) return { entries: [], notes: [], issues: [], stats };
@@ -35634,15 +36443,15 @@ const finishSchedules = (function createFinishSchedules() {
       const count = occurrences.get(key) || 0; occurrences.set(key, count + 1);
       return prefix + hash(key + ':' + count);
     };
-    const addNote = (text, rowWords, scope) => {
+    const addNote = (text, rowWords, scope, prefix = 'finish-note-') => {
       if (notes.length >= LIMITS.notes || text.length > 12000) return;
-      notes.push({ id: identifier('finish-note-', [scope, text]), text, scope, source: makeSource(rowWords) });
+      notes.push({ id: identifier(prefix, [scope, text]), text, scope, source: makeSource(rowWords) });
     };
     for (const table of tables) {
-      let category = '', scope = table.scope, current = null, lastBottom = table.y;
+      let category = '', scope = table.head.scope, current = null, lastBottom = table.y;
       const flush = () => {
         if (!current) return;
-        const label = fieldText(current.cells.label || []), type = classify(label, current.category, table.kind);
+        const label = fieldText(current.cells.label || []), type = classify(label, current.category, table.head.kind, table.head.floorOnly);
         if (type && label && label.length <= 2000) {
           const manufacturer = valueText(current.cells.manufacturer || []);
           const model = clean([valueText(current.cells.series || []), valueText(current.cells.model || [])].filter(Boolean).join(' '));
@@ -35683,6 +36492,22 @@ const finishSchedules = (function createFinishSchedules() {
       }
       flush();
       if (entries.length > LIMITS.entries) return budget();
+    }
+    const compact = heads.filter(head => head.legend && !tables.some(table => table.head === head));
+    if (tables.length + compact.length > LIMITS.tables) return budget();
+    for (const head of compact) {
+      let counted = false;
+      for (const { code, row } of legendRows(head, lines)) {
+        if (fieldText(row).length > 12000) continue;
+        const label = valueText(row.slice(1));
+        if (!label || label.length > 2000) continue;
+        const type = classify(label, '', head.kind, head.floorOnly);
+        if (!type) continue;
+        if (!counted) { stats.tables++; counted = true; }
+        const data = { code, label, ...type, scope: head.scope, manufacturer: '', model: '', color: '', formatText: '' };
+        entries.push({ id: identifier('finish-', data), ...data, source: makeSource(row) });
+        if (entries.length > LIMITS.entries) return budget();
+      }
     }
     // Un tableau PIÈCE/PLANCHER décrit des locaux sans donner de code de fini.
     // Garder uniquement une note de sa cellule plancher, jamais un produit ou
@@ -35740,11 +36565,36 @@ const finishSchedules = (function createFinishSchedules() {
       }
       flush();
     }
+    const parts=lines.flatMap(line=>segments(line).map(words=>({words,line,text:fieldText(words)})));
+    // Un renvoi d’architecture indique où lire les finis. Il ne désigne
+    // aucun produit. La suite doit appartenir à la même colonne de texte.
+    for (let i = 0; i < parts.length; i++) {
+      const part = parts[i];
+      if (part.text.length > 300 || !/\b(?:PLANS?|LEGENDES?|TABLEAUX?) (?:DES? )?FINIS\b/.test(norm(part.text))) continue;
+      let words = part.words;
+      if (!/\bVOIR\b/.test(norm(part.text))) {
+        for (let j = i + 1; j < parts.length; j++) {
+          const next = parts[j], gap = next.words[0].y - words[0].y;
+          if (next.line.cy - part.line.cy > words[0].height * 2.5) break;
+          if (gap > 0 && gap <= words[0].height * 1.8 && Math.abs(next.words[0].x - words[0].x) <= words[0].height) {
+            if (next.text.length <= 200) words = [...words, ...next.words];
+            break;
+          }
+        }
+      }
+      const text = norm(fieldText(words)).replace(/[\u2010-\u2014]/g, '-');
+      const target = /\bVOIR (?:LES? |LA )?(?:PAGES?|FEUILLES?|DESSINS?) (.+)$/.exec(text);
+      if (!target) continue;
+      const codes = target[1].replace(/\.$/, '').split(/,\s*| ET /);
+      if (!codes.every(code => /^(?:I|D|ID|DI)[-.]?\d{3,4}[A-Z]?$/.test(code))) continue;
+      const scope = scopeOf(text), where = scope === 'units' ? ' des unités' : scope === 'common' ? ' des espaces communs' : '';
+      const sheets = codes.length === 1 ? 'la feuille ' + codes[0] : 'les feuilles ' + codes.slice(0, -1).join(', ') + ' et ' + codes.at(-1);
+      addNote('Finis' + where + ' — voir ' + sheets + '.', words, scope, 'finish-ref-');
+    }
     // Les repères NF dans les détails peuvent prescrire une plinthe distincte
     // du tableau général. Exiger le titre de la SDB du logement, le texte de
     // légende et une occurrence du même repère dans la zone dessinée.
     const detailTitle=/\b(?:PLAN AGRANDI|DETAIL)\b.{0,12}\bSALLES?\s+DE\s+BAINS?\b.{0,12}\b(?:UNITE|LOGEMENT)\s+[A-Z]?\d{1,5}[A-Z]?\b/;
-    const parts=lines.flatMap(line=>segments(line).map(words=>({words,line,text:fieldText(words)})));
     const details=parts.filter(part=>detailTitle.test(norm(part.text)));
     if(details.length===1)for(const part of parts){
       const legend=/^(NF\d{1,4})\s+PLINTHE (?:DE|EN) (PORCELAINE|C[ÉE]RAMIQUE|GR[ÈE]S)\b/i.exec(part.text);
@@ -35762,7 +36612,7 @@ const finishSchedules = (function createFinishSchedules() {
     return { entries: validateEntries(entries), notes, issues, stats };
   }
 
-  return { version: 4, analyze, validateEntries };
+  return { version: 6, analyze, validateEntries };
 })();
 const specificationCatalog = (function createSpecificationCatalog(schedules) {
   const version=1,limits={documents:200,entries:10000,notes:3000,characters:2000000};
@@ -35806,10 +36656,13 @@ const specificationCatalog = (function createSpecificationCatalog(schedules) {
   }
   function replaceDocument(raw,doc) {const state=validate(raw),next=documentOf(doc);return validate({...state,documents:[...state.documents.filter(row=>row.key!==doc.key),next]});}
   function reusable(raw,key,pages) {
-    // Un index complet déjà enregistré fait partie du relevé. Relancer le
-    // devis à la demande permet d'appliquer une version d'extraction récente.
-    const doc=validate(raw).documents.find(row=>row.key===key);
-    return !!doc&&doc.engineVersion<=schedules.version&&doc.pages===pages&&doc.scannedPages===pages;
+    // Préserver les anciennes références et notes du relevé. Relire seulement
+    // les anciens résultats vides quand le moteur reconnaît de nouveaux tableaux.
+    return reusableDocument(validate(raw).documents.find(row=>row.key===key),pages);
+  }
+  function reusableDocument(doc,pages) {
+    return !!doc&&doc.engineVersion<=schedules.version&&doc.pages===pages&&doc.scannedPages===pages&&
+      (doc.engineVersion===schedules.version||doc.entries.length>0||doc.notes.length>0);
   }
   function identity(e) {return JSON.stringify([norm(e.code),e.scope,e.family,[...e.usages].sort(),norm(e.label),norm(e.manufacturer),norm(e.model),norm(e.color),norm(e.formatText)]);}
   function entries(raw,options={}) {
@@ -35851,8 +36704,92 @@ const specificationCatalog = (function createSpecificationCatalog(schedules) {
     const e=getEntry(raw,m[1]);if(!e||!e.usages.includes(m[2]))return null;
     return {name:displayLabel(e,m[2]),unit:m[3]==='sqft'?'pi²':m[3]==='pi'?'pi':'u',pack:'à préciser',coverage:null,price:null,labor:null,components:[],format:e.formatText,color:e.color,reference:e.code,source:e.source};
   }
-  return {version,limits,validate,replaceDocument,reusable,entries,getEntry,override,ignore,match,profileKey,profile,displayLabel};
+  return {version,limits,validate,replaceDocument,reusable,reusableDocument,entries,getEntry,override,ignore,match,profileKey,profile,displayLabel};
 })(finishSchedules);
+const designFinishReaderFactory = (function createDesignFinishReader({getState, catalog, open, inspect, readPage, result, render, save}) {
+  let running=null;
+  function sources() {
+    const state=getState(), workspace=state.estimation?.workspace;
+    if(!workspace?.project?.id)return [];
+    return (workspace.documents||[]).filter(doc=>{
+      if(doc.excluded||!doc.fingerprint?.startsWith('pdf:')||doc.fingerprint===state.documentKey)return false;
+      if(doc.discipline==='design'||doc.planTypeId==='design'||doc.planFolderId==='design')return true;
+      return (!doc.discipline||doc.discipline==='other')&&!doc.planFolderId&&
+        /(?:^|[^a-z])(?:design|finis|int[eé]rieur)(?:[^a-z]|$)/i.test(doc.fileName||doc.name);
+    }).map(doc=>({key:doc.fingerprint,name:doc.fileName||doc.name,pages:doc.sourcePageCount||doc.pageCount,
+      excluded:new Set((doc.excludedPages||[]).filter(n=>n<=(doc.sourcePageCount||doc.pageCount)))})).filter(doc=>doc.excluded.size<doc.pages);
+  }
+  function pending(force=false) {
+    const docs=sources();
+    if(!docs.length||force)return docs;
+    const specs=getState().estimation?.specifications;
+    const stored=new Map((specs?.documents||[]).map(d=>[d.key,d]));
+    return docs.filter(doc=>!catalog.reusableDocument(stored.get(doc.key),doc.pages));
+  }
+  function active() {return running?.current()?running:null;}
+  function scan(force=false) {
+    const existing=active();
+    if(existing)return existing.task;
+    const state=getState(),project=state.estimation?.workspace?.project?.id;
+    if(!project||state.indexing||state.specificationJob)return;
+    const queue=pending(force);
+    if(!queue.length)return;
+    const {indexToken,documentKey,loadVersion}=state;
+    const run={current:()=>{
+      const now=getState();
+      return running===run&&now.indexToken===indexToken&&now.loadVersion===loadVersion&&
+        now.documentKey===documentKey&&now.estimation?.workspace?.project?.id===project;
+    }};
+    running=run;
+    run.task=Promise.resolve().then(async()=>{
+      const failures=[];
+      for(const doc of queue) {
+        if(!run.current())return;
+        const eligible=()=>run.current()&&sources().some(source=>source.key===doc.key&&source.pages===doc.pages&&
+          source.excluded.size===doc.excluded.size&&[...source.excluded].every(n=>doc.excluded.has(n)));
+        if(!eligible())continue;
+        const job={key:doc.key,name:doc.name,total:doc.pages,done:0,pages:new Map(),unreadable:0};
+        run.progress=job;render();
+        let handle;
+        try {
+          handle=await open(doc.key);
+          if(handle.pdf.numPages!==doc.pages)throw new Error('Nombre de feuilles différent de la source enregistrée.');
+          for(let n=1;n<=doc.pages;n++){
+            if(!run.current())return;
+            if(doc.excluded.has(n))continue;
+            const page=await handle.pdf.getPage(n);
+            const info=await inspect(page);
+            if(!run.current())return;
+            readPage(job,info,n);
+            if(n%4===0||n===doc.pages)render();
+            await new Promise(resolve=>setTimeout(resolve,0));
+          }
+          if(!eligible())continue;
+          const next=result(job,doc.name);
+          if(doc.excluded.size){
+            next.issues=next.issues.filter(note=>!note.startsWith('Lecture interrompue'));
+            next.issues.push(doc.excluded.size+' feuille(s) retirée(s) ignorée(s).');
+          }
+          const current=getState().estimation,previous=current.specifications?.documents.find(row=>row.key===doc.key);
+          // Une relecture incomplète ne doit pas orpheliner des références affectées.
+          const ids=new Set(next.entries.map(row=>row.id));
+          if(previous?.entries.some(old=>!ids.has(old.id)))
+            throw new Error('Lecture différente. Références précédentes conservées, vérifiez la source.');
+          current.specifications=catalog.replaceDocument(current.specifications,next);
+          save();
+        } catch(error) {
+          if(eligible())failures.push(doc.name+' · '+error.message);
+        } finally {
+          if(handle)await handle.release();
+        }
+      }
+      if(run.current()&&failures.length)getState().specificationError=failures.join(' / ');
+    }).catch(error=>{if(run.current())getState().specificationError=error.message;})
+      .finally(()=>{const update=run.current();if(running===run)running=null;if(update)render();});
+    return run.task;
+  }
+  return {scan,active,pending};
+});
 const specificationPanelFactory = (function createSpecificationPanel(options) {
   const {host,getState,getView,getQuantityView,onApply,onActivate,onEdit,onIgnore,onSource,onRescan,onImport,onSelectItems,onLayoutChange}=options;
   const document=host.ownerDocument;
@@ -35869,7 +36806,7 @@ const specificationPanelFactory = (function createSpecificationPanel(options) {
     if(!properties){properties=document.createElement('div');properties.id='inspectorProperties';while(host.firstChild)properties.append(host.firstChild);host.append(properties);}
     properties.className='specification-pane';properties.setAttribute('role','tabpanel');properties.setAttribute('aria-labelledby','specTabProperties');
     const header=document.createElement('div');header.className='specification-tabs-header';header.innerHTML=`<div class="specification-tabs" role="tablist" aria-label="Panneau du relevé"><button type="button" id="specTabProperties" role="tab" data-spec-tab="properties" aria-controls="inspectorProperties">Propriétés</button><button type="button" id="specTabDevis" role="tab" data-spec-tab="devis" aria-controls="specDevisPane">Devis & finis</button><button type="button" id="specTabQuantities" role="tab" data-spec-tab="quantities" aria-controls="specQuantitiesPane">Quantités</button></div><button type="button" id="closeInspector" aria-label="Fermer le panneau" title="Fermer le panneau">×</button>`;host.prepend(header);
-    const devis=document.createElement('section');devis.id='specDevisPane';devis.className='specification-pane';devis.setAttribute('role','tabpanel');devis.setAttribute('aria-labelledby','specTabDevis');devis.innerHTML=`<div class="specification-intro"><h2>Devis & finis</h2><p id="specificationAnalysisStatus" role="status" aria-live="polite">Ajoutez les plans pour repérer leurs finis.</p><progress id="specificationProgress" hidden></progress></div><div class="specification-source-actions"><button type="button" id="specAddArchitecture">+ Architecture</button><button type="button" id="specAddDesign">+ Design</button><button type="button" id="specRescan">Relancer</button></div><details id="specSources"><summary id="specSourcesTitle">Sources du projet</summary><div id="specSourcesList"></div></details><label class="specification-search-label" for="specFinishSearch">Rechercher un fini<input id="specFinishSearch" type="search" placeholder="Code, produit, format…" autocomplete="off"></label><div class="specification-filters" aria-label="Localisation des finis"><button type="button" data-spec-filter="all">Tous</button><button type="button" data-spec-filter="units">Unités</button><button type="button" data-spec-filter="common">Espaces communs</button></div><p id="specFinishCount" class="specification-count"></p><div id="specFinishList"></div><details id="specNotes"><summary id="specNotesTitle">Notes de pose</summary><div id="specNotesList"></div></details><p class="specification-help">Les références proviennent des documents. Les quantités viennent des contours et des lignes mesurés.</p>`;host.append(devis);
+    const devis=document.createElement('section');devis.id='specDevisPane';devis.className='specification-pane';devis.setAttribute('role','tabpanel');devis.setAttribute('aria-labelledby','specTabDevis');devis.innerHTML=`<div class="specification-intro"><h2>Devis & finis</h2><p id="specificationAnalysisStatus" role="status" aria-live="polite">Ajoutez les plans pour repérer leurs finis.</p><progress id="specificationProgress" hidden></progress></div><div class="specification-source-actions"><button type="button" id="specAddArchitecture">+ Architecture</button><button type="button" id="specAddDesign">+ Design</button><button type="button" id="specRescan" title="Relire les finis du plan ouvert et des PDF Design du projet">Relancer</button></div><details id="specSources"><summary id="specSourcesTitle">Sources du projet</summary><div id="specSourcesList"></div></details><label class="specification-search-label" for="specFinishSearch">Rechercher un fini<input id="specFinishSearch" type="search" placeholder="Code, produit, format…" autocomplete="off"></label><div class="specification-filters" aria-label="Localisation des finis"><button type="button" data-spec-filter="all">Tous</button><button type="button" data-spec-filter="units">Unités</button><button type="button" data-spec-filter="common">Espaces communs</button></div><p id="specFinishCount" class="specification-count"></p><div id="specFinishList"></div><details id="specNotes"><summary id="specNotesTitle">Notes de pose</summary><div id="specNotesList"></div></details><p class="specification-help">Les références proviennent des documents. Les quantités viennent des contours et des lignes mesurés.</p>`;host.append(devis);
     const quantities=document.createElement('section');quantities.id='specQuantitiesPane';quantities.className='specification-pane';quantities.setAttribute('role','tabpanel');quantities.setAttribute('aria-labelledby','specTabQuantities');quantities.innerHTML=`<div class="specification-intro"><h2>Quantités par fini</h2><label for="specQuantityScope">Afficher<select id="specQuantityScope"><option value="auto">Sélection, sinon feuille</option><option value="page">Feuille entière</option></select></label><p id="specQuantityContext"></p></div><div id="specQuantityList"></div><p class="specification-help">Mesures nettes uniques · brouillons inclus. Les pertes et les répétitions sont présentées dans l’estimation.</p>`;host.append(quantities);
     host.addEventListener('click',event=>{
       const tab=event.target.closest('[data-spec-tab]');if(tab){setTab(tab.dataset.specTab,true);return;}
@@ -35895,6 +36832,7 @@ const specificationPanelFactory = (function createSpecificationPanel(options) {
   }
   function setTab(tab,focus=false) {
     if(!['properties','devis','quantities'].includes(tab))return;active=tab;
+    if(tab==='devis')options.onShow?.();
     for(const button of host.querySelectorAll('[data-spec-tab]')){const selected=button.dataset.specTab===tab;button.setAttribute('aria-selected',String(selected));button.tabIndex=selected?0:-1;if(selected&&focus)button.focus();}
     for(const [id,key] of [['inspectorProperties','properties'],['specDevisPane','devis'],['specQuantitiesPane','quantities']])find(id).hidden=key!==tab;
     render();
@@ -35926,20 +36864,41 @@ const specificationPanelFactory = (function createSpecificationPanel(options) {
     if(selection&&selection!==lastSelection&&active!=='properties')setTab('properties');lastSelection=selection;
     if(active==='devis') {
       const view=getView();find('specificationAnalysisStatus').textContent=view.status;
-      const progress=find('specificationProgress');progress.hidden=!view.job;progress.max=view.job?.total||1;progress.value=view.job?.done||0;find('specRescan').disabled=!state.pdf||!!view.job;
-      find('specSourcesTitle').textContent='Sources analysées · '+view.documents.length;find('specSourcesList').innerHTML=view.documents.length?view.documents.map(doc=>`<p><b>${esc(doc.name)}</b><small>${doc.scannedPages}/${doc.pages} feuilles · ${doc.status==='ready'?'analyse enregistrée':'à compléter'}</small>${doc.issues.length?'<small>'+doc.issues.map(esc).join(' · ')+'</small>':''}</p>`).join(''):'<p>Aucune analyse enregistrée. Ajoutez un plan Architecture ou Design.</p>';
+      const progress=find('specificationProgress');progress.hidden=!view.job;progress.max=view.job?.total||1;progress.value=view.job?.done||0;find('specRescan').disabled=!state.pdf||state.indexing||!!view.job;
+      find('specSourcesTitle').textContent='Sources analysées · '+view.documents.length;find('specSourcesList').innerHTML=view.documents.length?view.documents.map(doc=>`<p><b>${esc(doc.name)}</b><small>${doc.scannedPages}/${doc.pages} feuilles · ${doc.entries.length} fini${doc.entries.length>1?'s':''} · ${doc.status==='ready'?'analyse enregistrée':'à compléter'}</small>${doc.issues.length?'<small>'+doc.issues.map(esc).join(' · ')+'</small>':''}</p>`).join(''):'<p>Aucune analyse enregistrée. Ajoutez un plan Architecture ou Design.</p>';
       for(const button of host.querySelectorAll('[data-spec-filter]'))button.setAttribute('aria-pressed',String(button.dataset.specFilter===filter));
       const normal=search.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(),entries=view.entries.filter(e=>(filter==='all'||e.scope===filter)&&[e.code,e.label,e.model,e.manufacturer,e.color,e.formatText].join(' ').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().includes(normal));
       const reviewRows=entries.length?getQuantityView({scope:'page',byReference:true}).rows:[];
       const documentNames=new Map(view.documents.map(doc=>[doc.key,doc.name]));
-      const signature=JSON.stringify([entries,state.selection?.size||0,reviewRows,[...documentNames]]);
+      // Les agrandissements répètent souvent le même renvoi sur chaque
+      // feuille. Ne regrouper que son affichage, en gardant toutes les pages.
+      const notes=[],referrals=new Map();
+      for(const note of view.notes){
+        const link=note.id?.startsWith('finish-ref-'),key=link&&JSON.stringify([note.source.documentKey,note.text]);
+        if(link&&referrals.has(key)){referrals.get(key).pages.push(note.source.page);continue;}
+        const row={note,pages:[note.source.page],link};
+        notes.push(row);
+        if(link)referrals.set(key,row);
+      }
+      const referral=referrals.values().next().value?.note.text;
+      const attach='Si le plan manque, ajoutez son PDF avec « + Design ».';
+      const signature=JSON.stringify([entries,state.selection?.size||0,reviewRows,[...documentNames],!!view.job,search,filter,referral,view.documents.map(doc=>doc.issues)]);
       find('specFinishCount').textContent=entries.length+' référence'+(entries.length>1?'s':'')+' pertinente'+(entries.length>1?'s':'');
       if(signature!==lastEntries){
         lastEntries=signature;reviewByEntry=new Map();
         for(const row of reviewRows){if(!reviewByEntry.has(row.entryId))reviewByEntry.set(row.entryId,[]);reviewByEntry.get(row.entryId).push(row);}
-        find('specFinishList').innerHTML=entries.length?entries.map(entry=>renderEntry(entry,documentNames.get(entry.source.documentKey),state.selection?.size)).join(''):`<div class="specification-empty"><b>${view.job?'Lecture des documents…':search?'Aucun fini correspondant':'Aucun fini pertinent repéré'}</b><p>${view.job?'Les références apparaîtront à la fin de la lecture.':'Les tableaux de finis, plinthes, moulures et seuils sont recherchés dans les documents.'}</p></div>`;
+        const filtered=!!search||filter!=='all';
+        const unreadable=view.documents.some(doc=>doc.issues.some(issue=>issue.includes('sans texte lisible')));
+        const hint=referral?esc(referral)+' '+attach:'';
+        const scan=unreadable?'Certaines feuilles n’ont pas de texte lisible. Vérifiez la source et ajoutez un PDF avec texte ou une version OCR.':'';
+        const help=filtered?'Effacez la recherche ou sélectionnez Tous.':[hint,scan].filter(Boolean).join(' ')||'Vérifiez la légende du PDF dans Design, puis cliquez sur Relancer pour relire les finis depuis cette feuille.';
+        find('specFinishList').innerHTML=entries.length?entries.map(entry=>renderEntry(entry,documentNames.get(entry.source.documentKey),state.selection?.size)).join(''):`<div class="specification-empty"><b>${view.job?'Lecture des documents…':filtered?'Aucun fini correspondant':'Aucun fini pertinent repéré'}</b><p>${view.job?'Les références apparaîtront à la fin de la lecture.':help}</p></div>`;
       }
-      find('specNotes').hidden=!view.notes.length;find('specNotesTitle').textContent='Notes utiles · '+view.notes.length;find('specNotesList').innerHTML=view.notes.map(note=>`<p>${esc(note.text)}<small>${esc(note.source.sheetName||'Document')} · p. ${note.source.page}</small></p>`).join('');
+      find('specNotes').hidden=!notes.length;find('specNotesTitle').textContent='Notes utiles · '+notes.length;
+      find('specNotesList').innerHTML=notes.map(({note,pages,link})=>{
+        const location=pages.length===1&&note.source.sheetName||documentNames.get(note.source.documentKey)||'Document';
+        return `<p>${esc(note.text)}${link?' '+attach:''}<small>${esc(location)} · p. ${esc(pages.join(', '))}</small></p>`;
+      }).join('');
     }
     if(active==='quantities') {
       const view=getQuantityView({scope:quantityScope}),signature=JSON.stringify(view);if(signature===lastQuantities)return;lastQuantities=signature;
@@ -37198,7 +38157,7 @@ const quantityTransfer = (function createQuantityTransfer(ZipConstructor, XMLPar
   }
   function excludedFloorTitle(value) {
     const title=text(value).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase();
-    return /\b(?:TOIT(?:URE)?S?|PLAFONDS?|CEILINGS?|RCP|ROOF|DETAILS?|AGRANDI\w*|IMPLANTATION|LOGEMENTS?|ELEVATIONS?|COUPES?|FONDATIONS?|NOTES?|LEGENDE|TABLEAU|VOIR|PREVOIR|PARTIE\s+(?:HAUTE|BASSE))\b/.test(title);
+    return /_ZONE\s+[A-Z0-9]+$/i.test(title)||/\b(?:TOIT(?:URE)?S?|PLAFONDS?|CEILINGS?|RCP|ROOF|DETAILS?|AGRANDI\w*|IMPLANTATION|LOGEMENTS?|ELEVATIONS?|COUPES?|FONDATIONS?|NOTES?|LEGENDE|TABLEAU|VOIR|PREVOIR|PARTIE\s+(?:HAUTE|BASSE))\b/.test(title);
   }
 
   function floorContext(sheet,page,info={}) {
@@ -40233,7 +41192,7 @@ const quantitySummaryUIFactory = (function createQuantitySummaryUI({document,sta
   }
   return {bind};
 });
-const quantityTransferUIFactory = (function createQuantityTransferUI({document,getReport,transfer,review,getReview,getFollowup,saveReview,openSource,openHistory,encodeWorkbook,downloadBlob,openDialog,closeDialog,toast,projectName,summaryUI}) {
+const quantityTransferUIFactory = (function createQuantityTransferUI({document,getReport,transfer,review,getReview,getFollowup,saveReview,openSource,openHistory,encodeWorkbook,downloadBlob,openDialog,closeDialog,toast,projectName,summaryUI,openMethods}) {
   /* JMC-BN — Adaptations locales de Row Expand, Heatmap Chart, Bounding Box Citations,
      Decision Inbox et Approval Queue. Notices MIT des composants de référence.
 Copyright (c) 2026 F0Rextasy
@@ -40435,6 +41394,7 @@ SOFTWARE.
       <p class="qt-intro">Les mêmes quantités nettes, regroupées par fini, par niveau ou par unité.</p>
       <div class="qt-filters"><label>Fini / produit<select id="qtProduct"><option value="">Tous les finis</option>${report.products.map(p=>`<option value="${esc(p.key)}">${esc(p.code+' · '+p.label+' · '+(transfer.application(p))+' · '+(transfer.scopes[p.scope]||'Localisation à préciser'))}</option>`).join('')}</select></label><label>Bloc<select id="qtBlock"><option value="">Tous les blocs</option>${report.blocks.map(b=>`<option value="${esc(b.key)}">${esc(b.label)}</option>`).join('')}</select></label><label>Filtrer l’affichage<input type="search" id="qtSearch" placeholder="Fini, niveau, unité…" autocomplete="off" aria-describedby="qtSearchScope"></label></div>
       <div class="qt-navigation"><div class="qt-tabs" role="tablist" aria-label="Organisation des quantités"><span id="qtActiveIndicator" aria-hidden="true"></span><button id="qtTabFinishes" type="button" role="tab" aria-selected="true" aria-controls="qtResult">Par fini</button><button id="qtTabLevels" type="button" role="tab" aria-selected="false" aria-controls="qtResult" tabindex="-1">Par niveau</button><button id="qtTabUnits" type="button" role="tab" aria-selected="false" aria-controls="qtResult" tabindex="-1">Par unité</button></div>
+        ${openMethods?'<button type="button" id="qtMethods" class="qt-command">Unités types</button>':''}
         ${summaryUI?'<button class="qt-command" id="qtSummary" aria-controls="qtSummaryPanel" type="button">Résumé des quantités</button>':''}
         <button class="qt-command" id="qtOpenChecks" aria-controls="qtChecks" aria-pressed="false" type="button">Contrôles par étage</button>
         <button class="qt-command" id="qtOpenReceipt" aria-controls="qtReceipt" aria-pressed="false" type="button" hidden>Dernier transfert</button>
@@ -40464,6 +41424,7 @@ SOFTWARE.
       <input id="qtTemplateInput" type="file" accept=".xlsx" hidden aria-label="Sélectionner mon gabarit Excel vinyle">
     `,'quantity-transfer-dialog');
     const $=id=>document.getElementById(id),selection=()=>({productKey:$('qtProduct').value,blockKey:$('qtBlock').value,reviewedLevels:[...reviewed]});
+    if($('qtMethods'))$('qtMethods').onclick=()=>{if(!busy)openMethods();};
     const dialog=document.querySelector('.quantity-transfer-dialog'),alive=()=>dialog.isConnected;
     const detailButton=document.createElement('button');detailButton.type='button';detailButton.id='dossierQtDetails';detailButton.textContent='Détails';
     detailButton.setAttribute('aria-pressed','false');detailButton.setAttribute('aria-controls','qtResult');
@@ -43567,7 +44528,7 @@ const projectDashboard = (function createProjectDashboard(getStorage, projects, 
   const copy=value=>JSON.parse(JSON.stringify(value));
   const fail=message=>{throw new Error('Projet : '+message);};
   const id=value=>{if(typeof value!=='string'||!/^[A-Za-z0-9][A-Za-z0-9._:-]{0,79}$/.test(value))fail('identifiant invalide.');return value;};
-  const fields=['name','client','estimator','deadline','generalContractor','address','reference','notes','status','statusSource','favorite','archived'];
+  const fields=['name','client','estimator','deadline','generalContractor','address','reference','notes','status','statusSource','favorite','archived','takeoffMethod'];
   function deadlineTime(value) {
     if(typeof value!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(value))return Infinity;
     const date=new Date(value+'T00:00:00Z');
@@ -43593,6 +44554,7 @@ const projectDashboard = (function createProjectDashboard(getStorage, projects, 
       else {if(typeof value!=='string'||value.length>(field==='notes'?4000:200))fail('champ '+field+' invalide.');result[field]=value.trim();}
     }
     if(required)for(const field of ['name','client','estimator'])if(!result[field])fail('renseignez le nom du projet, le client et l’estimateur.');
+    if(result.takeoffMethod!==undefined&&!['levels','types'].includes(result.takeoffMethod))fail('méthode de relevé invalide.');
     if(result.name!==undefined&&!result.name)fail('nom du projet requis.');
     if(result.status!==undefined&&!statuses[result.status])fail('état du dossier invalide.');
     if(result.statusSource!==undefined&&!['automatic','manual'].includes(result.statusSource))fail('origine de l’état invalide.');
@@ -43825,7 +44787,7 @@ const projectDashboardUIFactory = (function createProjectDashboardUI(options) {
   function form(project=null){
     editing=project?.id||null;queue=[];
     const p=project||{},suggestions=[...new Set(all.map(p=>p.client).filter(Boolean))],estimator=p.estimator||getState().estimation?.workspace?.project.estimator||'';
-    host.innerHTML=`<div class="pd-shell pd-form-shell">${sidebar()}<div class="pd-stage"><header class="pd-top"><div class="pd-form-brand"><b>Projets</b><span> / ${editing?'Modifier la fiche':'Nouveau projet'}</span></div>${button('home','Retour aux projets','back','pd-quiet')}</header><main class="pd-create"><div class="pd-create-main"><div class="pd-heading"><div><h1>${editing?'Modifier la fiche':'Créer un projet'}</h1><p>${editing?'Les plans et les relevés conservent leurs identifiants.':'Identifiez le dossier, puis choisissez les plans à ajouter.'}</p></div></div><ol class="pd-steps" aria-label="Parcours du projet"><li><b>1</b> Informations</li><li><b>2</b> Plans</li><li><b>3</b> Atelier</li></ol><p id="pdError" class="pd-error" role="alert" hidden></p><form id="pdProjectForm"><div class="pd-form-columns"><section class="pd-form-panel"><h2>Fiche du projet</h2><p class="pd-help">* Champs requis</p>${field('name','Nom du projet',p.name||'',true)}${field('client','Client / destinataire de la soumission',p.client||'',true)}<datalist id="pdClients">${suggestions.map(c=>`<option value="${esc(c)}"></option>`).join('')}</datalist><div class="pd-field-pair">${field('estimator','Estimateur',estimator,true)}${field('deadline','Échéance de soumission (facultatif)',p.deadline||'',false,'date')}</div><details class="pd-extra"><summary>Informations complémentaires</summary>${field('generalContractor','Entrepreneur général, si différent',p.generalContractor||'')}${field('address','Adresse du projet',p.address||'')}${field('reference','Référence du dossier',p.reference||'')}<label class="pd-field"><span>Notes</span><textarea name="notes" maxlength="4000" rows="3">${esc(p.notes||'')}</textarea></label></details><p class="pd-help">${editing?'État du dossier':'État initial'} : ${esc(model.statuses[p.status]||(editing?'À préciser':'À commencer'))}</p></section><section class="pd-form-panel"><h2>${editing?'Plans du projet':'Plans à ajouter'}</h2>${editing?`<p>${p.documentCount} plan(s) · ${p.pageCount} feuille(s)</p><p class="pd-help">Ajoutez ou classez les plans depuis l’atelier. Modifier cette fiche ne déplace aucun relevé.</p>`:`<label class="pd-drop" id="pdDrop">${icon('upload')}<strong>Choisir des plans</strong><span>ou glisser les fichiers ici</span><small>PDF, PNG ou JPG · jusqu’à 512 Mo par document</small><input id="pdFiles" type="file" accept=".pdf,.png,.jpg,.jpeg" multiple></label><div id="pdQueue"></div><p id="pdQueueCount" class="pd-help">Vous pouvez aussi ajouter les plans plus tard.</p><p class="pd-help">La fiche sera enregistrée avant l’ouverture des plans.</p>`}</section></div><footer class="pd-form-actions"><span>Enregistrement local · sauvegarde ZIP disponible</span>${button('home','Annuler','close','pd-quiet')}${editing?'':button('create-empty','Créer sans plans','folder')}<button class="pd-button pd-primary" type="submit" id="pdCreateSubmit">${icon(editing?'edit':'play')}${editing?'Enregistrer la fiche':'Créer et ouvrir l’atelier'}</button></footer></form></div><aside class="pd-create-guide" aria-label="Repères du dossier"><h2>Un dossier prêt pour le relevé</h2><p>Identifiez le projet, ajoutez vos plans, puis ouvrez l’atelier.</p><dl><div><dt>Estimateur</dt><dd data-pd-live="estimator">${esc(estimator||'À renseigner')}</dd></div><div><dt>Échéance</dt><dd data-pd-live="deadline">${esc(date(p.deadline))}</dd></div><div><dt>Sauvegarde</dt><dd>Dans ce navigateur</dd></div></dl><p class="pd-help">Exportez un ZIP pour conserver les plans et les relevés ensemble.</p><h3>Dans l’atelier</h3><p>Vérifiez l’échelle, relevez les surfaces et contrôlez les quantités avant le transfert Excel.</p></aside></main></div></div>`;
+    host.innerHTML=`<div class="pd-shell pd-form-shell">${sidebar()}<div class="pd-stage"><header class="pd-top"><div class="pd-form-brand"><b>Projets</b><span> / ${editing?'Modifier la fiche':'Nouveau projet'}</span></div>${button('home','Retour aux projets','back','pd-quiet')}</header><main class="pd-create"><div class="pd-create-main"><div class="pd-heading"><div><h1>${editing?'Modifier la fiche':'Créer un projet'}</h1><p>${editing?'Les plans et les relevés conservent leurs identifiants.':'Identifiez le dossier, puis choisissez les plans à ajouter.'}</p></div></div><ol class="pd-steps" aria-label="Parcours du projet"><li><b>1</b> Informations</li><li><b>2</b> Plans</li><li><b>3</b> Atelier</li></ol><p id="pdError" class="pd-error" role="alert" hidden></p><form id="pdProjectForm"><div class="pd-form-columns"><section class="pd-form-panel"><h2>Fiche du projet</h2><p class="pd-help">* Champs requis</p>${field('name','Nom du projet',p.name||'',true)}${field('client','Client / destinataire de la soumission',p.client||'',true)}<datalist id="pdClients">${suggestions.map(c=>`<option value="${esc(c)}"></option>`).join('')}</datalist><div class="pd-field-pair">${field('estimator','Estimateur',estimator,true)}${field('deadline','Échéance de soumission (facultatif)',p.deadline||'',false,'date')}</div><label class="pd-field"><span>Méthode de relevé</span><select name="takeoffMethod" style="width:100%;min-height:38px;border:1px solid var(--pd-line);border-radius:6px;padding:0 10px"><option value="levels">Par étage</option><option value="types" ${p.takeoffMethod==='types'?'selected':''}>Par unités types</option></select></label><details class="pd-extra"><summary>Informations complémentaires</summary>${field('generalContractor','Entrepreneur général, si différent',p.generalContractor||'')}${field('address','Adresse du projet',p.address||'')}${field('reference','Référence du dossier',p.reference||'')}<label class="pd-field"><span>Notes</span><textarea name="notes" maxlength="4000" rows="3">${esc(p.notes||'')}</textarea></label></details><p class="pd-help">${editing?'État du dossier':'État initial'} : ${esc(model.statuses[p.status]||(editing?'À préciser':'À commencer'))}</p></section><section class="pd-form-panel"><h2>${editing?'Plans du projet':'Plans à ajouter'}</h2>${editing?`<p>${p.documentCount} plan(s) · ${p.pageCount} feuille(s)</p><p class="pd-help">Ajoutez ou classez les plans depuis l’atelier. Modifier cette fiche ne déplace aucun relevé.</p>`:`<label class="pd-drop" id="pdDrop">${icon('upload')}<strong>Choisir des plans</strong><span>ou glisser les fichiers ici</span><small>PDF, PNG ou JPG · jusqu’à 512 Mo par document</small><input id="pdFiles" type="file" accept=".pdf,.png,.jpg,.jpeg" multiple></label><div id="pdQueue"></div><p id="pdQueueCount" class="pd-help">Vous pouvez aussi ajouter les plans plus tard.</p><p class="pd-help">La fiche sera enregistrée avant l’ouverture des plans.</p>`}</section></div><footer class="pd-form-actions"><span>Enregistrement local · sauvegarde ZIP disponible</span>${button('home','Annuler','close','pd-quiet')}${editing?'':button('create-empty','Créer sans plans','folder')}<button class="pd-button pd-primary" type="submit" id="pdCreateSubmit">${icon(editing?'edit':'play')}${editing?'Enregistrer la fiche':'Créer et ouvrir l’atelier'}</button></footer></form></div><aside class="pd-create-guide" aria-label="Repères du dossier"><h2>Un dossier prêt pour le relevé</h2><p>Identifiez le projet, ajoutez vos plans, puis ouvrez l’atelier.</p><dl><div><dt>Estimateur</dt><dd data-pd-live="estimator">${esc(estimator||'À renseigner')}</dd></div><div><dt>Échéance</dt><dd data-pd-live="deadline">${esc(date(p.deadline))}</dd></div><div><dt>Sauvegarde</dt><dd>Dans ce navigateur</dd></div></dl><p class="pd-help">Exportez un ZIP pour conserver les plans et les relevés ensemble.</p><h3>Dans l’atelier</h3><p>Vérifiez l’échelle, relevez les surfaces et contrôlez les quantités avant le transfert Excel.</p></aside></main></div></div>`;
     nav();
     $('[name=client]').setAttribute('list','pdClients');
     $('#pdProjectForm').onsubmit=event=>{event.preventDefault();submit(false);};
@@ -46107,7 +47069,7 @@ function renderWorkbenchProgress() {
 window.addEventListener('resize',renderWorkbenchProgress);
 $('#stopDetection',workbenchProgress).onclick=()=>{
   if(!S.detectJob||S.detectJob.stopRequested||S.detectJob.progress.finishing)return;
-  S.detectJob.stopRequested=true;renderWorkbenchProgress();
+  S.detectJob.stopRequested=true;S.detectJob.stopWaiting?.();renderWorkbenchProgress();
 };
 $('[data-task-dismiss]',workbenchProgress).onclick=()=>{
   if(S.analysisProgress)S.analysisProgress=null;
@@ -47027,9 +47989,13 @@ async function exportExcel(){const items=activePlanItems(),rows=items.map(i=>[pa
 
 // Fenêtre de transfert : réutilise les mesures nettes et rattachements existants.
 // Les vérifications de pertes/calepinage d'achat n'interviennent pas dans le net.
-function quantityTransferReport(sourceShapes) {
+function quantitySourceRecords(sourceShapes,forUnits=false) {
   const records=[],states=projectStates();
+  const templates=new Map();
+  if(!forUnits)for(const state of states)if(state.estimation?.workspace?.unitTakeoff)
+    templates.set(state.documentKey,unitMethod.sourceIds(state.estimation.workspace,state.documentKey));
   for(const state of states)for(const item of state.items) {
+    if(templates.get(state.documentKey)?.has(item.page+'|'+item.id))continue;
     const resolved=workOf(item,state),location=quantityTransfer.locationFor(item,state,resolved),work={...resolved,...location};
     if(item.measureOnly||!work.included||work.roomBoundary||item.kind==='area'&&work.layer!=='finish')continue;
     const entry=specificationEntry(item,state),product=state.estimation?.workspace?.products.find(value=>value.id===work.productId),pendingFinish=offsetFinishPending(item);
@@ -47051,13 +48017,17 @@ function quantityTransferReport(sourceShapes) {
     sourceShapes?.set(JSON.stringify([state.documentKey||'legacy',item.id,item.page]),()=>({
       kind:item.kind,paths:item.kind==='area'?[...areaContours(item),...getHoles(item)]:[item.points],starts:item.sectionStarts
     }));
-    records.push({id:item.id,documentKey:state.documentKey||'legacy',document:state.fileName||'Plan',page:item.page,...(crop?{physicalPage:crop.sourcePage}:{}),sheet:sheetLabel,revision:typeof reference?.revision==='string'?reference.revision:'',
+    records.push({...(forUnits?{traceName:item.name||item.id}:{}),id:item.id,documentKey:state.documentKey||'legacy',document:state.fileName||'Plan',page:item.page,...(crop?{physicalPage:crop.sourcePage}:{}),sheet:sheetLabel,revision:typeof reference?.revision==='string'?reference.revision:'',
       blockId:work.blockId,floorId:work.floorId,unitId:work.unitId,block:work.block,level:work.level,unit:work.unit,type:work.type,repeat:work.repeat,
       code:pendingFinish?'':entry?.code||product?.code||product?.reference||item.material,label,family:pendingFinish?'':sport?'sport':entry?.family||specificationFamily(item),scope:work.locationScope==='common'?'common':entry?.scope||(work.unit||work.unitId||item.spaceType==='dwelling'?'units':'common'),boardMaterial,usage,quantityUnit:usage==='floor'||usage==='wall'||usage==='backsplash'?'pi²':item.kind==='count'?'u':'pi',
       format:sport?(sportMeasurementName(item.material,item.sportFinish,item.tiling)||
         (item.tiling?item.tiling.width+' × '+item.tiling.height+' po':'')):vinylConfig?[vinylBaseboardDimensions(vinylConfig),vinylBaseboardPackText(vinylConfig.pack)].filter(Boolean).join(' · '):item.ceramicBaseboard?ceramicBoardFormat(item.ceramicBaseboard):entry?.formatText||product?.format||'',color:sport?[item.sportFinish?.colorCode,sportFloorColor(item)].filter(Boolean).join(' · '):vinylConfig?.color||entry?.color||product?.color||'',manufacturer:vinylConfig?.manufacturer||entry?.manufacturer||'',model:vinylConfig?.model||entry?.model||'',specified:!!entry||!!product||!!vinylConfig||item.material==='PL-MDF'||sport&&!!item.sportFinish||!!mouldingOf(item.material,state.estimation),net,status:item.status,issues,levelSource:location.levelSource,unitSource:location.unitSource,
       geometryKey:item.kind==='area'?JSON.stringify(crop?[item.page,item.points,getHoles(item),state.scales[item.page]]:[item.points,getHoles(item),state.scales[item.page]]):''});
   }
+  return {states,records};
+}
+function quantityTransferReport(sourceShapes) {
+  const {states,records}=quantitySourceRecords(sourceShapes);
   const inventory=quantityTransfer.levelInventory(states,records);
   return {...quantityTransfer.summarize(records,inventory),signature:JSON.stringify({records,inventory})};
 }
@@ -47259,6 +48229,7 @@ function restoreSnapshot(state,auditAction) {
   cancelPageVision();
   rapidTrace=null;
   const priorCrops=S.settings.pageCrops,currentAudit=S.settings.releveAudit;
+  const currentProjectState=S.estimation?.workspace;
   if(S.tool==='cropPage'){clearPageCropDrag();S.tool='select';}
   if(S.tool==='offset'){offsetTrace=null;S.tool='select';}
   if(S.surfaceTraceSetup){S.surfaceTraceSetup=null;S.tool='select';}
@@ -47274,6 +48245,12 @@ function restoreSnapshot(state,auditAction) {
   S.preview=S.reviewOpen?{page:S.page,items:S.reviewByPage[S.page]?.items||[]}:null;
   if(!S.reviewOpen){$('#reviewPanel').hidden=true;$('.app').classList.remove('review-open');}
   S.draft=[];S.sheetNames=state.sheetNames||{};S.settings=state.settings||S.settings;S.dividers=state.dividers||{};S.detectBounds=state.detectBounds||{};S.project=state.project||S.project;S.estimation=state.estimation||{catalog:{},group:'project'};
+  if(currentProjectState?.project?.id&&currentProjectState.project.id===S.estimation.workspace?.project?.id){
+    // Undo changes a drawing, never the project's current method or links.
+    const workspace=S.estimation.workspace;
+    if(currentProjectState.unitTakeoff)workspace.unitTakeoff=structuredClone(currentProjectState.unitTakeoff);
+    if(currentProjectState.project.takeoffMethod)workspace.project.takeoffMethod=currentProjectState.project.takeoffMethod;
+  }
   if(currentAudit)S.settings={...S.settings,releveAudit:currentAudit};
   if(auditAction&&state.releveAuditChange){const change=state.releveAuditChange;recordReleveAudit(auditAction,change.label,change.page);}
   if(priorCrops||S.settings.pageCrops){
@@ -47520,12 +48497,23 @@ function requireBuiltInDemoOriginal(file,bytes) {
   }
   return expected.id;
 }
-async function checkOriginalIdentity(key,bytes) {
+// Two extracts of the same publication can share their PDF trailer ID.
+// Keep the legacy key for the original and use a content-bound key only
+// for a distinct extract. Always re-check the bytes before opening it.
+function distinctPdfKey(base,digest){return base+':sha256:'+digest;}
+async function checkOriginalIdentity(key,bytes,allowExtract=false) {
   let existing;
   try{existing=await documents.get(key);}catch(error){
     const saved=readSaved('quantif-document-v3:'+key,{});
     if(saved.items?.length)throw new Error('Impossible de vérifier l’original de ce relevé conservé : '+error.message);
     return;
+  }
+  if(allowExtract&&key.startsWith('pdf:')&&globalThis.crypto?.subtle){
+    if(existing&&documents.sameBytes(existing.bytes,bytes))return key;
+    const scoped=distinctPdfKey(key,await folderDigest(bytes));
+    if(existing||readSaved('quantif-document-v3:'+scoped,null)||await documents.get(scoped)){
+      await checkOriginalIdentity(scoped,bytes);return scoped;
+    }
   }
   if(existing){
     if(!documents.sameBytes(existing.bytes,bytes))throw new Error('Un original différent porte déjà cet identifiant. Le plan et ses relevés sont conservés. Importez la nouvelle révision avec un nom distinct pour une image.');
@@ -47555,9 +48543,11 @@ async function loadFile(file,options={}) {
       // pour l’identité et le stockage, sans relire trois fois un gros fichier.
       const pdf = await pdfjsLib.getDocument({data:data.slice(0)}).promise;
       if (token !== S.loadVersion) { await pdf.destroy(); return; }
-      const key = documentIdentity(file,pdf);
-      try{dashboardController?.owner(key,expectedProjectId);}catch(error){await pdf.destroy();throw error;}
-      try{await checkOriginalIdentity(key,data);}catch(error){await pdf.destroy();throw error;}
+      let key = documentIdentity(file,pdf);
+      try{
+        key=await checkOriginalIdentity(key,data,true)||key;
+        dashboardController?.owner(key,expectedProjectId);
+      }catch(error){await pdf.destroy();throw error;}
       if(token!==S.loadVersion){await pdf.destroy();return false;}
       // Résoudre le relevé avant la première sauvegarde de showPage, y compris
       // dans une copie autonome contenant le PDF et ses mesures.
@@ -47588,6 +48578,11 @@ async function loadFile(file,options={}) {
           refresh();
         };
         S.indexTask=task.then(()=>finishIndex(),finishIndex);
+        // Un fichier Design importé avant l'architecture a pu perdre son tour
+        // d'indexation. Le relire depuis la bibliothèque sans quitter le plan.
+        if(S.estimation.workspace?.documents?.length)S.indexTask.then(()=>{
+          if(token===S.loadVersion&&S.indexToken===indexToken&&S.pdf===pdf)designFinishReader.scan();
+        });
       }
     } else {
       const objectUrl = URL.createObjectURL(new Blob([data],{type:file.type}));
@@ -49050,7 +50045,7 @@ async function findRoomRepair(point) {
   }catch(error){if(isCurrent())toast('Reprise indisponible : '+error.message);}
   finally{if(S.roomRepairJob===job)S.roomRepairJob=null;}
 }
-function analyzeAll() { return openDetectionSettings(); }
+function analyzeAll() { return byUnitTypes()?unitPanel.open():openDetectionSettings(); }
 function detectionResults(candidates) {
   S.reviewBatchPages=[S.page];S.reviewByPage[S.page]={key:S.documentKey,items:candidates.map(item=>({...item,page:S.page}))};
   closeDialog();S.reviewOpen=true;renderDetectionPanel();refreshWorkflow();
@@ -51121,7 +52116,16 @@ async function openProjectFolder(root,sharedRoot=null,expectedId=null) {
     if(file.size>documents.maxBytes)throw new Error('Le plan '+file.name+' dépasse la limite de 512 Mio.');
     const bytes=await file.arrayBuffer(),digest=await folderDigest(bytes),pdf=await pdfjsLib.getDocument({data:bytes}).promise;
     try{
-      const key=documentIdentity(file,pdf);
+      const base=documentIdentity(file,pdf),scoped=distinctPdfKey(base,digest);
+      const original=await documents.get(base),peer=references.find(row=>row.key===base);
+      const useScoped=byKey.has(scoped)||byKey.has(base)&&byKey.get(base).data.folderPlanDigest!==digest||
+        peer&&peer.digest!==digest||original&&await folderDigest(original.bytes)!==digest||
+        readSaved('quantif-document-v3:'+scoped,null);
+      const key=useScoped?scoped:base;
+      if(useScoped){
+        const prior=await documents.get(key);
+        if(prior&&await folderDigest(prior.bytes)!==digest)throw new Error('Le PDF ne correspond pas à son original enregistré.');
+      }
       if(references.some(row=>row.key===key))throw new Error('Deux PDF du dossier portent le même identifiant.');
       const local=readSaved('quantif-document-v3:'+key,null),side=byKey.get(key),owner=local?.estimation?.workspace?.project?.id;
       if(owner)projectIds.add(owner);
@@ -53131,7 +54135,9 @@ function measureForEstimate(item,state=S) {
 }
 function estimateLines(state=S) {
   const result=[];
+  const templates=state.estimation?.workspace?.unitTakeoff&&unitMethod.sourceIds(state.estimation.workspace,state.documentKey);
   for(const item of activePlanItems(state)) {
+    if(templates&&templates.has(item.page+'|'+item.id))continue;
     const w=workOf(item,state);if(item.measureOnly||!w.included||!(item.status==='confirmée'&&confirmationIssues(item,state).length===0))continue;
     const measured=measureForEstimate(item,state),scale=state.scales[item.page],issues=[],calculation=usesTileCalculation(item,state)?tileCalculation(item,state):null;
     if(measured===null)issues.push(hasPendingFixtures(item)?'Bain/douche à délimiter':'Échelle manquante');
@@ -55901,7 +56907,7 @@ function quantityLocationMeta(item,state,source,p) {
 }
 const projectQuantitySummary=quantitySummaryFactory();
 const locationDetails=quantityLocationFactory({summary:projectQuantitySummary});
-const quantityTransferUI=quantityTransferUIFactory({document,getReport:quantityTransferReport,transfer:quantityTransfer,
+const quantityTransferUI=quantityTransferUIFactory({document,getReport:quantityTransferReport,transfer:quantityTransfer,openMethods:()=>unitPanel.open(),
   summaryUI:quantitySummaryUIFactory({document,projectName:()=>S.project,states:()=>projectStates(),describe:quantityLocationMeta,
     model:locationDetails,finishGuide:quantityFinishGuide,transfer:quantityTransfer,summary:projectQuantitySummary,
     template:quantityTemplateFactory(),workbook:quantityWorkbookFactory(globalThis.JSZip,DOMParser,XMLSerializer),
@@ -55993,7 +56999,28 @@ traceReportsUI=traceReportsFactory({document,canvas,state:S,model:traceReports,m
   canSearch:()=>supervised.scope()!=='off'&&supervised.enabled(),
   more:()=>learningCenter.open('search')});
 const releveComparisonUI=releveComparisonUIFactory({document,esc,getState:()=>S,model:releveComparison,versions:releveVersions,quantities:quantityTransferUI});
-$('#quantityTransferBtn').onclick=quantityTransferUI.open;
+const unitPanel=unitMethodPanelFactory({document,model:unitMethod,detailIndex:unitDetailIndex,variationNotes:unitVariationNotes,transfer:quantityTransfer,
+  getState:()=>S,documents:pdfProjectDocuments,readPdf:readProjectPdf,
+  readSheet:async(source,n)=>{
+    const page=await source.pdf.getPage(n);
+    return extractSheetInfo((await page.getTextContent()).items,page.getViewport({scale:PDF_RENDER_SCALE}));
+  },
+  records:()=>quantitySourceRecords(null,true).records,
+  persist:async(id,method,unitTakeoff)=>{
+    const before=S.estimation.workspace;
+    if(before?.project.id!==id)throw new Error('Le projet actif a changé.');
+    const next=projects.validate({...before,project:{...before.project,takeoffMethod:method},unitTakeoff});
+    S.estimation={...S.estimation,workspace:next};
+    if(!await saveReleveAndWait()){
+      if(S.estimation.workspace?.project.id===id)S.estimation={...S.estimation,workspace:before};
+      throw new Error('Répartition non enregistrée. Vérifiez la sauvegarde locale.');
+    }
+  },
+  openDialog,closeDialog,openSource:openPdfSource,openTraces:quantityTransferUI.open,detect:()=>openDetectionSettings(),
+  exportBook:async sheets=>downloadBlob(await workbooks.encode(sheets),'JMC-BN-Logements.xlsx'),esc,toast});
+function byUnitTypes(){return S.estimation.workspace?.project?.takeoffMethod==='types'&&pdfProjectDocuments().length>0;}
+function openProjectQuantityTable(){return byUnitTypes()?unitPanel.open():quantityTransferUI.open();}
+$('#quantityTransferBtn').onclick=openProjectQuantityTable;
 $('#takeoffBtn').onclick=takeoffDrawer;$('#exportBtn').onclick=exportExcel;
 $('#aiAnalyze').onclick=analyzeAll;$('#aiReview').onclick=takeoffDrawer;
 $('#prevPage').onclick=()=>goAdjacentSheet(-1);$('#nextPage').onclick=()=>goAdjacentSheet(1);
@@ -56017,7 +57044,11 @@ window.onblur=()=>{S.spaceHeld=false;cancelInteriorDrag();if(S.dragging){const b
 $('#toggleTileGrid').onclick=()=>{S.tileGrid=!S.tileGrid;refresh();};$('#tileSettings').onclick=tileModal;$('#tileOriginBtn').onclick=activateOrigin;
 $('#helpBtn').onclick=helpDialog;$('#saveProjectBtn').onclick=exportProject;
 $('#projectInput').onchange=event=>{importProject(event.target.files[0]);event.target.value='';};
-specificationUI=specificationPanelFactory({host:$('#inspector'),getState:()=>S,onLayoutChange:()=>draw(),getView:specificationView,getQuantityView:specificationQuantities,onApply:assignSpecificationSelection,onActivate:chooseSpecification,onEdit:editSpecification,onIgnore:ignoreSpecification,onSource:showSpecificationSource,onRescan:rescanSpecifications,onImport:type=>$(type==='design'?'#designPlanInput':'#architecturePlanInput')?.click(),onSelectItems:ids=>{setSelection(ids);refresh();}});
+const designFinishReader=designFinishReaderFactory({
+  getState:()=>S,catalog:specificationCatalog,open:readProjectPdf,inspect:inspectPdfScale,
+  readPage:collectSpecificationPage,result:specificationDocument,render:()=>specificationUI?.render(),save:()=>save()
+});
+specificationUI=specificationPanelFactory({onShow:()=>designFinishReader.scan(),host:$('#inspector'),getState:()=>S,onLayoutChange:()=>draw(),getView:specificationView,getQuantityView:specificationQuantities,onApply:assignSpecificationSelection,onActivate:chooseSpecification,onEdit:editSpecification,onIgnore:ignoreSpecification,onSource:showSpecificationSource,onRescan:rescanProjectSpecifications,onImport:type=>$(type==='design'?'#designPlanInput':'#architecturePlanInput')?.click(),onSelectItems:ids=>{setSelection(ids);refresh();}});
 specificationUI.install();
 $('#inspector .specification-tabs-header').insertAdjacentHTML('afterend',`<div id="surfacePropertyPaste">
   <section id="pastePropertiesPanel" aria-label="Coller les propriétés" hidden></section>
@@ -56203,7 +57234,7 @@ workspaceAppearance=workspaceAppearanceFactory({document,window,interfaceGeometr
     }else if(!active&&floatingToolParking){state.entries=floatingToolParking.entries;state.order=floatingToolParking.order;floatingToolParking=null;}
     layoutRibbonOverflow();
   },
-  onOpenRight:()=>specificationUI.open(specificationUI.getActiveTab()),onOpenQuantityTable:quantityTransferUI.open,
+  onOpenRight:()=>specificationUI.open(specificationUI.getActiveTab()),onOpenQuantityTable:openProjectQuantityTable,
   parkNavigation:host=>{
     const move=$('#surfaceMoveBtn'),moveShortcut=move.cloneNode(true);
     moveShortcut.id='ribbonSurfaceMoveBtn';moveShortcut.className='manual-button';moveShortcut.dataset.tool='moveSurface';
@@ -56257,7 +57288,7 @@ function releveAuditDialog() {
     <details ${entries.length?'open':''}><summary>Journal des corrections (${entries.length})</summary>
     <div class="releve-audit-list"><ol class="releve-audit-entries" id="releveAuditEntries">${rows}</ol>${rows?'':'<p>Aucune correction enregistrée pour ce plan.</p>'}</div></details>
     <div class="modal-actions"><button type="button" id="rvQuantities">Tableau des quantités</button><button type="button" id="releveAuditClose">Fermer</button></div>`,'wide rv-dialog');
-  $('#rvQuantities').onclick=quantityTransferUI.open;
+  $('#rvQuantities').onclick=openProjectQuantityTable;
   releveComparisonUI.mount();
   $('#releveAuditClose').onclick=closeDialog;
 }
@@ -56396,7 +57427,9 @@ function projectArchiveDialog() {
         const identityFile={name:original.name,size:original.bytes.byteLength,lastModified:original.lastModified};
         if(original.type==='application/pdf'){
           const pdf=await pdfjsLib.getDocument({data:original.bytes.slice(0)}).promise;
-          try{pages=pdf.numPages;await pdf.getPage(1);identity=documentIdentity(identityFile,pdf);}finally{await pdf.destroy();}
+          try{pages=pdf.numPages;await pdf.getPage(1);identity=documentIdentity(identityFile,pdf);
+            if(original.id.startsWith(identity+':sha256:'))identity=distinctPdfKey(identity,await folderDigest(original.bytes));
+          }finally{await pdf.destroy();}
         }else if(original.id==='demo'){
           identity=requireBuiltInDemoOriginal(original,original.bytes);
         }else{
@@ -56471,7 +57504,7 @@ dashboardUI=projectDashboardUIFactory({model:projectDashboard,getState:()=>S,esc
   onOpen:async(id,action)=>{await activateFolderOrProject(id);dashboardUI.hide();
     if(action==='plans')$('#libraryAddPlans')?.click();
     else if(action==='finishes')specificationUI.open('devis');
-    else if(action==='quantities')specificationUI.open('quantities');
+    else if(action==='quantities')byUnitTypes()?unitPanel.open():specificationUI.open('quantities');
     else if(action==='transfer')$('#quantityTransferBtn').click();
     else if(action==='backup')projectArchiveDialog();
     return true;
