@@ -458,6 +458,13 @@ button:focus-visible,input:focus-visible,select:focus-visible,[tabindex]:focus-v
 .wall-proposal-pending{color:var(--v7-muted);font:12px/1.5 Arial,sans-serif}.wall-trace-source,.wall-manual-row button,.wall-inspector button{padding:7px 10px;min-height:34px;border:1px solid #7b8b81;border-radius:4px;background:#fff;color:var(--v7-ink);font:600 11px/1.4 Arial,sans-serif;cursor:pointer}
 .wall-manual-row{display:flex;align-items:flex-end;gap:10px;margin-top:12px;min-width:0}.wall-manual-row label{flex:1;min-width:0}.wall-manual-row select{display:block;width:100%;padding:8px;border:1px solid #7b8b81;border-radius:4px;background:#fff;color:var(--v7-ink)}
 .wall-inspector{margin:12px;padding:12px 0;border-top:1px solid var(--v7-line);font:12px/1.45 Arial,sans-serif;color:var(--v7-ink)}.wall-inspector h3{font-size:14px;margin:0 0 8px}.wall-inspector p{margin:7px 0}.wall-inspector strong{display:block;font-size:16px}.wall-inspector button{display:block;width:100%;text-align:left}
+.wall-face-form details{font-size:12px;margin:10px 0}.wall-face-form summary{cursor:pointer;color:var(--v7-accent)}
+.wall-elevations{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(112px,100%),1fr));gap:6px;margin:10px 0}
+.wall-elevation{display:grid;gap:4px;align-content:start;border:1px solid var(--v7-line);border-radius:6px;padding:8px;background:#f4f8fb;font-size:12px;min-width:0}
+.wall-elevation input:not([type=checkbox]){display:block;width:100%;min-width:0;box-sizing:border-box;padding:4px;margin:2px 0}
+.wall-elevation small{font-size:11px}.wall-elevation strong{color:#10506f}.wall-elevation.face-off{background:#fafafa;color:#5a6873}
+.wall-face-view{height:74px;display:flex;justify-content:center;align-items:flex-end}
+.wall-face-view span{display:block;max-width:100%;background:linear-gradient(145deg,#dff3f7,#a1d5e1);box-shadow:inset 0 0 0 1px #268296}
 #wallProposalList{max-width:100%;min-width:0}.wall-proposal .v4-fields{margin-top:8px}
 @media(max-width:520px){.wall-manual-row{display:block}.wall-manual-row button{width:100%;margin-top:8px}.wall-pan-list{display:block}.wall-pan-list label{margin:7px 0}.wall-quantity-preview{font-size:12px}}
 [data-confirm-material]{margin-top:4px;border:1px solid #b8cac0;background:#f2f7f4;color:#205c43;border-radius:3px;padding:4px 7px;font-size:11px}
@@ -1885,7 +1892,7 @@ function sanitaryWallSupport(footprint,model,scale) {
   if(near.length>1024)return;
   return near.map(s=>({a:{...s.a},b:{...s.b}}));
 }
-function applySanitaryProposals(candidates,info,scale,model,documentKey,page,roi) {
+function applySanitaryProposals(candidates,info,scale,model,documentKey,page,roi,views=null) {
   const detection=sanitaryForPage(info,scale,roi),rejected=new Set(S.settings.sanitaryRejects||[]),observed=[...detection.baths];
   for(const outline of model.patternBaths||[]){
     if(outline.roomOnly)continue;
@@ -1893,7 +1900,8 @@ function applySanitaryProposals(candidates,info,scale,model,documentKey,page,roi
     if(index<0)observed.push(outline);
     else if(observed[index].kind===outline.kind&&!observed[index].footprintRing)observed[index]={...observed[index],footprintRing:outline.footprintRing};
   }
-  const baths=observed.filter(bath=>!rejected.has(sanitaryRejectionKey(documentKey,page,bath.id))).map(bath=>({...bath,wallSupportSegments:sanitaryWallSupport(bath.footprintRing,model,scale)}));
+  const physical=views?observed.filter(bath=>!views.onCeiling({points:[bath.center]})):observed;
+  const baths=physical.filter(bath=>!rejected.has(sanitaryRejectionKey(documentKey,page,bath.id))).map(bath=>({...bath,wallSupportSegments:sanitaryWallSupport(bath.footprintRing,model,scale)}));
   const result=sanitaryRooms.associate(baths,candidates,{scale,model});
   result.pending=result.pending.filter(entry=>!baths.some(bath=>bath.id===entry.symbolId&&bath.outlineOnly));
   for(const match of result.assignments) {
@@ -1906,7 +1914,26 @@ function applySanitaryProposals(candidates,info,scale,model,documentKey,page,roi
     item.sanitaryEvidence=[...(item.sanitaryEvidence||[]),{symbolId:bath.id,kind:bath.kind==='shower'?'shower':'bath',source:'vector-shape',status:'proposed',basinRing:structuredClone(bath.basinRing),...(bath.outlineOnly?{outlineOnly:true}:{drainRing:structuredClone(bath.drainRing)}),roomAssociation:'geometry-adjacency',associationMode:match.mode,requiresFootprintReview:true,...(bath.typeNeedsReview===true?{typeNeedsReview:true}:{}),...(bath.footprintRing?{footprintRing:structuredClone(bath.footprintRing),footprintSource:'vector-outer-outline'}:{}),...(bath.wallSupportSegments?{wallSupportSegments:structuredClone(bath.wallSupportSegments),wallEvidenceSource:'physical-vector-after-furniture-filter'}:{})}];
     applyRecognizedFixtures(item,info,scale);
   }
-  return {...result,baths,warnings:detection.warnings||[],rejectedCount:detection.baths.length-baths.length};
+  // Les cadres biseautés ne définissent pas le sol à retirer. Conserver
+  // le comptage en attente, uniquement sur la construction de l'agrandi.
+  let rejectedCount=physical.length-baths.length;
+  if(views?.ceilings.length){
+    const pairs=new Set(views.ceilings.map(v=>v.type));
+    for(const pan of showerPans.bevelled(info.vectorFixtures,scale)){
+      const cell=views.at(pan.center.x,pan.center.y);
+      // La séparation estimée entre deux cartouches de construction peut
+      // traverser le cadre. Le comptage reste sans pièce attribuée. Aucun
+      // sommet ne peut tomber en vue de plafond ou hors d'une vue reconnue.
+      const onConstruction=c=>c&&!c.ceiling&&pairs.has(c.type);
+      if(!onConstruction(cell)||pan.basinRing.some(p=>!onConstruction(views.at(p.x,p.y))))continue;
+      if(roi&&!pan.basinRing.every(p=>p.x>=roi.x&&p.x<=roi.right&&p.y>=roi.y&&p.y<=roi.bottom))continue;
+      if(observed.some(other=>dist(pan.center,other.center)*scale<.5))continue;
+      if(rejected.has(sanitaryRejectionKey(documentKey,page,pan.id))){rejectedCount++;continue;}
+      baths.push(pan);
+      result.pending.push({symbolId:pan.id,reason:'footprint-to-review'});
+    }
+  }
+  return {...result,baths,warnings:detection.warnings||[],rejectedCount,ceilingCount:observed.length-physical.length};
 }
 function floorWallPaths(info) {
   if(!info?.vectorWalls)return [];
@@ -3704,6 +3731,8 @@ function resetSanitaryChoice(id) {
 }
 function sanitaryMenuEntries(item) {
   const entries=[{id:'custom-add-shower',label:'Ajouter une douche…',run:()=>sanitaryChoiceDialog('shower')},{id:'custom-add-bath-shower',label:'Ajouter un bain-douche…',run:()=>sanitaryChoiceDialog('bath-shower')}];
+  if(item?.sanitarySource&&['shower','bath-shower'].includes(item.sanitaryType))entries.unshift(
+    {id:'custom-sanitary-wall',label:'Céramique murale…',run:()=>openWallTakeoffDialog(item.id)});
   if(item?.sanitarySource)entries.unshift(
     {id:'custom-sanitary-format',label:'Type, dimensions et murs…',run:()=>sanitaryChoiceDialog(item.sanitaryType,item.id)},
     {id:'custom-sanitary-type',label:item.sanitaryType==='shower'?'Changer en bain-douche':'Changer en douche',run:()=>changeSanitaryType(item.id,item.sanitaryType==='shower'?'bath-shower':'shower')},
@@ -4952,7 +4981,7 @@ async function detectionSource(pageNumber) {
   return {image:offscreen,info};
 }
 const LOCAL_ROOM_ENGINE_VERSION='local-rooms-52-service-rooms';
-const ROOM_WORKER_PLAN=/* BEGIN GENERATED ROOM WORKER */{"offset":2517296,"ranges":[[2233331,2233529],[2233530,2233653],[2233654,2234006],[2234007,2234881],[2235751,2235895],[2236036,2236367],[2236368,2236801],[2236802,2237020],[2237021,2237280],[2237281,2237490],[2237491,2237733],[2237734,2238022],[2238023,2238792],[2238793,2238924],[2238925,2239205],[2245486,2246278],[2246279,2246902],[2246903,2247299],[2247300,2248253],[2248254,2250314],[2250315,2250888],[2250889,2253647],[2253648,2255563],[2256009,2256526],[2256932,2258025],[2258026,2260833],[2264003,2264726],[2264727,2265099],[2265100,2267982],[2267983,2268888],[2268890,2273125],[2273126,2274575],[2274576,2276494],[2276495,2287097],[2287098,2292907],[2304669,2305576],[2305577,2305632],[2305633,2307919],[2308221,2311510],[2311741,2314096],[2314097,2316335],[2322662,2327931],[2327933,2330242],[2330243,2331310],[2331311,2332269],[2332270,2333451],[2333452,2340526],[2340690,2340936],[2354365,2354401],[2354402,2355154],[2355155,2356902],[2356903,2357604],[2518289,2520378],[3050066,3058676],[3060743,3084748],[3084749,3105612],[3105613,3111650],[3385010,3391980],[3391981,3457189],[3535512,3540029],[3647699,3667168],[4144882,4178832],[4178833,4209074],[4209075,4266741],[4266742,4304293],[4304294,4325204],[4325205,4357848],[4357849,4391467],[4391468,4410191],[4419086,4453153],[4453154,4460446],[4483770,4492987],[4517678,4533499],[4533500,4551002],[4679721,4685317],[5589212,5589490],[5589520,5590047],[5592772,5592805],[5592806,5593019],[5593020,5593073],[5593074,5593115],[5593116,5593406],[6019947,6020068],[6020163,6022085],[6023830,6024723],[6024724,6026522],[6026523,6026675],[6026676,6026766],[6026767,6027792],[6027793,6028792],[6028793,6029275],[6029468,6030721],[6030722,6031142],[6034966,6037499],[6037500,6037922],[6041380,6042213],[6042214,6042591],[6155437,6155536]],"handler":"self.onmessage = ({data:{context,input}}) => {\n      try {\n        S = {page:context.page,settings:input.settings,estimation:{materialLibrary:input.materialLibrary}};\n        if(input.wallInspection||input.wallSampling) {\n          const calculate = input.wallSampling ? calculateWallSampling : calculateWallInspection;\n          const result = calculate(input.image,input.info,input.scale,input.settings,input.dividers,input.bounds,context.page);\n          self.postMessage({result},input.wallSampling?[result.mask.buffer]:[]);\n          return;\n        }\n        const result = analyzeLocalRooms({context,input});\n        const model = result.diagnostics.model;\n        const buffers = [model.mask,model.wallMask,model.labels,model.structuralEnvelope?.mask,model.structuralEnvelope?.labels]\n          .filter(value => ArrayBuffer.isView(value)).map(value => value.buffer);\n        self.postMessage({result,sanitaryCache:input.info?.sanitaryCache},[...new Set(buffers)]);\n      } catch (error) {\n        self.postMessage({error:error.message});\n      } finally {input.image.close();}\n    };"}/* END GENERATED ROOM WORKER */;
+const ROOM_WORKER_PLAN=/* BEGIN GENERATED ROOM WORKER */{"offset":2518796,"ranges":[[2233331,2233529],[2233530,2233653],[2233654,2234006],[2234007,2234881],[2235751,2235895],[2236036,2236367],[2236368,2236801],[2236802,2237020],[2237021,2237280],[2237281,2237490],[2237491,2237733],[2237734,2238022],[2238023,2238792],[2238793,2238924],[2238925,2239205],[2245486,2246278],[2246279,2246902],[2246903,2247299],[2247300,2248253],[2248254,2250314],[2250315,2250888],[2250889,2253647],[2253648,2255563],[2256009,2256526],[2256932,2258025],[2258026,2260833],[2265307,2266030],[2266031,2266403],[2266404,2269286],[2269287,2270192],[2270194,2274429],[2274430,2275879],[2275880,2277798],[2277799,2288401],[2288402,2294211],[2305973,2306880],[2306881,2306936],[2306937,2309223],[2309525,2312814],[2313045,2315400],[2315401,2317639],[2323966,2329235],[2329237,2331546],[2331547,2332614],[2332615,2333573],[2333574,2334755],[2334756,2341830],[2341994,2342240],[2355669,2355705],[2355706,2356458],[2356459,2358206],[2358207,2358908],[2519789,2521878],[3062938,3071548],[3073615,3097620],[3097621,3118484],[3118485,3124522],[3412008,3418978],[3418979,3484187],[3568436,3572953],[3680623,3700092],[4177806,4211756],[4211757,4241998],[4241999,4299665],[4299666,4337217],[4337218,4358128],[4358129,4390772],[4390773,4427895],[4427896,4446619],[4455514,4489581],[4489582,4496874],[4520198,4529415],[4554106,4569927],[4569928,4587430],[4716149,4721745],[5625640,5625918],[5625948,5626475],[5629200,5629233],[5629234,5629447],[5629448,5629501],[5629502,5629543],[5629544,5629834],[6056682,6056803],[6056898,6058820],[6060565,6061458],[6061459,6063257],[6063258,6063410],[6063411,6063501],[6063502,6064527],[6064528,6065527],[6065528,6066010],[6066203,6067456],[6067457,6067877],[6071701,6074234],[6074235,6074657],[6078115,6078948],[6078949,6079326],[6192172,6192271]],"handler":"self.onmessage = ({data:{context,input}}) => {\n      try {\n        S = {page:context.page,settings:input.settings,estimation:{materialLibrary:input.materialLibrary}};\n        if(input.wallInspection||input.wallSampling) {\n          const calculate = input.wallSampling ? calculateWallSampling : calculateWallInspection;\n          const result = calculate(input.image,input.info,input.scale,input.settings,input.dividers,input.bounds,context.page);\n          self.postMessage({result},input.wallSampling?[result.mask.buffer]:[]);\n          return;\n        }\n        const result = analyzeLocalRooms({context,input});\n        const model = result.diagnostics.model;\n        const buffers = [model.mask,model.wallMask,model.labels,model.structuralEnvelope?.mask,model.structuralEnvelope?.labels]\n          .filter(value => ArrayBuffer.isView(value)).map(value => value.buffer);\n        self.postMessage({result,sanitaryCache:input.info?.sanitaryCache},[...new Set(buffers)]);\n      } catch (error) {\n        self.postMessage({error:error.message});\n      } finally {input.image.close();}\n    };"}/* END GENERATED ROOM WORKER */;
 let localRoomEngine=null;
 function localDetectionContext({page,image,info,requestId,generation,settings=S.settings,material=S.material,bounds=S.detectBounds[page]||null,dividers=S.dividers[page]||[],point=null}) {
   const meta=S.scaleMeta[page]||{},sheet=S.pageInfo[page]||info;
@@ -5137,8 +5166,18 @@ async function runDetectionPages(pages,mode='area',clockDrafts=new Map(),{full=n
         modelsByPage.set(page,{width:model.width,height:model.height,factor:model.factor,wallMask:model.wallMask,mask:model.mask,labels:model.labels,
           wallCores:model.wallCoreRings?.length?{page,rings:model.wallCoreRings,provenance:detected.provenance}:null});
       let candidates=detected.proposals;
-      const sanitary=applySanitaryProposals(candidates,sanitaryInfo,scale,model,job.key,page,bounds);
-      sanitary.uncertain=(model.sanitaryFloorHints||[]).filter(hint=>!sanitary.baths.some(appliance=>dist(appliance.center,hint.center)*scale<1));
+      // Les vues de plafond d'un agrandi reprennent souvent les mêmes murs.
+      // Écarter uniquement les nouvelles propositions, avant les associations.
+      const layout=info.texts?.some(row=>/plafond/i.test(row.text))?unitDetailIndex.layout(info):null;
+      if(mode==='area'&&layout?.ceilings.length){
+          const before=candidates.length;
+          candidates=candidates.filter(room=>!layout.onCeiling(room));
+          const count=before-candidates.length;
+          if(count)notes.push({page,message:'Vues de plafond · '+count+' propositions écartées du relevé de plancher.'});
+      }
+      const sanitary=applySanitaryProposals(candidates,sanitaryInfo,scale,model,job.key,page,bounds,layout);
+      if(sanitary.ceilingCount)notes.push({page,message:'Vues de plafond · '+sanitary.ceilingCount+' symboles exclus du comptage sanitaire.'});
+      sanitary.uncertain=(model.sanitaryFloorHints||[]).filter(hint=>!layout?.onCeiling({points:[hint.center]})&&!sanitary.baths.some(appliance=>dist(appliance.center,hint.center)*scale<1));
       const hasNames=candidates.some(item=>!item.unnamed);
       candidates.sort((a,b)=>boundsOf(a.points).y-boundsOf(b.points).y||boundsOf(a.points).x-boundsOf(b.points).x);
       candidates=candidates.slice(0,3000).map((candidate,n)=>({...candidate,page,selected:candidate.selected&&(!candidate.unnamed||candidate.bathroom||candidate.spaceType==='circulation'||(candidate.floorEvidence?candidate.floorEvidence.inside>0&&candidate.floorEvidence.outside===0:!hasNames)),name:candidate.name==='Pièce détectée'?'Pièce détectée '+(n+1):candidate.name}));
@@ -6452,8 +6491,7 @@ function renderFolderInspector(item) {
 const WALL_TAKEOFF_TYPES={shower:{label:'Douche',color:'#247c97'},'bath-shower':{label:'Bain-douche',color:'#a03d87'},backsplash:{label:'Dosseret de cuisine',color:'#e97819'}};
 function isWallTakeoff(item) {return item?.kind==='linear'&&!item.measureOnly&&item.work?.lineRole==='wall';}
 function defaultWallHeight(type) {
-  if(type==='shower')return 96;
-  if(type==='bath-shower')return null;
+  if(type==='shower'||type==='bath-shower')return null;
   const value=S.settings?.backsplashHeight;
   return Number.isFinite(value)&&value>0?value:null;
 }
@@ -6578,7 +6616,9 @@ function wallCoveredIntervals(run,items,type,page,scale) {
   const length=dist(run.a,run.b);if(!length)return [];
   const ux=(run.b.x-run.a.x)/length,uy=(run.b.y-run.a.y)/length,tolerance=Math.max(.25,.02/scale),spans=[];
   for(const item of items) {
-    if(item.page!==page||!isWallTakeoff(item)||item.wallTakeoff?.type!==type)continue;
+    if(item.page!==page||!isWallTakeoff(item))continue;
+    const wet=t=>t==='shower'||t==='bath-shower';
+    if(item.wallTakeoff?.type!==type&&!(wet(type)&&wet(item.wallTakeoff?.type)))continue;
     for(const section of lineSections(item.points,item.sectionStarts))for(let i=1;i<section.length;i++){
       const a=section[i-1],b=section[i],size=dist(a,b);if(!size||Math.abs(ux*(b.x-a.x)/size+uy*(b.y-a.y)/size)<.999)continue;
       if(Math.max(Math.abs((a.x-run.a.x)*uy-(a.y-run.a.y)*ux),Math.abs((b.x-run.a.x)*uy-(b.y-run.a.y)*ux))>tolerance)continue;
@@ -6616,11 +6656,121 @@ function wallLocatedFixture(room,hint,info,scale) {
   }
   candidates.sort((a,b)=>a.score-b.score);return candidates[0]||null;
 }
+// Réutiliser les preuves de l'appareil enregistré. Les dimensions choisies
+// au catalogue et les codes 2M / 3M seuls ne situent pas les faces intérieures.
+function fixtureWallProposals(focusId) {
+  const items=S.items.filter(item=>item.page===S.page),byId=new Map(items.map(item=>[item.id,item]));
+  const info=S.pageInfo[S.page]||{},result=[],layout=unitDetailIndex.layout(info);
+  let vectors=null,budget=2000000;
+  for(const item of items) {
+    const source=item.sanitarySource,type=item.sanitaryType;
+    if(!source||item.kind!=='count'||!['shower','bath-shower'].includes(type)||item.work?.included===false||
+       (focusId&&item.id!==focusId)||layout.onCeiling(item))continue;
+    const parent=byId.get(source.parentId),cut=parent?.fixtureCuts?.find(c=>c.hintKey===source.symbolId||c.annotationKey===source.symbolId);
+    const proof=parent?.sanitaryEvidence?.find(row=>row.symbolId===(cut?.hintKey||source.symbolId))||(!source.parentId?source.geometry:null);
+    const footprintRing=cut?.points||proof?.footprintRing,wallSegments=proof?.wallSupportSegments;
+    let runs=[];
+    if(footprintRing?.length&&wallSegments?.length&&item.points.length===1&&inside(item.points[0],footprintRing)){
+      const spec=sanitaryDimensions.analyze({footprintRing,wallSegments,scale:S.scale,scaleVerified:S.scaleMeta?.[S.page]?.verified===true});
+      if(!source.manualSpecification?.wallCount||spec.wallCount===source.manualSpecification.wallCount)
+        runs=wallHeights.supportedRuns(spec,wallSegments,S.scale);
+    }
+    const cell=item.points.length===1?layout.at(item.points[0].x,item.points[0].y):null;
+    const detail=cell&&!cell.ceiling&&layout.ceilings.some(v=>v.type===cell.type)?cell.type:'';
+    const bowl=proof?.basinRing??source.identityRing;
+    if(!runs.length&&detail&&type==='bath-shower'&&source.sourceKind==='vector-shape'&&
+       source.symbolId?.startsWith('bath:')&&bowl?.length&&inside(item.points[0],bowl)&&
+       (!source.manualSpecification?.wallCount||source.manualSpecification.wallCount===3)&&info.vectorWalls?.length){
+      vectors??=lineSegments(info.vectorWalls,.5,60,1);
+      if((budget-=vectors.length)>=0)runs=wallHeights.alcove(bowl,vectors,S.scale,PDF_RENDER_SCALE);
+    }
+    // Un compteur sans position murale reste accessible par son menu.
+    if(!runs.length&&!focusId)continue;
+    const place=[detail,item.work?.level,item.work?.unit].filter(Boolean).join(' · ');
+    result.push({type,key:('fixture:'+item.id).slice(0,160),sourceLabel:String(item.name||sanitaryTypeLabel(type)).slice(0,240),
+      name:WALL_TAKEOFF_TYPES[type].label+(place?' · '+place:''),height:null,runs,fixture:item,focus:!!focusId,
+      reason:!runs.length?'Aucun ensemble fiable de deux ou trois faces. Vérifiez l’emprise et tracez les murs sur le plan.':
+        (source.typeNeedsReview?'Type à confirmer sur les élévations. ':'')+'Vérifiez les faces intérieures et décochez les vitrages et les pans non carrelés.'});
+  }
+  return result;
+}
+function wallFaceForm(p,index,measured) {
+  const field=(title,key,placeholder,value='')=>`<label>${title}<input type="text" inputmode="decimal" data-face-${key}="${index}" value="${value}" placeholder="${placeholder}"></label>`;
+  const bath=p.type==='bath-shower';
+  return `<div class="wall-face-form"><div class="v4-fields">
+    ${field('Hauteur carrelée (mm)','height','Cote sur l’élévation')}
+    <label>Repère et référence<input type="text" maxlength="50" data-face-code="${index}" placeholder="Code et détail"></label></div>
+    ${bath?`<details><summary>Calculer du rebord au plafond</summary><div class="v4-fields">${field('Sol au plafond (mm)','ceiling','Selon le niveau')}${field('Sol au rebord (mm)','rim','Hauteur du bain')}</div><p>Utilisé seulement en l’absence de hauteur carrelée cotée. Le rebord est déduit une fois.</p></details>`:'<p>Saisissez la hauteur depuis le départ du carrelage jusqu’à sa limite haute.</p>'}
+    <div class="wall-elevations">${p.runs.map((r,n)=>{
+      const id=index+':'+n;
+      return `<div class="wall-elevation"><label><input type="checkbox" data-wall-pan="${id}" ${measured[n]?'disabled':p.runs.length<=3&&(!p.fixture||p.focus)?'checked':''}> Pan ${n+1}</label>
+        <div class="wall-face-view"><span data-face-diagram="${id}"></span></div>
+        <b>${fmt(dist(r.a,r.b)*S.scale,2)} pi</b><small>${measured[n]?'Déjà relevé':fmt(dist(r.a,r.b)*S.scale*304.8)+' mm'}</small>
+        <label>Hauteur (mm)<input inputmode="decimal" data-face-override="${id}" placeholder="Commune"></label>
+        <label>Ouvertures (pi²)<input inputmode="decimal" data-face-openings="${id}" value="0"></label>
+        <strong data-face-net="${id}">—</strong></div>`;
+    }).join('')}</div>
+    ${p.fixture?.sanitarySource.typeNeedsReview?'<label class="wall-review-check"><input type="checkbox" data-face-type="'+index+'"> Le détail confirme le type de cet appareil</label>':''}
+    <label class="wall-review-check"><input type="checkbox" data-wall-proposal-reviewed="${index}"> Pans, hauteurs et ouvertures vérifiés</label>
+    <p class="wall-quantity-preview" data-wall-proposal-total="${index}"></p></div>`;
+}
+function wallFaceValues(proposal,index) {
+  const field=(key,n)=>document.querySelector('[data-face-'+key+'="'+index+(n==null?'':':'+n)+'"]');
+  function read(key,n){
+    const text=field(key,n)?.value.trim().replace(',','.');
+    if(!text)return null;
+    if(!/^(?:\d+(?:\.\d*)?|\.\d+)$/.test(text)||!Number.isFinite(+text))throw new Error('Saisissez une cote numérique positive.');
+    return +text;
+  }
+  const faces=[];
+  for(const [n,run] of proposal.runs.entries()) {
+    if(!$('[data-wall-pan="'+index+':'+n+'"]').checked)continue;
+    const length=dist(run.a,run.b)*S.scale,mm=read('override',n)??read('height'),bath=proposal.type==='bath-shower';
+    const inches=key=>{const value=read(key);return value===null?null:value/25.4;};
+    const data=wallHeights.face({length,height:mm==null?null:mm/25.4,openings:read('openings',n)??0,bath,
+      floor:bath&&mm===null?inches('ceiling'):null,rim:bath&&mm===null?inches('rim'):null});
+    faces.push({n,run,length,...data});
+  }
+  const extent=Math.max(1,...faces.map(f=>Math.max(f.length,(f.height||0)/12)));
+  for(const face of faces){
+    const diagram=field('diagram',face.n);
+    diagram.style.width=(72*face.length/extent)+'px';
+    diagram.style.height=face.height?(72*face.height/12/extent)+'px':'3px';
+    field('net',face.n).textContent=face.net===null?'À coter':fmt(face.net,2)+' pi²';
+  }
+  return faces;
+}
+function addWallFaces(proposal,index,created) {
+  const faces=wallFaceValues(proposal,index);
+  if(!faces.length)return;
+  const typeCheck=$('[data-face-type="'+index+'"]');
+  if(typeCheck&&!typeCheck.checked)throw new Error('Vérifiez sur le détail si l’appareil correspond à la douche ou au bain-douche proposé.');
+  const label=$('[data-face-code="'+index+'"]').value.trim(),reviewed=$('[data-wall-proposal-reviewed="'+index+'"]').checked;
+  for(const face of faces){
+    if(reviewed&&face.height==null)throw new Error('Renseignez la hauteur de chaque pan avant de confirmer les vérifications.');
+    const remaining=wallUnmeasuredRuns([face.run],[...S.items,...created],proposal.type,S.page,S.scale);
+    if(remaining.length!==1||Math.abs(dist(remaining[0].a,remaining[0].b)*S.scale-face.length)>.001)
+      throw new Error('Ce pan recouvre un relevé existant. Rouvrez le détail pour vérifier les parties libres.');
+    const item=createWallTakeoffItem([face.run.a,face.run.b],proposal.type,face.height,face.openings,reviewed,'auto',proposal);
+    item.wallTakeoff.heightBasis=face.basis;
+    item.name+=' · pan '+(face.n+1)+(label?' · '+label:'');
+    if(proposal.fixture){
+      const origin=workOf(proposal.fixture);
+      for(const key of ['block','level','unit','type','roomId','unitId','projectId','blockId','floorId','locationScope','repeat'])
+        if(origin[key]!==undefined)item.work[key]=origin[key];
+      if(proposal.fixture.folderId)item.folderId=proposal.fixture.folderId;
+    }
+    validateWork(item.work,'linear');
+    created.push(item);
+  }
+}
 function collectWallTakeoffProposals(model) {
   const info=S.pageInfo[S.page]||{},scale=S.scales[S.page],
     rooms=model.rooms.map(room=>roomCandidate(model,room,info,S.material,S.settings,scale)).filter(Boolean),proposals=[];
+  const views=unitDetailIndex.layout(info);
   const roomAt=point=>rooms.filter(room=>inside(point,room.points)&&!(room.holes||[]).some(hole=>inside(point,hole))).sort((a,b)=>area(a.points)-area(b.points))[0];
   for(const hint of fixtureTextHints(info.texts||[]).filter(hint=>['shower','bath-shower'].includes(hint.type))) {
+    if(views.onCeiling({points:[{x:hint.cx,y:hint.cy}]}))continue;
     const room=roomAt({x:hint.cx,y:hint.cy}),cut=room&&(S.items.flatMap(item=>item.page===S.page?item.fixtureCuts||[]:[]).find(cut=>cut.hintKey===hint.key)||wallLocatedFixture(room,hint,info,scale)),
       runs=cut&&area(room.points)>area(cut.points)*1.15?wallRunsAtFixture(cut.points,room,scale):[];
     proposals.push({key:hint.key,type:hint.type,name:WALL_TAKEOFF_TYPES[hint.type].label+(room?.name?' · '+room.name:''),sourceLabel:hint.label,height:defaultWallHeight(hint.type),room,runs,reason:runs.length?'Pans appuyés sur les limites de la pièce. Vérifiez les murs réellement carrelés.':!cut?'Emprise dimensionnée non localisée : tracez les pans de murs.':'Aucun pan de mur appuyé sur le contour de la pièce : tracez la zone.'});
@@ -6661,7 +6811,7 @@ function openWallTakeoffEditor(points,existing=null,context={}) {
   if(!existing&&context.rapid?.scope==='unit')scope.unit=context.rapid.unit;
   const basis=existing?.wallTakeoff?.heightBasis,initialMode=type==='bath-shower'?(basis?.mode||(existing?'manual':'floor-minus-bath')):'manual';
   S.wallTakeoffPreview=[{points,type,sectionStarts}];
-  openDialog(existing?'Modifier le relevé mural':'Relever les murs et dosserets',`<form id="wallTakeoffForm"><p>${esc(formatFeet(lineLength(points,sectionStarts)*S.scale))} de murs tracés sur ${esc(pageName(S.page))}. Surface nette = longueur × hauteur − ouvertures.</p><div class="v4-fields"><label>Type de revêtement mural<select id="wallTakeoffType">${Object.entries(WALL_TAKEOFF_TYPES).map(([key,entry])=>`<option value="${key}" ${type===key?'selected':''}>${entry.label}</option>`).join('')}</select></label><label id="wallHeightModeField">Mode de hauteur<select id="wallHeightMode"><option value="manual" ${initialMode==='manual'?'selected':''}>Hauteur particulière saisie</option><option value="floor-minus-bath" ${initialMode==='floor-minus-bath'?'selected':''}>Étage moins rebord du bain</option></select></label><label>Hauteur carrelée (pi)<input id="wallHeightFeet" type="number" min="0.001" max="100" step="any" value="${wallHeightInputValue(height)}" placeholder="À saisir"></label><label>Ouvertures à retrancher (pi²)<input id="wallOpenings" type="number" min="0" step="any" value="${openings}"></label><label>Perte de revêtement mural (%)<input id="wallWaste" type="number" min="0" max="1000" step="any" value="${waste}"></label></div><fieldset id="wallBathHeightInputs"><legend>Cotes du bain-douche, à vérifier pour ce relevé</legend><div class="v4-fields"><label>Hauteur de l’étage (pi)<input id="wallFloorHeightFeet" type="number" min="0.001" max="100" step="any" value="${wallHeightInputValue(basis?.floorHeightInches)}" placeholder="À saisir"></label><label>Hauteur du bain, du sol au rebord (pi)<input id="wallBathRimFeet" type="number" min="0.001" max="100" step="any" value="${wallHeightInputValue(basis?.bathRimHeightInches)}" placeholder="À saisir"></label></div><p>Hauteur carrelée = hauteur d’étage − hauteur du rebord. Aucune hauteur de bain n’est déduite automatiquement.</p></fieldset><p class="wall-default-note">Douche : 8 pi proposés, à confirmer. Bain-douche : renseignez les deux cotes ou une hauteur particulière vérifiée. Le dosseret doit être coté. Les anciennes hauteurs manuelles restent conservées.</p><label class="wall-review-check"><input id="wallRunsReviewed" type="checkbox" ${reviewed?'checked':''}> J’ai vérifié les pans carrelés, les hauteurs et les ouvertures à déduire.</label><p id="wallQuantityPreview" class="wall-quantity-preview" role="status"></p><fieldset class="wall-work-scope"><legend>Localisation et estimation</legend><label class="wall-review-check"><input id="wallWorkIncluded" type="checkbox" ${scope.included?'checked':''}> Inclure ce relevé dans l’estimation après confirmation</label><div class="v4-fields">${[['wallWorkBlock','Bloc',scope.block],['wallWorkLevel','Étage',scope.level],['wallWorkUnit','Unité / modèle',scope.unit],['wallWorkType','Type d’unité',scope.type]].map(([id,label,value])=>`<label>${label}<input id="${id}" maxlength="80" value="${esc(value)}"></label>`).join('')}<label>Répétitions<input id="wallWorkRepeat" type="number" min="1" max="999" step="1" required value="${scope.repeat}"></label></div><p>La mesure du plan reste unique. Les répétitions multiplient les quantités de l’estimation.</p></fieldset>${planColorDetails(existing?.traceColor||context.rapid?.color)}<p id="wallTakeoffError" class="v4-error" role="alert"></p><div class="modal-actions"><button type="button" id="cancelWallTakeoff">Annuler</button><button type="submit" id="saveWallTakeoff" class="primary">${existing?'Enregistrer la correction':'Ajouter au relevé · à valider'}</button></div></form>`,'wide');
+  openDialog(existing?'Modifier le relevé mural':'Relever les murs et dosserets',`<form id="wallTakeoffForm"><p>${esc(formatFeet(lineLength(points,sectionStarts)*S.scale))} de murs tracés sur ${esc(pageName(S.page))}. Surface nette = longueur × hauteur − ouvertures.</p><div class="v4-fields"><label>Type de revêtement mural<select id="wallTakeoffType">${Object.entries(WALL_TAKEOFF_TYPES).map(([key,entry])=>`<option value="${key}" ${type===key?'selected':''}>${entry.label}</option>`).join('')}</select></label><label id="wallHeightModeField">Mode de hauteur<select id="wallHeightMode"><option value="manual" ${initialMode==='manual'?'selected':''}>Hauteur particulière saisie</option><option value="floor-minus-bath" ${initialMode==='floor-minus-bath'?'selected':''}>Étage moins rebord du bain</option></select></label><label>Hauteur carrelée (pi)<input id="wallHeightFeet" type="number" min="0.001" max="100" step="any" value="${wallHeightInputValue(height)}" placeholder="À saisir"></label><label>Ouvertures à retrancher (pi²)<input id="wallOpenings" type="number" min="0" step="any" value="${openings}"></label><label>Perte de revêtement mural (%)<input id="wallWaste" type="number" min="0" max="1000" step="any" value="${waste}"></label></div><fieldset id="wallBathHeightInputs"><legend>Cotes du bain-douche, à vérifier pour ce relevé</legend><div class="v4-fields"><label>Hauteur de l’étage (pi)<input id="wallFloorHeightFeet" type="number" min="0.001" max="100" step="any" value="${wallHeightInputValue(basis?.floorHeightInches)}" placeholder="À saisir"></label><label>Hauteur du bain, du sol au rebord (pi)<input id="wallBathRimFeet" type="number" min="0.001" max="100" step="any" value="${wallHeightInputValue(basis?.bathRimHeightInches)}" placeholder="À saisir"></label></div><p>Hauteur carrelée = hauteur d’étage − hauteur du rebord. Aucune hauteur de bain n’est déduite automatiquement.</p></fieldset><p class="wall-default-note">Douche · vérifiez la hauteur depuis le départ du carrelage. Bain-douche : renseignez les deux cotes ou une hauteur particulière vérifiée. Le dosseret doit être coté. Les anciennes hauteurs manuelles restent conservées.</p><label class="wall-review-check"><input id="wallRunsReviewed" type="checkbox" ${reviewed?'checked':''}> J’ai vérifié les pans carrelés, les hauteurs et les ouvertures à déduire.</label><p id="wallQuantityPreview" class="wall-quantity-preview" role="status"></p><fieldset class="wall-work-scope"><legend>Localisation et estimation</legend><label class="wall-review-check"><input id="wallWorkIncluded" type="checkbox" ${scope.included?'checked':''}> Inclure ce relevé dans l’estimation après confirmation</label><div class="v4-fields">${[['wallWorkBlock','Bloc',scope.block],['wallWorkLevel','Étage',scope.level],['wallWorkUnit','Unité / modèle',scope.unit],['wallWorkType','Type d’unité',scope.type]].map(([id,label,value])=>`<label>${label}<input id="${id}" maxlength="80" value="${esc(value)}"></label>`).join('')}<label>Répétitions<input id="wallWorkRepeat" type="number" min="1" max="999" step="1" required value="${scope.repeat}"></label></div><p>La mesure du plan reste unique. Les répétitions multiplient les quantités de l’estimation.</p></fieldset>${planColorDetails(existing?.traceColor||context.rapid?.color)}<p id="wallTakeoffError" class="v4-error" role="alert"></p><div class="modal-actions"><button type="button" id="cancelWallTakeoff">Annuler</button><button type="submit" id="saveWallTakeoff" class="primary">${existing?'Enregistrer la correction':'Ajouter au relevé · à valider'}</button></div></form>`,'wide');
   const readHeight=()=>{
     if($('#wallTakeoffType').value!=='bath-shower'||$('#wallHeightMode').value==='manual')return{height:readWallHeight($('#wallHeightFeet')),basis:{mode:'manual'},issues:[]};
     const floorHeightInches=readWallHeight($('#wallFloorHeightFeet')),bathRimHeightInches=readWallHeight($('#wallBathRimFeet')),result=wallHeights.bathShower(floorHeightInches,bathRimHeightInches);
@@ -6724,17 +6874,18 @@ async function openWallTakeoffDialog(id=null) {
   if(!S.scale)return calibrationModal();
   const existing=S.items.find(item=>item.id===(typeof id==='string'?id:S.selected)&&isWallTakeoff(item));
   if(existing)return openWallTakeoffEditor(existing.points,existing);
+  const focusId=S.items.find(item=>item.id===(typeof id==='string'?id:S.selected)&&item.sanitarySource&&item.page===S.page&&['shower','bath-shower'].includes(item.sanitaryType))?.id;
   const image=S.plan,key=wallModelCacheKey(),page=S.page,info=S.pageInfo[page]||{},settings=structuredClone(S.settings),
     bounds=structuredClone(S.detectBounds[page]||null),dividers=structuredClone(S.dividers[page]||[]),material=S.material;
   let model=S.detectorCache?.image===image&&S.detectorCache.key===key?S.detectorCache.model:null;
-  if(!model){
+  if(!model&&!focusId){
     const context=localDetectionContext({page,image,info,settings,bounds,dividers,material});
     const result=await runPageVision('Analyse des pans de murs…',signal=>
       analyzeLocalRoomsInBackground(context,{image,info,settings,bounds,dividers,material,modelOnly:true},signal));
     if(!result)return;
     model=result.diagnostics.model;S.detectorCache={key,image,model};
   }
-  let proposals=[];try{proposals=collectWallTakeoffProposals(model);}catch(error){return openDialog('Relevé mural',`<p>Les pans n’ont pas pu être proposés : ${esc(error.message)}</p><p>Vous pouvez tracer les murs manuellement avec Tracer un mur.</p>`);}
+  let proposals=[];try{proposals=fixtureWallProposals(focusId);if(!focusId)proposals.push(...collectWallTakeoffProposals(model));}catch(error){return openDialog('Relevé mural',`<p>Les pans n’ont pas pu être proposés : ${esc(error.message)}</p><p>Vous pouvez tracer les murs manuellement avec Tracer un mur.</p>`);}
   const proposed=[];
   for(const proposal of proposals){
     const available=wallUnmeasuredRuns(proposal.runs,S.items,proposal.type,S.page,S.scale);
@@ -6747,29 +6898,57 @@ async function openWallTakeoffDialog(id=null) {
     for(const points of joinWallRuns(fresh))proposed.push({kind:'linear',page:S.page,points,work:{lineRole:'wall'},wallTakeoff:{type:proposal.type}});
   }
   S.wallTakeoffProposals=proposals;
-  openDialog('Détecter les dosserets et murs de douche',`<div id="wallProposalList"><p>Les propositions associent un équipement ou un comptoir aux pans de murs voisins. Choisissez seulement les pans réellement carrelés. Le bain et le receveur ne sont pas des surfaces murales.</p><p class="wall-default-note">Hauteurs : douche 8 pi · bain-douche 7 pi · dosseret à saisir si absent du plan.</p>${proposals.length?proposals.map((proposal,index)=>{
+  openDialog(focusId?'Céramique murale':'Détecter les dosserets et murs de douche',`<div id="wallProposalList"><p>Les propositions associent un équipement ou un comptoir aux pans de murs voisins. Choisissez seulement les pans réellement carrelés. Le bain et le receveur ne sont pas des surfaces murales.</p><p class="wall-default-note">Priorité à la hauteur du détail, puis à la note de fini. Vérifiez le plafond du niveau si la céramique le rejoint. Une cote manquante reste à vérifier.</p>${proposals.length?proposals.map((proposal,index)=>{
     const measured=wallProposalRunsAlreadyMeasured(proposal);proposal.measured=measured;
-    return `<section class="wall-proposal" data-wall-proposal="${index}"><header><strong>${esc(proposal.name)}</strong><small>${esc(proposal.sourceLabel)}</small></header><p>${esc(proposal.reason)}</p>${proposal.runs.length?`<div class="wall-pan-list">${proposal.runs.map((run,n)=>`<label><input type="checkbox" data-wall-pan="${index}:${n}" ${measured[n]?'disabled':proposal.runs.length<=3?'checked':''}> Pan ${n+1} · ${fmt(dist(run.a,run.b)*S.scale)} pi ${measured[n]?'· déjà au relevé':''}</label>`).join('')}</div><div class="v4-fields"><label>Hauteur (pi)<input type="number" min="0.001" max="100" step="any" data-wall-proposal-height="${index}" value="${wallHeightInputValue(proposal.height)}" placeholder="À saisir"></label><label>Ouvertures totales (pi²)<input type="number" min="0" step="any" data-wall-proposal-openings="${index}" value="0"></label></div><label class="wall-review-check"><input type="checkbox" data-wall-proposal-reviewed="${index}"> Pans et ouvertures vérifiés</label><p class="wall-quantity-preview" data-wall-proposal-total="${index}"></p>`:proposal.duplicateProposal?'<p class="wall-proposal-pending">Pans déjà proposés, sans quantité ajoutée en double.</p>':'<p class="wall-proposal-pending">Aucune quantité inventée : un tracé est nécessaire.</p>'}<button type="button" class="wall-trace-source" data-wall-trace-source="${index}">Tracer cette zone</button></section>`;
-  }).join(''):'<p class="wall-proposal-pending">Aucun libellé de douche, bain-douche ou dosseret n’est localisé sur cette feuille. Tracez les pans à relever.</p>'}<p id="wallProposalError" class="v4-error" role="alert"></p><div class="wall-manual-row"><label>Tracé manuel<select id="wallTraceType">${Object.entries(WALL_TAKEOFF_TYPES).map(([type,entry])=>`<option value="${type}" ${type==='backsplash'?'selected':''}>${entry.label}</option>`).join('')}</select></label><button type="button" id="traceWallFromDialog">Tracer les murs</button></div><div class="modal-actions"><button type="button" id="cancelWallProposals">Fermer</button><button type="button" class="primary" id="addWallTakeoffs">Ajouter les pans choisis · à valider</button></div></div>`,'wide');
+    const faceMode=proposal.type!=='backsplash'&&proposal.runs.length;
+    return `<section class="wall-proposal" data-wall-proposal="${index}"><header><strong>${esc(proposal.name)}</strong><small>${esc(proposal.sourceLabel)}</small></header><p>${esc(proposal.reason)}</p>${faceMode?wallFaceForm(proposal,index,measured):proposal.runs.length?`<div class="wall-pan-list">${proposal.runs.map((run,n)=>`<label><input type="checkbox" data-wall-pan="${index}:${n}" ${measured[n]?'disabled':proposal.runs.length<=3?'checked':''}> Pan ${n+1} · ${fmt(dist(run.a,run.b)*S.scale)} pi ${measured[n]?'· déjà au relevé':''}</label>`).join('')}</div><div class="v4-fields"><label>Hauteur (pi)<input type="number" min="0.001" max="100" step="any" data-wall-proposal-height="${index}" value="${wallHeightInputValue(proposal.height)}" placeholder="À saisir"></label><label>Ouvertures totales (pi²)<input type="number" min="0" step="any" data-wall-proposal-openings="${index}" value="0"></label></div><label class="wall-review-check"><input type="checkbox" data-wall-proposal-reviewed="${index}"> Pans et ouvertures vérifiés</label><p class="wall-quantity-preview" data-wall-proposal-total="${index}"></p>`:proposal.duplicateProposal?'<p class="wall-proposal-pending">Pans déjà proposés, sans quantité ajoutée en double.</p>':'<p class="wall-proposal-pending">Aucune quantité inventée : un tracé est nécessaire.</p>'}<button type="button" class="wall-trace-source" data-wall-trace-source="${index}">Tracer cette zone</button></section>`;
+  }).join(''):'<p class="wall-proposal-pending">Aucun appareil avec appuis muraux ni libellé de douche, de bain-douche ou de dosseret sur cette feuille. Tracez les pans à relever.</p>'}<p id="wallProposalError" class="v4-error" role="alert"></p><div class="wall-manual-row"><label>Tracé manuel<select id="wallTraceType">${Object.entries(WALL_TAKEOFF_TYPES).map(([type,entry])=>`<option value="${type}" ${type==='backsplash'?'selected':''}>${entry.label}</option>`).join('')}</select></label><button type="button" id="traceWallFromDialog">Tracer les murs</button></div><div class="modal-actions"><button type="button" id="cancelWallProposals">Fermer</button><button type="button" class="primary" id="addWallTakeoffs">Ajouter les pans choisis · à valider</button></div></div>`,'wide');
+  if(focusId&&proposals[0])$('#wallTraceType').value=proposals[0].type;
   if(S.items.some(isKitchenElevation)){$('#wallProposalList').insertAdjacentHTML('afterbegin','<button type="button" id="reviewKitchenFromWall" class="selection-action">Réviser les dosserets de cuisine</button>');$('#reviewKitchenFromWall').onclick=openKitchenBacksplashReview;}
   const chosenRuns=index=>proposals[index].runs.filter((run,n)=>$(`[data-wall-pan="${index}:${n}"]`)?.checked),update=()=>{
-    S.wallTakeoffPreview=[];let any=false;
-    proposals.forEach((proposal,index)=>{const runs=chosenRuns(index),target=$(`[data-wall-proposal-total="${index}"]`);if(!target)return;const length=runs.reduce((sum,run)=>sum+dist(run.a,run.b)*S.scale,0);try{const height=readWallHeight($(`[data-wall-proposal-height="${index}"]`)),openings=Number($(`[data-wall-proposal-openings="${index}"]`).value),gross=height===null?null:length*height/12,net=gross===null||!Number.isFinite(openings)||openings<0||openings>gross?null:gross-openings;target.textContent=length?net===null?fmt(length)+' pi · hauteur ou ouvertures à compléter':fmt(net)+' pi² nets · '+fmt(length)+' pi × '+fmt(height/12)+' pi − '+fmt(openings)+' pi²':'Aucun pan choisi.';}catch(error){target.textContent=error.message;}if(runs.length)any=true;for(const points of joinWallRuns(runs))S.wallTakeoffPreview.push({points,type:proposal.type});});
-    $('#addWallTakeoffs').disabled=!any;
+    $('#wallProposalError').textContent='';S.wallTakeoffPreview=[];let any=false;
+    proposals.forEach((proposal,index)=>{
+      if(proposal.type!=='backsplash'){
+        const target=$('[data-wall-proposal-total="'+index+'"]');
+        if(!target)return;
+        const panel=target.closest('.wall-face-form'),runs=chosenRuns(index);
+        for(const net of panel.querySelectorAll('[data-face-net]'))net.textContent='—';
+        for(const view of panel.querySelectorAll('[data-face-diagram]'))view.style.width='0';
+        for(const control of panel.querySelectorAll('[data-wall-pan]')){
+          const row=control.closest('.wall-elevation');
+          row.classList.toggle('face-off',!control.checked);
+          for(const input of row.querySelectorAll('input:not([type=checkbox])'))input.disabled=!control.checked;
+        }
+        if(!runs.length){target.textContent='Aucun pan choisi.';return;}
+        any=true;
+        for(const run of runs)S.wallTakeoffPreview.push({points:[run.a,run.b],type:proposal.type});
+        try{
+          const faces=wallFaceValues(proposal,index);
+          target.textContent=faces.some(f=>f.net===null)?'Hauteur à vérifier · aucun total complet.':
+            fmt(faces.reduce((v,f)=>v+f.net,0),2)+' pi² nets · '+faces.length+(faces.length>1?' pans':' pan')+' · hors pertes'+(proposal.fixture?.work?.repeat>1?' · par appareil × '+proposal.fixture.work.repeat:'');
+        }catch(error){target.textContent=error.message;}
+        return;
+      }
+      const runs=chosenRuns(index),target=$(`[data-wall-proposal-total="${index}"]`);if(!target)return;const length=runs.reduce((sum,run)=>sum+dist(run.a,run.b)*S.scale,0);try{const height=readWallHeight($(`[data-wall-proposal-height="${index}"]`)),openings=Number($(`[data-wall-proposal-openings="${index}"]`).value),gross=height===null?null:length*height/12,net=gross===null||!Number.isFinite(openings)||openings<0||openings>gross?null:gross-openings;target.textContent=length?net===null?fmt(length)+' pi · hauteur ou ouvertures à compléter':fmt(net)+' pi² nets · '+fmt(length)+' pi × '+fmt(height/12)+' pi − '+fmt(openings)+' pi²':'Aucun pan choisi.';}catch(error){target.textContent=error.message;}if(runs.length)any=true;for(const points of joinWallRuns(runs))S.wallTakeoffPreview.push({points,type:proposal.type});});
+    $('#addWallTakeoffs').disabled=!any;draw();
   };
-  $$('[data-wall-pan], [data-wall-proposal-height], [data-wall-proposal-openings]').forEach(input=>input.oninput=update);
+  $$('.wall-face-form input, [data-wall-pan], [data-wall-proposal-height], [data-wall-proposal-openings]').forEach(input=>input.oninput=update);
   $$('[data-wall-trace-source]').forEach(button=>button.onclick=()=>{const proposal=proposals[+button.dataset.wallTraceSource];startWallTakeoffTrace({type:proposal.type,height:proposal.height,hint:proposal});});
   $('#traceWallFromDialog').onclick=()=>startWallTakeoffTrace({type:$('#wallTraceType').value});
   $('#cancelWallProposals').onclick=()=>{S.wallTakeoffPreview=null;closeDialog();};
   $('#addWallTakeoffs').onclick=()=>{try{
     const created=[];
-    proposals.forEach((proposal,index)=>{const chosen=chosenRuns(index),runs=wallUnmeasuredRuns(chosen,[...S.items,...created],proposal.type,S.page,S.scale);if(!runs.length)return;
+    if(S.plan!==image||S.page!==page)throw new Error('La feuille a changé. Rouvrez les propositions.');
+    proposals.forEach((proposal,index)=>{
+      if(proposal.type!=='backsplash'){addWallFaces(proposal,index,created);return;}
+      const chosen=chosenRuns(index),runs=wallUnmeasuredRuns(chosen,[...S.items,...created],proposal.type,S.page,S.scale);if(!runs.length)return;
       const height=readWallHeight($(`[data-wall-proposal-height="${index}"]`)),openings=Number($(`[data-wall-proposal-openings="${index}"]`).value),reviewed=$(`[data-wall-proposal-reviewed="${index}"]`).checked,chains=joinWallRuns(runs);
       if(openings>0&&runs.reduce((sum,run)=>sum+dist(run.a,run.b),0)<chosen.reduce((sum,run)=>sum+dist(run.a,run.b),0)-Math.max(.25,.02/S.scale))throw new Error(proposal.name+' : certains pans sont déjà relevés. Vérifiez les ouvertures sur les pans restants.');
       if(chains.length>1&&openings>0)throw new Error(proposal.name+' : les pans sont séparés. Ajoutez-les sans déduction commune, puis renseignez les ouvertures par relevé.');
       for(const [chainIndex,points] of chains.entries()){const item=createWallTakeoffItem(points,proposal.type,height,openings,reviewed,'auto',proposal);if(chains.length>1)item.name+=' · pan '+(chainIndex+1);if(!S.items.some(old=>isWallTakeoff(old)&&old.page===item.page&&old.wallTakeoff?.type===proposal.type&&wallRunKey(old.points)===wallRunKey(item.points)))created.push(item);}
     });
     if(!created.length)throw new Error('Choisissez au moins un nouveau pan.');
+    if(S.items.length+created.length>3000)throw new Error('Trop de relevés sur ce document.');
     remember();S.items.push(...created);setSelection(created.map(item=>item.id));S.wallTakeoffPreview=null;closeDialog();save();refresh();toast(created.length+' relevé(s) mural(aux) ajouté(s), à valider avant commande.');
   }catch(error){$('#wallProposalError').textContent=error.message;}};
   update();
@@ -19699,6 +19878,125 @@ const unitVariationNotes = (function createUnitVariationNotes() {
 
   return { read };
 })();
+const wallTypeTags = (function createWallTypeTags() {
+  const near=(p,q,t)=>Math.abs(p.x-q.x)<=t&&Math.abs(p.y-q.y)<=t;
+  const matches=(s,a,b,t)=>near(s.a,a,t)&&near(s.b,b,t)||near(s.b,a,t)&&near(s.a,b,t);
+
+  function geometry(paths,minHeight,maxHeight) {
+    const lines=[],dots=[];
+    for(const entry of paths) {
+      if(!entry)continue;
+      const {path,stroke=true,brightness=0,width,fill,fillBrightness=0}=entry;
+      if(!(Array.isArray(path)||ArrayBuffer.isView(path))||path.length<6||path.length>4096)continue;
+      const line=stroke&&brightness<=60&&Number.isFinite(width)&&width>=minHeight*.09&&width<=maxHeight*.2;
+      const dot=fill&&fillBrightness<=60&&path.length>=18&&path.length<=100;
+      if(!line&&!dot)continue;
+      let a,start,left=Infinity,top=Infinity,right=-Infinity,bottom=-Infinity;
+      for(let i=0;i<path.length;){
+        const op=path[i++];
+        if(op===2)i+=4;
+        if(op===3)i+=2;
+        const b=op===4?start:{x:path[i++],y:path[i++]};
+        if(!b||!Number.isFinite(b.x)||!Number.isFinite(b.y)||!Number.isInteger(op)||op<0||op>4)break;
+        if(op===0)start=b;
+        if(line&&a&&(op===1||op===4)&&!near(a,b,.01))lines.push({a,b,width});
+        if(dot){
+          left=Math.min(left,b.x);right=Math.max(right,b.x);
+          top=Math.min(top,b.y);bottom=Math.max(bottom,b.y);
+        }
+        a=b;
+      }
+      if(lines.length>200000||dots.length>20000)return null;
+      const size=right-left;
+      if(dot&&size>=minHeight*.25&&size<=maxHeight*.46&&Math.abs(bottom-top-size)<size*.12)
+        dots.push({x:(left+right)/2,y:(top+bottom)/2,size});
+    }
+    return {lines,dots};
+  }
+  // On exige les huit côtés et les deux séparateurs afin d'écarter cotes,
+  // numéros de portes et renvois dans les notes de construction.
+  function frame(t,lines) {
+    const h=t.height,center={x:t.cx,y:t.cy+h*.75};
+    const local=lines.filter(s=>near(s.a,center,h*1.8));
+    if(local.length>1024)return;
+    for(const bar of local) {
+      const {a,b,width}=bar,x=(a.x+b.x)/2,y=(a.y+b.y)/2,r=Math.abs(a.x-b.x)/2;
+      if(r<h*1.25||r>h*1.8||Math.abs(a.y-b.y)>r*.03||
+          Math.abs(x-t.cx)>r*.1||Math.abs(y-t.cy-.5*r)>r*.15)continue;
+      const at=(u,v)=>({x:x+u*r,y:y+v*r}),k=Math.SQRT2-1;
+      const vertices=[at(-1,-k),at(-k,-1),at(k,-1),at(1,-k),at(1,k),at(k,1),at(-k,1),at(-1,k)];
+      const has=(p,q)=>local.some(s=>Math.abs(s.width-width)<=.1*width&&matches(s,p,q,.055*r));
+      if(has(at(0,0),at(0,1))&&vertices.every((v,i)=>has(v,vertices[(i+1)%8])))
+        return {x,y,r,width};
+    }
+  }
+  function pointers(f,{lines,dots}) {
+    const {r,width}=f,targets=[];
+    const leaders=lines.filter(s=>Math.abs(s.width-width)<width*.1&&
+      (near(s.a,f,10*r)||near(s.b,f,10*r)));
+    if(leaders.length>4096)return [];
+    function onFace(p){
+      const dx=Math.abs(p.x-f.x)/r,dy=Math.abs(p.y-f.y)/r;
+      return Math.abs(Math.max(dx,dy)-1)<.025&&Math.min(dx,dy)<.4;
+    }
+    function follow(p,depth) {
+      const found=dots.filter(d=>d.size>=.17*r&&d.size<=.29*r&&near(d,p,.04*r));
+      if(found.length){
+        if(found.every(d=>near(d,found[0],.005*r))&&!targets.some(t=>near(t,p,.04*r)))targets.push({x:found[0].x,y:found[0].y});
+        return;
+      }
+      // Un renvoi coudé peut revenir en arrière et sa pastille peut
+      // se trouver entre le coude et le symbole.
+      if(depth>=2)return;
+      const ends=[];
+      for(const {a,b} of leaders){
+        const q=near(a,p,.03*r)?b:near(b,p,.03*r)?a:null;
+        if(!q||near(q,f,r*1.01)||ends.some(e=>near(e,q,.03*r)))continue;
+        ends.push(q);
+      }
+      for(const q of ends)follow(q,depth+1);
+    }
+    for(const {a,b} of leaders){
+      if(onFace(a)&&!near(b,f,r*1.01))follow(b,1);
+      if(onFace(b)&&!near(a,f,r*1.01))follow(a,1);
+    }
+    return targets;
+  }
+  function read(info) {
+    if(!Array.isArray(info?.texts)||info.texts.length>100000)return [];
+    const texts=info.texts.filter(t=>typeof t?.text==='string'&&t.text.length<40&&
+      Number.isFinite(t.cx)&&Number.isFinite(t.cy)&&Number.isFinite(t.height));
+    const codes=texts.filter(t=>/^\d{2}[A-Z](?:&\d{2}[A-Z])?$/.test(t.text)&&t.height>0&&(!t.textBasis||t.textBasis.ux>.99));
+    if(!codes.length||codes.length>1024)return [];
+    const heights=codes.map(t=>t.height);
+    const paths=info.vectorWalls||info.wallPaths||info.vectorFixtures;
+    if(!Array.isArray(paths)||paths.length>1000000)return [];
+    const shapes=geometry(paths,Math.min(...heights),Math.max(...heights));
+    if(!shapes)return [];
+    const tags=[];
+    for(const t of codes){
+      const f=frame(t,shapes.lines);
+      if(!f||tags.some(tag=>near(tag,f,f.r*.05)))continue;
+      if(codes.some(other=>other.text!==t.text&&near({x:t.cx,y:t.cy},{x:other.cx,y:other.cy},f.r*.25)))continue;
+      const {x,y,r}=f;
+      const field=(u,pattern)=>{
+        const items=texts.filter(a=>Math.abs(a.cx-(x+u*r))<.22*r&&Math.abs(a.cy-(y+.29*r))<.19*r&&pattern.test(a.text));
+        return items.length===1?items[0].text:'';
+      };
+      const rating=field(-.43,/^(?:\d+(?:[.,]\d+)?\s*(?:H|MIN)|-)$/i);
+      const modifier=field(.38,/^(?:[A-Z]|\d{1,4}|-|<varies>)$/i);
+      tags.push({code:t.text,modifier,rating,x,y,targets:pointers(f,shapes)});
+    }
+    const owners=new Map();
+    for(const {targets} of tags)for(const p of targets){
+      const key=p.x+','+p.y;
+      owners.set(key,(owners.get(key)||0)+1);
+    }
+    for(const tag of tags)tag.targets=tag.targets.filter(p=>owners.get(p.x+','+p.y)===1);
+    return tags;
+  }
+  return {read};
+})();
 const unitDetailIndex = (function createUnitDetailIndex() {
   const norm = value => String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '')
     .toUpperCase().replace(/[‐‑–−]/g, '-').replace(/\s+/g, ' ').trim();
@@ -19807,7 +20105,99 @@ const unitDetailIndex = (function createUnitDetailIndex() {
     return result.sort((a, b) => Number(a.view || Infinity) - Number(b.view || Infinity) || a.y - b.y || a.x - b.x);
   }
 
-  return { read };
+  // Une vue de plafond peut être à côté de son agrandi ou dans la rangée
+  // supérieure. Inverser gauche et droite ne change jamais le rôle du titre.
+  function layout(input = {}, examples) {
+    const none = { ceilings: [], at: () => null, onCeiling: () => false };
+    if (!Array.isArray(input?.texts) || input.texts.length > 100000) return none;
+    const captions = [], labels = [], numbers = [], sheets = [], seen = new Set();
+    const sheet = norm(input.code).replace(/[-.]/g, '');
+    for (const t of input.texts) {
+      if (typeof t?.text !== 'string' || t.text.length > 160 || t.height <= 0 || t.width <= 0 ||
+          ![t.cx,t.cy,t.x,t.y,t.width,t.height].every(Number.isFinite) ||
+          t.textBasis && t.textBasis.ux < .99) continue;
+      const text = norm(t.text);
+      const title = /^(PLAFONDS?\s*(?:&|ET)\s*(?:ELECT(?:RICITE)?|REF)|CONST(?:RUCTION)?\.?\s*(?:&|ET)\s*REF)\.?[\s:–-]+(.+)$/.exec(text);
+      const type = title && typeOf(title[2]);
+      const marker = /^(?:PLF?\s*[-.]?\s*\d{1,2}|EXPOSE)$/.test(text);
+      const digit = /^[1-9]\d?$/.test(text), ref = sheet && text.replace(/[-.]/g, '') === sheet;
+      if (!type && !marker && !digit && !ref) continue;
+      const key = JSON.stringify([text,t.cx,t.cy]);
+      if (seen.has(key)) continue;
+      seen.add(key);
+      if (type) captions.push({ ...t, type, ceiling: title[1].startsWith('PLAF'), marks: [] });
+      else if (marker) labels.push({ ...t, code: text === 'EXPOSE' ? 'EXPOSÉ' : text.replace(/\s/g, '') });
+      else if (digit) numbers.push({ ...t, text });
+      else if (ref) sheets.push(t);
+    }
+    if (!captions.length || captions.length > 256 || labels.length > 4096) return none;
+    const refs = viewReferences(sheets,numbers);
+    // Cartouches sous chaque dessin. Limiter les bandes par les cartouches
+    // adjacents et par la hauteur imprimée pour ne pas absorber une légende.
+    for (const c of captions) {
+      const h = c.height;
+      c.left = c.cx - 29*h; c.right = c.cx + 29*h;
+      c.top = c.cy - 49*h; c.bottom = c.cy - .75*h;
+      for (const q of captions) {
+        if (c === q || !similar(c,q)) continue;
+        if (Math.abs(q.cy - c.cy) <= 1.75*h) {
+          const mid = (q.cx + c.cx) / 2;
+          if (q.cx < c.cx) c.left = Math.max(c.left,mid);
+          else c.right = Math.min(c.right,mid);
+        }
+        if (q.cy < c.cy - 1.75*h && Math.abs(c.cx - q.cx) < 18*h) c.top = Math.max(c.top,q.cy + 1.1*h);
+      }
+    }
+    const at = (x,y) => {
+      const hits = captions.filter(c => x > c.left && x < c.right && y > c.top && y < c.bottom);
+      if (hits.length === 1) return hits[0];
+      return null;
+    };
+    for (const t of labels) {
+      const c = at(t.cx,t.cy);
+      if (c?.ceiling) c.marks.push(t);
+    }
+    const details = examples || read(input), ceilings = [];
+    for (const c of captions) {
+      if (!c.ceiling) {
+        const example = details.find(d => (c.type === d.type || c.type + '+DEN' === d.type) && at(d.x,d.y) === c);
+        if (example) c.type = example.type;
+        continue;
+      }
+      const matches = details.filter(d => c.type === d.type || c.type + '+DEN' === d.type);
+      const type = matches.length === 1 ? matches[0].type : c.type;
+      const codes = [...new Set(c.marks.map(t => t.code))].sort();
+      const x = c.marks.length ? c.marks.reduce((s,t) => s+t.cx,0)/c.marks.length : c.cx;
+      const y = c.marks.length ? c.marks.reduce((s,t) => s+t.cy,0)/c.marks.length : (c.top + c.bottom)/2;
+      ceilings.push({ type, x, y: Math.max(0,y), view: viewNumber(c,refs), codes });
+    }
+    // Le titre seul ne doit jamais écarter une surface voisine. Exiger
+    // un repère de fini de plafond dans la même vue et un centre concordant.
+    const onCeiling = item => {
+      if (!item?.points?.length) return false;
+      let minX=Infinity,minY=Infinity,maxX=-Infinity,maxY=-Infinity;
+      for (const p of item.points) {
+        minX=Math.min(minX,p.x); maxX=Math.max(maxX,p.x);
+        minY=Math.min(minY,p.y); maxY=Math.max(maxY,p.y);
+      }
+      const c = at((minX+maxX)/2,(minY+maxY)/2);
+      return !!(c?.ceiling && c.marks.length && minX >= c.left-c.height && maxX <= c.right+c.height &&
+        minY >= c.top-c.height && maxY <= c.bottom+c.height);
+    };
+    return { ceilings, at, onCeiling };
+  }
+  function wallTypes(input, tags) {
+    const { at } = layout(input);
+    const result = [];
+    for (const tag of tags) {
+      const positions = tag.targets?.length ? tag.targets : [tag];
+      const cells = new Set(positions.map(p => at(p.x,p.y)));
+      const [c] = cells;
+      if (cells.size === 1 && c && !c.ceiling) result.push({ ...tag, type: c.type });
+    }
+    return result;
+  }
+  return { read, layout, wallTypes, ceilings: (input, examples) => layout(input, examples).ceilings };
 })();
 const unitMethod = (function createUnitMethod() {
   const key=(...parts)=>JSON.stringify(parts);
@@ -19922,7 +20312,7 @@ const unitMethod = (function createUnitMethod() {
   }
   return {floor,reconcile,calculate,sourceIds};
 })();
-const unitMethodPanelFactory = (function createUnitMethodPanel({document,model,detailIndex,variationNotes,transfer,getState,documents,readPdf,readSheet,records,
+const unitMethodPanelFactory = (function createUnitMethodPanel({document,model,detailIndex,variationNotes,transfer,getState,documents,readPdf,readSheet,readWallTags,records,
   persist,openDialog,closeDialog,openSource,openTraces,detect,exportBook,esc,toast}){
   const fmt=n=>Number.isFinite(n)?n.toLocaleString('fr-CA',{maximumFractionDigits:2}):'—';
   const count=(n,word)=>n+' '+word+(n>1?'s':'');
@@ -19967,6 +20357,7 @@ const unitMethodPanelFactory = (function createUnitMethodPanel({document,model,d
     const old=workspace.unitTakeoff?.sets||[],saved=old[0],same=last?.project===project.id;
     let method=project.takeoffMethod||'levels',config,index,data,items=[],floors=[],details=[],phase=0,busy=false;
     let tab=same?last.tab:'floors',active=same?last.type:'',query='',level='',issues=false,expanded=new Set(),editRow=-1,onlyPage=false;
+    const wallPages=new Map(),openWalls=new Set();
     const docFor=(key,rx)=>docs.find(d=>d.key===key)||docs.find(d=>rx.test(d.name))||docs[0];
     const fileOptions=d=>docs.map(row=>select(row.key,d.key,row.name)).join('');
     const levelDoc=docFor(saved?.levels,/tage|niveau|level|floor/i),detailDoc=docFor(saved?.details,/unit|agrandi|type/i);
@@ -20001,6 +20392,7 @@ const unitMethodPanelFactory = (function createUnitMethodPanel({document,model,d
     };
     async function load(force=false){
       const run=++phase,levels=$('Levels').value,detailsKey=$('Details').value;
+      wallPages.clear();openWalls.clear();
       const pair=JSON.stringify([project.id,...[levels,detailsKey].map(k=>docs.find(d=>d.key===k))]);
       const current=()=>alive()&&run===phase;
       $('Body').hidden=true;$('Export').disabled=true;$('Method').disabled=true;
@@ -20023,8 +20415,11 @@ const unitMethodPanelFactory = (function createUnitMethodPanel({document,model,d
               if(key===detailsKey&&!context.primary){
                 const examples=detailIndex.read(info);
                 if(examples.length){
-                  const variations=variationNotes.read(info);
-                  for(const d of examples)v.push({...d,page:n,sheet:info.code||'p. '+n,variations});
+                  const variations=variationNotes.read(info),ceilings=detailIndex.ceilings?.(info,examples)||[];
+                  for(const d of examples){
+                    const matches=ceilings.filter(c=>c.type===d.type&&Number.isFinite(c.x)&&Number.isFinite(c.y));
+                    v.push({...d,page:n,sheet:info.code||'p. '+n,variations,ceiling:matches.length===1?matches[0]:null});
+                  }
                 }
               }
             }
@@ -20083,6 +20478,64 @@ const unitMethodPanelFactory = (function createUnitMethodPanel({document,model,d
       }).join('');
       return sections?`<div class="scroll"><table><thead><tr><th>Logement</th><th>Unité type</th><th>Quantités nettes</th><th>Source / correction</th></tr></thead><tbody>${sections}</tbody></table></div>`:empty;
     }
+    function tagsFor(v){
+      return (wallPages.get(v.page)?.tags||[]).filter(t=>t.type===v.type);
+    }
+    function wallList(v,i){
+      if(!openWalls.has(i))return '';
+      const entry=wallPages.get(v.page);
+      if(entry?.pending)return 'Lecture des repères…';
+      if(entry?.error)return '<span class="warn">Lecture impossible. Réessayez.</span>';
+      const tags=tagsFor(v);
+      if(!tags.length)return 'Aucun repère de mur confirmé sur cette vue.';
+      const total=tags.reduce((s,t)=>s+t.targets.length,0);
+      const buttons=tags.map((t,j)=>{
+        const label=[t.code,t.rating,t.modifier].filter(Boolean).join(' · ');
+        return `<button data-wall-view="${i}" data-wall-tag="${j}" title="Voir le symbole sur le plan">${esc(label)} · ${t.targets.length?count(t.targets.length,'renvoi'):'cible à vérifier'}</button>`;
+      }).join('');
+      return `${count(tags.length,'repère')} · ${count(total,'renvoi')} vers le plan. Cliquez sur un code pour voir le symbole.<div class="choice">${buttons}</div>`;
+    }
+    function detailCard(v){
+      const i=details.indexOf(v),c=v.ceiling;
+      const ceiling=c?`<button data-ceiling="${i}">Plafond${c.view?' '+esc(c.view):''}</button>
+        <span class="muted">${esc([...(c.codes||[]),'Hors plancher'].join(' · '))}</span>`:'';
+      const walls=readWallTags?`<button data-walls="${i}" aria-expanded="${openWalls.has(i)}" aria-controls="umWalls${i}">Repères de murs</button>`:'';
+      return `<div><div class="choice"><button data-detail="${i}">Ouvrir ${esc([v.view,v.sheet].filter(Boolean).join(' / '))} · nº ${esc(v.code)}</button>${walls}${ceiling}</div>
+        <div class="progress" role="status" id="umWalls${i}">${wallList(v,i)}</div></div>`;
+    }
+    async function toggleWalls(i){
+      const v=details[i],run=phase;
+      if(!v||!readWallTags||v.type!==active)return;
+      const refresh=()=>{
+        if(!alive()||phase!==run)return;
+        const box=$('Walls'+i);
+        if(!box)return;
+        box.innerHTML=wallList(v,i);
+        root.querySelector('[data-walls="'+i+'"]').setAttribute('aria-expanded',String(openWalls.has(i)));
+      };
+      const entry=wallPages.get(v.page);
+      if(openWalls.has(i)&&!entry?.error){openWalls.delete(i);refresh();return;}
+      openWalls.add(i);
+      if(entry&&!entry.error){refresh();return;}
+      wallPages.set(v.page,{pending:true});refresh();
+      try{
+        const source=await readPdf(config.details);
+        try{
+          if(!alive()||phase!==run)return;
+          const page=await source.pdf.getPage(v.page);
+          if(!alive()||phase!==run)return;
+          const tags=await readWallTags(page);
+          if(alive()&&phase===run)wallPages.set(v.page,{tags:tags.filter(t=>t&&Number.isFinite(t.x)&&Number.isFinite(t.y)&&Array.isArray(t.targets))});
+        }finally{await source.release();}
+      }catch{
+        if(alive()&&phase===run)wallPages.set(v.page,{error:true});
+      }
+      // Plusieurs types partagent parfois la même feuille.
+      if(alive()&&phase===run)for(const j of openWalls){
+        const box=$('Walls'+j);
+        if(box&&details[j].page===v.page)box.innerHTML=wallList(details[j],j);
+      }
+    }
     function byType(rows){
       const types=index.types.filter(t=>rows.some(r=>r.type===t)||!level&&!issues&&t.includes(query));
       if(!types.length)return empty;
@@ -20095,7 +20548,7 @@ const unitMethodPanelFactory = (function createUnitMethodPanel({document,model,d
       const choices=traced.filter(({r})=>links.some(l=>belongs(l,r))||(!onlyPage?views.some(v=>r.page===v.page)||!views.length||r.page===page:r.page===page));
       const missing=links.filter(l=>!traced.some(({r})=>belongs(l,r)));
       const mult=data.multipliers.filter(m=>m.type===active&&(!level||String(m.page)===level));
-      const card=views.map(v=>`<button data-detail="${details.indexOf(v)}">Ouvrir ${esc([v.view,v.sheet].filter(Boolean).join(' / '))} · nº ${esc(v.code)}</button>`).join('');
+      const card=views.map(detailCard).join('');
       const total=mult.reduce((s,m)=>s+m.codes.length,0);
       const totals=mult.map(m=>esc(m.level)+' × '+m.codes.length).join(' &nbsp; · &nbsp; ');
       const factors=total?mult[0].lines.map(l=>esc(l.code)+' · '+fmt(l.net)+' × '+total+' = <b>'+fmt(l.net*total)+' '+esc(l.quantityUnit)+'</b>').join('<br>'):'';
@@ -20191,6 +20644,15 @@ const unitMethodPanelFactory = (function createUnitMethodPanel({document,model,d
         active=d.type;tab='types';editRow=-1;return recalc();
       }
       if(d.detail!==undefined)return navigate(config.details,details[+d.detail]);
+      if(d.walls!==undefined)return toggleWalls(+d.walls);
+      if(d.ceiling!==undefined){
+        const v=details[+d.ceiling];
+        if(v?.ceiling&&v.type===active)return navigate(config.details,{...v.ceiling,page:v.page});
+      }
+      if(d.wallTag!==undefined){
+        const v=details[+d.wallView],tag=v&&tagsFor(v)[+d.wallTag];
+        if(tag&&v.type===active)return navigate(config.details,{...tag,page:v.page});
+      }
       if(d.unit!==undefined)return navigate(config.levels,data.rows[+d.unit]);
       if(d.floor){const n=Number(d.floor);if(expanded.has(n))expanded.delete(n);else expanded.add(n);return render(true);}
       if(a==='cancel'||d.edit!==undefined){editRow=a==='cancel'?-1:+d.edit;render(true);$('Choice')?.focus();return;}
@@ -21992,7 +22454,109 @@ const wallHeights = (function createWallHeights() {
     return result;
   }
 
-  return { bathShower, validateBasis };
+  // Les formats commerciaux et le nombre de murs choisis dans un menu
+  // ne localisent aucun pan. Repartir des appuis physiques de l’emprise.
+  function supportedRuns(specification, segments, scale) {
+    if (!(scale > 0 && Number.isFinite(scale)) || !Array.isArray(segments) ||
+        !['2M','3M'].includes(specification?.wallConfiguration) ||
+        specification.sides?.length !== 4) return [];
+    const runs = [], distance = (a,b) => Math.hypot(a.x-b.x,a.y-b.y);
+    for (const [index,side] of specification.sides.entries()) {
+      if (!side.supported) continue;
+      const proofs = side.segments.filter(s => side.supportSegmentIndices.includes(s.index));
+      if (!proofs.length) return [];
+      // Segment le plus long de la face continue. Les coins sont raccordés
+      // aux faces voisines seulement à l’intérieur de la tolérance d’appui.
+      const best = proofs.reduce((a,b) => a.overlapInches >= b.overlapInches ? a : b);
+      const wall = segments[best.index];
+      if (!wall?.a || !wall.b || !(distance(wall.a,wall.b) > 0)) return [];
+      const dx=wall.b.x-wall.a.x, dy=wall.b.y-wall.a.y;
+      const project = p => {
+        const t=((p.x-wall.a.x)*dx+(p.y-wall.a.y)*dy)/(dx*dx+dy*dy);
+        return {x:wall.a.x+t*dx,y:wall.a.y+t*dy};
+      };
+      const a=project(side.a), b=project(side.b);
+      if (![a,b].every(p=>Number.isFinite(p.x)&&Number.isFinite(p.y)) ||
+          Math.max(distance(a,side.a),distance(b,side.b))*scale*12>2.25) return [];
+      runs.push({a,b,index});
+    }
+    if (runs.length+'M' !== specification.wallConfiguration) return [];
+    for (const first of runs) {
+      const next=runs.find(r=>r.index===(first.index+1)%4);
+      if (!next) continue;
+      const x=first.b.x-first.a.x,y=first.b.y-first.a.y,u=next.b.x-next.a.x,v=next.b.y-next.a.y;
+      const det=x*v-y*u;
+      if (Math.abs(det)<1e-9) return [];
+      const t=((next.a.x-first.b.x)*v-(next.a.y-first.b.y)*u)/det;
+      const corner={x:first.b.x+t*x,y:first.b.y+t*y};
+      if (Math.max(distance(first.b,corner),distance(next.a,corner))*scale*12>2.25) return [];
+      first.b=corner;next.a={...corner};
+    }
+    return runs.map(({a,b})=>({a,b}));
+  }
+
+  function face({length, height, openings = 0, floor, rim, bath = false}) {
+    const basis = bath && height == null ? {mode:'floor-minus-bath',floorHeightInches:floor??null,bathRimHeightInches:rim??null} : {mode:'manual'};
+    if (basis.mode==='floor-minus-bath') {
+      const result = bathShower(basis.floorHeightInches,basis.bathRimHeightInches);
+      if (floor != null && rim != null && !result.heightInches) throw new Error(result.issues[0]);
+      height=result.heightInches;
+    }
+    measurement(height??null,'La hauteur carrelée');
+    if (!Number.isFinite(length) || length<=0) throw new Error('Longueur du pan invalide.');
+    const gross=height == null ? null : length*height/12;
+    if (!Number.isFinite(openings) || openings<0 || openings>(gross??0)+1e-7)
+      throw new Error('Vérifiez la hauteur et les ouvertures de chaque pan.');
+    return {basis,height:height??null,net:gross===null?null:Math.max(0,gross-openings),openings};
+  }
+  // Agrandis avec cuve arrondie. Exiger trois faces au même trait fort
+  // et le trait fin du rebord extérieur complet entre les deux retours.
+  // Cette recherche ne génère ni pièce, ni exclusion, ni comptage.
+  function alcove(ring, lines, scale, render) {
+    if (!Array.isArray(ring)||ring.length<8||ring.length>512||!Number.isFinite(scale)||scale<=0||
+        !(render>0)||!Array.isArray(lines)||lines.length>100000) return [];
+    let dx=0,dy=0,longest=0;
+    for (let i=0;i<ring.length;i++) {
+      const a=ring[i],b=ring[(i+1)%ring.length],length=Math.hypot(b.x-a.x,b.y-a.y);
+      if(length>longest){longest=length;dx=(b.x-a.x)/length;dy=(b.y-a.y)/length;}
+    }
+    const along=p=>p.x*dx+p.y*dy, across=p=>p.y*dx-p.x*dy, point=(u,v)=>({x:u*dx-v*dy,y:v*dx+u*dy});
+    const us=ring.map(along),vs=ring.map(across),l=Math.min(...us),r=Math.max(...us),b=Math.min(...vs),t=Math.max(...vs);
+    if(!((r-l)*scale>3.4&&(r-l)*scale<=7&&(t-b)*scale>1.3&&(t-b)*scale<=3.5&&longest>(r-l)*.32))return [];
+    const left=[],right=[],back=[],rim=[];
+    for(const line of lines){
+      const pen=line.width/render;
+      if(!(pen>=.25&&pen<=2.2))continue;
+      const x=along(line.a),y=across(line.a),x2=along(line.b),y2=across(line.b);
+      const a=Math.min(x,x2),c=Math.max(x,x2),d=Math.min(y,y2),e=Math.max(y,y2);
+      if(c<l-.55/scale||a>r+.55/scale||e<b-.55/scale||d>t+.55/scale)continue;
+      if((c-a)*scale<.01&&pen>.85&&d<=b+.03/scale&&e>=t-.03/scale){
+        const pos=(a+c)/2;
+        if((l-pos)*scale>=.04&&(l-pos)*scale<=.5)left.push({pos,d,e,pen});
+        if((pos-r)*scale>=.04&&(pos-r)*scale<=.5)right.push({pos,d,e,pen});
+      }
+      if((e-d)*scale<.01&&a<l&&c>r){
+        const pos=(d+e)/2,delta=(pos<(b+t)/2?b-pos:pos-t)*scale;
+        if(delta>=.04&&delta<=.52)(pen>.85?back:rim).push({pos,a,c,pen});
+      }
+    }
+    if(!left.length||!right.length||!back.length||!rim.length||left.length*right.length*back.length*rim.length>5000)return [];
+    let match=null;
+    for(const L of left)for(const R of right)for(const B of back)for(const F of rim){
+      if(Math.max(Math.abs(L.pen-B.pen),Math.abs(R.pen-B.pen))>.035||F.pen>B.pen*.64||
+        (F.pos-b)*(B.pos-b)>0||Math.abs(F.a-L.pos)*scale>.025||Math.abs(F.c-R.pos)*scale>.025||
+        (B.a-L.pos)*scale>.02||(R.pos-B.c)*scale>.02)continue;
+      const lo=Math.min(F.pos,B.pos),hi=Math.max(F.pos,B.pos);
+      if([L,R].some(w=>(Math.min(w.e,hi)-Math.max(w.d,lo))<.90*(hi-lo)))continue;
+      const coords=[L.pos,R.pos,B.pos,F.pos];
+      if(match&&match.some((v,i)=>Math.abs(v-coords[i])*scale>.02))return [];
+      match=coords;
+    }
+    if(!match)return [];
+    const [L,R,B,F]=match;
+    return [{a:point(L,F),b:point(L,B)},{a:point(L,B),b:point(R,B)},{a:point(R,B),b:point(R,F)}];
+  }
+  return { bathShower, validateBasis, supportedRuns, face, alcove };
 })();
 const kitchenBacksplashes = (function createKitchenBacksplashes(geometry) {
   const norm=value=>String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().replace(/\s+/g,' ').trim();
@@ -31758,7 +32322,71 @@ const showerPans = (function createShowerPans(geometry) {
     }
     return hints;
   }
-  return { detect, combine, reviewRoomPattern };
+  // Receveur représenté par deux cadres et quatre biseaux. Le cadre intérieur
+  // localise l’appareil, sans prouver la rive extérieure de déduction du sol.
+  function bevelled(paths,scale) {
+    if(!Array.isArray(paths)||paths.length>MAX_PATHS||!(scale>0&&Number.isFinite(scale)))return [];
+    const mm=scale*304.8, drains=[],corners=[],edges=[],out=[];
+    let budget=MAX_VALUES;
+    for(const path of paths){
+      if(!path?.stroke||!(path.width>0&&path.brightness<=160))continue;
+      const p=path.path;
+      if(!p||p.length<6||p.length>80||p[0]!==0)continue;
+      if((budget-=p.length)<0)return [];
+      const points=[{x:p[1],y:p[2]}];
+      for(let j=3;j<p.length;j+=3){
+        if(p[j]===4&&j===p.length-1){points.push(points[0]);break;}
+        if(p[j]!==1||j+2>=p.length){points.length=0;break;}
+        points.push({x:p[j+1],y:p[j+2]});
+      }
+      if(!points.length||!points.every(finitePoint))continue;
+      if(points.length===25&&distance(points[0],points[24])*mm<=1){
+        const ring=points.slice(0,24),drain=describeDrain(ring,scale);
+        if(drain&&Math.abs(drain.radius*mm-45)<1.2)drains.push({ring,center:drain.center,width:path.width});
+      }
+      if(points.length>6)continue;
+      for(let j=1;j<points.length;j++){
+        const a=points[j-1],b=points[j],x=Math.abs(a.x-b.x)*mm,y=Math.abs(a.y-b.y)*mm;
+        if(Math.abs(x-30)<1.5&&Math.abs(y-30)<1.5)corners.push({a,b,width:path.width});
+        else if(Math.min(x,y)<1.5&&Math.max(x,y)>520&&Math.max(x,y)<1900)edges.push({a,b,width:path.width});
+      }
+    }
+    if(!drains.length||corners.length<4||drains.length*(corners.length+edges.length*8)>MAX_WORK)return [];
+    for(const {center,ring,width} of drains){
+      if(out.some(s=>distance(s.center,center)*mm<4))continue;
+      const quadrants=new Map();
+      let ambiguous=false;
+      for(const c of corners){
+        if(Math.abs(c.width-width)>.04*width)continue;
+        const a=distance(c.a,center)>distance(c.b,center)?c.a:c.b,b=a===c.a?c.b:c.a;
+        const x=(a.x-center.x)*mm,y=(a.y-center.y)*mm;
+        if(Math.min(Math.abs(x),Math.abs(y))<297||Math.max(Math.abs(x),Math.abs(y))>935||
+          (a.x-b.x)*x<=0||(a.y-b.y)*y<=0)continue;
+        const q=y<0?(x<0?0:1):(x<0?3:2);
+        if(quadrants.has(q)&&distance(a,quadrants.get(q).a)*mm>2){ambiguous=true;break;}
+        quadrants.set(q,{a,b});
+      }
+      if(ambiguous||quadrants.size!==4)continue;
+      const corners4=[0,1,2,3].map(i=>quadrants.get(i)),outer=corners4.map(c=>c.a);
+      const shape=describeRectangle(outer,center,scale);
+      if(!shape||distance(center,shape.center)*mm>2)continue;
+      const close=(p,q)=>distance(p,q)*mm<2;
+      const connected=(p,q)=>edges.some(e=>Math.abs(width-e.width)<.04*width&&
+        ((close(p,e.a)&&close(q,e.b))||(close(p,e.b)&&close(q,e.a))));
+      // La robinetterie peut interrompre un bord. Les trois autres nécessitent
+      // chacun deux traits reliant les extrémités des biseaux.
+      if(corners4.filter((c,i)=>{const next=corners4[(i+1)%4];
+        return connected(c.a,next.a)&&connected(c.b,next.b);
+      }).length<3)continue;
+      const {axes,bounds}=shape;
+      out.push({id:'shower:'+ [center.x,center.y,axes.length,axes.width].map(Math.round).join(':'),
+        center,axes,bounds,kind:'shower',source:'vector-shape',status:'proposed',
+        basinRing:outer,drainRing:ring,typeNeedsReview:true,footprintUncertain:true,
+        evidence:{pattern:'double-frame-bevelled-drain'}});
+    }
+    return out;
+  }
+  return { detect, combine, reviewRoomPattern, bevelled };
 })(geometry);
 const sanitaryFootprints = (function createSanitaryFootprints() {
   const MAX_SEGMENTS = 100000, MAX_LOCAL = 4096, MAX_GROUPS = 64, MAX_COMBINATIONS = 100000;
@@ -51723,6 +52351,10 @@ function renderInspector() {
   }else if(S.selection.size===1&&item?.sanitarySource) {
     const parent=S.items.find(row=>row.id===item.sanitarySource.parentId&&row.kind==='area'&&row.page===item.page);
     host.insertAdjacentHTML('beforeend',`<section class="v4-properties"><h3>Appareil sélectionné</h3><p>${esc(item.sanitarySource.specificationLabel||item.name)} · ${item.sanitarySource.sourceKind==='manual-point'?'Point ajouté à la main':'Détection automatique'}</p><p>${esc(sanitaryAreaText(item))}</p>${parent?'<button type="button" id="sanitarySelectedFootprint" class="selection-action">Vérifier les emprises au sol</button>':''}<button type="button" id="sanitarySelectedFormat" class="selection-action">Type, dimensions et murs</button><button type="button" id="sanitarySelectedLocation" class="selection-action">Changer la localisation</button><button type="button" id="sanitarySelectedReset" class="selection-action">Réinitialiser le type et le format</button><button type="button" id="sanitarySelectedDelete" class="selection-action danger">Supprimer cet appareil</button></section>`);
+    if(['shower','bath-shower'].includes(item.sanitaryType)){
+      $('#sanitarySelectedFormat').insertAdjacentHTML('afterend','<button type="button" class="selection-action" id="sanitaryWallFaces">Céramique murale</button>');
+      $('#sanitaryWallFaces').onclick=()=>openWallTakeoffDialog(item.id);
+    }
     if(parent)$('#sanitarySelectedFootprint').onclick=()=>surfaceEditor(parent.id,true);
     $('#sanitarySelectedFormat').onclick=()=>sanitaryChoiceDialog(item.sanitaryType,item.id);$('#sanitarySelectedLocation').onclick=()=>workDialog(item.id);$('#sanitarySelectedReset').onclick=()=>resetSanitaryChoice(item.id);$('#sanitarySelectedDelete').onclick=()=>{selectItem(item.id);deleteSelection();};
   }else if(!S.selection.size) {
@@ -57004,6 +57636,11 @@ const unitPanel=unitMethodPanelFactory({document,model:unitMethod,detailIndex:un
   readSheet:async(source,n)=>{
     const page=await source.pdf.getPage(n);
     return extractSheetInfo((await page.getTextContent()).items,page.getViewport({scale:PDF_RENDER_SCALE}));
+  },
+  readWallTags:async page=>{
+    const info=await inspectPdfScale(page,true);
+    if(!info.vectorRead)throw new Error('Tracés vectoriels indisponibles.');
+    return unitDetailIndex.wallTypes(info,wallTypeTags.read(info));
   },
   records:()=>quantitySourceRecords(null,true).records,
   persist:async(id,method,unitTakeoff)=>{
