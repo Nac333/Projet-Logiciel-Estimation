@@ -3764,7 +3764,10 @@ function synchronizeDetected(candidates,{automatic=false,bathroomFragments=new M
       autoTakeoff:{documentKey:S.documentKey,key:detectionChoiceKey(S.documentKey,page,source),...(source.detectionProvenance?{provenance:structuredClone(source.detectionProvenance)}:{})}};
     candidate.work=workOf(candidate);applyDetectedSpecification(candidate,source);
     for(const key of ['selected','mixedBathroom','importIssue','autoSavedId','duplicate','detectionProvenance','finishSpecificationId'])delete candidate[key];
-    const items=structuredClone(previousItems),result=integrateCandidate(items,candidate);
+    // Seules les surfaces de cette feuille peuvent devenir parentes ou enfants.
+    // Les autres niveaux ne doivent pas être recopiés pour chaque pièce ajoutée.
+    const items=previousItems.map(i=>i.page===page&&i.kind==='area'?structuredClone(i):i);
+    const result=integrateCandidate(items,candidate);
     if(result.ok){delete source.importIssue;items.push(candidate);S.items=items;
       if(removed.size&&[...S.selection].some(id=>removed.has(id)))setSelection([...S.selection].filter(id=>!removed.has(id)));
       source.autoSavedId=candidate.id;accepted.push(candidate.id);}
@@ -4116,6 +4119,8 @@ function rememberDetectionChoice(candidate,patch) {
     choice={material:candidate.material,selected:!!candidate.selected,materialNeedsReview:!!candidate.materialNeedsReview,...patch},
     entries=detectionDecisions.set(S.settings.detectionChoices||[],key,choice,codes);
   remember();Object.assign(candidate,choice);
+  // Un choix fait pendant cette révision reste prioritaire sur la reprise groupée.
+  S.reviewByPage?.[candidate.page||S.page]?.refusedKeys?.delete(key);
   if(patch.material&&candidate.work?.specificationId&&candidate.work.specificationOrigin==='auto'){
     const item=linkedDetectedItem(candidate);
     for(const entry of [candidate,item].filter(Boolean)){
@@ -4368,6 +4373,58 @@ function takeoffThresholdSheets() {
   rows.sort((a,b)=>a[0].localeCompare(b[0],'fr-CA',{numeric:true})||a[1].localeCompare(b[1],'fr-CA',{numeric:true}));
   return [['Seuils proposés',[['Étage','Logement','Porte','Réservation (pi)','Si seuil (u)','Si profilé de 8 pi (barres)','Produit et finis','Statut'],...rows]]];
 }
+// Reprendre seulement les décisions de la feuille en cours qui correspondent
+// encore au même contour et au même fini. Une pièce sans repère se traite au clic.
+function recoverableFloors(pack) {
+  if(!pack?.refusedKeys?.size||pack.key!==S.documentKey||approvedFloorPages().includes(S.page))return [];
+  const refused=new Map((S.settings.detectionChoices||[]).filter(c=>!c.selected).map(c=>[c.key,c.material]));
+  return pack.items.filter(item=>{
+    if(item.page!==S.page||!detectionReviewUI.previewFinish(item)||item.correctedOrigin)return false;
+    const bath=item.bathroom&&(item.sanitaryEvidence?.length||item.bathroomLocationEvidence?.purpose==='room-only');
+    if(!bath&&!(item.spaceType==='dwelling'&&item.detectedUnit?.code))return false;
+    const key=detectionChoiceKey(S.documentKey,S.page,item);
+    return pack.refusedKeys.has(key)&&refused.get(key)===item.material;
+  });
+}
+function keepReviewFloors(candidates,group=false) {
+  const page=S.page,pack=S.reviewByPage?.[page];
+  if(folderBusy()||!S.reviewOpen||S.roomRepair||pack?.key!==S.documentKey||!reviewBatchPages().includes(page))return;
+  if(approvedFloorPages().includes(page))return toast('Étage validé. Mesures protégées.');
+  const prior=S.items.filter(i=>i.page===page&&detectionChecks.isFloor(i));
+  const sources=candidates.filter(item=>pack.items.includes(item)&&item.page===page&&
+    detectionReviewUI.previewFinish(item)&&!linkedDetectedItem(item,true)&&!item.correctedOrigin&&!candidateAlreadyMeasured(item));
+  if(!sources.length)return toast('Aucune nouvelle surface à ajouter.');
+  if(!group){
+    const item=sources[0];
+    // Le clic identifie explicitement la pièce, même si son nom manque sur le plan.
+    const reason=detectionChecks.hold(item,prior,surfaceOverlapWith);
+    if(reason&&(!item.unnamed||prior.some(i=>surfaceOverlapWith(item,i))))return toast(reason);
+  }
+  const choices=new Map((S.settings.detectionChoices||[]).map(c=>[c.key,c]));
+  const keys=new Map(sources.map(item=>[item,detectionChoiceKey(S.documentKey,page,item)]));
+  const decision=item=>({key:keys.get(item),selected:true,material:item.material,materialNeedsReview:!!item.materialNeedsReview});
+  const proposed=new Map(choices);
+  for(const item of sources)proposed.set(keys.get(item),decision(item));
+  try{detectionDecisions.validate([...proposed.values()],materialsFor().map(entry=>entry.code));}
+  catch(error){return toast(error.message);}
+  remember();
+  for(const item of sources)item.selected=true;
+  const protectedPages=new Set(Array.from({length:S.pages},(_,i)=>i+1).filter(n=>n!==page));
+  const result=synchronizeDetected(sources,{automatic:true,protectedPages,priorFloors:group?new Map([[page,prior]]):null});
+  const added=new Set(result.acceptedIds);
+  for(const item of sources){
+    item.selected=added.has(item.autoSavedId);
+    if(item.selected){choices.set(keys.get(item),decision(item));pack.refusedKeys?.delete(keys.get(item));}
+  }
+  if(!added.size){refresh();return toast(result.skipped[0]?.reason||'Vérifiez le contour avant ajout.');}
+  S.settings.detectionChoices=[...choices.values()];
+  S.previewFocus=null;S.previewSelection=new Set();setSelection(group?[]:result.acceptedIds);
+  const pending=candidates.length-added.size;
+  pack.summary=(added.size===1?'1 surface ajoutée':added.size+' surfaces ajoutées')+' · à valider'+
+    (pending?' · '+pending+' à vérifier':'');
+  if(S.settings.baseboardAnalysis?.auto)followDetectedFloors([page],S.detectionNotes);
+  save();refresh();toast(pack.summary);
+}
 function renderDetectionPanel() {
   const panel=$('#reviewPanel'),pack=S.reviewByPage?.[S.page];
   if(!panel||!S.reviewOpen)return;
@@ -4408,6 +4465,22 @@ function renderDetectionPanel() {
   if(pack?.summary){
     const update=document.createElement('p');update.id='reviewUpdate';update.setAttribute('role','status');update.textContent=pack.summary;
     $('.review-intro',panel)?.append(update);
+  }
+  const recovery=mode==='area'?recoverableFloors(pack):[];
+  if(recovery.length){
+    const button=document.createElement('button'),baths=recovery.filter(i=>i.bathroom).length,units=recovery.length-baths;
+    button.id='reviewRecoverFloors';button.type='button';
+    button.textContent='Reprendre '+[units&&units+' logement'+(units>1?'s':''),baths&&baths+' salle'+(baths>1?'s':'')+' de bains'].filter(Boolean).join(' et ');
+    button.title='Ajouter les anciens refus identifiés de cette feuille au relevé à valider. Les autres refus restent inchangés.';
+    button.onclick=async()=>{
+      const label=button.textContent;
+      button.disabled=true;button.textContent='Ajout au relevé en cours…';
+      await new Promise(resolve=>requestAnimationFrame(()=>setTimeout(resolve,0)));
+      try{
+        if(button.isConnected&&S.reviewByPage[S.page]===pack)keepReviewFloors(recoverableFloors(pack),true);
+      }finally{button.disabled=false;button.textContent=label;}
+    };
+    $('.review-intro',panel)?.append(button);
   }
   const smallContours=$('#reviewSmallContours',panel);
   if(smallContours)smallContours.onchange=()=>{
@@ -4805,7 +4878,7 @@ async function detectionSource(pageNumber) {
   return {image:offscreen,info};
 }
 const LOCAL_ROOM_ENGINE_VERSION='local-rooms-51-stair-refinement';
-const ROOM_WORKER_PLAN=/* BEGIN GENERATED ROOM WORKER */{"offset":2508364,"ranges":[[2233331,2233529],[2233530,2233653],[2233654,2234006],[2234007,2234881],[2235751,2235895],[2235896,2236267],[2236268,2236486],[2236487,2236746],[2236747,2236956],[2236957,2237199],[2237200,2237488],[2237489,2238211],[2238212,2238343],[2238344,2238624],[2244723,2245515],[2245516,2246139],[2246140,2246536],[2246537,2247490],[2247491,2249551],[2249552,2250125],[2250126,2251857],[2251858,2253773],[2254219,2254736],[2255142,2256235],[2256236,2259043],[2262213,2262936],[2262937,2263309],[2263310,2266192],[2266193,2267098],[2267100,2271335],[2271336,2272785],[2272786,2274704],[2274705,2285307],[2285308,2290698],[2302460,2303367],[2303368,2303423],[2303424,2305710],[2306012,2309301],[2309532,2311887],[2311888,2314126],[2320453,2325722],[2325724,2328033],[2328034,2329101],[2329102,2330060],[2330061,2331242],[2331243,2337849],[2338013,2338259],[2351688,2351724],[2351725,2352477],[2352478,2354225],[2354226,2354927],[2509357,2511446],[3038483,3047093],[3049160,3073165],[3073166,3094029],[3094030,3100067],[3320204,3326057],[3326058,3391266],[3469589,3474106],[3581776,3601245],[4078959,4112909],[4112910,4143151],[4143152,4200818],[4200819,4238370],[4238371,4259281],[4259282,4291007],[4291008,4324626],[4324627,4343350],[4352245,4386312],[4386313,4393605],[4416929,4426146],[4450784,4466605],[4466606,4484108],[4612827,4618423],[5506640,5506918],[5506948,5507475],[5510200,5510233],[5510234,5510447],[5510448,5510501],[5510502,5510543],[5510544,5510834],[5933753,5933874],[5933969,5935891],[5937636,5938529],[5938530,5940328],[5940329,5940481],[5940482,5940572],[5940573,5941598],[5941599,5942598],[5942599,5943081],[5943274,5944527],[5944528,5944948],[5948772,5951305],[5951306,5951728],[5955186,5956019],[5956020,5956397],[6069243,6069342]],"handler":"self.onmessage = ({data:{context,input}}) => {\n      try {\n        S = {page:context.page,settings:input.settings,estimation:{materialLibrary:input.materialLibrary}};\n        if(input.wallInspection||input.wallSampling) {\n          const calculate = input.wallSampling ? calculateWallSampling : calculateWallInspection;\n          const result = calculate(input.image,input.info,input.scale,input.settings,input.dividers,input.bounds,context.page);\n          self.postMessage({result},input.wallSampling?[result.mask.buffer]:[]);\n          return;\n        }\n        const result = analyzeLocalRooms({context,input});\n        const model = result.diagnostics.model;\n        const buffers = [model.mask,model.wallMask,model.labels,model.structuralEnvelope?.mask,model.structuralEnvelope?.labels]\n          .filter(value => ArrayBuffer.isView(value)).map(value => value.buffer);\n        self.postMessage({result,sanitaryCache:input.info?.sanitaryCache},[...new Set(buffers)]);\n      } catch (error) {\n        self.postMessage({error:error.message});\n      } finally {input.image.close();}\n    };"}/* END GENERATED ROOM WORKER */;
+const ROOM_WORKER_PLAN=/* BEGIN GENERATED ROOM WORKER */{"offset":2513261,"ranges":[[2233331,2233529],[2233530,2233653],[2233654,2234006],[2234007,2234881],[2235751,2235895],[2235896,2236267],[2236268,2236486],[2236487,2236746],[2236747,2236956],[2236957,2237199],[2237200,2237488],[2237489,2238211],[2238212,2238343],[2238344,2238624],[2244723,2245515],[2245516,2246139],[2246140,2246536],[2246537,2247490],[2247491,2249551],[2249552,2250125],[2250126,2251857],[2251858,2253773],[2254219,2254736],[2255142,2256235],[2256236,2259043],[2262213,2262936],[2262937,2263309],[2263310,2266192],[2266193,2267098],[2267100,2271335],[2271336,2272785],[2272786,2274704],[2274705,2285307],[2285308,2290698],[2302460,2303367],[2303368,2303423],[2303424,2305710],[2306012,2309301],[2309532,2311887],[2311888,2314126],[2320453,2325722],[2325724,2328033],[2328034,2329101],[2329102,2330060],[2330061,2331242],[2331243,2337849],[2338013,2338259],[2351688,2351724],[2351725,2352477],[2352478,2354225],[2354226,2354927],[2514254,2516343],[3043450,3052060],[3054127,3078132],[3078133,3098996],[3098997,3105034],[3325171,3331024],[3331025,3396233],[3474556,3479073],[3586743,3606212],[4083926,4117876],[4117877,4148118],[4148119,4205785],[4205786,4243337],[4243338,4264248],[4264249,4295974],[4295975,4329593],[4329594,4348317],[4357212,4391279],[4391280,4398572],[4421896,4431113],[4455804,4471625],[4471626,4489128],[4617847,4623443],[5514951,5515229],[5515259,5515786],[5518511,5518544],[5518545,5518758],[5518759,5518812],[5518813,5518854],[5518855,5519145],[5942832,5942953],[5943048,5944970],[5946715,5947608],[5947609,5949407],[5949408,5949560],[5949561,5949651],[5949652,5950677],[5950678,5951677],[5951678,5952160],[5952353,5953606],[5953607,5954027],[5957851,5960384],[5960385,5960807],[5964265,5965098],[5965099,5965476],[6078322,6078421]],"handler":"self.onmessage = ({data:{context,input}}) => {\n      try {\n        S = {page:context.page,settings:input.settings,estimation:{materialLibrary:input.materialLibrary}};\n        if(input.wallInspection||input.wallSampling) {\n          const calculate = input.wallSampling ? calculateWallSampling : calculateWallInspection;\n          const result = calculate(input.image,input.info,input.scale,input.settings,input.dividers,input.bounds,context.page);\n          self.postMessage({result},input.wallSampling?[result.mask.buffer]:[]);\n          return;\n        }\n        const result = analyzeLocalRooms({context,input});\n        const model = result.diagnostics.model;\n        const buffers = [model.mask,model.wallMask,model.labels,model.structuralEnvelope?.mask,model.structuralEnvelope?.labels]\n          .filter(value => ArrayBuffer.isView(value)).map(value => value.buffer);\n        self.postMessage({result,sanitaryCache:input.info?.sanitaryCache},[...new Set(buffers)]);\n      } catch (error) {\n        self.postMessage({error:error.message});\n      } finally {input.image.close();}\n    };"}/* END GENERATED ROOM WORKER */;
 let localRoomEngine=null;
 function localDetectionContext({page,image,info,requestId,generation,settings=S.settings,material=S.material,bounds=S.detectBounds[page]||null,dividers=S.dividers[page]||[],point=null}) {
   const meta=S.scaleMeta[page]||{},sheet=S.pageInfo[page]||info;
@@ -5065,7 +5138,8 @@ async function runDetectionPages(pages,mode='area',clockDrafts=new Map(),{full=n
   for(const page of successful){
     const pack=S.reviewByPage[page],addedHere=S.items.filter(i=>i.page===page&&accepted.has(i.id)).length;
     const changed=refreshed.updates.filter(u=>u.item.page===page&&priorFloors.get(page)?.some(i=>i.id===u.itemId&&JSON.stringify([i.points,i.holes])!==JSON.stringify([u.item.points,u.item.holes]))).length;
-    const refusals=pack.items.filter(c=>!c.selected&&rejected.has(detectionChoiceKey(job.key,page,c))).length;
+    pack.refusedKeys=new Set(pack.items.filter(c=>!c.selected).map(c=>detectionChoiceKey(job.key,page,c)).filter(key=>rejected.has(key)));
+    const refusals=pack.refusedKeys.size;
     const pending=pack.items.filter(c=>c.importIssue).length;
     pack.summary=approved.includes(page)?'Étage validé. Mesures protégées.':
       [addedHere+' surfaces ajoutées',changed+' contours actualisés',refusals?refusals+' refus conservés':'',pending?pending+' à vérifier':''].filter(Boolean).join(' · ')+
@@ -32562,7 +32636,7 @@ const detectionReviewUI = (function createDetectionReviewUI() {
       <div class="review-mode-tabs" role="tablist" aria-label="Type de relevé">${[['area', 'Surface'], ['baseboard', 'Plinthes'], ['count', 'Comptage']].map(([key, label]) => `<button type="button" role="tab" id="reviewTab${key}" data-review-mode="${key}" aria-controls="reviewModePanel" aria-selected="${key === mode}">${icon(key)}<span>${label}</span>${key === 'count' ? `<b>${summary.unitCount}</b>` : ''}</button>`).join('')}</div>
       <details class="review-audit"><summary>${candidates.filter(item => item.unnamed).length} zones sans nom · ${candidates.filter(item => item.materialNeedsReview).length} finis à confirmer${input.pendingSanitaryCount ? ` · ${esc(input.pendingSanitaryCount)} équipement(s) à délimiter` : ''}${input.warningCount ? ` · ${esc(input.warningCount)} alerte(s)` : ''}</summary><p id="detectionEngine" data-detection-engine="${esc(engine)}">Lecture : ${engine === 'vector' ? 'tracés PDF' : engine === 'raster' ? 'image du plan' : 'source à vérifier'} · propositions à valider.</p><p>${input.autoSave ? 'Les choix sont enregistrés automatiquement dans les dossiers de quantités. ' : ''}Vérifiez contours, finis et équipements. La confirmation des quantités reste distincte.</p>${input.sanitaryMarkup || ''}${input.notes?.length ? `<details class="review-notes"><summary>Bilan des feuilles</summary><ul>${input.notes.map(note => `<li>Page ${esc(note.page)} : ${esc(note.message)}</li>`).join('')}</ul></details>` : ''}</details>
       ${input.takeoffReviewMarkup || ''}
-      ${candidates.some(previewFinish) ? '<small class="review-contours">Finis en pointillés · cochez les pièces à ajouter au relevé.</small>' : ''}
+      ${candidates.some(previewFinish) ? '<small class="review-contours">Finis en pointillés · aperçus hors quantités. Cliquez sur une pièce puis sur « Ajouter au relevé », ou cochez-la.</small>' : ''}
       ${smallContours ? `<label class="review-contours" title="Afficher les petits contours non cochés, sans les ajouter au relevé"><input type="checkbox" id="reviewSmallContours" aria-controls="planCanvas" ${input.showSmallContours ? 'checked' : ''}> Petits contours sur le plan (${smallContours})</label>` : ''}
       ${mode === 'count' ? '' : quickFilters(filter, candidates.length, needsReviewCount)}
       <label class="review-filter">Afficher <select id="reviewFilter"><option value="all" ${filter === 'all' ? 'selected' : ''}>Toutes les propositions</option>${mode === 'count' ? '' : `<option value="needs-review" ${filter === 'needs-review' ? 'selected' : ''}>À reprendre</option>`}<option value="sanitary" ${filter === 'sanitary' ? 'selected' : ''}>Salles de bains proposées</option><option value="unnamed" ${filter === 'unnamed' ? 'selected' : ''}>Zones sans nom</option></select></label>
@@ -40959,7 +41033,7 @@ SOFTWARE.
   }
   return {open,copyRows,exportRows};
 });
-const workspaceAppearanceFactory = (function createWorkspaceAppearance({document,window,getGroups,getItemMarkup,onSelect,onEdit,onOpenRight,onOpenQuantityTable,onRefresh,parkNavigation,parkPlanTools,onAddSanitary,onEditLocation,icons,onThemeChange,onFloatingChange,getDocumentKey,onVisibilityChange,interfaceGeometry,onDisplayZoomChange}) {
+const workspaceAppearanceFactory = (function createWorkspaceAppearance({document,window,getGroups,getItemMarkup,onSelect,onEdit,onOpenRight,onOpenQuantityTable,onRefresh,parkNavigation,parkPlanTools,onAddSanitary,onEditLocation,icons,onThemeChange,onFloatingChange,getDocumentKey,onVisibilityChange,interfaceGeometry,onDisplayZoomChange,onSetFoldersExpanded}) {
   const key='aite-workspace-appearance-v1',find=id=>document.getElementById(id);
   const box=element=>interfaceGeometry?.box(element)??element.getBoundingClientRect();
   const point=event=>interfaceGeometry?.point(event)??{x:event.clientX,y:event.clientY};
@@ -41194,6 +41268,26 @@ const workspaceAppearanceFactory = (function createWorkspaceAppearance({document
     const addFolder=find('newFolderForSelection');if(addFolder){addFolder.title='Nouveau dossier pour la sélection';addFolder.setAttribute('aria-label',addFolder.title);addFolder.innerHTML=folderIcon.replace('</svg>','<path d="M16 12v6M13 15h6"/></svg>');}
     const status=host.querySelector('.status-note');if(status)status.classList.toggle('needs-review',item.status!=='confirmée'||!item.scaleVerified);
   }
+  const finishKey=details=>details.dataset.finishGroup||'level:'+details.dataset.finishLevel;
+  function rememberExpansion(keys,expanded){
+    const closed=new Set(preferences.closed),opened=new Set(preferences.opened);
+    for(const code of keys){
+      if(expanded){closed.delete(code);opened.add(code);}
+      else{closed.add(code);opened.delete(code);}
+    }
+    preferences.closed=[...closed].slice(-2000);preferences.opened=[...opened].slice(-2000);save();
+  }
+  function setMeasureExpansion(expanded){
+    if(preferences.view==='folders')return onSetFoldersExpanded(expanded);
+    const branches=[...find('measureTree').querySelectorAll('[data-finish-group],[data-finish-level]')];
+    // La recherche remplace l'arbre par une liste plate. Mémoriser le même
+    // choix sans quitter la recherche ni déplacer la sélection sur le plan.
+    const keys=branches.length?branches.map(finishKey):
+      getGroups().flatMap(group=>[group.key,...(group.levels||[]).map(level=>'level:'+level.key)]);
+    if(!keys.length)return;
+    rememberExpansion(keys,expanded);
+    for(const branch of branches)branch.open=expanded;
+  }
   function render(force=false){
     if(!installed)return;
     if(preferences.view!=='finishes'){lastRender='';revealSelection();return;}
@@ -41212,10 +41306,9 @@ const workspaceAppearanceFactory = (function createWorkspaceAppearance({document
     };
     tree.innerHTML='<div id="finishMeasureTree">'+(groups.length?'<p class="finish-tree-note">Tous niveaux · net · brouillons inclus</p>'+[primary,...groups.filter(group=>group!==primary)].map(markup).join(''):'<div class="aite-measures-empty"><b>Vos mesures par fini</b><p>Ouvrez un plan, puis lancez Détecter ou tracez une surface.</p></div>')+'</div>';
     for(const details of tree.querySelectorAll('details')){let wasOpen=details.open;details.addEventListener('toggle',()=>{
-      if(details.open===wasOpen)return;wasOpen=details.open;
-      const code=details.dataset.finishGroup||(details.dataset.finishLevel?'level:'+details.dataset.finishLevel:'category:'+details.dataset.finishCategory),closed=new Set(preferences.closed),opened=new Set(preferences.opened);
-      if(details.open){closed.delete(code);opened.add(code);}else{closed.add(code);opened.delete(code);}
-      preferences.closed=[...closed].slice(-2000);preferences.opened=[...opened].slice(-2000);save();
+      if(!details.isConnected||details.open===wasOpen)return;wasOpen=details.open;
+      const code=finishKey(details);
+      if(!(details.open?preferences.opened:preferences.closed).includes(code))rememberExpansion([code],details.open);
     });}
     revealSelection();
   }
@@ -41317,6 +41410,15 @@ const workspaceAppearanceFactory = (function createWorkspaceAppearance({document
     fullQuantities.disabled=typeof onOpenQuantityTable!=='function';fullQuantities.onclick=()=>onOpenQuantityTable?.();quantities.after(fullQuantities);
     const tools=find('measureFolderTools'),switcher=document.createElement('div');switcher.className='measure-view-switch';switcher.setAttribute('role','group');switcher.setAttribute('aria-label','Présentation des mesures');switcher.innerHTML='<button type="button" data-measure-view="finishes">Par fini</button><button type="button" data-measure-view="folders">Dossiers</button>';tools.before(switcher);
     const tree=find('measureTree');
+    for(const [expanded,label] of [[true,'Ouvrir tous les dossiers'],[false,'Replier tous les dossiers']]){
+      const button=document.createElement('button');
+      button.type='button';button.id=expanded?'expandAllMeasures':'collapseAllMeasures';
+      button.className='measure-expansion';button.title=label;
+      button.setAttribute('aria-label',label);button.setAttribute('aria-controls',tree.id);
+      button.innerHTML='<svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20"><circle cx="10" cy="10" r="9" fill="currentColor"/><path d="M5.5 10h9'+(expanded?'M10 5.5v9':'')+'" stroke="white" stroke-width="2.2" stroke-linecap="round"/></svg>';
+      button.onclick=()=>setMeasureExpansion(expanded);
+      tools.append(button);
+    }
     for(const button of switcher.querySelectorAll('button'))button.onclick=()=>setView(button.dataset.measureView);
     for(const id of ['newMeasureFolder','assignMeasureFolder'])find(id)?.addEventListener('click',()=>setView('folders'),true);
     tree.addEventListener('click',event=>{
@@ -41457,7 +41559,28 @@ const workspaceAppearanceFactory = (function createWorkspaceAppearance({document
     .aite-workspace .layout-panel .pane-title{text-transform:none;min-height:38px;font-weight:550;padding-inline:10px}.aite-workspace .layout-panel-actions{gap:2px}.aite-workspace .layout-panel-actions button{width:25px;height:25px;font-size:15px}
     .aite-workspace .plan-library-toolbar{padding:4px 8px;gap:3px;background:var(--aite-surface);border-color:var(--aite-line)}.aite-workspace .plan-library-toolbar>button{width:28px;height:28px;border-color:transparent;background:transparent;border-radius:4px}.aite-workspace .plan-library-toolbar>button:hover{background:var(--aite-hover);border-color:var(--aite-border)}
     .aite-workspace .tree-root{padding-inline:10px;font-size:12px}.aite-workspace .tree-root b{font-weight:500}.aite-workspace .side-search{padding:8px 10px}.aite-workspace .sheet-row{min-height:38px;padding:5px 9px;gap:7px}.aite-workspace .sheet-row b{font-size:12px;font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.aite-workspace .sheet-row small,.aite-workspace .source-document small{font-size:11px;font-weight:400;line-height:1.37;color:var(--aite-muted)}.aite-workspace .sheet-number{font-variant-numeric:tabular-nums;color:var(--aite-muted)}
-    .aite-workspace #measureFolderTools{padding:5px 8px;gap:6px;border-bottom:1px solid var(--aite-line)}.aite-workspace #measureFolderTools button{font-size:12px;min-height:28px;border-color:var(--aite-border);border-radius:4px}.aite-workspace .measure-view-switch{padding:6px 8px 0}.aite-workspace .measure-view-switch button{font-size:12px;min-height:28px}
+    .aite-workspace #layoutPanel-measures .pane-title{min-height:32px;padding:4px 6px}
+    .aite-workspace #layoutPanel-measures .pane-title>span:first-child{font-size:12px;gap:4px}
+    .aite-workspace .measure-view-switch{padding:3px 6px 0}
+    .aite-workspace .measure-view-switch button{font-size:12px;min-height:25px;padding-block:2px}
+    .aite-workspace #measureFolderTools{container-type:inline-size;padding:3px 5px;gap:2px;border:0}
+    .aite-workspace #measureFolderTools button{font-size:12px;min-height:26px;padding:2px;gap:3px;border-color:var(--aite-border);border-radius:4px;white-space:nowrap}
+    .aite-workspace #measureFolderTools .measure-expansion{flex:0 0 25px;padding:0;border-color:transparent;background:transparent}
+    .aite-workspace #measureFolderTools .measure-expansion:hover{background:var(--aite-hover);border-color:var(--aite-line)}
+    .aite-workspace #measureFolderTools .measure-expansion svg{width:20px;height:20px;color:#188450}
+    .aite-workspace #measureFolderTools #collapseAllMeasures svg{color:#cc3d3d}
+    @container(max-width:211px){
+      .aite-workspace #measureFolderTools button:not(.measure-expansion){font-size:11px;padding-inline:0}
+      .aite-workspace #measureFolderTools #newMeasureFolder{flex-grow:1.16}
+      .aite-workspace #measureFolderTools button:not(.measure-expansion) svg{display:none}
+    }
+    .aite-workspace #measureSearchBar{padding:0 6px 4px;gap:3px}
+    .aite-workspace #measureSearchBar :is(.measure-search-field,#measureSearchHidden:not([hidden])){height:26px;min-height:26px}
+    .aite-workspace #measureTree .finish-tree-note{margin:3px 7px}
+    .aite-workspace #measureTree .measure-folder-heading{min-height:36px}
+    .aite-workspace #measureTree :is(.measure-row,.measure-folder-toggle){min-height:36px;padding-block:3px}
+    .aite-workspace #measureTree .finish-measure-group>summary{min-height:39px;padding-block:4px}
+    .aite-workspace #measureTree .measure-visibility-finish>.measure-visibility-toggle{inset-block-start:8px}
     .aite-workspace .measure-row-label{min-width:0}.aite-workspace .measure-symbol{display:grid;place-items:center;width:20px;height:25px;color:var(--aite-blue);border-bottom:3px solid var(--measure-color);border-radius:2px}.aite-workspace .measure-symbol svg{width:18px;height:18px}
     .aite-workspace .finish-measure-level{
       margin:0;
@@ -46291,6 +46414,13 @@ function renderSurfaceQuickActions(finishCopy) {
   const target=S.plan&&!S.loading&&!S.detectJob&&!S.dragging&&!S.panning&&!S.selectionBox?.moved&&!planOverlayUI?.aligning()&&
     ['select','edit'].includes(S.tool)&&actionableSurface();
   const copyButton=$('#surfaceCopyFinishBtn'),propertiesButton=$('#surfaceCopyPropertiesBtn');
+  const keep=$('#surfaceKeepProposalBtn');
+  actions.classList.toggle('is-proposal',!!target?.preview);
+  keep.hidden=!target?.preview;
+  if(target?.preview){
+    keep.disabled=!detectionReviewUI.previewFinish(target.item);
+    keep.textContent=keep.disabled?'Aperçu · À vérifier':'Aperçu · Ajouter au relevé';
+  }
   const canCopy=!!target&&!target.preview&&canCopyFloorFinish(target.item);
   const applied=canCopy&&!!finishCopy?.applied&&finishCopy.sourceId===target.item.id;
   copyButton.toggleAttribute('disabled',!canCopy);
@@ -49721,6 +49851,13 @@ function keyboard(event) {
     event.preventDefault();
     if(event.target.closest?.('#wallInspectionDetail'))canvas.focus({preventScroll:true});
     closeWallInspectionDetail();return;
+  }
+  if(key==='escape'&&S.reviewOpen&&!S.roomRepair&&!S.roomRepairJob&&S.tool==='select'&&!S.draft.length&&
+      !S.fixtureEditing&&!S.fixtureDrawing&&!S.sanitaryDraft&&!S.unitBaseboardTrace&&!S.mouldingTrace&&
+      (S.previewFocus!=null||selectedPreviewIndices().length)){
+    event.preventDefault();
+    S.previewFocus=null;S.previewSelection=new Set();S.selectionBox=null;setSelection([]);
+    refresh();canvas.focus({preventScroll:true});return;
   }
   if(key==='escape'){event.preventDefault();S.roomRepairJob?.abort();S.sanitaryDraft=null;S.unitBaseboardTrace=null;S.mouldingTrace=null;if(S.reviewOpen)closeReview();S.previewFocus=null;S.previewSelection=new Set();S.fixtureDrawing=null;S.fixtureEditing=null;S.fixturePreview=null;S.draft=[];S.preview=null;setSelection([]);S.tool='select';refresh();if(document.activeElement===canvas)canvas.blur();return;}
   if(key==='enter') {
@@ -55154,6 +55291,7 @@ const finishCopyGlyph='<rect x="9" y="9" width="13" height="13" rx="2"/><path d=
   finishCopyCheck='<circle cx="12" cy="12" r="9"/><path d="m9 12 2 2 4-4"/>',
   finishCopyIcon=`<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g class="copy-finish-glyph">${finishCopyGlyph}</g><g class="copy-finish-check">${finishCopyCheck}</g></svg>`;
 canvas.insertAdjacentHTML('afterend',`<div id="surfaceQuickActions" role="group" aria-label="Outils de la surface sélectionnée" hidden>
+  <button type="button" id="surfaceKeepProposalBtn" title="Ajouter cette proposition aux quantités à valider" hidden>Aperçu · Ajouter au relevé</button>
   <button type="button" id="surfaceMoveBtn" aria-label="Déplacer la surface" title="Déplacer la surface">${surfaceToolIcon('move')}</button>
   <div class="surface-shape-actions" role="group" aria-label="Modifier le contour">
     <button type="button" id="surfaceExtendBtn" aria-label="Extension de surface" title="Extension de surface">${surfaceToolIcon('extend')}</button>
@@ -55211,6 +55349,11 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 #surfaceQuickActions button{display:grid;place-items:center;width:var(--aite-icon-button,34px);height:var(--aite-icon-button,34px);padding:0;border:0;background:transparent;color:var(--aite-blue,#2d5780);border-radius:7px;cursor:pointer}
 #surfaceQuickActions button:enabled:hover,#surfaceQuickActions button:focus-visible{background:var(--aite-selection,#e0e9f1)}
 #surfaceQuickActions button:disabled{opacity:.45;cursor:default}
+#surfaceQuickActions #surfaceKeepProposalBtn[hidden],#surfaceQuickActions.is-proposal button:disabled:not(#surfaceKeepProposalBtn){display:none}
+#surfaceQuickActions #surfaceKeepProposalBtn,#reviewRecoverFloors{width:auto;padding:4px 9px;font-size:12px;font-weight:600;border:0;border-radius:4px;background:#096858;color:white;cursor:pointer}
+#surfaceQuickActions #surfaceKeepProposalBtn:disabled{opacity:1;color:var(--v7-muted);background:transparent;cursor:default}
+#surfaceQuickActions #surfaceKeepProposalBtn:enabled:is(:hover,:focus-visible),#reviewRecoverFloors:hover{background:#064c41;color:white}
+#reviewRecoverFloors{width:100%;min-height:28px}
 #surfaceQuickActions svg{width:21px;height:21px}
 #surfaceRotateBtn{touch-action:manipulation}
 @media(max-width:430px){#surfaceQuickActions{gap:2px}#surfaceQuickActions .surface-shape-actions{gap:2px}#surfaceQuickActions button{width:26px}}
@@ -55311,6 +55454,10 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 :is(#editVertices,#surfaceEditOutline) svg{width:16px;height:16px;vertical-align:middle;margin-inline-end:6px}
 </style>`);
 $('#surfaceMoveBtn').onclick=()=>activateTool('moveSurface');
+$('#surfaceKeepProposalBtn').onclick=()=>{
+  const target=actionableSurface();
+  if(target?.preview)keepReviewFloors([target.item]);
+};
 $('#surfaceExtendBtn').onclick=()=>activateTool('extendSurface');
 $('#surfaceSubtractBtn').onclick=()=>activateTool('exclude');
 $('#surfaceSplitBtn').onclick=()=>activateTool('split');
@@ -55848,6 +55995,11 @@ function floatingPlanToolGroup(host,key,label){
   return group;
 }
 workspaceAppearance=workspaceAppearanceFactory({document,window,interfaceGeometry,onDisplayZoomChange:setAppDisplayZoom,onThemeChange:updatePlanAppearance,onFloatingChange:()=>atelierCommandRail.close(),
+  onSetFoldersExpanded:expanded=>{
+    if(folderBusy()||!S.folders.some(folder=>!!folder.collapsed===expanded))return;
+    remember();for(const folder of S.folders)folder.collapsed=!expanded;
+    save();refresh();
+  },
   getDocumentKey:()=>S.documentKey,onVisibilityChange:(ids,shown)=>{if(!shown)setSelection([...S.selection].filter(id=>!ids.has(id)));refresh();},
   getGroups:()=>{const byId=new Map(S.items.map(item=>[item.id,item])),levels=specificationQuantities({scope:'document',byLevel:true}).rows;
     return specificationQuantities({scope:'document'}).rows.map(row=>({...row,items:row.ids.map(id=>byId.get(id)).filter(Boolean),levels:levels.filter(level=>level.finishKey===row.key).map(level=>({...level,items:level.ids.map(id=>byId.get(id)).filter(Boolean)}))})).sort((a,b)=>{
