@@ -468,6 +468,9 @@ button:focus-visible,input:focus-visible,select:focus-visible,[tabindex]:focus-v
 .review-kitchen-status{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;background:#eaf5fd;font-size:12px}
 #releveSaveStatus{display:inline-flex;flex:0 0 auto;align-items:center;gap:5px;padding-inline:4px;font-size:11px;white-space:nowrap}
 #releveSaveStatus[hidden]{display:none}
+#releveSaveStatus button{display:inline-flex;align-items:center;gap:5px;color:inherit;font:inherit;white-space:inherit;padding:2px 4px;border:1px solid transparent;min-height:22px;background:transparent}
+#releveSaveStatus button:hover{border-color:#a1bdd1;background:#f3f8fd}
+#releveSaveStatus[data-state="local"] button::after{content:"· Lier";color:#165d96}
 .releve-save-dot{width:8px;height:8px;flex:none;border-radius:50%;background:#2570b5;box-shadow:0 0 0 1px color-mix(in srgb,currentColor 26%,transparent)}
 #releveSaveStatus[data-state="folder"] .releve-save-dot{background:#16845e}
 #releveSaveStatus[data-state="error"] .releve-save-dot{background:#d63b3b}
@@ -3495,23 +3498,30 @@ async function saveCommonChecks(binding,signals){
   binding.checks=combined.checks;
   localTakeoffChecks(binding.checks);
 }
-function takeoffLessons() {
-  if(sharedFolderMemory)return sharedFolderMemory.memory;
+function takeoffLessons(localOnly=false) {
+  if(!localOnly&&sharedFolderMemory)return sharedFolderMemory.memory;
   const stored=readSaved(TAKEOFF_LEARNING_KEY,null);
   try{takeoffLearning.validate(stored);return stored;}catch{return takeoffLearning.empty();}
 }
 function learnConfirmedTakeoff(items) {
   supervised.approved(items,releveSaveDone);
-  let lessons=takeoffLessons(),changed=false;
-  for(const item of items){
-    if(item.status!=='confirmée'||!item.bathroom)continue;
-    const outcome=takeoffLearning.learn(lessons,{item,scale:S.scales[item.page],scaleVerified:S.scaleMeta[item.page]?.verified===true});
-    if(outcome.learned){lessons=outcome.memory;changed=true;}
+  function update(lessons){
+    let changed=false;
+    for(const item of items){
+      if(item.status!=='confirmée'||!item.bathroom)continue;
+      const outcome=takeoffLearning.learn(lessons,{item,scale:S.scales[item.page],scaleVerified:S.scaleMeta[item.page]?.verified===true});
+      if(outcome.learned){lessons=outcome.memory;changed=true;}
+    }
+    return changed?lessons:null;
   }
-  if(changed){
+  const lessons=update(takeoffLessons(true));
+  if(lessons){
     try{releveStorage.setItem(TAKEOFF_LEARNING_KEY,JSON.stringify(lessons));releveStorage.wait()?.catch(()=>toast('La mémoire des corrections reste en attente.'));}
     catch{toast('La mémoire des corrections reste en attente.');}
-    if(sharedFolderMemory)saveSharedFolderMemory(sharedFolderMemory,lessons);
+  }
+  if(sharedFolderMemory){
+    const shared=update(sharedFolderMemory.memory);
+    if(shared)saveSharedFolderMemory(sharedFolderMemory,shared);
   }
 }
 function takeoffLessonFor(item,lessons) {
@@ -4795,7 +4805,7 @@ async function detectionSource(pageNumber) {
   return {image:offscreen,info};
 }
 const LOCAL_ROOM_ENGINE_VERSION='local-rooms-51-stair-refinement';
-const ROOM_WORKER_PLAN=/* BEGIN GENERATED ROOM WORKER */{"offset":2508170,"ranges":[[2233331,2233529],[2233530,2233653],[2233654,2234006],[2234007,2234881],[2235751,2235895],[2235896,2236267],[2236268,2236486],[2236487,2236746],[2236747,2236956],[2236957,2237199],[2237200,2237488],[2237489,2238211],[2238212,2238343],[2238344,2238624],[2244723,2245515],[2245516,2246139],[2246140,2246536],[2246537,2247490],[2247491,2249551],[2249552,2250125],[2250126,2251857],[2251858,2253773],[2254219,2254736],[2255142,2256235],[2256236,2259043],[2262213,2262936],[2262937,2263309],[2263310,2266192],[2266193,2267098],[2267100,2271335],[2271336,2272785],[2272786,2274704],[2274705,2285307],[2285308,2290698],[2302460,2303367],[2303368,2303423],[2303424,2305710],[2306012,2309301],[2309532,2311887],[2311888,2314126],[2320453,2325722],[2325724,2328033],[2328034,2329101],[2329102,2330060],[2330061,2331242],[2331243,2337849],[2338013,2338259],[2351688,2351724],[2351725,2352477],[2352478,2354225],[2354226,2354927],[2509163,2511252],[3036171,3043035],[3045102,3069107],[3069108,3089971],[3089972,3096009],[3314372,3320225],[3320226,3385434],[3463757,3468274],[3574432,3593901],[4071550,4105500],[4105501,4135742],[4135743,4193409],[4193410,4230961],[4230962,4251872],[4251873,4283598],[4283599,4317217],[4317218,4335941],[4344836,4378903],[4378904,4386196],[4409520,4418737],[4443375,4459196],[4459197,4476699],[4605418,4611014],[5495638,5495916],[5495946,5496473],[5499165,5499271],[5499272,5499325],[5499326,5499367],[5499368,5499658],[5909878,5909999],[5910094,5912016],[5913761,5914654],[5914655,5916453],[5916454,5916606],[5916607,5916697],[5916698,5917723],[5917724,5918723],[5918724,5919206],[5919399,5920652],[5920653,5921073],[5924897,5927430],[5927431,5927853],[5931311,5932144],[5932145,5932522],[6045368,6045467]],"handler":"self.onmessage = ({data:{context,input}}) => {\n      try {\n        S = {page:context.page,settings:input.settings,estimation:{materialLibrary:input.materialLibrary}};\n        if(input.wallInspection||input.wallSampling) {\n          const calculate = input.wallSampling ? calculateWallSampling : calculateWallInspection;\n          const result = calculate(input.image,input.info,input.scale,input.settings,input.dividers,input.bounds,context.page);\n          self.postMessage({result},input.wallSampling?[result.mask.buffer]:[]);\n          return;\n        }\n        const result = analyzeLocalRooms({context,input});\n        const model = result.diagnostics.model;\n        const buffers = [model.mask,model.wallMask,model.labels,model.structuralEnvelope?.mask,model.structuralEnvelope?.labels]\n          .filter(value => ArrayBuffer.isView(value)).map(value => value.buffer);\n        self.postMessage({result,sanitaryCache:input.info?.sanitaryCache},[...new Set(buffers)]);\n      } catch (error) {\n        self.postMessage({error:error.message});\n      } finally {input.image.close();}\n    };"}/* END GENERATED ROOM WORKER */;
+const ROOM_WORKER_PLAN=/* BEGIN GENERATED ROOM WORKER */{"offset":2508364,"ranges":[[2233331,2233529],[2233530,2233653],[2233654,2234006],[2234007,2234881],[2235751,2235895],[2235896,2236267],[2236268,2236486],[2236487,2236746],[2236747,2236956],[2236957,2237199],[2237200,2237488],[2237489,2238211],[2238212,2238343],[2238344,2238624],[2244723,2245515],[2245516,2246139],[2246140,2246536],[2246537,2247490],[2247491,2249551],[2249552,2250125],[2250126,2251857],[2251858,2253773],[2254219,2254736],[2255142,2256235],[2256236,2259043],[2262213,2262936],[2262937,2263309],[2263310,2266192],[2266193,2267098],[2267100,2271335],[2271336,2272785],[2272786,2274704],[2274705,2285307],[2285308,2290698],[2302460,2303367],[2303368,2303423],[2303424,2305710],[2306012,2309301],[2309532,2311887],[2311888,2314126],[2320453,2325722],[2325724,2328033],[2328034,2329101],[2329102,2330060],[2330061,2331242],[2331243,2337849],[2338013,2338259],[2351688,2351724],[2351725,2352477],[2352478,2354225],[2354226,2354927],[2509357,2511446],[3038210,3045074],[3047141,3071146],[3071147,3092010],[3092011,3098048],[3316411,3322264],[3322265,3387473],[3465796,3470313],[3577196,3596665],[4074379,4108329],[4108330,4138571],[4138572,4196238],[4196239,4233790],[4233791,4254701],[4254702,4286427],[4286428,4320046],[4320047,4338770],[4347665,4381732],[4381733,4389025],[4412349,4421566],[4446204,4462025],[4462026,4479528],[4608247,4613843],[5498467,5498745],[5498775,5499302],[5502027,5502133],[5502134,5502187],[5502188,5502229],[5502230,5502520],[5923058,5923179],[5923274,5925196],[5926941,5927834],[5927835,5929633],[5929634,5929786],[5929787,5929877],[5929878,5930903],[5930904,5931903],[5931904,5932386],[5932579,5933832],[5933833,5934253],[5938077,5940610],[5940611,5941033],[5944491,5945324],[5945325,5945702],[6058548,6058647]],"handler":"self.onmessage = ({data:{context,input}}) => {\n      try {\n        S = {page:context.page,settings:input.settings,estimation:{materialLibrary:input.materialLibrary}};\n        if(input.wallInspection||input.wallSampling) {\n          const calculate = input.wallSampling ? calculateWallSampling : calculateWallInspection;\n          const result = calculate(input.image,input.info,input.scale,input.settings,input.dividers,input.bounds,context.page);\n          self.postMessage({result},input.wallSampling?[result.mask.buffer]:[]);\n          return;\n        }\n        const result = analyzeLocalRooms({context,input});\n        const model = result.diagnostics.model;\n        const buffers = [model.mask,model.wallMask,model.labels,model.structuralEnvelope?.mask,model.structuralEnvelope?.labels]\n          .filter(value => ArrayBuffer.isView(value)).map(value => value.buffer);\n        self.postMessage({result,sanitaryCache:input.info?.sanitaryCache},[...new Set(buffers)]);\n      } catch (error) {\n        self.postMessage({error:error.message});\n      } finally {input.image.close();}\n    };"}/* END GENERATED ROOM WORKER */;
 let localRoomEngine=null;
 function localDetectionContext({page,image,info,requestId,generation,settings=S.settings,material=S.material,bounds=S.detectBounds[page]||null,dividers=S.dividers[page]||[],point=null}) {
   const meta=S.scaleMeta[page]||{},sheet=S.pageInfo[page]||info;
@@ -14773,20 +14783,50 @@ const projectDirectory = (function createProjectDirectory() {
     const token = [...random].map(value => value.toString(16).padStart(8, '0')).join('');
     return stem + '--' + new Date().toISOString().replace(/[:.]/g, '-') + '--' + (++historySequence) + '-' + token + suffix;
   }
-  async function writeRecord(root, path, file, raw, expected, snapshot) {
-    let history = null;
-    if (snapshot) {
-      for (;;) {
-        const candidate = historyName(file);
-        if ((await textAt(root, historyPath, candidate)).raw !== null) continue;
-        try { await writeEntry(root, historyPath, candidate, raw, null); history = candidate; break; }
-        catch (error) { if (error.code !== 'PROJECT_DIRECTORY_CONFLICT') throw error; }
+  // Une reliaison peut venir d'une autre version, sans marqueur local.
+  // Ne consulter que les relevés directs, jamais le dossier de mémoire.
+  function findStandalone(root, documentKey, preferred) {
+    return queued(root, async () => {
+      if (!documentKey || typeof root.entries !== 'function') throw new Error('Lecture des relevés indisponible.');
+      let found = null;
+      for await (const [file, handle] of root.entries()) {
+        if (handle.kind !== 'file' || !/\.quantif\.json$/i.test(file)) continue;
+        const source = await handle.getFile();
+        const raw = await source.text();
+        let data;
+        try { data = JSON.parse(raw.replace(/^\uFEFF/, '')); }
+        catch {
+          if (file === preferred) throw new Error('Relevé illisible. Le fichier du dossier est conservé.');
+          continue;
+        }
+        if (data?.documentKey !== documentKey) {
+          if (file === preferred) throw conflict();
+          continue;
+        }
+        recordFile(file);
+        if (found) throw new Error('Plusieurs relevés correspondent à ce plan. Conservez le fichier de travail dans Relevés et rangez les autres dans un sous-dossier.');
+        found = {file, data, raw, modified:source.lastModified};
       }
+      return found;
+    });
+  }
+  async function archive(root, file, raw, path = historyPath) {
+    for (;;) {
+      const candidate = historyName(file);
+      if ((await textAt(root, path, candidate)).raw !== null) continue;
+      try { await writeEntry(root, path, candidate, raw, null); return candidate; }
+      catch (error) { if (error.code !== 'PROJECT_DIRECTORY_CONFLICT') throw error; }
     }
+  }
+  async function writeRecord(root, path, file, raw, expected, snapshot, protectPrevious) {
+    // La copie antérieure doit survivre même si l'écriture suivante échoue.
+    if (protectPrevious && expected !== null && raw !== expected) await archive(root, file, expected, ['JMC-BN', 'Secours']);
+    let history = null;
+    if (snapshot) history = await archive(root, file, raw);
     try { return await writeEntry(root, path, file, raw, expected); }
     catch (error) { if (history) await removeIfEqual(root, historyPath, history, raw); throw error; }
   }
-  async function write(root, { file, data, snapshot = false }, expected) {
+  async function write(root, { file, data, snapshot = false, protectPrevious = false }, expected) {
     recordFile(file); expectedRaw(expected);
     if (typeof snapshot !== 'boolean' || !data || typeof data !== 'object' || Array.isArray(data)) throw new Error('Données de relevé invalides.');
     // Freeze the caller's state before the first await, including queued saves.
@@ -14794,12 +14834,12 @@ const projectDirectory = (function createProjectDirectory() {
     return queued(root, async () => {
       compare((await textAt(root, currentPath, file)).raw, expected);
       if (!snapshot && raw === expected) return raw;
-      return writeRecord(root, currentPath, file, raw, expected, snapshot);
+      return writeRecord(root, currentPath, file, raw, expected, snapshot, protectPrevious);
     });
   }
   // Un plan autonome possède déjà son original. Son relevé peut rester
   // directement dans le dossier choisi, même si celui-ci ne contient aucun PDF.
-  async function writeStandalone(root, file, raw, expectedDigest, snapshot = false) {
+  async function writeStandalone(root, file, raw, expectedDigest, snapshot = false, protectPrevious = false) {
     recordFile(file);
     if (typeof raw !== 'string' || !raw) throw new Error('Relevé vide.');
     if (root?.name?.normalize('NFC').toLocaleLowerCase('fr') !== 'relevés')
@@ -14813,7 +14853,7 @@ const projectDirectory = (function createProjectDirectory() {
       if (previous === raw && !snapshot) return fingerprint(raw);
       if (previous !== raw) compare(previous === null ? null : await fingerprint(previous), expectedDigest);
       const digest = await fingerprint(raw);
-      await writeRecord(root, [], file, raw, previous, snapshot);
+      await writeRecord(root, [], file, raw, previous, snapshot, protectPrevious);
       return digest;
     });
   }
@@ -14849,13 +14889,14 @@ const projectDirectory = (function createProjectDirectory() {
       return next;
     });
   }
-  function mergeChecks(root, checks, merge) {
+  function mergeChecks(root, checks, merge, readOnly = false) {
     return queued(root, async () => {
       const path=memoryPath(true),file='Contrôles takeoff.json';
       const previous=(await textAt(root,path,file)).raw;
-      const combined=merge(previous===null?null:JSON.parse(previous),checks);
+      const current=previous===null?null:JSON.parse(previous);
+      const combined=merge(current,checks);
       const raw=JSON.stringify(combined);
-      if(raw!==previous)await writeEntry(root,path,file,raw,previous);
+      if(!readOnly&&(!current||checks.some(check=>!current.checks.includes(check))))await writeEntry(root,path,file,raw,previous);
       return combined;
     });
   }
@@ -14874,14 +14915,14 @@ const projectDirectory = (function createProjectDirectory() {
       await writeEntry(root,path,file,raw,previous);
     });
   }
-  function mergeLearning(root, examples, model) {
+  function mergeLearning(root, examples, model, readOnly = false) {
     return queued(root, async () => {
       const path=memoryPath(true),file='Apprentissage V2.json';
       const previous=(await textAt(root,path,file)).raw;
       if(previous!==null&&previous.length>24*1024*1024)throw Error('Bibliothèque V2 trop volumineuse.');
       const combined=model.merge(previous===null?model.empty():JSON.parse(previous),examples);
       const raw=JSON.stringify(combined);
-      if(raw!==previous&&(previous!==null||raw!==JSON.stringify(model.empty())))await writeEntry(root,path,file,raw,previous);
+      if(!readOnly&&raw!==JSON.stringify(previous===null?model.empty():JSON.parse(previous)))await writeEntry(root,path,file,raw,previous);
       return combined;
     });
   }
@@ -14891,11 +14932,11 @@ const projectDirectory = (function createProjectDirectory() {
       const previous=(await textAt(root,path,file)).raw;
       const combined=model.merge(previous===null?model.empty():JSON.parse(previous),examples);
       const raw=JSON.stringify(combined);
-      if(raw!==previous)await writeEntry(root,path,file,raw,previous);
+      if(previous===null||raw!==JSON.stringify(JSON.parse(previous)))await writeEntry(root,path,file,raw,previous);
       return combined;
     });
   }
-  return { scan, read, write, writeStandalone, recordName, readMemory, writeMemory, writeStandaloneMemory, mergeChecks, mergeExamples, mergeLearning, backupCorrections };
+  return { scan, read, write, findStandalone, writeStandalone, recordName, readMemory, writeMemory, writeStandaloneMemory, mergeChecks, mergeExamples, mergeLearning, backupCorrections };
 })();
 const geometry = (function createGeometry() {
   const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
@@ -21758,7 +21799,7 @@ const releveVersions = (function createReleveVersions(getIndexedDB) {
 
   // Les limites sont exprimées en unités UTF-16, pas en octets sur disque.
   // Conserver une suite continue des versions les plus récentes par plan.
-  function retained(rows) {
+  function retained(rows, recovery = false) {
     const plans = new Map(), kept = [];
     let total = 0;
     for (let i = rows.length - 1; i >= 0 && kept.length < 512; i--) {
@@ -21766,7 +21807,7 @@ const releveVersions = (function createReleveVersions(getIndexedDB) {
       if (!plans.has(row.key)) plans.set(row.key, { count: 0, size: 0 });
       const plan = plans.get(row.key);
       plan.size += row.size;
-      if (++plan.count > 20 || plan.size > perPlan) continue;
+      if (++plan.count > (recovery ? 3 : 20) || plan.size > (recovery ? 2 * perPlan : perPlan)) continue;
       total += row.size;
       if (total > perBrowser) break;
       kept.push(row);
@@ -21794,8 +21835,9 @@ const releveVersions = (function createReleveVersions(getIndexedDB) {
   // Un petit index et un enregistrement distinct par version. L'ajout ne lit
   // au plus que la dernière version du plan. La transaction sérialise aussi
   // les écritures de deux onglets qui utiliseraient le même document.
-  async function access(key, addition) {
+  async function access(key, addition, recovery = false) {
     const db = await database();
+    const indexKey = recovery ? 'recovery-index' : 'index';
     return new Promise((resolve, reject) => {
       const tx = db.transaction('versions', addition ? 'readwrite' : 'readonly');
       const store = tx.objectStore('versions'), entries = [];
@@ -21812,7 +21854,7 @@ const releveVersions = (function createReleveVersions(getIndexedDB) {
           catch (error) { tx.abort(); reject(error); }
         };
       }
-      read('index', (index = []) => {
+      read(indexKey, (index = []) => {
         const rows = index.filter(row => row.key === key);
         if (!addition) {
           for (const row of rows) read(row.id, raw => {
@@ -21823,12 +21865,12 @@ const releveVersions = (function createReleveVersions(getIndexedDB) {
         const previous = rows.at(-1);
         function compare(raw) {
           if (raw === addition.raw) return;
-          const id = (index.at(-1)?.id || 0) + 1;
+          const id = recovery ? 'copy-' + (Number(index.at(-1)?.id.slice(5) || 0) + 1) : (index.at(-1)?.id || 0) + 1;
           const row = { id, key, time: addition.time, size: addition.size };
-          const next = retained([...index, row]), keep = new Set(next);
+          const next = retained([...index, row], recovery), keep = new Set(next);
           for (const old of index) if (!keep.has(old)) store.delete(old.id);
           store.add(addition.raw, id);
-          store.put(next, 'index');
+          store.put(next, indexKey);
           committed = { id, key, raw: addition.raw };
         }
         if (!previous || previous.size !== addition.size) compare();
@@ -21872,7 +21914,15 @@ const releveVersions = (function createReleveVersions(getIndexedDB) {
       return { persistent, entries };
     });
   }
-  return { append, list };
+  // Les relevés complets ont leur propre index et ne chassent pas les
+  // comparaisons. Une copie de secours doit avoir réellement été écrite.
+  function checkpoint(key, raw) {
+    if (!key || typeof raw !== 'string' || !raw || raw.length > perPlan)
+      return Promise.reject(new Error('Copie de secours indisponible.'));
+    return enqueue(() => access(key, {key, raw, size:raw.length, time:Date.now()}, true));
+  }
+  const copies = key => enqueue(() => access(key, null, true));
+  return { append, list, checkpoint, copies };
 })(() => indexedDB);
 const releveComparisonFactory = (function createReleveComparison({workOf, activePlanItems, measureForEstimate, wallTakeoffQuantity, locationFor, getHoles, summarizeMdf}) {
   const norm = value => String(value || '').normalize('NFKC').trim().toLocaleLowerCase('fr-CA');
@@ -25751,9 +25801,9 @@ const supervisedFactory = (function createSupervisedLearning({journal,model,moti
     if(data)changed();
     if(log)await backup(key,log,previous);
   }
-  async function synchronize(root){
+  async function synchronize(root,readOnly=false){
     if(!root||root!==sharedRoot())return;
-    const combined=await folder.mergeLearning(root,library(),{merge,empty});
+    const combined=await folder.mergeLearning(root,library(),{merge,empty},readOnly);
     if(root!==sharedRoot())return;
     const latest=library(),next=merge(combined,latest);
     if(encode(latest)!==encode(next))await write(null,null,next);
@@ -25764,10 +25814,10 @@ const supervisedFactory = (function createSupervisedLearning({journal,model,moti
     try{await synchronize(root);}
     catch(e){lastError='Exemples locaux conservés. Synchronisation à reprendre. '+e.message;notify(lastError);}
   }
-  const sync=()=>serial(async()=>{
+  const sync=({readOnly=false}={})=>serial(async()=>{
     const key=project(getState()),log=local(key);
-    await backup(key,log,log.revision);
-    await synchronize(sharedRoot());
+    if(!readOnly)await backup(key,log,log.revision);
+    await synchronize(sharedRoot(),readOnly);
   });
   // L’échelle et la révision doivent être les mêmes au début et à la fin.
   const stamp=(s,i)=>JSON.stringify([journal.identity(i),s.scales?.[i.page],journal.crop(s,i.page)]);
@@ -45405,6 +45455,7 @@ const S = {plan:null,pdf:null,fileName:'Aucun plan',page:1,pages:1,tool:'select'
 let dashboardUI=null,dashboardController=null;
 const folderLinks=new Map();
 const standaloneLinks=new Map();
+const recoveredAtOpen=new Set();
 let sharedFolderMemory=null;
 let folderAccessOpening;
 let surfaceActionsHiddenByZoom=false;
@@ -46635,8 +46686,8 @@ function save(options={}) {
         if(!shared)throw new Error('Index du projet non enregistré.');
       });
     }catch(error){if(!destination)throw error;writing=Promise.reject(error);writing.catch(()=>{});}
-    const folderWriting=destination?.standalone?writeStandaloneRecord(destination,writing,options?.folderSnapshot===true):
-      destination?writeFolderRecord(destination,options?.folderSnapshot===true):null;
+    const folderWriting=destination?.standalone?writeStandaloneRecord(destination,writing,options?.folderSnapshot===true,options?.protectPrevious):
+      destination?writeFolderRecord(destination,options?.folderSnapshot===true,writing,options?.protectPrevious):null;
     if(folderWriting){
       releveSaveDone=Promise.allSettled([writing,folderWriting]).then(([local,folder])=>{
         if(folder.status==='fulfilled'){report('folder');return true;}
@@ -46695,7 +46746,8 @@ function renderReleveSaveStatus() {
   alert.hidden=!issue||issue.collapsed;
   toggle.setAttribute('aria-expanded',String(!alert.hidden));
   if(!issue){
-    indicator.removeAttribute('title');
+    indicator.title=state==='folder'?'Copie écrite dans le dossier. Ouvrir les sauvegardes.':
+      'Copie dans ce navigateur. Lier le dossier Relevés pour retrouver le travail après une mise à jour.';
     if(focusInside&&!indicator.hidden)indicator.focus({preventScroll:true});
     return;
   }
@@ -46980,6 +47032,12 @@ function openDocument(key,name,pdf,pages,importProgress=null,initialRecord=null)
   S.project = S.estimation.workspace?.project.name || record.project || S.project; S.history = []; S.redo = []; S.draft = [];
   S.plan=null;S.scale=null;S.tool='select';setSelection([]);S.anchorId=null;S.dragging=null;S.panning=null;S.mouseWorld=null;S.fixtureDrawing=null;S.fixtureEditing=null;S.fixturePreview=null;$('#overlay').innerHTML='';
   ++releveSaveAttempt;releveSaveIssue=null;
+  // Au premier chargement du plan, garder la copie lue avant les recalculs.
+  if(record.items?.length&&/^(pdf|image):/.test(key)&&!recoveredAtOpen.has(key)){
+    recoveredAtOpen.add(key);
+    const raw=JSON.stringify({...currentProjectRecord(),...persistence.record(record),pages});
+    releveVersions.checkpoint(key,raw).catch(()=>recoveredAtOpen.delete(key));
+  }
   resumeStandaloneDirectory();
   S.releveSaveState='idle';renderReleveSaveStatus();
 }
@@ -50238,7 +50296,11 @@ function currentFloorMemory(){
   const approved=approvedFloorPages(),reviewed=S.items.filter(item=>item.geometryEdited&&approved.includes(item.page)).map(({id,page})=>({id,page}));
   return {approved,reviewed};
 }
-function writeFolderRecord(destination,snapshot) {
+function needsRecoveryCopy(destination,force){
+  return force||!destination.protectedAt||Date.now()-destination.protectedAt>=10*60*1000;
+}
+function writeFolderRecord(destination,snapshot,localWrite,forceCopy=false) {
+  const stored=Promise.resolve(localWrite).then(()=>true,()=>false);
   const data=structuredClone({...currentProjectRecord(),folderPlanPath:destination.path,folderPlanDigest:destination.digest,folderFloorMemory:currentFloorMemory()});
   const signals=detectionChecks.signals(S);
   if(snapshot)destination.snapshotRequested=(destination.snapshotRequested||0)+1;
@@ -50248,10 +50310,12 @@ function writeFolderRecord(destination,snapshot) {
     data.folderSavedAt=previous?.folderSavedAt||Date.now();
     if(JSON.stringify(data)!==destination.raw)data.folderSavedAt=Date.now();
     const takeSnapshot=snapshotVersion>(destination.snapshotSaved||0);
-    const raw=await projectDirectory.write(destination.root,{file:destination.fileName,data,snapshot:takeSnapshot},destination.raw);
+    const protectPrevious=needsRecoveryCopy(destination,forceCopy);
+    const raw=await projectDirectory.write(destination.root,{file:destination.fileName,data,snapshot:takeSnapshot,protectPrevious},destination.raw);
+    if(protectPrevious&&destination.raw!==null&&raw!==destination.raw)destination.protectedAt=Date.now();
     destination.raw=raw;
     if(takeSnapshot)destination.snapshotSaved=snapshotVersion;
-    try{releveStorage.setItem(destination.marker,await folderDigest(raw));await releveStorage.wait();}catch{}
+    if(await stored)try{releveStorage.setItem(destination.marker,await folderDigest(raw));await releveStorage.wait();}catch{}
     await writeProjectFolderMemory(destination.binding);
     if(destination.binding.common)await saveCommonChecks(destination.binding.common,signals);
   });
@@ -50271,18 +50335,31 @@ function writeProjectFolderMemory(binding) {
   binding.memoryPending=writing;
   return writing;
 }
-async function connectSharedFolderMemory(root,owner,signals=[]) {
+async function connectSharedFolderMemory(root,owner,signals=[],resuming=false) {
+  sharedFolderMemory=null;
   const raw=await projectDirectory.readMemory(root,{shared:true});
   const memory=raw===null?takeoffLearning.empty():JSON.parse(raw);takeoffLearning.validate(memory);
-  const local=takeoffLessons();
-  const combined={schemaVersion:1,templates:[...new Map([...local.templates,...memory.templates].map(row=>[JSON.stringify(row),row])).values()].slice(-64)};
+  // Une reprise lit la bibliothèque du dossier. Seule une première liaison
+  // ajoute les exemples locaux, sans déplacer ni évincer ceux du dossier.
+  const templates=memory.templates.slice(),seen=new Set(templates.map(row=>JSON.stringify(row)));
+  for(const row of takeoffLessons(true).templates){
+    if(templates.length>=64)break;
+    const id=JSON.stringify(row);
+    if(!seen.has(id)){templates.push(row);seen.add(id);}
+  }
+  const combined={schemaVersion:1,templates};
   takeoffLearning.validate(combined);
   const binding={root,raw,pending:Promise.resolve(),memory:combined};
-  await saveCommonChecks(binding,signals);
-  await saveSharedFolderMemory(binding,combined);
+  if(resuming){
+    const saved=await projectDirectory.mergeChecks(root,[],detectionChecks.merge,true);
+    binding.checks=localTakeoffChecks([...saved.checks,...signals]);
+  }else await saveCommonChecks(binding,signals);
+  if(owner.standalone&&saveDestination()!==owner)return;
+  if(resuming||raw!==null&&templates.length===memory.templates.length)sharedFolderMemory=binding;
+  else await saveSharedFolderMemory(binding,combined);
   owner.common=binding;
   // Ne pas faire dépendre une sauvegarde du journal qui attend lui-même sa réussite.
-  supervised.sync().catch(()=>{});
+  supervised.sync({readOnly:resuming}).catch(error=>toast('Mémoire commune à vérifier. '+error.message));
 }
 function saveSharedFolderMemory(binding,memory) {
   sharedFolderMemory=binding;binding.memory=memory;
@@ -50326,23 +50403,33 @@ function resumeStandaloneDirectory(){
   if(!marker?.fileName)return;
   // Un ancien plan réimporté sans copie locale ne doit pas remplacer une
   // version plus récente dans Relevés. Seuls les octets identiques sont admis.
-  const local=readSaved('quantif-document-v3:'+S.documentKey,null);
-  const link={standalone:true,key,fileName:marker.fileName,digest:local?marker.digest:null,pending:Promise.resolve()};
-  link.ready=savedFolderAccess(key).then(saved=>{link.root=saved?.root;link.remembered=!!link.root;});
+  let local=null;
+  try{local=releveStorage.getItem('quantif-document-v3:'+S.documentKey);}catch{}
+  const link={standalone:true,key,fileName:marker.fileName,digest:local?marker.digest:null,planDigest:marker.planDigest,resuming:true,pending:Promise.resolve()};
+  link.ready=savedFolderAccess(key).then(async saved=>{
+    link.root=saved?.root;link.remembered=!!link.root;
+    // Un autre onglet peut avoir enregistré une ancienne copie dans le navigateur.
+    if(marker.localDigest&&local&&await folderDigest(local)!==marker.localDigest)link.digest=null;
+  });
   standaloneLinks.set(key,link);
 }
-function writeStandaloneRecord(link,writing,snapshot=false){
-  const raw=JSON.stringify(currentProjectRecord()),projectId=S.estimation.workspace?.project.id||'';
+function writeStandaloneRecord(link,writing,snapshot=false,forceCopy=false){
+  const record=currentProjectRecord();
+  const localRaw=JSON.stringify(persistence.record(record));
+  if(link.planDigest)record.folderPlanDigest=link.planDigest;
+  const raw=JSON.stringify(record),projectId=S.estimation.workspace?.project.id||'';
   const entry={documentKey:S.documentKey,plan:[S.fileName],releve:link.fileName,...currentFloorMemory()};
   const signals=detectionChecks.signals(S);
   const stored=Promise.resolve(writing).then(()=>true,()=>false);
   link.pending=link.pending.catch(()=>{}).then(async()=>{
     await link.ready;
     if(!link.root)throw new Error('Sélectionnez de nouveau le dossier Relevés.');
-    link.digest=await projectDirectory.writeStandalone(link.root,link.fileName,raw,link.digest,snapshot);
+    const protectPrevious=needsRecoveryCopy(link,forceCopy),previous=link.digest;
+    link.digest=await projectDirectory.writeStandalone(link.root,link.fileName,raw,previous,snapshot,protectPrevious);
+    if(protectPrevious&&previous&&previous!==link.digest)link.protectedAt=Date.now();
     link.entryRaw=await projectDirectory.writeStandaloneMemory(link.root,projectId,entry,link.entryRaw);
     if(standaloneDirectoryKey()===link.key&&standaloneLinks.get(link.key)===link){
-      if(!link.common||sharedFolderMemory!==link.common)await connectSharedFolderMemory(link.root,link,signals);
+      if(!link.common||sharedFolderMemory!==link.common)await connectSharedFolderMemory(link.root,link,signals,link.resuming);
       else{await saveCommonChecks(link.common,signals);await link.common.pending;}
     }
     // Ne pas réautoriser une ancienne copie locale à écraser une correction
@@ -50353,7 +50440,7 @@ function writeStandaloneRecord(link,writing,snapshot=false){
         link.remembered=await savedFolderAccess(link.key,{root:link.root})!==null;
         if(!link.remembered)return;
       }
-      const marker=JSON.stringify({fileName:link.fileName,digest:link.digest});
+      const marker=JSON.stringify({fileName:link.fileName,digest:link.digest,planDigest:link.planDigest,localDigest:await folderDigest(localRaw)});
       if(releveStorage.getItem(link.key)!==marker){
         releveStorage.setItem(link.key,marker);
         await releveStorage.wait();
@@ -50362,8 +50449,50 @@ function writeStandaloneRecord(link,writing,snapshot=false){
   });
   return link.pending;
 }
+function checkRecoveryProject(data){
+  const current=S.estimation.workspace?.project.id,incoming=data.estimation?.workspace?.project.id;
+  if(current&&current!==incoming)throw new Error('Ce relevé appartient à un autre projet. Les deux copies sont conservées.');
+  if(incoming){
+    const existing=projectDashboard.read(incoming);
+    if(existing&&incoming!==current)projectSession.assertRestorable([data]);
+    if(existing&&incoming===current){
+      // Les réglages du même projet peuvent avoir évolué sur une autre feuille.
+      // Un simple changement d’horodatage du tableau de bord reste compatible.
+      const estimate=structuredClone(data.estimation),project=estimate.workspace.project;
+      if(project.dashboardVersion===1)project.updatedAt=existing.estimation.workspace.project.updatedAt;
+      projectSession.assertRestorable([{estimation:estimate}]);
+    }
+  }
+}
+function recoverySummary(data){
+  const count=data.items.length,pages=new Set(data.items.map(item=>item.page));
+  const sports=[...new Set(data.items.filter(item=>item.sportFinish||/^GYM-/.test(item.material)).map(item=>data.sheetNames?.[item.page]?.code||'feuille '+item.page))];
+  return count+' mesure'+(count===1?'':'s')+' sur '+pages.size+' feuille'+(pages.size===1?'':'s')+(sports.length?' · Sport sur '+sports.join(', '):'');
+}
+async function listRecoveryCopies(){
+  const panel=$('#releveRecovery'),key=S.documentKey;
+  if(!key||!S.plan||S.libraryEmpty)return;
+  try{
+    for(const row of (await releveVersions.copies(key)).reverse()){
+      if(!panel.isConnected||key!==S.documentKey)return;
+      const record=JSON.parse(row.raw);
+      if(record.documentKey!==key||record.pages!==(S.pdf?.numPages||S.pages))continue;
+      const line=document.createElement('p'),download=document.createElement('button');
+      line.textContent=new Date(row.time).toLocaleString('fr-CA')+' · '+recoverySummary(record)+' ';
+      download.type='button';download.textContent='Télécharger le JSON';
+      download.onclick=()=>downloadBlob(new Blob([row.raw],{type:'application/json'}),'JMC-BN-Secours-'+row.time+'.quantif.json');
+      line.append(download);$('div',panel).append(line);panel.hidden=false;
+    }
+  }catch{panel.hidden=false;$('div',panel).textContent='Lecture des copies locales indisponible.';}
+}
 function setupStandaloneDirectory(){
   const key=standaloneDirectoryKey(),button=$('#linkReleveDirectory'),message=$('#releveDirectoryStatus');
+  const choice=$('#releveSyncChoice'),resume=$('#resumeFolderRecord'),cancel=$('#keepLocalRecord'),unlink=$('#unlinkReleveDirectory');
+  const version=S.loadVersion,documentKey=S.documentKey;
+  const active=()=>button.isConnected&&version===S.loadVersion&&key===standaloneDirectoryKey()&&!S.loading;
+  function busy(enabled){button.disabled=unlink.disabled=resume.disabled=cancel.disabled=enabled;}
+  function showError(error){if(error.name!=='AbortError')message.textContent=error.message;}
+  listRecoveryCopies();
   const describe=()=>{
     const link=saveDestination();
     button.hidden=!key||!S.plan||!!(link&&!link.standalone);
@@ -50375,10 +50504,15 @@ function setupStandaloneDirectory(){
         (link.common?' Mémoire du projet et mémoire commune reliées.':'')+
         (link.remembered===false?' Autorisation à renouveler à la prochaine ouverture.':''):
       link?'Dossier du projet · '+link.root.name+' / JMC-BN / Relevés courants':
-      button.hidden?'':'Sélectionnez …\\BN\\JMC-BN\\Relevés. Les corrections et Ctrl+S y enregistreront le relevé. Les contrôles et les exemples sanitaires confirmés seront partagés entre projets.';
+      button.hidden?'':'Copie dans ce navigateur uniquement. Choisissez le même dossier Relevés après chaque mise à jour. Chaque modification terminée y sera enregistrée. La mémoire commune reste séparée.';
   };
   describe();
+  cancel.onclick=()=>{
+    choice.hidden=true;resume.onclick=null;
+    message.textContent='Copie locale conservée. Le fichier choisi reste intact. Vous pouvez exporter votre copie en JSON.';
+  };
   $('#unlinkReleveDirectory').onclick=async event=>{
+    choice.hidden=true;resume.onclick=null;
     const link=standaloneLinks.get(key);
     if(!link)return;
     button.disabled=event.currentTarget.disabled=true;
@@ -50397,7 +50531,7 @@ function setupStandaloneDirectory(){
     finally{button.disabled=false;if(button.isConnected)$('#unlinkReleveDirectory').disabled=false;}
   };
   button.onclick=async()=>{
-    button.disabled=true;
+    busy(true);choice.hidden=true;resume.onclick=null;
     try{
       if(typeof window.showDirectoryPicker!=='function')throw new Error('Ouvrez JMC-BN dans Chrome ou Edge pour lier le dossier.');
       const root=await window.showDirectoryPicker({id:'jmc-bn-releves',mode:'readwrite'});
@@ -50406,15 +50540,51 @@ function setupStandaloneDirectory(){
       const previous=standaloneLinks.get(key);
       await previous?.ready;
       await previous?.pending.catch(()=>{});
-      const same=await previous?.root?.isSameEntry?.(root);
-      if(!button.isConnected||standaloneDirectoryKey()!==key)return;
+      if(!active())return;
       const fileName=previous?.fileName||projectDirectory.recordName([S.project||S.fileName],key);
-      const link={standalone:true,key,root,fileName,digest:same?previous.digest:null,pending:Promise.resolve()};
-      standaloneLinks.set(key,link);
-      await saveReleveAndWait();
-      if(button.isConnected)describe();
-    }catch(error){if(error.name!=='AbortError')message.textContent=error.message;}
-    finally{button.disabled=false;}
+      message.textContent='Vérification du plan et des relevés du dossier…';
+      const original=await documents.get(documentKey);
+      if(!original?.bytes)throw new Error('Original indisponible. Rouvrez le plan avant de relier le dossier.');
+      const planDigest=await folderDigest(original.bytes);
+      const found=await projectDirectory.findStandalone(root,documentKey,fileName);
+      if(!active())return;
+      if(!found){
+        sharedFolderMemory=null;
+        standaloneLinks.set(key,{standalone:true,key,root,fileName,planDigest,digest:null,pending:Promise.resolve()});
+        await saveReleveAndWait();
+        if(button.isConnected)describe();
+        return;
+      }
+      const data=validateProject(found.data);
+      checkRecoveryProject(data);
+      if(data.folderPlanDigest&&data.folderPlanDigest!==planDigest)throw new Error('Le PDF ou l’image diffère de l’original. Fichier du dossier conservé.');
+      if(folderLinks.get(data.estimation?.workspace?.project.id)?.plans.has(documentKey))throw new Error('Ce plan est déjà lié au dossier du projet. Ouvrez-le à partir de ce projet.');
+      const digest=await folderDigest(found.raw);
+      if(!active())return;
+      message.textContent='Aucun fichier modifié. Comparez les deux copies avant de poursuivre.';
+      $('#releveFolderSummary').textContent=found.file+' · '+new Date(found.modified).toLocaleString('fr-CA')+'\nDossier · '+recoverySummary(data)+'\nSur ce poste · '+recoverySummary(S);
+      choice.hidden=false;
+      resume.focus();
+      resume.onclick=async()=>{
+        if(!active())return;
+        busy(true);
+        try{
+          const current=await projectDirectory.findStandalone(root,documentKey,found.file);
+          if(current?.raw!==found.raw||current.file!==found.file)throw new Error('Le fichier a changé. Sélectionnez le dossier de nouveau.');
+          if(!active())return;
+          const loaded=await importProject(new Blob([found.raw],{type:'application/json'}),{active,attach:()=>{
+            const nextKey=standaloneDirectoryKey();
+            sharedFolderMemory=null;
+            standaloneLinks.set(nextKey,{standalone:true,key:nextKey,root,fileName:found.file,planDigest,digest,resuming:true,pending:Promise.resolve()});
+          }});
+          if(!loaded)return;
+          await releveSaveDone;
+          if(button.isConnected)projectArchiveDialog();
+        }catch(error){showError(error);}
+        finally{busy(false);}
+      };
+    }catch(error){showError(error);}
+    finally{busy(false);}
   };
 }
 async function activateFolderOrProject(id) {
@@ -50510,6 +50680,10 @@ async function chooseProjectFolder() {
   return false;
 }
 window.addEventListener('online',()=>{if(S.plan&&S.releveSaveState==='folder-pending')save();});
+window.addEventListener('beforeunload',event=>{
+  if(!S.plan||S.libraryEmpty||!['pending','folder-pending','error'].includes(S.releveSaveState))return;
+  event.preventDefault();event.returnValue=true;
+});
 function exportProject() {
   if(saveDestination()?.standalone){save({folderSnapshot:true});return;}
   save();downloadCurrentReleve();
@@ -50527,6 +50701,23 @@ function validateAutomaticMetadata(item,documentKey) {
   if(item.sanitarySource!==undefined||item.sanitaryType!==undefined){const value=item.sanitarySource;if(item.kind!=='count'||!['shower','bath-shower','bath','unknown'].includes(item.sanitaryType)||!value||typeof value.sourceKey!=='string'||value.sourceKey.length>2000||typeof value.symbolId!=='string'||value.symbolId.length>300||(value.parentId!==undefined&&(typeof value.parentId!=='string'||value.parentId.length>60))||(value.parentId===undefined&&value.roomNeedsReview!==true)||(value.roomNeedsReview!==undefined&&typeof value.roomNeedsReview!=='boolean')||typeof value.classificationSource!=='string'||typeof value.typeNeedsReview!=='boolean')throw new Error('Comptage sanitaire invalide.');if(value.identityRing!==undefined&&(value.parentId!==undefined||!Array.isArray(value.identityRing)||value.identityRing.length<3||value.identityRing.length>512||!value.identityRing.every(p=>p&&Number.isFinite(p.x)&&Number.isFinite(p.y)&&Math.abs(p.x)<1e7&&Math.abs(p.y)<1e7)||!validPolygon(value.identityRing)))throw new Error('Indice d’identité sanitaire invalide.');if(value.manualSpecification!==undefined)sanitaryManual.choice({...value.manualSpecification,type:item.sanitaryType});if(value.sourceKind==='manual-point'){if(item.points.length!==1||value.manualSpecification===undefined||value.initialChoice===undefined)throw new Error('Point sanitaire manuel invalide.');sanitaryManual.choice(value.initialChoice);}else if(value.initialChoice!==undefined)throw new Error('Origine du point sanitaire invalide.');if(value.geometry!==undefined){const g=value.geometry;if(value.parentId!==undefined||!g||!Array.isArray(g.footprintRing)||g.footprintRing.length<4||g.footprintRing.length>512||!g.footprintRing.every(p=>p&&Number.isFinite(p.x)&&Number.isFinite(p.y)&&Math.abs(p.x)<1e7&&Math.abs(p.y)<1e7)||!validPolygon(g.footprintRing))throw new Error('Emprise du comptage sanitaire invalide.');validateSanitaryWallSupport(g.wallSupportSegments);}}
   if(item.sanitarySource?.geometryTypeNeedsReview!==undefined&&
       (item.sanitarySource.geometryTypeNeedsReview!==true||item.sanitarySource.sourceKind!=='vector-shape'))throw new Error('Le statut du comptage vectoriel est invalide.');
+}
+async function protectBeforeImport(data,fromFolder){
+  const current=currentProjectRecord(),raw=JSON.stringify(current);
+  if(raw===JSON.stringify(data))return true;
+  const ids=new Set(data.items.map(item=>item.id));
+  const removed=current.items.filter(item=>!ids.has(item.id));
+  const atRisk=removed.filter(item=>item.sportFinish||/^GYM-/.test(item.material));
+  const onlyAutomaticScale=!current.items.length&&!current.folders.length&&!current.estimation?.workspace&&!Object.keys(current.detectBounds||{}).length&&
+    Object.keys(current.scales).every(page=>current.scaleMeta?.[page]?.source==='automatic'&&!current.scaleMeta[page].verified);
+  if(!onlyAutomaticScale&&(fromFolder||saveDestination()||atRisk.length||current.items.length&&!data.items.length)){
+    const warning=removed.length?'\n'+removed.length+' mesure(s) absente(s) de la nouvelle copie.'+(atRisk.length?' Dont '+atRisk.length+' de sport.':''):'';
+    if(!window.confirm('Remplacer le relevé ouvert ?\nSur ce poste · '+recoverySummary(current)+'\nÀ ouvrir · '+recoverySummary(data)+warning+'\nUne copie de secours sera conservée sur ce poste.'))return false;
+  }
+  try{await releveVersions.checkpoint(current.documentKey,raw);}
+  catch{throw new Error('Copie de secours impossible. Le relevé ouvert est conservé. Exportez-le en JSON.');}
+  if(raw!==JSON.stringify(currentProjectRecord()))throw new Error('Le relevé a changé entre-temps. Réessayez.');
+  return true;
 }
 function validateProject(data,documentKey=S.documentKey,physicalPages=S.pdf?.numPages||S.pages) {
   if(data.format!=='quantif-plancher'||!Number.isInteger(data.version)||data.version<4||data.version>18||!Array.isArray(data.items)||data.items.length>3000)throw new Error('Ce fichier n’est pas un relevé Quantif V4 à V18 valide.');
@@ -50600,17 +50791,29 @@ function validateProject(data,documentKey=S.documentKey,physicalPages=S.pdf?.num
   if(data.settings?.pageRotations)for(const [page,rotation]of Object.entries(data.settings.pageRotations))if(!/^\d+$/.test(page)||+page<1||+page>pages||![0,90,180,270].includes(rotation))throw new Error('Rotation de vue invalide.');
   validateDetectionOptions(data.settings,pages,data.estimation||null);validateFolders(data);return data;
 }
-async function importProject(file) {
+async function importProject(file,{active,attach}={}) {
   if(!file)return;
   try {
     if(!S.plan)throw new Error('Ouvrez d’abord le PDF ou l’image d’origine.');
     if(file.size>20000000)throw new Error('Le relevé dépasse 20 Mo.');
-    const data=validateProject(JSON.parse(await file.text())),priorCrops=S.settings.pageCrops;traceReportsUI.reset();remember();
+    const token=S.loadVersion,key=S.documentKey;
+    const data=validateProject(JSON.parse(await file.text())),priorCrops=S.settings.pageCrops;
+    if(token!==S.loadVersion||key!==S.documentKey||active&&!active())return false;
+    if(data.folderPlanDigest&&!attach){
+      const plan=await documents.get(key);
+      if(!plan?.bytes||await folderDigest(plan.bytes)!==data.folderPlanDigest)throw new Error('Ce fichier requiert le plan original exact.');
+    }
+    const configured=S.folders?.length||Object.keys(S.scales).length||S.estimation?.workspace||Object.keys(S.detectBounds||{}).length;
+    if((S.items.length||configured)&&!await protectBeforeImport(data,!!attach))return false;
+    if(token!==S.loadVersion||key!==S.documentKey||active&&!active())return false;
+    if(attach||data.folderPlanDigest||S.estimation?.workspace&&saveDestination())checkRecoveryProject(data);
+    traceReportsUI.reset();remember();
     if(S.tool==='cropPage'){clearPageCropDrag();S.tool='select';}
     if(S.propertyClipboard)clearPropertyClipboard();
     if(S.tool==='linear'||S.tool==='mouldingPoint'||activeAreaTrace()||S.surfaceTraceSetup){S.tool='select';S.draft=[];S.linearTraceId=null;S.areaTraceId=null;S.unitBaseboardTrace=null;S.surfaceTraceSetup=null;}
     S.items=data.items.map(item=>item.sportFinish?withLegacySportName(item):item);S.folders=data.folders||[];S.scales=data.scales;S.scaleMeta=data.scaleMeta||{};S.sheetNames=data.sheetNames||{};
     S.dividers=data.dividers||{};S.detectBounds=data.detectBounds||{};S.estimation=data.version>=5?data.estimation:{catalog:{},group:'project'};
+    attach?.();
     if(data.settings&&[0,24,30,36,42,48].includes(data.settings.doorInches)&&['CER-01','CER-12X24'].includes(data.settings.bathroomMaterial)&&[135,180,215].includes(data.settings.threshold)&&data.settings.minArea>=1&&data.settings.minArea<=500)S.settings={surfaceDisplay:'materials',surfaceLabels:true,...data.settings};
     if(data.settings?.pageCrops)S.settings.pageCrops=data.settings.pageCrops;else delete S.settings.pageCrops;
     if(priorCrops||S.settings.pageCrops){
@@ -50625,8 +50828,12 @@ async function importProject(file) {
       const sheets=availableSheetNumbers(),target=sheets.includes(S.page)?S.page:sheets[0];
       if(target)await showPage(target,{preserveQuantities:true});
     }
-    save();refresh();toast('Relevé restauré. Les surfaces dont le calcul a changé sont à valider de nouveau.');
-  }catch(error){toast('Restauration impossible : '+error.message);}
+    if(token!==S.loadVersion||key!==S.documentKey)return false;
+    const saved=save({protectPrevious:true});refresh();
+    if(saved===false){toast('Relevé chargé. Échec de sauvegarde, exportez une copie JSON.');return false;}
+    toast('Relevé restauré. Les surfaces dont le calcul a changé sont à valider de nouveau.');
+    return true;
+  }catch(error){toast('Restauration impossible : '+error.message);return false;}
 }
 
 /* V5: one geometric source, explicit derived quantities and purchasing units. */
@@ -55379,7 +55586,7 @@ function installCompactProjectTools() {
   title.insertAdjacentHTML('afterend','<div class="project-command-bar" aria-label="Commandes du projet"><span class="project-measure-count" title="Mesures du plan">Mesures </span></div>');
   const host=$('.project-command-bar');host.querySelector('.project-measure-count').append(count);host.append(tools);
   host.insertAdjacentHTML('beforeend',`
-    <span id="releveSaveStatus" role="status" aria-atomic="true" tabindex="-1" data-state="idle" hidden><span class="releve-save-dot" aria-hidden="true"></span><span class="releve-save-label"></span></span>
+    <span id="releveSaveStatus" role="status" aria-atomic="true" tabindex="-1" data-state="idle" hidden><button type="button" aria-haspopup="dialog"><span class="releve-save-dot" aria-hidden="true"></span><span class="releve-save-label"></span></button></span>
     <button type="button" id="toggleReleveSaveAlert" aria-controls="releveSaveAlert" aria-expanded="false" aria-label="Détails de la sauvegarde" hidden>
       <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg>
     </button>`);
@@ -55392,6 +55599,7 @@ function installCompactProjectTools() {
         <button type="button" id="retryReleveSave">Réessayer</button>
       </div>
     </section>`);
+  $('#releveSaveStatus').onclick=projectArchiveDialog;
   const toggle=$('#toggleReleveSaveAlert');
   toggle.onclick=()=>{
     if(!releveSaveIssue)return;
@@ -55568,14 +55776,24 @@ function setupPdfParts(){
   };
 }
 function projectArchiveDialog() {
-  openDialog('Sauvegarder et restaurer les données du projet',`<p>L’archive contient les plans originaux conservés dans ce navigateur, les relevés, les paramètres et les instantanés. Conservez aussi la version du logiciel selon la procédure de sauvegarde du code.</p><p>La restauration refuse d’écraser un relevé différent déjà présent. Essayez-la dans un profil navigateur vierge.</p><details id="pdfParts" style="padding:9px 12px;border:1px solid #b8cce3;border-radius:6px;background:#f5f9ff"><summary style="cursor:pointer;font-weight:600">Découper un gros PDF · ZIP de moins de 24 Mio</summary><p>L’original reste intact. Les parties contiennent ensemble tout le PDF. Aucun envoi automatique.</p><label>Choisir le PDF<input type="file" id="partsInput" accept="application/pdf,.pdf"></label><p id="partsStatus" role="status"></p><fieldset style="display:flex;flex-wrap:wrap;gap:6px;border:0;padding:0" id="partsDownloads"></fieldset></details><h3>Projet complet · ZIP</h3><div class="project-archive-zip"><button type="button" id="createProjectArchive"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="4" width="18" height="4" rx="1"/><path d="M5 8v11a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8m-9 4h4"/></svg>Télécharger le ZIP</button><p id="projectArchiveLastTime"></p></div><p>Comprend les PDF originaux et les relevés.</p><h3>Relevé seul · JSON</h3>
+  openDialog('Sauvegarder et restaurer les données du projet',`<p>L’archive contient les plans originaux conservés dans ce navigateur, les relevés, les paramètres et les instantanés. Conservez aussi la version du logiciel selon la procédure de sauvegarde du code.</p><p>La restauration refuse d’écraser un relevé différent déjà présent. Essayez-la dans un profil navigateur vierge.</p><details id="pdfParts" style="padding:9px 12px;border:1px solid #b8cce3;border-radius:6px;background:#f5f9ff"><summary style="cursor:pointer;font-weight:600">Découper un gros PDF · ZIP de moins de 24 Mio</summary><p>L’original reste intact. Les parties contiennent ensemble tout le PDF. Aucun envoi automatique.</p><label>Choisir le PDF<input type="file" id="partsInput" accept="application/pdf,.pdf"></label><p id="partsStatus" role="status"></p><fieldset style="display:flex;flex-wrap:wrap;gap:6px;border:0;padding:0" id="partsDownloads"></fieldset></details><h3>Projet complet · ZIP</h3><div class="project-archive-zip"><button type="button" id="createProjectArchive"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="4" width="18" height="4" rx="1"/><path d="M5 8v11a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8m-9 4h4"/></svg>Télécharger le ZIP</button><p id="projectArchiveLastTime"></p></div><p>Comprend les PDF originaux et les relevés.</p>
+    <h3>Enregistrement automatique</h3>
     <button type="button" id="linkReleveDirectory">Lier le dossier Relevés</button>
     <button type="button" id="unlinkReleveDirectory" hidden>Retirer le lien</button>
     <p id="releveDirectoryStatus" role="status" style="overflow-wrap:anywhere"></p>
+    <div id="releveSyncChoice" hidden style="padding:12px;background:#edf6ff;border-left:3px solid #2972af;margin-bottom:12px">
+      <strong>Relevé trouvé pour ce plan</strong>
+      <p id="releveFolderSummary" style="overflow-wrap:anywhere;white-space:pre-line"></p>
+      <button type="button" id="resumeFolderRecord" class="primary">Reprendre le relevé du dossier</button>
+      <button type="button" id="keepLocalRecord">Garder ma copie locale</button>
+    </div>
+    <details id="releveRecovery" hidden><summary>Copies de secours sur ce poste</summary><div></div></details>
+    
+    <h3>Relevé seul · JSON</h3>
     <button type="button" id="exportProjectRecord">Exporter le relevé seul · JSON</button><p>Télécharger une copie sans les plans originaux.</p><button type="button" id="openReleveAudit">Historique du relevé</button><form id="restoreProjectArchive"><label>Archive de projet<input id="projectArchiveFile" type="file" accept=".zip" required></label><button type="submit">Restaurer cette archive</button></form><p id="projectArchiveStatus" role="status"></p><p id="projectArchiveError" class="v4-error" role="alert"></p>`,'wide');
   renderProjectArchiveTime();
   $('#exportProjectRecord').disabled=$('#saveProjectBtn').disabled;
-  $('#exportProjectRecord').onclick=()=>{save();downloadCurrentReleve();};
+  $('#exportProjectRecord').onclick=downloadCurrentReleve;
   setupStandaloneDirectory();setupPdfParts();
   $('#openReleveAudit').disabled=!S.plan||S.loading;$('#openReleveAudit').onclick=releveAuditDialog;
   const zipButton=$('#createProjectArchive'),zipStatus=$('#projectArchiveStatus'),zipError=$('#projectArchiveError');
