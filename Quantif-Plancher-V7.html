@@ -2197,14 +2197,14 @@ function roomCandidate(model,room,info,material,settings,scale,page=S.page) {
   if(item.bathroom&&!locationOnly)applyRecognizedFixtures(item,info||{},scale);
   item.qty=netArea(item)*scale*scale;if(settings.minArea&&grossArea<settings.minArea)return null;return item;
 }
-function applyCandidateWallFaces(candidate,model,scale,peers=[],faces=model.wallFaceSegments) {
+function applyCandidateWallFaces(candidate,model,scale,peers=[],faces=model.wallFaceSegments,residualStairs=false) {
   const ordinary=['room','circulation'].includes(candidate.spaceType)&&candidate.selected&&!candidate.needsSeparation&&
     !candidate.mixedBathroom&&!candidate.automaticFloorReviewReason;
   if((!candidate.bathroom&&candidate.spaceType!=='dwelling'&&!ordinary)||!faces?.length)return candidate;
-  const rings=[candidate.points,...candidate.holes||[]],options={faces,factor:model.factor,scale};
+  const rings=[candidate.points,...candidate.holes||[]],options={faces,factor:model.factor,scale,residualStairs};
   const oblique=roomWallFaces.adjust(rings,{...options,obliqueOnly:true});
   const provedCorridor=model.provenCorridorIds?.has(candidate.sourceRoomId);
-  let adjusted=oblique.adjusted||!candidate.bathroom&&!provedCorridor?oblique:roomWallFaces.adjust(rings,options);
+  let adjusted=residualStairs||oblique.adjusted||!candidate.bathroom&&!provedCorridor?oblique:roomWallFaces.adjust(rings,options);
   if(model.wallDiagnostics)model.wallDiagnostics.faceWarnings=[...new Set([...(model.wallDiagnostics.faceWarnings||[]),...adjusted.warnings])];
   if(!adjusted.adjusted)return candidate;
   const region=boundsOf(candidate.points),margin=3/model.factor;
@@ -2213,7 +2213,7 @@ function applyCandidateWallFaces(candidate,model,scale,peers=[],faces=model.wall
   const neighbors=peers.filter(peer=>peer!==candidate&&peer.kind==='area'&&peer.page===candidate.page&&!peer.work?.roomBoundary&&
     !peer.wallTakeoff&&zones.layer(peer)===zones.layer(candidate)&&(!peer.id||peer.id!==candidate.id))
     .map(peer=>({peer,box:boundsOf(allAreaPoints(peer))})).filter(row=>nearRegion(row.box));
-  const record=(points,holes)=>({...candidate,points,holes,method:candidate.method+' · faces des murs'});
+  const record=(points,holes)=>({...candidate,points,holes,method:candidate.method+(residualStairs?' · mur incliné affiné':' · faces des murs')});
   function obstacle(item,box) {
     const nearby=near(box),rounding=Number.EPSILON*Math.max(1,area(item.points),area(candidate.points))*64;
     for(const row of bands)if(nearby(row.box)){
@@ -2237,10 +2237,13 @@ function applyCandidateWallFaces(candidate,model,scale,peers=[],faces=model.wall
     return candidate;
   }
   item.qty=netArea(item)*scale*scale;if(!(item.qty>0))return candidate;
-  if(model.wallDiagnostics)model.wallDiagnostics.faceAdjustedRooms=(model.wallDiagnostics.faceAdjustedRooms||0)+1;
+  if(model.wallDiagnostics){
+    const count=residualStairs?'stairRefinedRooms':'faceAdjustedRooms';
+    model.wallDiagnostics[count]=(model.wallDiagnostics[count]||0)+1;
+  }
   return item;
 }
-function applyAllCandidateWallFaces(candidates,model,scale,savedPeers=[],predecessor=null) {
+function applyAllCandidateWallFaces(candidates,model,scale,savedPeers=[],predecessor=null,refine=null) {
   const faces=model.floorFaceSegments||model.wallFaceSegments;if(!faces?.length)return candidates;
   const boxes=faces.map(face=>segmentBounds(face)),search=boxIndex(boxes,4/scale),padding=3/model.factor+16/12/scale;
   const facesNear=points=>{
@@ -2249,11 +2252,28 @@ function applyAllCandidateWallFaces(candidates,model,scale,savedPeers=[],predece
   };
   const adjusted=[];
   for(let index=0;index<candidates.length;index++){
-    const candidate=candidates[index],previous=predecessor?.(candidate);
+    const candidate=candidates[index];
+    if(refine&&!refine.has(candidate)){adjusted.push(candidate);continue;}
+    const previous=predecessor?.(candidate);
     const peers=previous?savedPeers.filter(peer=>peer!==previous):savedPeers;
-    adjusted.push(applyCandidateWallFaces(candidate,model,scale,[...adjusted,...candidates.slice(index+1),...peers],facesNear(candidate.points)));
+    adjusted.push(applyCandidateWallFaces(candidate,model,scale,[...adjusted,...candidates.slice(index+1),...peers],facesNear(candidate.points),!!refine));
   }
   return adjusted;
+}
+function refineDetectedStairs(candidates,raw,adjusted,model,scale,savedPeers,predecessor,hasDecision) {
+  if(model.source!=='vector')return candidates;
+  // Les seuils et les raccords de portes ont priorité sur le lissage.
+  const fitted=new Map();
+  adjusted.forEach((item,i)=>{
+    if(item!==raw[i]&&item.sourceRoomId!=null)fitted.set(item.sourceRoomId,item.points);
+  });
+  const refine=new Set(candidates.filter(item=>{
+    const points=fitted.get(item.sourceRoomId);
+    return points&&item.selected&&!item.needsSeparation&&!item.mixedBathroom&&!item.automaticFloorReviewReason&&
+      (item.bathroom||item.spaceType==='dwelling'&&item.detectedUnit?.code)&&!item.extraContours?.length&&
+      points.length===item.points.length&&points.every((p,i)=>p.x===item.points[i].x&&p.y===item.points[i].y)&&!hasDecision(item);
+  }));
+  return refine.size?applyAllCandidateWallFaces(candidates,model,scale,savedPeers,predecessor,refine):candidates;
 }
 
 function applyBathroomThresholds(candidates,model,scale,savedPeers) {
@@ -4774,8 +4794,8 @@ async function detectionSource(pageNumber) {
   const [,info]=await Promise.all([page.render({canvasContext:offscreen.getContext('2d'),viewport}).promise,inspectPdfScale(page,!isCrop)]);
   return {image:offscreen,info};
 }
-const LOCAL_ROOM_ENGINE_VERSION='local-rooms-50-oblique-passages';
-const ROOM_WORKER_PLAN=/* BEGIN GENERATED ROOM WORKER */{"offset":2506964,"ranges":[[2233331,2233529],[2233530,2233653],[2233654,2234006],[2234007,2234881],[2235751,2235895],[2235896,2236267],[2236268,2236486],[2236487,2236746],[2236747,2236956],[2236957,2237199],[2237200,2237488],[2237489,2238211],[2238212,2238343],[2238344,2238624],[2244723,2245515],[2245516,2246139],[2246140,2246536],[2246537,2247490],[2247491,2249551],[2249552,2250125],[2250126,2251857],[2251858,2253773],[2254219,2254736],[2255142,2256235],[2256236,2259043],[2262213,2262936],[2262937,2263309],[2263310,2266192],[2266193,2267098],[2267100,2271335],[2271336,2272785],[2272786,2274704],[2274705,2285307],[2285308,2290698],[2301254,2302161],[2302162,2302217],[2302218,2304504],[2304806,2308095],[2308326,2310681],[2310682,2312920],[2319247,2324516],[2324518,2326827],[2326828,2327895],[2327896,2328854],[2328855,2330036],[2330037,2336643],[2336807,2337053],[2350482,2350518],[2350519,2351271],[2351272,2353019],[2353020,2353721],[2507957,2510046],[3034220,3041084],[3043151,3067156],[3067157,3088020],[3088021,3094058],[3306835,3312688],[3312689,3377897],[3456220,3460737],[3566895,3586364],[4064013,4097963],[4097964,4128205],[4128206,4185872],[4185873,4222838],[4222839,4243749],[4243750,4275475],[4275476,4309094],[4309095,4327818],[4336713,4370780],[4370781,4378073],[4401397,4410614],[4435252,4451073],[4451074,4468576],[4597295,4602891],[5487515,5487793],[5487823,5488350],[5491042,5491148],[5491149,5491202],[5491203,5491244],[5491245,5491535],[5901221,5901342],[5901437,5903359],[5905104,5905997],[5905998,5907796],[5907797,5907949],[5907950,5908040],[5908041,5909066],[5909067,5910066],[5910067,5910549],[5910742,5911995],[5911996,5912416],[5916240,5918773],[5918774,5919196],[5922654,5923487],[5923488,5923865],[6036711,6036810]],"handler":"self.onmessage = ({data:{context,input}}) => {\n      try {\n        S = {page:context.page,settings:input.settings,estimation:{materialLibrary:input.materialLibrary}};\n        if(input.wallInspection||input.wallSampling) {\n          const calculate = input.wallSampling ? calculateWallSampling : calculateWallInspection;\n          const result = calculate(input.image,input.info,input.scale,input.settings,input.dividers,input.bounds,context.page);\n          self.postMessage({result},input.wallSampling?[result.mask.buffer]:[]);\n          return;\n        }\n        const result = analyzeLocalRooms({context,input});\n        const model = result.diagnostics.model;\n        const buffers = [model.mask,model.wallMask,model.labels,model.structuralEnvelope?.mask,model.structuralEnvelope?.labels]\n          .filter(value => ArrayBuffer.isView(value)).map(value => value.buffer);\n        self.postMessage({result,sanitaryCache:input.info?.sanitaryCache},[...new Set(buffers)]);\n      } catch (error) {\n        self.postMessage({error:error.message});\n      } finally {input.image.close();}\n    };"}/* END GENERATED ROOM WORKER */;
+const LOCAL_ROOM_ENGINE_VERSION='local-rooms-51-stair-refinement';
+const ROOM_WORKER_PLAN=/* BEGIN GENERATED ROOM WORKER */{"offset":2508170,"ranges":[[2233331,2233529],[2233530,2233653],[2233654,2234006],[2234007,2234881],[2235751,2235895],[2235896,2236267],[2236268,2236486],[2236487,2236746],[2236747,2236956],[2236957,2237199],[2237200,2237488],[2237489,2238211],[2238212,2238343],[2238344,2238624],[2244723,2245515],[2245516,2246139],[2246140,2246536],[2246537,2247490],[2247491,2249551],[2249552,2250125],[2250126,2251857],[2251858,2253773],[2254219,2254736],[2255142,2256235],[2256236,2259043],[2262213,2262936],[2262937,2263309],[2263310,2266192],[2266193,2267098],[2267100,2271335],[2271336,2272785],[2272786,2274704],[2274705,2285307],[2285308,2290698],[2302460,2303367],[2303368,2303423],[2303424,2305710],[2306012,2309301],[2309532,2311887],[2311888,2314126],[2320453,2325722],[2325724,2328033],[2328034,2329101],[2329102,2330060],[2330061,2331242],[2331243,2337849],[2338013,2338259],[2351688,2351724],[2351725,2352477],[2352478,2354225],[2354226,2354927],[2509163,2511252],[3036171,3043035],[3045102,3069107],[3069108,3089971],[3089972,3096009],[3314372,3320225],[3320226,3385434],[3463757,3468274],[3574432,3593901],[4071550,4105500],[4105501,4135742],[4135743,4193409],[4193410,4230961],[4230962,4251872],[4251873,4283598],[4283599,4317217],[4317218,4335941],[4344836,4378903],[4378904,4386196],[4409520,4418737],[4443375,4459196],[4459197,4476699],[4605418,4611014],[5495638,5495916],[5495946,5496473],[5499165,5499271],[5499272,5499325],[5499326,5499367],[5499368,5499658],[5909878,5909999],[5910094,5912016],[5913761,5914654],[5914655,5916453],[5916454,5916606],[5916607,5916697],[5916698,5917723],[5917724,5918723],[5918724,5919206],[5919399,5920652],[5920653,5921073],[5924897,5927430],[5927431,5927853],[5931311,5932144],[5932145,5932522],[6045368,6045467]],"handler":"self.onmessage = ({data:{context,input}}) => {\n      try {\n        S = {page:context.page,settings:input.settings,estimation:{materialLibrary:input.materialLibrary}};\n        if(input.wallInspection||input.wallSampling) {\n          const calculate = input.wallSampling ? calculateWallSampling : calculateWallInspection;\n          const result = calculate(input.image,input.info,input.scale,input.settings,input.dividers,input.bounds,context.page);\n          self.postMessage({result},input.wallSampling?[result.mask.buffer]:[]);\n          return;\n        }\n        const result = analyzeLocalRooms({context,input});\n        const model = result.diagnostics.model;\n        const buffers = [model.mask,model.wallMask,model.labels,model.structuralEnvelope?.mask,model.structuralEnvelope?.labels]\n          .filter(value => ArrayBuffer.isView(value)).map(value => value.buffer);\n        self.postMessage({result,sanitaryCache:input.info?.sanitaryCache},[...new Set(buffers)]);\n      } catch (error) {\n        self.postMessage({error:error.message});\n      } finally {input.image.close();}\n    };"}/* END GENERATED ROOM WORKER */;
 let localRoomEngine=null;
 function localDetectionContext({page,image,info,requestId,generation,settings=S.settings,material=S.material,bounds=S.detectBounds[page]||null,dividers=S.dividers[page]||[],point=null}) {
   const meta=S.scaleMeta[page]||{},sheet=S.pageInfo[page]||info;
@@ -4935,14 +4955,24 @@ async function runDetectionPages(pages,mode='area',clockDrafts=new Map(),{full=n
           automaticContourRefresh.pristine(item,{documentKey:job.key,version:LOCAL_ROOM_ENGINE_VERSION,items:S.items,sanitary:true,allowSameVersion:true}));
       });
       // Un raccord géométrique ne constitue pas une preuve d’usage pour un petit fragment.
-      const adjusted=applyAllCandidateWallFaces(groupedFloors.map(flagSmallUnnamedFloor),model,scale,savedPeers,predecessor);
-      candidates=applyBathroomThresholds(adjusted,model,scale,thresholdPeers).map(flagSmallUnnamedFloor).map(candidate=>detectionDecisions.apply(decisions,detectionChoiceKey(job.key,page,candidate),candidate,materialsFor().map(entry=>entry.code)));
+      const rawFloors=groupedFloors.map(flagSmallUnnamedFloor);
+      const adjusted=applyAllCandidateWallFaces(rawFloors,model,scale,savedPeers,predecessor);
+      const restoreChoice=candidate=>detectionDecisions.apply(decisions,detectionChoiceKey(job.key,page,candidate),candidate,materialsFor().map(entry=>entry.code));
+      candidates=applyBathroomThresholds(adjusted,model,scale,thresholdPeers).map(flagSmallUnnamedFloor).map(restoreChoice);
       // Une feuille déjà mesurée garde ses contours jusqu’au choix explicite des portes.
       if(!S.items.some(i=>i.page===page&&entranceFinishes.role(i))){
         const axes=entranceAxes(info,candidates,page,scale,bounds);
         const joined=entranceFinishes.connect(candidates,axes,{scale,page,peers:savedPeers});
         candidates=joined.items;
         if(joined.pending.length)notes.push({page,message:'Seuils à vérifier sur le plan (pointillés rouges) · '+joined.pending.join(', ')});
+      }
+      if(mode==='area'){
+        const refined=refineDetectedStairs(candidates,rawFloors,adjusted,model,scale,savedPeers,predecessor,
+          item=>chosenRooms.has(item.sourceRoomId)||decisionKeys.has(detectionChoiceKey(job.key,page,item)));
+        // La clé dépend des coordonnées. Respecter aussi les refus faits après affinage.
+        candidates=refined.map((item,i)=>item===candidates[i]?item:restoreChoice(item));
+        const count=model.wallDiagnostics.stairRefinedRooms;
+        if(count)notes.push({page,message:count===1?'1 contour affiné sur un mur incliné du PDF · à valider':count+' contours affinés sur les murs inclinés du PDF · à valider'});
       }
       const provenance={...detected.provenance,warnings:[...new Set([...detected.warnings,...sanitary.warnings,...model.wallDiagnostics.faceWarnings||[]])]};
       candidates=candidates.map(candidate=>filterIgnoredFixtureAnnotations({...applyDetectionBaseboard(candidate,job.key,page),
@@ -18711,8 +18741,136 @@ const planRenderingFactory = (function createPlanRendering(options){
    }finally{if(detailJob===job)detailJob=null;}
   })();
  }
+ // Affichage uniquement. Les sommets de mesure, le calepinage et le pointage
+ // restent ceux du moteur, même quand on agrandit le plan.
+ const outlines=new WeakMap();
+ let shared=new WeakSet();
+ // Conserver les sommets communs même quand l'une des deux surfaces
+ // est sélectionnée et montre ses points de mesure.
+ function prepareFloorOutlines(items,page,preview=[]){
+  shared=new WeakSet();
+  const seen=new Map();
+  function index(ring){
+   for(const p of ring){
+    const key=p.x+','+p.y,other=seen.get(key);
+    if(other){shared.add(other);shared.add(p);}
+    else seen.set(key,p);
+   }
+  }
+  function visit(item){
+   if(item.page!==page||item.kind!=='area'||item.wallTakeoff||item.work?.roomBoundary)return;
+   index(item.points);
+   for(const ring of item.extraContours||[])index(ring);
+   for(const ring of item.holes||[])index(ring);
+  }
+  for(const item of items)visit(item);
+  for(const item of preview)if(!item.autoSavedId)visit(item);
+ }
+ function floorOutline(item,editing=false){
+  const provenance=item.autoTakeoff?.provenance||item.detectionProvenance;
+  const points=item.points;
+  if(editing||item.kind!=='area'||item.geometryEdited||item.extraContours?.length||item.wallTakeoff||item.work?.roomBoundary||
+     provenance?.engineId!=='local-rooms'||!points||points.length<8||points.length>20000)return item;
+  const {frame,parameters}=provenance.context||{};
+  if(frame?.units!=='plan-pixels')return item;
+  const step=Math.max(1,Math.max(frame.width,frame.height)/(parameters?.settings?.roomPrecision==='fast'?2000:2600));
+  if(!(step<=4))return item;
+  const rings=[points,...item.holes||[],...Object.values(item.subzones||{}),...(item.fixtureCuts||[]).map(c=>c.points)];
+  if(rings.some(r=>!r?.length)||rings.reduce((n,r)=>n+r.length,0)>20000)return item;
+  // Les sommets peuvent changer en place pendant une correction.
+  const last=outlines.get(points);
+  if(last?.step===step&&last.xy.length===rings.length&&rings.every((r,i)=>{
+   const v=last.xy[i];
+   return v.length===3*r.length&&r.every((p,j)=>p.x===v[3*j]&&p.y===v[3*j+1]&&Number(shared.has(p))===v[3*j+2]);
+  }))return last.ring===points?item:{...item,points:last.ring};
+  const xy=rings.map(r=>{
+   const v=new Float64Array(3*r.length);
+   r.forEach((p,i)=>{v[3*i]=p.x;v[3*i+1]=p.y;v[3*i+2]=Number(shared.has(p));});
+   return v;
+  });
+  const ring=stairOutline(points,step,rings.slice(1));
+  outlines.set(points,{step,xy,ring});
+  return ring===points?item:{...item,points:ring};
+ }
+ function stairOutline(points,step,exclusions){
+  const n=points.length,eps=1e-6,changes=new Map(),used=new Set();
+  const boxes=exclusions.map(r=>{
+   let left=Infinity,top=Infinity,right=-Infinity,bottom=-Infinity;
+   for(const p of r){
+    left=Math.min(left,p.x);right=Math.max(right,p.x);
+    top=Math.min(top,p.y);bottom=Math.max(bottom,p.y);
+   }
+   return {left,top,right,bottom};
+  });
+  // Aucun raccord contre un trou, un appareil ou un retour très proche.
+  let budget=250000;
+  function clearStrip(k){
+   if((budget-=n+boxes.length)<0)return false;
+   const a=points[k],b=points[(k+3)%n];
+   const x=Math.min(a.x,b.x),y=Math.min(a.y,b.y),right=Math.max(a.x,b.x),bottom=Math.max(a.y,b.y);
+   if(boxes.some(box=>box.left<=right&&box.top<=bottom&&box.right>=x&&box.bottom>=y))return false;
+   for(let m=0;m<n;m++){
+    const offset=(m+n-k)%n;
+    if(offset<=2)continue;
+    const p=points[m],q=points[(m+1)%n];
+    if(Math.min(p.x,q.x)<right&&Math.min(p.y,q.y)<bottom&&Math.max(p.x,q.x)>x&&Math.max(p.y,q.y)>y)return false;
+   }
+   return true;
+  }
+  // Seuls les segments du quadrillage de détection peuvent former une marche.
+  const grid=points.map(p=>{
+   if(shared.has(p))return null;
+   const x=p.x/step,y=p.y/step;
+   return Math.abs(x-Math.round(x))<eps&&Math.abs(y-Math.round(y))<eps?{x:Math.round(x),y:Math.round(y)}:null;
+  });
+  for(const rise of ['y','x']){
+   const run=rise==='y'?'x':'y';
+   const edges=grid.map((p,i)=>{
+    const q=grid[(i+1)%n];
+    if(!p||!q)return 0;
+    const dy=q[rise]-p[rise],dx=q[run]-p[run];
+    return !dx&&Math.abs(dy)===1?dy:0;
+   });
+   // Trois hauteurs identiques au minimum. Un retour en sens inverse,
+   // une porte ou un changement de pente coupe la série.
+   const advance=i=>{
+    const next=(i+2)%n;
+    if(!edges[i]||edges[i]!==edges[next]||grid[(i+1)%n][rise]!==grid[next][rise])return 0;
+    const delta=grid[next][run]-grid[i][run];
+    return Math.abs(delta)<=8?delta:0;
+   };
+   for(let i=0;i<n;i++){
+    const direction=Math.sign(advance(i));
+    if(!direction||direction===Math.sign(advance((i+n-2)%n)))continue;
+    const indices=[i];
+    let lo=Infinity,hi=0,j=i;
+    while(indices.length<n/2){
+     const stride=advance(j)*direction;
+     if(stride<=0)break;
+     lo=Math.min(lo,stride);hi=Math.max(hi,stride);
+     j=(j+2)%n;indices.push(j);
+    }
+    if(indices.length<3||hi-lo>1||indices.some(k=>used.has(k)||used.has((k+1)%n)))continue;
+    if(!indices.slice(0,-1).every(clearStrip))continue;
+    // Relier les milieux des hauteurs conserve l'aire de chaque pas :
+    // les deux triangles de part et d'autre de la diagonale se compensent.
+    // L'écart ne dépasse jamais une demi-cellule. Garder les deux bouts.
+    for(const k of indices){
+     const next=(k+1)%n,a=points[k],b=points[next],mid={x:(a.x+b.x)/2,y:(a.y+b.y)/2};
+     used.add(k);used.add(next);
+     if(k===i)changes.set(next,mid);
+     else{
+      changes.set(k,mid);
+      if(k!==j)changes.set(next,null);
+     }
+    }
+   }
+  }
+  return changes.size?points.map((p,i)=>changes.has(i)?changes.get(i):p).filter(Boolean):points;
+ }
+
  function dispose(){disposed=true;if(pending!==null)cancelFrame(pending);pending=null;clearDetail();observer?.disconnect();win.removeEventListener('resize',request);win.removeEventListener('focus',request);doc.removeEventListener('visibilitychange',request);}
- return {request,dispose,paintPdfDetail,clearDetail,suspendDetail:stopDetailJob,preparePdfPreview,setPdfPreview};
+ return {request,dispose,prepareFloorOutlines,floorOutline,paintPdfDetail,clearDetail,suspendDetail:stopDetailJob,preparePdfPreview,setPdfPreview};
 });
 const planLensFactory = (function createPlanLens({canvas,button,interfaceGeometry}){
   const doc=canvas.ownerDocument,win=doc.defaultView;
@@ -28476,7 +28634,7 @@ const roomWallFaces = (function createRoomWallFaces() {
   // rings[0] is the exterior; later rings are exclusions and remain unchanged.
   // factor converts plan coordinates to raster pixels. adjusted is a boolean.
   // acceptOblique can veto a proposed exterior using the bounds of the change.
-  function adjust(rings, { faces, factor, scale, obliqueOnly = false, acceptOblique } = {}) {
+  function adjust(rings, { faces, factor, scale, obliqueOnly = false, residualStairs = false, acceptOblique } = {}) {
     const original = copy(rings), warnings = [], result = () => ({ rings: original, adjusted: false, warnings });
     const warn = message => { if (!warnings.includes(message)) warnings.push(message); };
     const step = 1 / factor, tolerance = 3 * step;
@@ -28682,6 +28840,9 @@ const roomWallFaces = (function createRoomWallFaces() {
     }
     function fitObliqueRuns(source) {
       const bounds = boxOf(source), orientation = Math.sign(signedArea(source)), count = source.length, runs = [];
+      // Une seconde lecture ne peut remplacer que des marches du raster.
+      // Même une petite diagonale ajustée au premier passage doit garder son axe.
+      const axial = (i, j) => Math.min(Math.abs(source[i].x - source[j].x), Math.abs(source[i].y - source[j].y)) <= epsilon;
       const approach = .75 * step, minLength = 6 * step;
       // For a thin face, require a second dark rail a plausible partition
       // thickness behind it across the interval that would be corrected.
@@ -28701,10 +28862,10 @@ const roomWallFaces = (function createRoomWallFaces() {
         spend(count);
         const ts = source.map(along), offsets = source.map(offset);
         const fitsTip = (i, j, tip) => distance(source[i], tip) <= tolerance &&
-          (distance(source[i], source[j]) <= tolerance || collinear(source[j], source[i], tip));
+          (distance(source[i], source[j]) <= tolerance && (!residualStairs || axial(i, j)) || collinear(source[j], source[i], tip));
         // A short return on a closed post can lose both end pixels. Only
         // snap a stair with both corners in reach, facing away from the solid.
-        if (face.postSide && face.strongWallFace && face.nativeWallFace) {
+        if (!residualStairs && face.postSide && face.strongWallFace && face.nativeWallFace) {
           const direction = -orientation * face.postSide;
           const first = direction > 0 ? a : b, last = direction > 0 ? b : a;
           const closest = tip => source.reduce((i, p, j) => distance(p, tip) < distance(source[i], tip) ? j : i, 0);
@@ -28722,6 +28883,7 @@ const roomWallFaces = (function createRoomWallFaces() {
         }
         const directions = source.map((_, i) => {
           const j = (i + 1) % count, t = ts[i], nextT = ts[j], direction = Math.sign(nextT - t);
+          if (residualStairs && !axial(i, j)) return 0;
           if (Math.abs(nextT - t) <= epsilon || Math.min(t, nextT) < -epsilon || Math.max(t, nextT) > length + epsilon) return 0;
           return [offsets[i], offsets[j]].every(value => {
             const inward = value * orientation * direction;
@@ -28737,6 +28899,7 @@ const roomWallFaces = (function createRoomWallFaces() {
           return onFace(ts[i]);
         }
         function runAt(start, edges, direction, low, high, partial = false) {
+          if (residualStairs && edges < 3) return null;
           const singleEdge = edges === 1 && directions[(start + count - 1) % count] !== direction &&
             directions[(start + 1) % count] !== direction;
           if (edges < 1 || edges === 1 && !singleEdge) return null;
@@ -28773,7 +28936,7 @@ const roomWallFaces = (function createRoomWallFaces() {
           }
           const first = join(start, (start + count - 1) % count, low, high);
           const last = join(end, (end + 1) % count, low, high);
-          if (edges === 2 && (!fitsTip(start, (start + count - 1) % count, first) ||
+          if ((residualStairs || edges === 2) && (!fitsTip(start, (start + count - 1) % count, first) ||
             !fitsTip(end, (end + 1) % count, last))) return null;
           if ((along(last) - along(first)) * direction < minLength - epsilon) return null;
           const support = low === undefined ? face : { a: onFace(low), b: onFace(high) };
@@ -28906,6 +29069,7 @@ const roomWallFaces = (function createRoomWallFaces() {
       }
       if (!replacements.size) return null;
       const proposed = clean(current, true);
+      if (residualStairs && proposed.length >= source.length) return null;
       if (!simple(proposed) || Math.sign(signedArea(proposed)) !== orientation ||
         rings.slice(1).some(hole => !containsBoundary(proposed, clean(hole)))) return null;
       return proposed;
@@ -28919,7 +29083,7 @@ const roomWallFaces = (function createRoomWallFaces() {
           warn('Exclusion douteuse : tous les anneaux sont conservés.'); return result();
         }
       }
-      if (obliqueOnly) {
+      if (obliqueOnly || residualStairs) {
         const adjusted = fitObliqueRuns(source);
         return adjusted ? { rings: [adjusted, ...original.slice(1)], adjusted: true, warnings } : result();
       }
@@ -45821,6 +45985,7 @@ function renderPlanScene() {
     ctx.restore();
   }
   planOverlayUI?.paint(ctx);
+  planRendering.prepareFloorOutlines(S.items,S.page,S.preview?.page===S.page?S.preview.items:[]);
   for(const item of S.items.filter(visibleOnPlan)) {
     if(isKitchenElevation(item))continue;
     const active=S.selection.has(item.id);
@@ -45830,7 +45995,8 @@ function renderPlanScene() {
     if(profile&&isMouldingPoint(item)){drawMouldingMarker(ctx,item.points[0],{...profile,color},rotation,active);ctx.restore();continue;}
     if(item.kind==='area') {
       const continuation=contourDraft();
-      drawFloorFill(ctx,item);traceItem(ctx,item,continuation?.mode==='resume'?continuation.ring:null);
+      const display=planRendering.floorOutline(item,active||continuation?.item===item);
+      drawFloorFill(ctx,item,display);traceItem(ctx,display,continuation?.mode==='resume'?continuation.ring:null);
     }else drawLinePath(ctx,item.points,item.sectionStarts);
     const copyTarget=finishCopy?.targets.has(item.id);
     const board=canResumeLine(item)&&!profile;
@@ -47608,16 +47774,17 @@ function finishFrames(item,kind) {
   return pose?{sections:pose.sections.map(section=>({frame:tileFrame(item,scale,section,format),contours:[section.points]})),seams:pose.seams,followsCorridor:true}:
     {sections:[{frame:tileFrame(item,scale,null,format),contours:areaContours(item)}],seams:[]};
 }
-function drawFloorFill(context,item) {
+function drawFloorFill(context,item,display=item) {
   const pending=offsetFinishPending(item),kind=!pending&&S.settings.surfaceDisplay==='materials'?floorFinishKind(item):null;
   const sample=!pending&&S.settings.surfaceDisplay==='materials'&&item.sportFinish&&
     sportTextureSpec(item.sportFinish.product,item.sportFinish.colorCode||item.sportFinish.appearanceCode);
-  context.save();clipItem(context,item);
+  context.save();clipItem(context,display);
   const points=allAreaPoints(item),b=boundsOf(points);
   if((kind==='wood'||kind==='carpet')&&S.scales[item.page]>0) {
     context.globalCompositeOperation='multiply';
-    for(const {frame,contours} of finishFrames(item,kind).sections)floorFinishRendering.fill(context,{
-      ...frame,kind,contours,alpha:finishOpacity()/100,variant:carpetTexture(),showGrid:kind==='wood',zoom:S.zoom
+    const {sections}=finishFrames(item,kind);
+    for(const {frame,contours} of sections)floorFinishRendering.fill(context,{
+      ...frame,kind,contours:display!==item&&sections.length===1?[display.points]:contours,alpha:finishOpacity()/100,variant:carpetTexture(),showGrid:kind==='wood',zoom:S.zoom
     });
   }else if(sample){
     floorFinishRendering.fillSport(context,{...sample,points,alpha:finishOpacity()/100,zoom:S.zoom});
@@ -47899,10 +48066,11 @@ function drawTileGrids(context) {
   }
   for(const item of surfaces) {
     const kind=floorFinishKind(item),layout=finishFrames(item,kind);
+    const display=planRendering.floorOutline(item,S.selection.has(item.id)||contourDraft()?.item===item);
     const gridVisible=kind!=='wood'&&(S.tileGrid||textured&&kind==='carpet');
     for(const {frame:f,contours} of layout.sections)if(gridVisible&&f.width*S.zoom>=3&&f.height*S.zoom>=3)for(const points of contours) {
       const b=boundsOf(points.map(f.local));
-      context.save();clipItem(context,{...item,points,extraContours:undefined});
+      context.save();clipItem(context,{...item,points:display!==item&&layout.sections.length===1?display.points:points,extraContours:undefined});
       context.translate(f.origin.x,f.origin.y);context.rotate(f.angle*Math.PI/180);
       context.strokeStyle=item.traceColor?item.traceColor+'b3':'rgba(10,70,90,.55)';context.lineWidth=1/S.zoom;
       if(f.staggerAxis){drawBrickGrid(context,f,b);context.restore();continue;}
@@ -47919,7 +48087,7 @@ function drawTileGrids(context) {
     }
     const showDirection=showsFinishDirection(item,kind),showSeams=textured&&layout.seams.length;
     if(item.id&&S.tool!=='tileOrigin'&&(showDirection||showSeams)) {
-      context.save();clipItem(context,item);
+      context.save();clipItem(context,display);
       if(showSeams){
         context.beginPath();for(const [a,b] of layout.seams){context.moveTo(a.x,a.y);context.lineTo(b.x,b.y);}
         context.strokeStyle='#215c5c';context.lineWidth=2/S.zoom;context.setLineDash([5/S.zoom,3/S.zoom]);context.stroke();context.setLineDash([]);
@@ -49482,15 +49650,15 @@ function drawGuides(context,pointer=S.mouseWorld) {
   }
   if(S.preview?.page===S.page)for(const [index,item] of S.preview.items.entries()) {
     if(item.autoSavedId||!reviewCandidateVisible(item,index))continue;
-    const focused=reviewCandidateFocused(index);
+    const focused=reviewCandidateFocused(index),display=planRendering.floorOutline(item,focused);
     context.save();
     if(detectionReviewUI.previewFinish(item)){
       // La texture est un aperçu. Les pointillés et la liste signalent que la
       // pièce reste hors du relevé tant que l'estimateur ne la coche pas.
-      context.save();context.globalAlpha=focused?1:.7;drawFloorFill(context,item);context.restore();
-    }else if(item.selected||focused){context.save();clipItem(context,item);context.fillStyle=surfaceFillForItem(item);const b=boundsOf(allAreaPoints(item));context.fillRect(b.x,b.y,b.right-b.x,b.bottom-b.y);context.restore();}
+      context.save();context.globalAlpha=focused?1:.7;drawFloorFill(context,item,display);context.restore();
+    }else if(item.selected||focused){context.save();clipItem(context,display);context.fillStyle=surfaceFillForItem(item);const b=boundsOf(allAreaPoints(item));context.fillRect(b.x,b.y,b.right-b.x,b.bottom-b.y);context.restore();}
     context.setLineDash(item.needsSeparation||!item.selected?[5/S.zoom,3/S.zoom]:[]);
-    traceItem(context,item);context.strokeStyle=item.needsSeparation?'#b73f24':focused?'#101713':surfaceColorForItem(item);context.lineWidth=(focused?3:1.5)/S.zoom;context.stroke();context.restore();
+    traceItem(context,display);context.strokeStyle=item.needsSeparation?'#b73f24':focused?'#101713':surfaceColorForItem(item);context.lineWidth=(focused?3:1.5)/S.zoom;context.stroke();context.restore();
   }
   if(S.tool==='surfaceArc')drawArcDraft(context,pointer);
   if(S.draft.length&&pointer&&!['count','rectangle','segment','dimension','surfaceArc'].includes(S.tool)&&
