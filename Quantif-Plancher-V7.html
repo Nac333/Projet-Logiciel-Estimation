@@ -402,6 +402,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,[tabindex]:focus-v
 @media(prefers-reduced-motion:reduce){.manual-ribbon{scroll-behavior:auto}}
 
 /* Folder controls belong to the measurement sidebar, never to plan geometry. */
+#planLens{position:absolute;top:0;left:0;z-index:1;pointer-events:none;border-radius:50%;box-shadow:0 0 0 1.5px white,0 0 0 3px #254962,0 3px 13px #102b415c}
 #measureSearchBar{display:flex;align-items:center;gap:5px;flex-shrink:0;padding:4px 8px 6px;min-width:0;border-bottom:1px solid var(--aite-line,#ccd6df)}
 #measureSearchBar .measure-search-field{display:flex;align-items:center;flex:1;min-width:0;gap:5px;padding-inline:7px 3px;min-height:29px;border:1px solid var(--aite-border,#b7c7d5);border-radius:5px;background:var(--aite-paper,#fff);color:var(--aite-muted,#526578)}
 #measureSearchBar .measure-search-field:focus-within{outline:2px solid var(--aite-blue,#206aab);outline-offset:1px}
@@ -4774,7 +4775,7 @@ async function detectionSource(pageNumber) {
   return {image:offscreen,info};
 }
 const LOCAL_ROOM_ENGINE_VERSION='local-rooms-50-oblique-passages';
-const ROOM_WORKER_PLAN=/* BEGIN GENERATED ROOM WORKER */{"offset":2506964,"ranges":[[2233331,2233529],[2233530,2233653],[2233654,2234006],[2234007,2234881],[2235751,2235895],[2235896,2236267],[2236268,2236486],[2236487,2236746],[2236747,2236956],[2236957,2237199],[2237200,2237488],[2237489,2238211],[2238212,2238343],[2238344,2238624],[2244723,2245515],[2245516,2246139],[2246140,2246536],[2246537,2247490],[2247491,2249551],[2249552,2250125],[2250126,2251857],[2251858,2253773],[2254219,2254736],[2255142,2256235],[2256236,2259043],[2262213,2262936],[2262937,2263309],[2263310,2266192],[2266193,2267098],[2267100,2271335],[2271336,2272785],[2272786,2274704],[2274705,2285307],[2285308,2290698],[2301254,2302161],[2302162,2302217],[2302218,2304504],[2304806,2308095],[2308326,2310681],[2310682,2312920],[2319247,2324516],[2324518,2326827],[2326828,2327895],[2327896,2328854],[2328855,2330036],[2330037,2336643],[2336807,2337053],[2350482,2350518],[2350519,2351271],[2351272,2353019],[2353020,2353721],[2507957,2510046],[3034043,3040907],[3042974,3066979],[3066980,3087843],[3087844,3093881],[3303451,3309304],[3309305,3374513],[3452836,3457353],[3563511,3582980],[4060629,4094579],[4094580,4124821],[4124822,4182488],[4182489,4219454],[4219455,4240365],[4240366,4272091],[4272092,4305710],[4305711,4324434],[4333329,4367396],[4367397,4374689],[4398013,4407230],[4431868,4447689],[4447690,4465192],[4593911,4599507],[5483951,5484229],[5484259,5484786],[5487478,5487584],[5487585,5487638],[5487639,5487680],[5487681,5487971],[5897392,5897513],[5897608,5899530],[5901275,5902168],[5902169,5903967],[5903968,5904120],[5904121,5904211],[5904212,5905237],[5905238,5906237],[5906238,5906720],[5906913,5908166],[5908167,5908587],[5912411,5914944],[5914945,5915367],[5918825,5919658],[5919659,5920036],[6032882,6032981]],"handler":"self.onmessage = ({data:{context,input}}) => {\n      try {\n        S = {page:context.page,settings:input.settings,estimation:{materialLibrary:input.materialLibrary}};\n        if(input.wallInspection||input.wallSampling) {\n          const calculate = input.wallSampling ? calculateWallSampling : calculateWallInspection;\n          const result = calculate(input.image,input.info,input.scale,input.settings,input.dividers,input.bounds,context.page);\n          self.postMessage({result},input.wallSampling?[result.mask.buffer]:[]);\n          return;\n        }\n        const result = analyzeLocalRooms({context,input});\n        const model = result.diagnostics.model;\n        const buffers = [model.mask,model.wallMask,model.labels,model.structuralEnvelope?.mask,model.structuralEnvelope?.labels]\n          .filter(value => ArrayBuffer.isView(value)).map(value => value.buffer);\n        self.postMessage({result,sanitaryCache:input.info?.sanitaryCache},[...new Set(buffers)]);\n      } catch (error) {\n        self.postMessage({error:error.message});\n      } finally {input.image.close();}\n    };"}/* END GENERATED ROOM WORKER */;
+const ROOM_WORKER_PLAN=/* BEGIN GENERATED ROOM WORKER */{"offset":2506964,"ranges":[[2233331,2233529],[2233530,2233653],[2233654,2234006],[2234007,2234881],[2235751,2235895],[2235896,2236267],[2236268,2236486],[2236487,2236746],[2236747,2236956],[2236957,2237199],[2237200,2237488],[2237489,2238211],[2238212,2238343],[2238344,2238624],[2244723,2245515],[2245516,2246139],[2246140,2246536],[2246537,2247490],[2247491,2249551],[2249552,2250125],[2250126,2251857],[2251858,2253773],[2254219,2254736],[2255142,2256235],[2256236,2259043],[2262213,2262936],[2262937,2263309],[2263310,2266192],[2266193,2267098],[2267100,2271335],[2271336,2272785],[2272786,2274704],[2274705,2285307],[2285308,2290698],[2301254,2302161],[2302162,2302217],[2302218,2304504],[2304806,2308095],[2308326,2310681],[2310682,2312920],[2319247,2324516],[2324518,2326827],[2326828,2327895],[2327896,2328854],[2328855,2330036],[2330037,2336643],[2336807,2337053],[2350482,2350518],[2350519,2351271],[2351272,2353019],[2353020,2353721],[2507957,2510046],[3034220,3041084],[3043151,3067156],[3067157,3088020],[3088021,3094058],[3306835,3312688],[3312689,3377897],[3456220,3460737],[3566895,3586364],[4064013,4097963],[4097964,4128205],[4128206,4185872],[4185873,4222838],[4222839,4243749],[4243750,4275475],[4275476,4309094],[4309095,4327818],[4336713,4370780],[4370781,4378073],[4401397,4410614],[4435252,4451073],[4451074,4468576],[4597295,4602891],[5487515,5487793],[5487823,5488350],[5491042,5491148],[5491149,5491202],[5491203,5491244],[5491245,5491535],[5901221,5901342],[5901437,5903359],[5905104,5905997],[5905998,5907796],[5907797,5907949],[5907950,5908040],[5908041,5909066],[5909067,5910066],[5910067,5910549],[5910742,5911995],[5911996,5912416],[5916240,5918773],[5918774,5919196],[5922654,5923487],[5923488,5923865],[6036711,6036810]],"handler":"self.onmessage = ({data:{context,input}}) => {\n      try {\n        S = {page:context.page,settings:input.settings,estimation:{materialLibrary:input.materialLibrary}};\n        if(input.wallInspection||input.wallSampling) {\n          const calculate = input.wallSampling ? calculateWallSampling : calculateWallInspection;\n          const result = calculate(input.image,input.info,input.scale,input.settings,input.dividers,input.bounds,context.page);\n          self.postMessage({result},input.wallSampling?[result.mask.buffer]:[]);\n          return;\n        }\n        const result = analyzeLocalRooms({context,input});\n        const model = result.diagnostics.model;\n        const buffers = [model.mask,model.wallMask,model.labels,model.structuralEnvelope?.mask,model.structuralEnvelope?.labels]\n          .filter(value => ArrayBuffer.isView(value)).map(value => value.buffer);\n        self.postMessage({result,sanitaryCache:input.info?.sanitaryCache},[...new Set(buffers)]);\n      } catch (error) {\n        self.postMessage({error:error.message});\n      } finally {input.image.close();}\n    };"}/* END GENERATED ROOM WORKER */;
 let localRoomEngine=null;
 function localDetectionContext({page,image,info,requestId,generation,settings=S.settings,material=S.material,bounds=S.detectBounds[page]||null,dividers=S.dividers[page]||[],point=null}) {
   const meta=S.scaleMeta[page]||{},sheet=S.pageInfo[page]||info;
@@ -5137,7 +5138,8 @@ function initManualUI() {
     manualButton('manualPan','hand','Déplacer','Déplacer le plan · H ou Espace + glisser','hand'),
     manualButton('manualFit','scan','Cadrer','Afficher toute la feuille · 0'),
     manualButton('manualZoomIn','zoom-in','Zoom +','Zoomer sur le plan · +'),
-    manualButton('manualZoomOut','zoom-out','Zoom −','Dézoomer sur le plan · −')
+    manualButton('manualZoomOut','zoom-out','Zoom −','Dézoomer sur le plan · −'),
+    manualButton('manualLens','search','Loupe ×2','Loupe ×2 sous le pointeur · M')
   ].join('');
   const measure=[
     manualButton('manualScale','ruler','Échelle','Calibrer avec une cote connue · C','calibrate','manual-line'),
@@ -5257,6 +5259,7 @@ function initManualUI() {
   $('#manualFit').onclick=()=>{fitPlan();refresh();};
   $('#manualZoomIn').onclick=()=>zoomAt(S.zoom*1.2);
   $('#manualZoomOut').onclick=()=>zoomAt(S.zoom/1.2);
+  planLens=planLensFactory({canvas,button:$('#manualLens'),interfaceGeometry});
   $('#manualUndo').onclick=undoChange;$('#manualRedo').onclick=redoChange;
   $('#manualActions').insertAdjacentHTML('afterbegin','<button type="button" id="rapidTraceToggle" aria-controls="rapidTracePanel" aria-expanded="false" title="Dossier et finis · Couleur du tracé" hidden><i aria-hidden="true"></i>Dossier et finis</button>');
   canvas.insertAdjacentHTML('afterend','<aside id="rapidTracePanel" aria-label="Réglages du tracé" hidden></aside>');
@@ -5618,7 +5621,7 @@ function refreshManualUI() {
     else if(tool==='cropPage'&&!S.pdf)button.title='Ouvrez une feuille PDF pour créer un extrait.';
     else button.title=button.getAttribute('aria-label');
   });
-  for(const id of ['manualFit','manualZoomIn','manualZoomOut'])$('#'+id).disabled=busy;
+  for(const id of ['manualFit','manualZoomIn','manualZoomOut','manualLens'])$('#'+id).disabled=busy;
   const undo=$('#manualUndo'),redo=$('#manualRedo'),pointRedo=pendingPointRedo();
   const continuation=contourDraft(),atAnchor=continuation?.mode==='resume'&&S.draft.length<=continuation.count;
   undo.disabled=busy||atAnchor||(!S.draft.length&&!S.history.length);
@@ -18710,6 +18713,80 @@ const planRenderingFactory = (function createPlanRendering(options){
  }
  function dispose(){disposed=true;if(pending!==null)cancelFrame(pending);pending=null;clearDetail();observer?.disconnect();win.removeEventListener('resize',request);win.removeEventListener('focus',request);doc.removeEventListener('visibilitychange',request);}
  return {request,dispose,paintPdfDetail,clearDetail,suspendDetail:stopDetailJob,preparePdfPreview,setPdfPreview};
+});
+const planLensFactory = (function createPlanLens({canvas,button,interfaceGeometry}){
+  const doc=canvas.ownerDocument,win=doc.defaultView;
+  const glass=doc.createElement('canvas'),diameter=200,factor=2;
+  glass.id='planLens';
+  glass.hidden=true;
+  glass.setAttribute('aria-hidden','true');
+  canvas.after(glass);
+  button.setAttribute('aria-pressed','false');
+  button.setAttribute('aria-keyshortcuts','M');
+  button.setAttribute('aria-label','Loupe ×2');
+  let enabled=false,pointer=null,frame=null;
+
+  function hide(){
+    if(frame!==null)win.cancelAnimationFrame(frame);
+    frame=null;
+    glass.hidden=true;
+  }
+  function forget(){pointer=null;hide();}
+  function paint(){
+    if(!enabled||!pointer)return;
+    // A scene refresh in this frame supersedes the pending pointer-only update.
+    if(frame!==null)win.cancelAnimationFrame(frame);
+    frame=null;
+    if(button.disabled||doc.hidden||!canvas.width||!canvas.height)return hide();
+    const rect=interfaceGeometry.box(canvas),point=interfaceGeometry.point(pointer);
+    const x=point.x-rect.left,y=point.y-rect.top;
+    if(x<0||x>=rect.width||y<0||y>=rect.height)return forget();
+
+    const size=Math.min(diameter,rect.width,rect.height),radius=size/2;
+    const pixels=Math.max(1,Math.round(size*interfaceGeometry.pixelDensity()));
+    if(glass.width!==pixels||glass.height!==pixels)glass.width=glass.height=pixels;
+    const ctx=glass.getContext('2d'),dx=canvas.width/rect.width,dy=canvas.height/rect.height;
+    ctx.setTransform(pixels/size,0,0,pixels/size,0,0);
+    ctx.clearRect(0,0,size,size);
+    ctx.drawImage(canvas,(x-radius/factor)*dx,(y-radius/factor)*dy,size*dx/factor,size*dy/factor,0,0,size,size);
+
+    // Leave the exact pick point clear, including on small white vertex handles.
+    ctx.translate(radius,radius);
+    ctx.beginPath();
+    for(let i=0;i<4;i++){
+      ctx.moveTo(8,0);ctx.lineTo(15,0);
+      ctx.rotate(Math.PI/2);
+    }
+    ctx.lineWidth=3;ctx.strokeStyle='rgba(255,255,255,.9)';ctx.stroke();
+    ctx.lineWidth=1.3;ctx.strokeStyle='#123e59';ctx.stroke();
+    if(size>115){
+      ctx.fillStyle='#19374c';ctx.beginPath();ctx.roundRect(-17,radius-25,34,18,9);ctx.fill();
+      ctx.fillStyle='#fff';ctx.font='600 12px system-ui';ctx.textAlign='center';ctx.fillText('×2',0,radius-12);
+    }
+    glass.style.width=glass.style.height=size+'px';
+    glass.style.transform='translate('+(x-radius)+'px,'+(y-radius)+'px)';
+    glass.hidden=false;
+  }
+  function track(event){
+    if(!event.isPrimary)return;
+    pointer=event;
+    if(enabled&&frame===null)frame=win.requestAnimationFrame(paint);
+  }
+  function toggle(){
+    if(button.disabled)return;
+    enabled=!enabled;
+    button.setAttribute('aria-pressed',String(enabled));
+    if(enabled)paint();else hide();
+  }
+  button.addEventListener('click',toggle);
+  canvas.addEventListener('pointerenter',track);
+  canvas.addEventListener('pointermove',track);
+  canvas.addEventListener('pointerleave',forget);
+  canvas.addEventListener('pointercancel',forget);
+  canvas.addEventListener('pointerup',event=>{if(event.pointerType==='touch')forget();});
+  win.addEventListener('blur',forget);
+  doc.addEventListener('visibilitychange',forget);
+  return {paint,toggle};
 });
 const pageCrops = (function createPlanPageCrops() {
   const fields=['parentPage','sourcePage','x','y','right','bottom'];
@@ -36093,7 +36170,7 @@ const planOverlayFactory = (function createPlanOverlay(options={}) {
     // controls remain available and neither select nor edit measurements.
     doc.addEventListener('pointerdown',event=>{
       if(!aligning()||!event.target.closest('button,input,select,summary,[data-item]')||bar.contains(event.target))return;
-      if(event.target.closest('#manualFit,#manualZoomIn,#manualZoomOut,#zoomIn,#zoomOut,#rotatePlan,#workspaceFocus,#toggleAiteRibbon,#planOverlayBtn'))return;
+      if(event.target.closest('#manualFit,#manualZoomIn,#manualZoomOut,#manualLens,#zoomIn,#zoomOut,#rotatePlan,#workspaceFocus,#toggleAiteRibbon,#planOverlayBtn'))return;
       cancelAlignment();
     },true);
     render();
@@ -40627,10 +40704,10 @@ const workspaceAppearanceFactory = (function createWorkspaceAppearance({document
     for(const group of source.querySelectorAll(':scope > [role="group"]'))host.append(group);
     nav.hidden=!floating;docked.hidden=floating;
     const zoomHost=collapsed?host.querySelector('[data-plan-tool-group="navigation"]'):find('ribbonZoomActions');
-    const zoomIn=find('manualZoomIn'),zoomOut=find('manualZoomOut'),exportButton=find('exportBtn');
+    const zoomIn=find('manualZoomIn'),zoomOut=find('manualZoomOut'),lens=find('manualLens'),exportButton=find('exportBtn');
     if(zoomIn.parentElement!==zoomHost){
-      if(collapsed)zoomHost.append(zoomIn,zoomOut);
-      else zoomHost.append(zoomOut,zoomIn);
+      if(collapsed)zoomHost.append(zoomIn,zoomOut,lens);
+      else zoomHost.append(zoomOut,zoomIn,lens);
     }
     const zoomText=find('zoomText'),scale=find('scaleStatus');
     if(collapsed){if(zoomText.parentElement!==scale.parentElement)scale.after(zoomText);}
@@ -40902,6 +40979,7 @@ const workspaceAppearanceFactory = (function createWorkspaceAppearance({document
       manualPan:'<path d="M7.2 12.4V6.8a1.3 1.3 0 0 1 2.6 0v3.5m0-.9V4.7a1.3 1.3 0 0 1 2.6 0v4.6m0 .2V5.7a1.3 1.3 0 0 1 2.6 0v5.4m0-.9V8.3a1.3 1.3 0 0 1 2.6 0v5.6c0 3.5-2 6.2-5.5 6.2h-1.9c-2.1 0-3.2-1.3-4.5-3l-2.3-3c-.8-1.1.4-2.5 1.6-1.7l2.2 1.7Z"/><path d="M8.2 20.1v1.2h6.6v-1.9"/>',
       manualFit:'<path d="M8 3.5H3.5V8m12-4.5H20.5V8m0 8v4.5H16m-8 0H3.5V16"/><rect x="7.6" y="8.4" width="8.8" height="7.2" rx=".7" fill="currentColor" fill-opacity=".035"/>',
       manualZoomIn:'<circle cx="10.4" cy="10.4" r="6.35"/><path d="m15 15 5.5 5.5M7.6 10.4h5.6m-2.8-2.8v5.6"/>',
+      manualLens:'<circle cx="10" cy="10" r="7.3"/><path d="m15.4 15.4 5.5 5.5M7.85 8.15a2.17 2.17 0 1 1 3.76 1.5l-3.7 3.48h4.23"/>',
       manualZoomOut:'<circle cx="10.4" cy="10.4" r="6.35"/><path d="m15 15 5.5 5.5M7.6 10.4h5.6"/>',
       pdfFinishSearchBtn:'<path d="m3 8 9-5 9 5-9 5zM3 12l9 5 9-5M3 16l9 5 9-5"/>',
       pdfSheetLinksBtn:'<path d="m9 8 3-3a4 4 0 0 1 6 6l-3 3m-6-4-3 3a4 4 0 0 0 6 6l3-3M8 16l8-8"/>',
@@ -45374,7 +45452,8 @@ let specificationUI=null,pdfIntelligenceUI=null,planOverlayUI=null,planTabsUI=nu
 const pdfNavigationHistory=[];
 let workspaceAppearance=null;
 const specificationEntryIndexes=new WeakMap();
-const planRendering=planRenderingFactory({canvas,render:()=>renderPlanScene(),getPdfPage:(pdf,page)=>pageCrops.getPage(pdf,page,S.settings.pageCrops)});
+let planLens;
+const planRendering=planRenderingFactory({canvas,render:()=>{renderPlanScene();planLens?.paint();},getPdfPage:(pdf,page)=>pageCrops.getPage(pdf,page,S.settings.pageCrops)});
 
 function demoPlan(){const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="780"><rect width="1200" height="780" fill="#f8f7f3"/><g stroke="#2d3431" fill="none" stroke-width="8"><rect x="96" y="86" width="996" height="590"/><path d="M96 350h390V86M486 350v326M486 350h334M820 86v264M820 350h272M820 350v326M486 520h334"/></g><g stroke="#f8f7f3" stroke-width="13"><path d="M260 350h70M486 230v75M640 350h80M820 220v72M820 460v70"/></g><g fill="#1f2723" font-family="Arial" text-anchor="middle"><text x="290" y="200" font-size="26">BUREAU 101</text><text x="290" y="235" font-size="18">VP-01</text><text x="650" y="200" font-size="26">RÉCEPTION 102</text><text x="650" y="235" font-size="18">CER-01</text><text x="950" y="200" font-size="26">CHAMBRE 103</text><text x="950" y="235" font-size="18">TAP-01</text><text x="290" y="500" font-size="26">BUREAU 104</text><text x="290" y="535" font-size="18">VP-01</text><text x="650" y="440" font-size="26">CORRIDOR</text><text x="650" y="475" font-size="18">CER-01</text><text x="650" y="600" font-size="24">SALLE DE BAIN</text><text x="650" y="635" font-size="18">CER-12X24</text><text x="950" y="510" font-size="26">CUISINE 106</text><text x="950" y="545" font-size="18">CER-01</text></g><g stroke="#b6beb8" stroke-width="2"><path d="M96 725h996M96 711v28M1092 711v28"/></g><text x="594" y="755" font-family="Arial" font-size="18" text-anchor="middle" fill="#444">50'-0&quot;</text></svg>`;return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`}
 function toast(t){const e=$('#toast');e.innerHTML=`<i data-lucide="check"></i>${esc(t)}`;e.hidden=false;lucide.createIcons();clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,2600)}
@@ -49125,7 +49204,7 @@ function helpDialog() {
     ['R','Cadre de détection : 2 coins'],['E','Modifier les coins de la surface sélectionnée'],['F / X','Découper par une ligne / soustraire avec un contour'],
     ['T','Choisir le départ des dalles sur le plan'],['Flèches dans l’outil T','Déplacer le départ de 1 po; Maj : 12 po'],
     ['O / Maj + O','Tourner le sens de pose de +90° / −90°'],['G','Afficher / masquer la trame'],
-    ['+ / −','Zoomer / dézoomer'],['0 / Début','Afficher la feuille entière'],['1','Afficher à 100 %'],['Z','Cadrer la sélection'],
+    ['M','Activer ou désactiver la loupe ×2 sous le pointeur'],['+ / −','Zoomer / dézoomer'],['0 / Début','Afficher la feuille entière'],['1','Afficher à 100 %'],['Z','Cadrer la sélection'],
     ['Flèches','Déplacer la vue; Maj : déplacement plus grand'],['Page précédente / suivante','Changer de feuille (Page Up / Page Down)'],
     ['Ctrl/Cmd + K','Rechercher du texte dans les plans, devis et documents de design'],
     ['F2','Renommer la mesure sélectionnée; sinon la feuille'],['Tab / Maj+Tab','Objet suivant / précédent lorsque le plan a le focus'],['Glisser en mode Sélection','Sélectionner les mesures entièrement encadrées sur la feuille active'],['Ctrl/Cmd/Maj + glisser','Ajouter les mesures encadrées à la sélection'],['Ctrl/Cmd + clic','Ajouter / retirer de la sélection'],['Ctrl/Cmd + A','Tout sélectionner sur la feuille'],
@@ -49155,6 +49234,9 @@ function keyboard(event) {
   if(event.target.closest?.('input,select,textarea,[contenteditable="true"],[contenteditable=""]'))return;
   if(event.target.closest?.('button,summary')&&(key==='enter'||key===' '))return;
   if(S.detectJob&&!['tab',' '].includes(key))return;
+  if(key==='m'&&!modifier&&!event.altKey&&!event.isComposing&&!event.target.isContentEditable){
+    event.preventDefault();if(!event.repeat)planLens?.toggle();return;
+  }
   if(planOverlayUI?.handleKey(event))return;
   if(S.selectionBox){if(key==='escape'){event.preventDefault();S.selectionBox=null;S.dragged=true;draw();}return;}
   if(S.dragging){if(key==='escape'){event.preventDefault();const before=S.dragging.before;S.dragging=null;restoreSnapshot(before);S.dragged=true;}return;}
@@ -55212,7 +55294,7 @@ workspaceAppearance=workspaceAppearanceFactory({document,window,interfaceGeometr
     const move=$('#surfaceMoveBtn'),moveShortcut=move.cloneNode(true);
     moveShortcut.id='ribbonSurfaceMoveBtn';moveShortcut.className='manual-button';moveShortcut.dataset.tool='moveSurface';
     moveShortcut.disabled=true;moveShortcut.setAttribute('aria-pressed','false');moveShortcut.onclick=move.onclick;
-    const navigation=['manualSelect','manualPan','manualFit','manualZoomIn','manualZoomOut'],commands=['stepOpen','saveProjectBtn','stepReview'],ids=new Set([...navigation,...commands]);
+    const navigation=['manualSelect','manualPan','manualFit','manualZoomIn','manualZoomOut','manualLens'],commands=['stepOpen','saveProjectBtn','stepReview'],ids=new Set([...navigation,...commands]);
     for(const id of navigation)floatingPlanToolGroup(host,'navigation','Navigation').append($('#'+id));
     $('#manualSelect').after(moveShortcut);
     $('#workspaceProjectBtn').after(...commands.map(id=>$('#'+id)));
