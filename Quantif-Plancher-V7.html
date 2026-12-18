@@ -5250,7 +5250,7 @@ async function detectionSource(pageNumber) {
   return {image:offscreen,info};
 }
 const LOCAL_ROOM_ENGINE_VERSION='local-rooms-52-service-rooms';
-const ROOM_WORKER_PLAN=/* BEGIN GENERATED ROOM WORKER */{"offset":2535682,"ranges":[[2233331,2233529],[2233530,2233653],[2233654,2234006],[2234007,2234881],[2235751,2235895],[2236036,2236367],[2236368,2236801],[2236802,2237020],[2237021,2237280],[2237281,2237490],[2237491,2237733],[2237734,2238022],[2238023,2238792],[2238793,2238924],[2238925,2239205],[2245486,2246278],[2246279,2246902],[2246903,2247299],[2247300,2248253],[2248254,2250314],[2250315,2250888],[2250889,2253647],[2253648,2255563],[2256009,2256526],[2256932,2258025],[2258026,2260833],[2265307,2266030],[2266031,2266403],[2266404,2269286],[2269287,2270192],[2270194,2274429],[2274430,2275879],[2275880,2277798],[2277799,2288401],[2288402,2294211],[2305973,2306880],[2306881,2306936],[2306937,2309223],[2309525,2312814],[2313045,2315400],[2315401,2317639],[2323966,2329235],[2329237,2331546],[2331547,2332614],[2332615,2333573],[2333574,2334755],[2334756,2341830],[2341994,2342240],[2355669,2355705],[2355706,2356458],[2356459,2358206],[2358207,2358908],[2536675,2538764],[3091852,3100462],[3124823,3148828],[3148829,3169692],[3169693,3175730],[3464095,3471065],[3471066,3536274],[3698822,3703339],[3811009,3830478],[4308192,4342142],[4342143,4372384],[4372385,4430051],[4430052,4467603],[4467604,4488514],[4488515,4521158],[4521159,4558281],[4558282,4577005],[4585900,4619967],[4619968,4627260],[4650584,4659801],[4684492,4700313],[4700314,4717816],[4846535,4852131],[5813551,5813829],[5813859,5814386],[5817111,5817144],[5817145,5817358],[5817359,5817412],[5817413,5817454],[5817455,5817745],[6255415,6255536],[6255631,6257553],[6259298,6260191],[6260192,6261990],[6261991,6262143],[6262144,6262234],[6262235,6263260],[6263261,6264260],[6264261,6264743],[6264936,6266189],[6266190,6266610],[6270434,6272967],[6272968,6273390],[6276848,6277681],[6277682,6278059],[6405047,6405146]],"handler":"self.onmessage = ({data:{context,input}}) => {\n      try {\n        S = {page:context.page,settings:input.settings,estimation:{materialLibrary:input.materialLibrary}};\n        if(input.wallInspection||input.wallSampling) {\n          const calculate = input.wallSampling ? calculateWallSampling : calculateWallInspection;\n          const result = calculate(input.image,input.info,input.scale,input.settings,input.dividers,input.bounds,context.page);\n          self.postMessage({result},input.wallSampling?[result.mask.buffer]:[]);\n          return;\n        }\n        const result = analyzeLocalRooms({context,input});\n        const model = result.diagnostics.model;\n        const buffers = [model.mask,model.wallMask,model.labels,model.structuralEnvelope?.mask,model.structuralEnvelope?.labels]\n          .filter(value => ArrayBuffer.isView(value)).map(value => value.buffer);\n        self.postMessage({result,sanitaryCache:input.info?.sanitaryCache},[...new Set(buffers)]);\n      } catch (error) {\n        self.postMessage({error:error.message});\n      } finally {input.image.close();}\n    };"}/* END GENERATED ROOM WORKER */;
+const ROOM_WORKER_PLAN=/* BEGIN GENERATED ROOM WORKER */{"offset":2535682,"ranges":[[2233331,2233529],[2233530,2233653],[2233654,2234006],[2234007,2234881],[2235751,2235895],[2236036,2236367],[2236368,2236801],[2236802,2237020],[2237021,2237280],[2237281,2237490],[2237491,2237733],[2237734,2238022],[2238023,2238792],[2238793,2238924],[2238925,2239205],[2245486,2246278],[2246279,2246902],[2246903,2247299],[2247300,2248253],[2248254,2250314],[2250315,2250888],[2250889,2253647],[2253648,2255563],[2256009,2256526],[2256932,2258025],[2258026,2260833],[2265307,2266030],[2266031,2266403],[2266404,2269286],[2269287,2270192],[2270194,2274429],[2274430,2275879],[2275880,2277798],[2277799,2288401],[2288402,2294211],[2305973,2306880],[2306881,2306936],[2306937,2309223],[2309525,2312814],[2313045,2315400],[2315401,2317639],[2323966,2329235],[2329237,2331546],[2331547,2332614],[2332615,2333573],[2333574,2334755],[2334756,2341830],[2341994,2342240],[2355669,2355705],[2355706,2356458],[2356459,2358206],[2358207,2358908],[2536675,2538764],[3091852,3100462],[3124823,3148828],[3148829,3169692],[3169693,3175730],[3464095,3471065],[3471066,3536274],[3698822,3703339],[3811009,3830478],[4308192,4342142],[4342143,4372384],[4372385,4430051],[4430052,4467603],[4467604,4488514],[4488515,4521158],[4521159,4558281],[4558282,4577005],[4585900,4619967],[4619968,4627260],[4650584,4659801],[4684492,4700313],[4700314,4717816],[4846535,4852131],[5828632,5828910],[5828940,5829467],[5832192,5832225],[5832226,5832439],[5832440,5832493],[5832494,5832535],[5832536,5832826],[6270496,6270617],[6270712,6272634],[6274379,6275272],[6275273,6277071],[6277072,6277224],[6277225,6277315],[6277316,6278341],[6278342,6279341],[6279342,6279824],[6280017,6281270],[6281271,6281691],[6285515,6288048],[6288049,6288471],[6291929,6292762],[6292763,6293140],[6420128,6420227]],"handler":"self.onmessage = ({data:{context,input}}) => {\n      try {\n        S = {page:context.page,settings:input.settings,estimation:{materialLibrary:input.materialLibrary}};\n        if(input.wallInspection||input.wallSampling) {\n          const calculate = input.wallSampling ? calculateWallSampling : calculateWallInspection;\n          const result = calculate(input.image,input.info,input.scale,input.settings,input.dividers,input.bounds,context.page);\n          self.postMessage({result},input.wallSampling?[result.mask.buffer]:[]);\n          return;\n        }\n        const result = analyzeLocalRooms({context,input});\n        const model = result.diagnostics.model;\n        const buffers = [model.mask,model.wallMask,model.labels,model.structuralEnvelope?.mask,model.structuralEnvelope?.labels]\n          .filter(value => ArrayBuffer.isView(value)).map(value => value.buffer);\n        self.postMessage({result,sanitaryCache:input.info?.sanitaryCache},[...new Set(buffers)]);\n      } catch (error) {\n        self.postMessage({error:error.message});\n      } finally {input.image.close();}\n    };"}/* END GENERATED ROOM WORKER */;
 let localRoomEngine=null;
 function localDetectionContext({page,image,info,requestId,generation,settings=S.settings,material=S.material,bounds=S.detectBounds[page]||null,dividers=S.dividers[page]||[],point=null}) {
   const meta=S.scaleMeta[page]||{},sheet=S.pageInfo[page]||info;
@@ -43965,7 +43965,7 @@ const quantitySummaryExcelFactory = (function createQuantitySummaryExcel({idx,mo
   }
   return {open,line,appendix,get name(){return name;}};
 });
-const quantitySummaryUIFactory = (function createQuantitySummaryUI({document,states,describe,model,finishGuide,transfer,summary,template,workbook,blank,
+const quantitySummaryUIFactory = (function createQuantitySummaryUI({document,states,dispatch,describe,model,finishGuide,transfer,summary,template,workbook,blank,
   projectName,excelFactory,files,plans,downloadBlob,append,closeDialog,openWallTypes}) {
   const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const {palette,swatch,normalize,amount,fmt,suffix}=model;
@@ -44039,6 +44039,23 @@ const quantitySummaryUIFactory = (function createQuantitySummaryUI({document,sta
 #qtSummaryPanel .qs-sub button[aria-pressed=true]{background:#d9ebfb}
 #qtSummaryPanel .qs-sub b{margin-left:auto;white-space:nowrap}
 #qtSummaryPanel .qs-sub small{margin-left:9px;max-width:245px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#qtSummaryPanel .qs-distribution{min-width:0}
+#qtSummaryPanel .qs-distribution table{min-width:620px}
+#qtSummaryPanel .qs-distribution .qs-of{font-size:12px;font-weight:400;color:var(--qm);margin-left:5px}
+#qtSummaryPanel .qs-distribution .qs-row{cursor:pointer}
+#qtSummaryPanel .qs-distribution .qs-title .qs-end{color:var(--qm);font-size:12px}
+#qtSummaryPanel .qs-distribution .qs-sub td{padding:0 14px 5px 25px}
+#qtSummaryPanel .qs-sub .qs-home{display:grid;grid-template-columns:1.1fr 1.25fr 1fr .9fr 1fr 20px;align-items:center;gap:8px;padding:9px 10px;text-align:left;font-size:13px;width:100%}
+#qtSummaryPanel .qs-sub div.qs-home{font-size:12px;color:var(--qm);font-weight:600}
+#qtSummaryPanel .qs-sub button.qs-home{border-top:1px dashed var(--ql);color:#223b51;font-weight:400}
+#qtSummaryPanel .qs-sub .qs-home>:first-child{display:flex;align-items:center;gap:8px}
+#qtSummaryPanel .qs-sub button.qs-home>:first-child{color:var(--qb);font-weight:700}
+#qtSummaryPanel .qs-sub .qs-home>:nth-child(5){text-align:right}
+#qtSummaryPanel .qs-sub button.qs-home[aria-expanded=true]{background:var(--qa)}
+#qtSummaryPanel .qs-sub .qs-home-info{padding:12px 16px;background:#fff;color:#294967;text-align:left;border:1px solid var(--ql);white-space:normal}
+#qtSummaryPanel .qs-sub .qs-home-info .qs-flex{padding:6px 0;gap:10px}
+#qtSummaryPanel .qs-sub .qs-home-info .qs-swatch{width:22px;height:22px}
+#qtSummaryPanel .qs-sub .qs-home-info button{width:auto;border:1px solid var(--ql);padding:4px 8px;border-radius:4px}
 #qtSummaryPanel .qs-calc{background:#f5f9fc;border:1px solid var(--ql);padding:11px 14px;margin:14px;border-radius:6px;justify-content:space-between}
 #qtSummaryPanel .qs-calc span:last-child b{color:#165c95}
 #qtSummaryPanel .qs-calc span{white-space:nowrap}
@@ -44098,6 +44115,7 @@ const quantitySummaryUIFactory = (function createQuantitySummaryUI({document,sta
   function bind(ctx){
     const {dialog,report,selection,decide,alive,fresh,exit,sourceAt,blocked}=ctx;
     const $=s=>dialog.querySelector(s),host=$('#qtSummaryPanel'),button=$('#qtSummary');
+    let distribution=new Map(),perHome=false,openGroup,selectedHome;
     let idx,excel,product,focus,opened,block='',search='',returnTo,controller,zoom=false,activePage=0;
     const all=report.units,products=report.products,levelList=report.levels,unitAt=new Map(all.map((u,i)=>[u.key,i]));
     const match=u=>!search||idx.keywords.get(u.key).includes(search);
@@ -44118,7 +44136,9 @@ const quantitySummaryUIFactory = (function createQuantitySummaryUI({document,sta
       try{
         fresh();
         if(!idx){
-          idx=model.index(report,states(),describe);
+          const snapshot=states();
+          idx=model.index(report,snapshot,describe);
+          if(dispatch)distribution=dispatch.build(report,snapshot,idx);
           excel=excelFactory({idx,model,summary,report,selection,template,workbook,blank,append,esc,fmt,join,transfer});
         }
         const sel=selection(),target=uSource&&idx.bySource.get(model.id(uSource));
@@ -44127,12 +44147,15 @@ const quantitySummaryUIFactory = (function createQuantitySummaryUI({document,sta
         product=products.find(p=>p.key===sel.productKey)||products.find(p=>p.scope==='units'&&visibleLevels(p).length&&productKind(p)==='floor')||products.find(p=>visibleLevels(p).length&&productKind(p)==='floor')||products[0];
         opened=visibleLevels(product)[0];
         if(target)choose(target);
+        perHome=!target&&distribution.size>0;
+        openGroup=undefined;selectedHome=null;
         dialog.classList.add('qs-active');host.hidden=false;button.setAttribute('aria-expanded','true');
         $('#v4DialogTitle').textContent='JMC-BN   /   Résumé des quantités';
         host.innerHTML=style+`<div class="qs-flex qs-top">
           <button type="button" id="qsBack">${icon('back')} Quantités</button>
           <select id="qsBlock" aria-label="Bloc"><option value="">Tous les blocs</option>${report.blocks.map(b=>`<option value="${esc(b.key)}">${esc(b.label)}</option>`).join('')}</select>
           <input type="search" autocomplete="off" id="qsSearch" placeholder="Logement, local, étage, fini…" aria-label="Rechercher une localisation ou un fini">
+          ${distribution.size?'<div class="qs-flex" role="group" aria-label="Affichage des quantités"><button type="button" id="qsDispatch">Par logement</button><button type="button" id="qsOriginal">Tracés</button></div>':''}
           <span class="qs-end qs-muted" id="qsScope"></span>
           <button type="button" id="qsGuides" aria-expanded="false" aria-controls="qsHints">Détails de pose</button>
           ${openWallTypes?'<button type="button" id="qsWallTypes">Murs par type</button>':''}
@@ -44163,6 +44186,14 @@ const quantitySummaryUIFactory = (function createQuantitySummaryUI({document,sta
         };
         if(openWallTypes)$('#qsWallTypes').onclick=()=>{closeDialog();openWallTypes();};
         $('#qsExcel').onclick=showExcel;
+        if(distribution.size){
+          $('#qsDispatch').onclick=()=>{
+            perHome=true;
+            if(!dispatchRows(product).length)product=products.find(p=>dispatchRows(p).length);
+            reset();
+          };
+          $('#qsOriginal').onclick=()=>{perHome=false;reset();};
+        }
         draw();$('#qsSearch').focus({preventScroll:true});host.scrollTop=0;
         if(target&&host.clientWidth<935)$('#qsPane')?.scrollIntoView({block:'start'});
       }catch(e){if(host.hidden)$('#qtError').textContent=e.message;else note(e.message,true);}
@@ -44183,7 +44214,8 @@ const quantitySummaryUIFactory = (function createQuantitySummaryUI({document,sta
       if(e.key==='Escape'&&!host.hidden&&zoom&&$('#qsZoom')){e.preventDefault();e.stopPropagation();$('#qsZoom').click();}
     });
     function reset(){
-      if(!visibleLevels(product).length)product=products.find(p=>visibleLevels(p).length);
+      selectedHome=null;openGroup=undefined;
+      if(!visibleLevels(product).length&&!perHome)product=products.find(p=>visibleLevels(p).length);
       opened=visibleLevels(product)[0];focus=null;zoom=false;draw();
     }
     function side(available){
@@ -44263,16 +44295,92 @@ const quantitySummaryUIFactory = (function createQuantitySummaryUI({document,sta
           'Quantités nettes. Ce poste ne suit pas le calcul par boîte du gabarit.')}
         ${small(search?'La recherche repère les locaux. Les totaux restent ceux des étages affichés en entier.':'Ouvre un étage puis sélectionne un local. Les cases vérifient les quantités nettes pour le transfert Excel.')}</div></section>`;
     }
+
+    // Seule cette vue lit les occurrences. La fiche d'origine, l'Excel et
+    // les validations restent reliés aux mesures du rapport sans répétition.
+    function dispatchRows(p){
+      const rows=distribution.get(p?.key)?.rows||[];
+      return rows.filter(r=>(!block||block===r.blockKey)&&(!search||
+        normalize([r.unit,r.type,r.level,r.level.replace('Niveau','Niv'),r.sheet,r.sourceSheet,r.block,p.code,p.label,palette[lineKey(r.origin)][0]].join(' ')).includes(search)));
+    }
+    function dispatchTable(p,rows){
+      const data=distribution.get(p.key),grouped=new Map(),kind=productKind(p);
+      for(const r of rows){
+        if(!grouped.has(r.group))grouped.set(r.group,[]);
+        grouped.get(r.group).push(r);
+      }
+      const groups=[...grouped];
+      if(openGroup===undefined)openGroup=groups[0][0].key;
+      const net=values=>fmt(values.reduce((s,r)=>s+r.net,0));
+      const homes=(values,size)=>`<b>${values.length}</b> <span class="qs-of">sur ${size}</span>`;
+      const label=kind==='floor'&&p.family!=='vinyl'||kind==='other'?p.label||p.code:palette[kind][0];
+      const lines=groups.map(([g,units])=>{
+        const expanded=openGroup===g.key;
+        const level=`<tr class="qs-row ${expanded?'qs-focus':''}" data-dispatch-level="${esc(g.key)}"><td><button type="button" class="qs-plain" aria-expanded="${expanded}">${icon(expanded?'down':'right')}${esc(g.level)} <span class="qs-of">${esc(g.sheet)}</span></button></td>
+          <td>${homes(units,g.size)}</td><td><b>${net(units)}</b></td><td>${new Set(units.map(r=>r.type)).size}</td><td>${esc([...new Set(units.map(r=>r.sourceSheet))].join(' · '))}</td></tr>`;
+        if(!expanded)return level;
+        const detail=units.map(r=>{
+          const active=r===selectedHome;
+          const button=`<button type="button" class="qs-home" aria-expanded="${active}" data-dispatch-unit="${esc(r.unit)}">
+              <span>${icon('home')} ${esc(r.unit)}</span><strong>${esc(r.type)}</strong><span>${esc(p.code)}</span><span>${esc(r.sourceSheet)}</span><strong>${fmt(r.net)}</strong>${icon(active?'down':'right')}</button>`;
+          if(!active)return button;
+          const other=[...distribution.values()].flatMap(set=>set.rows.filter(row=>row.group===g&&row.unit===r.unit&&row.blockKey===r.blockKey));
+          return button+`<div class="qs-home-info"><strong>${esc(join(r.level,'Logement '+r.unit,r.type))}</strong>
+            ${other.map(o=>`<div class="qs-flex">${swatch(lineKey(o.origin))}${esc(join(o.origin.product.code,palette[lineKey(o.origin)][0]))}
+              <b>${esc(amount(o.net,o.origin.product))}</b>
+              <button type="button" data-qs-u="${unitAt.get(o.origin.key)}">Voir le tracé · ${esc(o.sourceSheet)}</button></div>`).join('')}</div>`;
+        }).join('');
+        return level+`<tr class="qs-sub"><td colspan="5"><div class="qs-home"><span>N° unité</span><span>Type d’unité</span><span>Fini</span><span>Tracé type</span><span>Net (${esc(suffix(p))})</span></div>${detail}</td></tr>`;
+      }).join('');
+      const size=data.levels.reduce((n,l)=>n+l.size,0),sources=new Set(rows.map(r=>r.source)).size;
+      const title=join(label,p.code);
+      return `<section class="qs-box qs-distribution">
+        <div class="qs-title qs-flex">${swatch(kind)}<div><h3 title="${esc(p.label)}">${esc(title)}</h3>${small(join(p.manufacturer,p.model,p.color,p.format))}</div>
+        <span class="qs-end">${sources} tracé${sources>1?'s':''} · ${rows.length} logement${rows.length>1?'s':''}</span>
+        <button type="button" id="qsDispatchCSV">Exporter en CSV</button></div>
+        <div class="qs-scroll"><table aria-label="Répartition nette par niveau et par logement">
+        <thead><tr><th>Niveau</th><th>Logements</th><th>Net (${esc(suffix(p))})</th><th>Types</th><th>Feuille du tracé</th></tr></thead>
+        <tbody>${lines}</tbody>
+        <tfoot><tr><td>${search?'Total filtré':'Total'} · ${groups.length} niveau${groups.length>1?'x':''}</td><td>${homes(rows,size)}</td><td>${net(rows)}</td><td>${new Set(rows.map(r=>r.type)).size}</td><td></td></tr></tfoot></table></div>
+        <div class="qs-pad">${data.issues.length?`<p class="qs-message">Répartition incomplète. Vérifie les tracés suivants dans « Tracés ».
+          ${esc(data.issues.join(' · '))}</p>`:''}
+        ${small('Sélectionne un logement pour voir ses finis et ouvrir le tracé d’origine.')}
+        ${small('Répartition provisoire avant perte. Totaux calculés avant arrondi. Les commandes et le transfert Excel restent inchangés.')}</div></section>`;
+    }
+    function exportDispatch(){
+      try{
+        fresh();
+        const values=dispatchRows(product);
+        if(!values.length)return;
+        const rows=[['Bloc','Niveau','Plan','N° unité','Type','Fini','Feuille du tracé','Unité de mesure','Net avant perte','État']];
+        for(const r of values)rows.push([r.block,r.level,r.sheet,r.unit,r.type,product.code,r.sourceSheet,product.quantityUnit,
+          r.net.toLocaleString('fr-CA',{minimumFractionDigits:2,maximumFractionDigits:8,useGrouping:false}),'Provisoire']);
+        const cell=v=>'"'+String(v??'').replace(/[\r\n\t]/g,' ').replace(/^(\s*[=+@-])/,"'$1").replace(/"/g,'""')+'"';
+        const csv=rows.map(row=>row.map(cell).join(';')).join('\r\n');
+        downloadBlob(new Blob(['\ufeff',csv],{type:'text/csv;charset=utf-8'}),'JMC-BN_'+safe(projectName()||'Projet')+'_'+safe(product.code)+'_repartition.csv');
+      }catch(e){note(e.message,true);}
+    }
+
+
     function draw(){
       controller?.abort();controller=new AbortController();note('');
-      const list=products.filter(p=>visibleLevels(p).length);
+      const list=products.filter(p=>perHome&&distribution.has(p.key)?dispatchRows(p).length:visibleLevels(p).length);
       if(!list.includes(product))product=list[0];
       const ls=visibleLevels(product);
+      const distributed=perHome&&distribution.has(product?.key)&&!focus;
+      if(distribution.size){
+        $('#qsDispatch').disabled=!products.some(p=>dispatchRows(p).length);
+        $('#qsDispatch').setAttribute('aria-pressed',String(distributed));
+        $('#qsOriginal').setAttribute('aria-pressed',String(!distributed));
+        $('#qsExcel').hidden=distributed;
+        $('#qsExcel').style.display=distributed?'none':'';
+      }
       $('#qsScope').textContent=list.length+' fini'+(list.length===1?'':'s');
       const area=$('#qsArea'),saved=$('.qs-side')?.scrollLeft||0;
       if(!product){area.innerHTML=`<p class="qs-pad">${products.length?'Aucun local trouvé. Modifie la recherche ou le bloc.':'Aucun relevé disponible pour ce projet.'}</p>`;return;}
-      area.innerHTML=`<div class="qs-shell ${focus?'qs-detail':''}"><div class="qs-side">${side(list)}</div>${table(ls)}${focus?'<section id="qsPane" class="qs-pane" aria-label="Détail du relevé"></section>':''}</div>`;
+      area.innerHTML=`<div class="qs-shell ${focus?'qs-detail':''}"><div class="qs-side">${side(list)}</div>${distributed?dispatchTable(product,dispatchRows(product)):table(ls)}${focus?'<section id="qsPane" class="qs-pane" aria-label="Détail du relevé"></section>':''}</div>`;
       $('.qs-side').scrollLeft=saved;
+      if(distributed)$('#qsDispatchCSV').onclick=exportDispatch;
       finishGuide.bind(area);
       if(focus)detail(controller.signal);
     }
@@ -44396,9 +44504,20 @@ const quantitySummaryUIFactory = (function createQuantitySummaryUI({document,sta
       if(!e.target.closest('#qsArea')||e.target.matches('input,select,option'))return;
       const b=e.target.closest('button'),d=b?.dataset||{};
       const l=e.target.closest('[data-qs-level]');
-      if(d.qsP!=null){product=products[+d.qsP];opened=visibleLevels(product)[0];focus=null;}
+      const group=e.target.closest('[data-dispatch-level]');
+      if(group){
+        const key=group.dataset.dispatchLevel;
+        openGroup=openGroup===key?null:key;selectedHome=null;
+      }else if(d.dispatchUnit!=null){
+        const row=dispatchRows(product).find(r=>r.unit===d.dispatchUnit);
+        selectedHome=selectedHome===row?null:row;
+      }else if(d.qsP!=null){
+        product=products[+d.qsP];opened=visibleLevels(product)[0];focus=null;selectedHome=null;
+        if(!dispatchRows(product).some(r=>r.group.key===openGroup))openGroup=undefined;
+      }
       else if(d.qsU!=null||d.qsRelated!=null){
         if(d.qsRelated!=null){search='';$('#qsSearch').value='';}
+        if(perHome){perHome=false;search='';$('#qsSearch').value='';}
         choose(all[+(d.qsU??d.qsRelated)]);
       }else if(d.qsHide!=null)focus=null;
       else if(l){const next=levelList[+l.dataset.qsLevel];opened=opened===next?null:next;focus=null;}
@@ -44406,7 +44525,11 @@ const quantitySummaryUIFactory = (function createQuantitySummaryUI({document,sta
       draw();
       if(focus&&host.clientWidth<935)$('#qsPane').scrollIntoView({block:'start'});
       const nextFocus=focus?$('#qsPane .qs-tabs [aria-pressed=true]')||$('#qsPdf'):$('.qs-focus button')||$('.qs-side [aria-pressed=true]');
-      if(e.detail===0)nextFocus?.focus({preventScroll:true});
+      if(e.detail===0){
+        const key=d.dispatchUnit!=null?'dispatchUnit':group?'dispatchLevel':null;
+        const target=key&&[...host.querySelectorAll('[data-dispatch-unit],[data-dispatch-level]')].find(el=>el.dataset[key]===(group||b).dataset[key]);
+        (target?.querySelector('button')||target||nextFocus)?.focus({preventScroll:true});
+      }
     });
     host.addEventListener('change',e=>{
       const field=e.target;
@@ -44816,6 +44939,114 @@ const unitTraceLink = (function createUnitTraceLink() {
   }
   return {index,bind,validValue,maxLength};
 })();
+const quantityDispatch = (function createQuantityDispatch(transfer,link) {
+  const text=value=>String(value??'').trim().toUpperCase();
+  const sort=new Intl.Collator('fr-CA',{numeric:true});
+  const isDetail=title=>/\b(?:AGRANDI\w*|UNIT[ÉE]S? TYPES?|LOGEMENTS? TYPES?|TYPICAL UNITS?)\b/i.test(title);
+  function inventory(states){
+    const levels=[],numbers=new Map(),book=new Map();
+    for(const state of states){
+      const doc=state.documentKey||'legacy',workspace=state.estimation?.workspace;
+      const ref=workspace?.documents?.find(d=>d.fingerprint===doc);
+      if(ref?.excluded)continue;
+      const ignored=new Set(ref?.excludedPages);
+      const rules=workspace?.unitTakeoff?.sets?.filter(s=>s.levels===doc)||[];
+      for(const [pageKey,units] of Object.entries(state.settings?.unitInventory||{})){
+        const page=Number(pageKey);
+        if(!units.length||ignored.has(page)||state.settings?.pageCrops?.[page])continue;
+        const ctx=transfer.floorContext(state.sheetNames?.[page],page);
+        if(!ctx.primary||!ctx.level)continue;
+        const local=new Map(units.map(row=>[row.code,{...row}]));
+        for(const rule of rules)for(const e of rule.edits||[]){
+          if(e.page!==page||e.code.endsWith('.M'))continue;
+          const row=local.get(e.code);
+          if(e.mode==='exclude')local.delete(e.code);
+          else if(row||e.added)local.set(e.code,{code:e.code,type:e.type||row?.type,direct:e.mode==='direct'});
+        }
+        if(!local.size)continue;
+        const key=JSON.stringify([doc,page]),level=ctx.level.replace(/^Niv /,'Niveau ');
+        const group={key,level,sheet:ctx.code||'p. '+page,size:local.size,doc,page};
+        levels.push(group);book.set(key,[...local.values()]);
+        for(const r of local.values()){
+          const n=text(r.code);
+          // Même numéro sur deux plans principaux : ne pas deviner le bloc.
+          numbers.set(n,numbers.has(n)?null:{...r,group});
+        }
+      }
+    }
+    return {levels,numbers,registry:link.index(book)};
+  }
+  function build(report,states,idx){
+    const result=new Map();
+    if(!report.units.some(u=>u.product.scope==='units'&&u.unit))return result;
+    const {levels,numbers,registry}=inventory(states);
+    if(!levels.length)return result;
+    const targets=new Map(),byProduct=new Map();
+    for(const u of report.units){
+      const p=u.product;
+      if(p.scope!=='units')continue;
+      if(!byProduct.has(p.key))byProduct.set(p.key,{levels,rows:[],issues:new Set(),hasDetail:false});
+      const data=byProduct.get(p.key);
+      for(const source of u.sources){
+        const {item,state}=idx.meta(source),work=item.work||{},page=source.page;
+        const ref=state.estimation?.workspace?.documents?.find(d=>d.fingerprint===source.documentKey);
+        if(ref?.excluded||ref?.excludedPages?.includes(page)||item.measureOnly||work.included===false)continue;
+        const sheet=state.sheetNames?.[page],ctx=transfer.floorContext(sheet,page);
+        const sourceSheet=ctx.code||'p. '+page;
+        const problem=()=>data.issues.add(sourceSheet+' · '+(item.name||u.unit||p.code||'Tracé sans type'));
+        const numbered=text(u.unit),type=text(u.type||work.type||item.name);
+        const individual=numbers.get(numbered),match=registry.byUnit(numbered);
+        const direct=ctx.primary&&individual?.group.doc===source.documentKey&&individual.group.page===page;
+        const detail=!ctx.primary&&isDetail(ctx.title)&&!sheet?.excerpt&&!state.settings?.pageCrops?.[page];
+        // Le texte du champ n'est jamais séparé par les tirets. Seules une
+        // clé individuelle et la liste complète du registre sont recevables.
+        if((!direct&&!detail)||!numbered||!match||!Number.isFinite(u.net)||
+          (detail&&(work.locationScope!=='unit'||!type||registry.byName(type)!==match))||
+          (direct&&u.type&&registry.byName(u.type)!==match)||
+          (work.unit&&text(work.unit)!==numbered)||(work.type&&registry.byName(work.type)!==match)||
+          (work.repeat??1)!==1||!Number.isFinite(source.net)||source.net<0||!p.code){
+          problem();continue;
+        }
+        const list=numbered===match.value?match.codes:[numbered];
+        if(list.some(n=>!numbers.get(n))||
+          (u.level&&list.some(n=>transfer.levelCode(numbers.get(n).group.level)!==transfer.levelCode(u.level)))){
+          problem();continue;
+        }
+        for(const n of list){
+          const entry=numbers.get(n),group=entry.group;
+          if(entry.direct&&!direct){
+            problem();continue;
+          }
+          // Un sol principal et une céramique de salle de bain peuvent
+          // coexister. Deux sols concurrents attendent un choix explicite.
+          const role=p.usage==='floor'?(p.family==='ceramic'?'tile':'main'):p.key;
+          const key=JSON.stringify([group.key,n,role]);
+          const row={unit:n,type:match.type,group,level:group.level,sheet:group.sheet,
+            sourceSheet,source,net:source.net,blockKey:u.blockKey,block:u.block,origin:u};
+          if(!targets.has(key))targets.set(key,[]);
+          targets.get(key).push({row,data,problem,detail});
+        }
+      }
+    }
+    for(const entries of targets.values()){
+      if(entries.length>1){
+        for(const e of entries)e.problem();
+        continue;
+      }
+      const {row,data,detail}=entries[0];
+      data.rows.push(row);
+      data.hasDetail ||= detail;
+    }
+    for(const [key,data] of byProduct){
+      // Le relevé classique reste inchangé sans preuve de rattachement.
+      if(!data.hasDetail)continue;
+      data.rows.sort((a,b)=>a.group.page-b.group.page||sort.compare(a.unit,b.unit));
+      result.set(key,{levels,rows:data.rows,issues:[...data.issues]});
+    }
+    return result;
+  }
+  return {build};
+})(quantityTransfer,unitTraceLink);
 const unitDiscovery = (function createUnitDiscovery(physicalUnits, quantityTransfer) {
   const cache=new WeakMap(), limit=3000;
   const normalize=value=>String(value??'').trim().toUpperCase();
@@ -61096,7 +61327,7 @@ function quantityLocationMeta(item,state,source,p) {
 const projectQuantitySummary=quantitySummaryFactory();
 const locationDetails=quantityLocationFactory({summary:projectQuantitySummary});
 const quantityTransferUI=quantityTransferUIFactory({document,getReport:quantityTransferReport,transfer:quantityTransfer,openMethods:()=>unitPanel.open(),
-  summaryUI:quantitySummaryUIFactory({document,openWallTypes:openWallTypeDialog,projectName:()=>S.project,states:()=>projectStates(),describe:quantityLocationMeta,
+  summaryUI:quantitySummaryUIFactory({document,dispatch:quantityDispatch,openWallTypes:openWallTypeDialog,projectName:()=>S.project,states:()=>projectStates(),describe:quantityLocationMeta,
     model:locationDetails,finishGuide:quantityFinishGuide,transfer:quantityTransfer,summary:projectQuantitySummary,
     template:quantityTemplateFactory(),workbook:quantityWorkbookFactory(globalThis.JSZip,DOMParser,XMLSerializer),
     blank:quantitySheetFactory(globalThis.JSZip).blank,append:quantityAppendixFactory(globalThis.JSZip,DOMParser,XMLSerializer).append,excelFactory:quantitySummaryExcelFactory,
