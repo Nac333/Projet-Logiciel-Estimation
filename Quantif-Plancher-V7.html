@@ -414,6 +414,28 @@ button:focus-visible,input:focus-visible,select:focus-visible,[tabindex]:focus-v
 #measureSearchBar #measureSearchHidden:not([hidden]){height:29px;border:1px solid var(--aite-line,#ccd6df);font-size:11px}
 #measureSearchBar #clearMeasureSearch{font-size:17px}
 #measureSearchBar button:hover{background:var(--aite-hover,#e7f1fa)}
+#surfaceTraceRecognition{display:grid;gap:4px;border:1px solid #c8dae6;border-radius:6px;padding:7px 9px;background:#f1f7fb;color:#24465b;font-size:12px;line-height:1.38;overflow-wrap:anywhere}
+#surfaceTraceRecognition .recognition-summary,#surfaceTraceRecognition .recognition-matches{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#surfaceTraceRecognition .recognition-summary span,#surfaceTraceRecognition small{color:#466479;font-size:11px}
+#surfaceTraceRecognition .recognition-matches{justify-content:flex-start}
+#traceRecognizedNumbers{max-height:3em;overflow:auto;min-width:0;font-variant-numeric:tabular-nums}
+#surfaceTraceRecognition select{width:auto;max-width:48%;min-height:26px;padding:3px 6px;color:#14496b;border-color:#adc6d7;font-weight:600;font-size:12px}
+#surfaceTraceRecognition .recognition-auto{display:flex;gap:6px;align-items:center;color:inherit;font-size:12px;margin:0}
+#surfaceTraceRecognition input{width:14px;height:14px;min-height:0;flex-shrink:0;margin:0;accent-color:#14588d}
+#takeoffTransformTools{display:block;margin:6px 0 10px;padding:7px 0 8px;border-block:1px solid var(--aite-line,#d6e0e9)}
+#takeoffTransformTools .transform-title{margin:0 0 6px;font-size:11.5px;font-weight:650;line-height:1.35}
+#takeoffTransformTools .transform-actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px}
+#takeoffTransformTools button{display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;min-width:0;height:auto;min-height:48px;padding:4px 0 5px;gap:3px;font:inherit;font-size:10.5px;font-weight:550;line-height:1.15;border-radius:4px}
+#takeoffTransformTools button:hover:enabled{background:#e9f4ff;color:#194f81;border-color:#79abd6}
+#takeoffTransformTools button:focus-visible{outline:2px solid #1c73b8;outline-offset:1px}
+#takeoffTransformTools svg{display:block;flex:none;width:23px;height:23px}
+#takeoffTransformTools button:disabled{opacity:.55;cursor:not-allowed}
+#takeoffTransformTools button:disabled svg{filter:grayscale(1)}
+#surfaceTraceRecognition .trace-example-lines{max-height:6.5em;overflow:auto;font-variant-numeric:tabular-nums}
+#surfaceTraceRecognition .trace-list-alert{color:#7a440b;background:#fff1d9;padding:3px 6px;margin-top:3px;border-left:2px solid #c17f2e}
+#surfaceTraceRecognition .trace-reuse{display:flex;flex-wrap:wrap;gap:5px;align-items:center;font-weight:600}
+#surfaceTraceRecognition .trace-reuse button{font:inherit;background:#fff;color:#14588d;border:1px solid #a1bfd2;border-radius:4px;min-height:24px;padding:2px 8px}
+#surfaceTraceRecognition .trace-reuse button:hover{background:#e0effa}
 #measureSearchBar.has-query + #unitInventoryFolder{display:none}
 .measure-search-count{font-size:11px;padding:7px 10px;color:var(--aite-muted,#536477);background:var(--aite-surface,#f3f6fa)}
 #measureTree .measure-search-results .measure-row-label b{white-space:normal;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;text-wrap:balance}
@@ -3804,6 +3826,13 @@ function refreshAutomaticContours(candidates,modelsByPage=null,allowSameVersion=
   }
   return plan;
 }
+function newDetectedDraft(source,page){
+  const candidate={...structuredClone(source),id:uid(),page,status:'à valider',waste:0,wasteConfirmed:false,work:{layer:'finish',...(source.work?.baseboard?{baseboard:structuredClone(source.work.baseboard)}:{})},
+    autoTakeoff:{documentKey:S.documentKey,key:detectionChoiceKey(S.documentKey,page,source),...(source.detectionProvenance?{provenance:structuredClone(source.detectionProvenance)}:{})}};
+  candidate.work=workOf(candidate);applyDetectedSpecification(candidate,source);
+  for(const key of ['selected','mixedBathroom','importIssue','autoSavedId','duplicate','detectionProvenance','finishSpecificationId'])delete candidate[key];
+  return candidate;
+}
 function synchronizeDetected(candidates,{automatic=false,bathroomFragments=new Map(),protectedPages=new Set(),priorFloors=null}={}) {
   const accepted=[],skipped=[];
   for(const source of candidates){const existing=linkedDetectedItem(source,automatic);
@@ -3831,10 +3860,7 @@ function synchronizeDetected(candidates,{automatic=false,bathroomFragments=new M
     }
     const removed=new Set(bathroomFragments.get(source)||[]),previousItems=removed.size?S.items.filter(item=>!removed.has(item.id)):S.items;
     if(previousItems.length>=3000){source.importIssue='limite de 3 000 mesures atteinte';skipped.push({name:source.name,reason:source.importIssue});continue;}
-    const candidate={...structuredClone(source),id:uid(),page,status:'à valider',waste:0,wasteConfirmed:false,work:{layer:'finish',...(source.work?.baseboard?{baseboard:structuredClone(source.work.baseboard)}:{})},
-      autoTakeoff:{documentKey:S.documentKey,key:detectionChoiceKey(S.documentKey,page,source),...(source.detectionProvenance?{provenance:structuredClone(source.detectionProvenance)}:{})}};
-    candidate.work=workOf(candidate);applyDetectedSpecification(candidate,source);
-    for(const key of ['selected','mixedBathroom','importIssue','autoSavedId','duplicate','detectionProvenance','finishSpecificationId'])delete candidate[key];
+    const candidate=newDetectedDraft(source,page);
     // Seules les surfaces de cette feuille peuvent devenir parentes ou enfants.
     // Les autres niveaux ne doivent pas être recopiés pour chaque pièce ajoutée.
     const items=previousItems.map(i=>i.page===page&&i.kind==='area'?structuredClone(i):i);
@@ -4314,16 +4340,181 @@ function previewSanitary(index) {
   S.fixturePreview={page:S.page,cuts:[{points:bath.basinRing,type:bath.kind==='shower'?'shower':'bath'}]};refreshZoomText();refreshManualUI();
   toast('Bassin intérieur proposé : délimitez le vrai sol et l’emprise extérieure.');
 }
-async function readCoverageRooms(image,bounds,scale) {
+// Les aperçus du second lecteur restent en mémoire de travail. Seul un choix
+// explicite passe dans le relevé ou dans les décisions de détection du projet.
+function validationRows(){
+  const rows=[],hidden=new Set(excludedPlanPages()),approved=new Set(approvedFloorPages()),types=byUnitTypes();
+  const choices=new Map((S.settings.detectionChoices||[]).map(c=>[c.key,c]));
+  const floors=new Map(),codes=materialsFor().map(entry=>entry.code);
+  const withLocation=i=>i.work?.roomId||i.work?.unitId?{...i,work:workOf(i)}:i;
+  for(const item of activePlanItems())if(detectionChecks.isFloor(item)){
+    if(!floors.has(item.page))floors.set(item.page,[]);
+    floors.get(item.page).push(item);
+  }
+  const pages=new Set([...floors.keys(),...Object.keys(S.reviewByPage||{}).map(Number)]);
+  for(const page of [...pages].sort((a,b)=>a-b)){
+    if(hidden.has(page)||page<1||page>S.pages)continue;
+    const pack=S.reviewByPage[page],items=floors.get(page)||[],scale=S.scales[page],pending=[];
+    const sheet=pageName(page),level=quantityTransfer.floorContext(S.sheetNames[page],page,S.pageInfo[page]).level||sheet;
+    const add=row=>rows.push({page,level,...row});
+    const measured=new Set(items.map(i=>i.autoTakeoff?.key).filter(Boolean)),seen=new Set();
+    const scaleNote=S.scaleMeta[page]?.verified?'':' · échelle à vérifier';
+    const scaleChanged=pack?.detectionScale&&pack.detectionScale!==scale;
+    const ready=pack?.key===S.documentKey&&pack.detectionMode==='area'&&!approved.has(page);
+    if(ready&&scaleChanged)add({kind:'check',title:'Échelle modifiée',detail:sheet,reason:'Relancez la détection avec la nouvelle échelle.'});
+    if(ready&&!scaleChanged&&scale>0){
+      const proposals=pack.items.filter(source=>source.page===page&&source.kind==='area'&&!source.correctedOrigin);
+      const linked=new Set(items.map(i=>i.id));
+      const footprint=items.concat(proposals),result=coverageOnPage(pack,page);
+      const format=(qty)=>fmt(qty,2)+' pi²'+scaleNote;
+      function consider(source,index,zone=null){
+        if(source.autoSavedId&&linked.has(source.autoSavedId)||source.duplicate||source.correctedOrigin)return;
+        const key=detectionChoiceKey(S.documentKey,page,source);
+        if(seen.has(key)||measured.has(key)||choices.get(key)?.selected===false||pack.refusedKeys?.has(key))return;
+        seen.add(key);
+        if(candidateAlreadyMeasured(source,items))return;
+        const collision=zone?footprint:items;
+        const check=zone?[]:detectionReviewUI.reviewReasons(source);
+        const held=zone?'':detectionChecks.hold(source,items,surfaceOverlapWith);
+        if(held)check.unshift(held);
+        const end=source.automaticFloorReviewReason==='small-unnamed-fragment'&&takeoffCoverage.besideBath(source,pack.sanitary?.baths||[],scale);
+        if(end)check.unshift('Vérifier le vide derrière la baignoire');
+        const clear=(!zone||zone.whole&&result.admitted)&&!held&&detectionReviewUI.previewFinish(source)&&
+          codes.includes(source.material)&&validPolygon(source.points)&&
+          !collision.some(peer=>areaContours(peer).some(points=>ringsOverlap(source.points,points)));
+        if(!clear&&!check.length)check.push('Contour partiel ou superposé. Vérifiez les limites sur le plan.');
+        if(zone)check.push('Le second lecteur a trouvé une surface sans relevé. Vérifiez les murs, les ouvertures et le fini.');
+        if(!zone)pending.push(source);
+        add({kind:end?'bathEnd':zone?'coverage':'candidate',title:end&&source.detectedUnit.code?'Logement '+source.detectedUnit.code+' · bout de bain':source.name,
+          rejectOnly:end&&!source.autoSavedId&&!source.importIssue&&codes.includes(source.material),detail:format(source.qty)+' · '+(clear?'Hors relevé':check[0]),
+          reason:[sheet,...check,clear?'L’ajout crée un brouillon à vérifier.':'Utilisez la révision de la feuille pour le corriger.'].join(' · '),
+          pack,key,index,source,actionable:clear,signature:JSON.stringify([scale,source.material,source.materialNeedsReview,source.name,source.qty])});
+      }
+      pack.items.forEach((source,index)=>{
+        if(source.kind==='area'&&source.page===page&&!source.selected)consider(source,index);
+      });
+      if(result?.status==='complete'){
+        const finish=[pack.coverageMaterial,S.settings.detectionFinishes?.floor,S.material,'VP-01'].find(code=>codes.includes(code));
+        takeoffCoverageZones(pack,page).forEach((zone,index)=>{
+          const source={kind:'area',name:'Zone à vérifier '+(index+1),page,points:zone.points,holes:zone.holes,qty:zone.estimatedFeet2,
+            selected:false,material:finish,materialNeedsReview:true,materialSource:'préférence du projet',spaceType:'room',unnamed:true,
+            method:'Second tracé local · contour à vérifier'};
+          consider(source,index,zone);
+        });
+      }
+      if(result?.status==='error'||result?.status==='pending'||result?.status==='complete'&&!result.rooms.length)
+        add({kind:'check',title:result.status==='pending'?'Contrôle en cours':result.status==='error'?'Second tracé indisponible':'Aucune pièce au second tracé',
+          detail:sheet,reason:'La vérification des oublis est incomplète. Relancez le contrôle sur un secteur plus petit.',pack});
+    }
+    if(!types)for(const issue of approvalUnits.inspect({roster:S.settings.unitInventory?.[page],items:items.map(withLocation),candidates:pending.map(withLocation)})){
+      const duplicate=issue.kind==='duplicate';
+      add({kind:'unit',title:'Logement '+issue.code+(issue.type?' · '+issue.type:''),detail:duplicate?'Doublon possible':'Sol principal non rattaché',
+        reason:duplicate?'Ces sols ont le même contour et le même fini. Comparez les relevés avant toute suppression.':
+          'Numéro repéré sur '+sheet+'. Vérifiez le logement et le numéro affecté au relevé. Une salle de bains seule ne couvre pas le sol principal.',
+        ids:issue.ids,code:issue.code,visit:duplicate?'Comparer':'Voir la feuille'});
+    }
+    for(const item of items){
+      if(item.work?.included===false)continue;
+      const reasons=confirmationIssues(item);
+      if(!reasons.length&&item.status==='confirmée')continue;
+      const end=ready&&item.autoTakeoff&&takeoffCoverage.besideBath(item,pack.sanitary?.baths||[],scale);
+      if(end)reasons.unshift('Déjà relevé en bout de bain. Vérifier le fini au sol.');
+      add({kind:end?'bathEnd':'measure',title:item.name||'Surface',detail:fmt(item.qty,2)+' pi² · '+(reasons[0]||'À confirmer'),
+        reason:[sheet,displayCodeForItem(item),...reasons].join(' · '),id:item.id,visit:'Vérifier'});
+    }
+  }
+  for(const entry of specificationCatalog.entries(specificationData())){
+    const reason=entry.conflict?'Références contradictoires':entry.workingDraft?'Document de travail':entry.usages.includes('unspecified')?'Usage à préciser':'';
+    if(reason)rows.push({kind:'finish',title:entry.code+' · '+entry.label,detail:reason,level:entry.source.sheetName||'Devis du projet',
+      reason:[entry.model,entry.color,entry.formatText,'Vérifiez la légende avant de retenir ce fini.'].filter(Boolean).join(' · '),specId:entry.id,visit:'Voir le fini'});
+  }
+  const linkedFloors=new Set(activePlanItems().filter(i=>i.kind==='area'&&i.bathroom&&i.work?.included!==false).map(i=>i.id));
+  for(const item of activePlanItems())if(item.kind==='count'&&item.sanitarySource&&item.work?.included!==false&&
+      !linkedFloors.has(item.sanitarySource.parentId)&&!isConfirmed(item)){
+    const page=item.page,level=quantityTransfer.floorContext(S.sheetNames[page],page,S.pageInfo[page]).level||pageName(page);
+    rows.push({kind:'sanitary',title:item.name||'Appareil sanitaire',detail:'Sol de salle de bains à rattacher',
+      level,page,id:item.id,visit:'Localiser',reason:'Le symbole est compté. Vérifiez les murs et la céramique au sol avant de déduire une emprise.'});
+  }
+  const order=['unit','bathEnd','coverage','sanitary','check','finish','candidate','measure'];
+  return rows.sort((a,b)=>order.indexOf(a.kind)-order.indexOf(b.kind));
+}
+function validationCenter(){
+  if(S.loading||S.detectJob||S.roomRepair||S.draft.length)return toast('Terminez le tracé ou l’analyse en cours.');
+  const key=S.documentKey;
+  async function visit(row){
+    if(S.documentKey!==key||S.loading||S.detectJob)return;
+    closeDialog();
+    if(S.reviewOpen)closeReview();
+    if(row.specId)return editSpecification(row.specId);
+    if(row.kind==='sanitary'){
+      await selectFolderMeasure(row.id);
+      if(S.documentKey===key&&S.selected===row.id){zoomSelection();refreshZoomText();draw();}
+      return;
+    }
+    if(row.id)return selectFolderMeasure(row.id,{},true);
+    if(row.page!==S.page)await showPage(row.page);
+    if(S.documentKey!==key||S.page!==row.page)return;
+    if(row.ids){
+      if(row.ids.length){activateTool('select');setSelection(row.ids);zoomSelection();refresh();}
+      else {fitPlan();toast('Vérifiez le sol et le numéro du logement '+row.code+'.');}
+      return;
+    }
+    if(!row.pack||S.reviewByPage[row.page]!==row.pack)return openDetectionSettings();
+    if(!S.reviewBatchPages?.includes(row.page))S.reviewBatchPages=[row.page];
+    S.reviewOpen=true;S.reviewMode='area';S.reviewFilter='all';S.reviewOffset=Math.floor((row.index||0)/100);
+    S.previewFocus=null;S.previewSelection=new Set();renderDetectionPanel();
+    if(row.kind==='coverage')previewCoverageZone(row.pack,row.index);
+    if(row.kind==='candidate'||row.kind==='bathEnd'){previewCandidate(row.index);draw();}
+  }
+  function apply(request,approve){
+    if(S.documentKey!==key||folderBusy()||S.draft.length||S.roomRepair)throw Error('Le document a changé ou une analyse est en cours.');
+    const {entries,choices}=approvalInbox.stage(request,validationRows(),approve,S.settings.detectionChoices||[],
+      list=>detectionDecisions.validate(list,materialsFor().map(e=>e.code)),(a,b)=>ringsOverlap(a.points,b.points));
+    if(approve&&S.items.length+entries.length>3000)throw Error('Limite de 3 000 relevés. Réduisez la sélection.');
+    // Préparer toutes les insertions avant la première mutation. Une simple
+    // approbation ne doit ni rogner une surface existante, ni la reclasser.
+    const drafts=[];
+    if(approve)for(const {source,page} of entries){
+      const draft=newDetectedDraft(source,page);
+      const peers=[...S.items,...drafts].filter(i=>i.page===page&&i.kind==='area').map(i=>({...i}));
+      const result=integrateCandidate(peers,draft);
+      if(!result.ok||draft.parentId||Object.keys(draft.subzones||{}).length||!(draft.qty>0))
+        throw Error('Vérifiez le contour sur le plan. '+(result.reason||'Une autre surface serait modifiée.'));
+      drafts.push(draft);
+    }
+    remember();
+    S.settings.detectionChoices=choices;
+    entries.forEach(({source,pack,key,kind},i)=>{
+      if(kind!=='coverage'){
+        source.selected=approve;
+        if(approve)source.autoSavedId=drafts[i].id;
+      }
+      if(approve)pack.refusedKeys?.delete(key);
+      else (pack.refusedKeys??=new Set()).add(key);
+    });
+    if(drafts.length){S.items.push(...drafts);applyAutomaticFiling(drafts.map(i=>i.id));}
+    const message=approve?drafts.length+' ajout(s) en brouillon. Vérifiez le fini et la perte.':entries.length+' refus. Les mesures existantes sont conservées.';
+    for(const pack of new Set(entries.map(e=>e.pack)))pack.summary='Centre de validation · '+entries.filter(e=>e.pack===pack).length+(approve?' ajout(s) en brouillon':' refus');
+    const ok=save();refresh();
+    return ok?message:message+' Sauvegarde indisponible. Exportez le relevé en JSON.';
+  }
+  openDialog('Centre de validation','<div id="validationCenter"></div>','validation-dialog');
+  approvalInbox.mount($('#validationCenter'),{read:validationRows,apply,visit,esc});
+}
+
+async function readCoverageRooms(image,bounds,scale,job=null) {
   const left=Math.max(0,Math.floor(bounds?.x??0)),top=Math.max(0,Math.floor(bounds?.y??0));
   const width=Math.min(image.width,Math.ceil(bounds?.right??image.width))-left;
   const height=Math.min(image.height,Math.ceil(bounds?.bottom??image.height))-top;
   if(width<1||height<1)throw new Error('Zone d’analyse vide.');
-  const ratio=Math.min(1,1800/Math.max(width,height));
+  // Les plans très denses mélangent les traits de mobilier et les murs à la
+  // résolution native. Lisser la réduction et garder l'échelle propre à ce rendu.
+  const longEdge=Math.max(width,height),ratio=Math.min(1,(longEdge>3200?1600:1800)/longEdge);
   const raster=document.createElement('canvas');
   raster.width=Math.max(1,Math.round(width*ratio));raster.height=Math.max(1,Math.round(height*ratio));
   const context=raster.getContext('2d',{willReadFrequently:true});
   context.fillStyle='#fff';context.fillRect(0,0,raster.width,raster.height);
+  if(ratio<.65)context.imageSmoothingQuality='high';
   context.drawImage(image,left,top,width,height,0,0,raster.width,raster.height);
   const pixels=context.getImageData(0,0,raster.width,raster.height);
   const pxPerMetre=raster.width/width/(scale*0.3048);
@@ -4332,18 +4523,27 @@ async function readCoverageRooms(image,bounds,scale) {
     catch (error) { self.postMessage({error:String(error.message)}); }
   };`;
   const url=URL.createObjectURL(new Blob([floorPlanReaderSource,'\n',handler],{type:'text/javascript'}));
-  let worker,timer;
+  let worker,timer,stop;
   try {
     worker=new Worker(url);
     const rooms=await new Promise((resolve,reject)=>{
-      timer=setTimeout(()=>reject(new Error('Durée du contrôle dépassée.')),25000);
+      if(job){
+        stop=()=>reject(new Error('Contrôle interrompu.'));
+        job.stopWaiting=stop;
+        job.controller.signal.addEventListener('abort',stop,{once:true});
+        if(job.stopRequested||job.controller.signal.aborted)return stop();
+      }
+      timer=setTimeout(()=>reject(new Error('Durée du contrôle dépassée.')),job?5000:25000);
       worker.onmessage=({data})=>Array.isArray(data.rooms)?resolve(data.rooms):reject(new Error('Résultat illisible.'));
       worker.onerror=event=>{event.preventDefault();reject(new Error('Contrôle local indisponible.'));};
       worker.onmessageerror=()=>reject(new Error('Résultat illisible.'));
       worker.postMessage({image:{width:pixels.width,height:pixels.height,data:pixels.data},pxPerMetre},[pixels.data.buffer]);
     });
     return rooms.map(room=>({...room,points:room.points.map(({x,y})=>({x:left+x*width/raster.width,y:top+y*height/raster.height}))}));
-  }finally{clearTimeout(timer);worker?.terminate();URL.revokeObjectURL(url);}
+  }finally{
+    if(stop){job.controller.signal.removeEventListener('abort',stop);if(job.stopWaiting===stop)delete job.stopWaiting;}
+    clearTimeout(timer);worker?.terminate();URL.revokeObjectURL(url);
+  }
 }
 const takeoffCoverageResults=new WeakMap();
 function coverageOnPage(pack,page=S.page) {
@@ -4351,33 +4551,41 @@ function coverageOnPage(pack,page=S.page) {
   const result=takeoffCoverageResults.get(pack);
   return result&&result.scale===S.scales[page]&&result.bounds===(S.detectBounds[page]||null)?result:null;
 }
-function takeoffCoverageZones(pack) {
-  const result=coverageOnPage(pack);
+function takeoffCoverageZones(pack,page=S.page) {
+  const result=coverageOnPage(pack,page);
   if(result?.status!=='complete')return [];
   const refusals=new Set((S.settings.detectionChoices||[]).filter(choice=>!choice.selected).map(choice=>choice.key));
   const covered=S.items.filter(item=>{
-    if(item.page!==S.page||item.kind!=='area'||item.wallTakeoff||isKitchenElevation(item))return false;
+    if(item.page!==page||item.kind!=='area'||item.wallTakeoff||isKitchenElevation(item))return false;
     const work=workOf(item);return work.included&&work.layer==='finish';
   });
-  for(const item of pack.items)if((item.selected&&!item.needsSeparation)||(refusals.size&&refusals.has(detectionChoiceKey(pack.key,S.page,item))))covered.push(item);
-  const signature=JSON.stringify(covered.map(areaContours));
+  for(const item of pack.items)if((item.selected&&!item.needsSeparation)||(refusals.size&&refusals.has(detectionChoiceKey(pack.key,page,item))))covered.push(item);
+  const previews=pack.items.filter(item=>!item.selected&&item.kind==='area'&&!item.correctedOrigin);
+  const signature=JSON.stringify([covered.map(areaContours),previews.map(areaContours)]);
   if(signature!==result.signature){
-    try{result.zones=takeoffCoverage.findZones(result.rooms,covered,result.scale);}
+    try{
+      result.zones=takeoffCoverage.findZones(result.rooms,covered,result.scale).filter(zone=>
+        !previews.some(c=>duplicateCandidate({...zone,page},c)||containsRing(c,zone.points)));
+    }
     catch{result.status='error';result.zones=[];}
     result.signature=signature;result.focus=null;
   }
-  return result.zones;
+  // Une proposition du second lecteur n’appartient pas à pack.items.
+  return refusals.size?result.zones.filter(zone=>!refusals.has(detectionChoiceKey(pack.key,page,zone))):result.zones;
 }
 async function runTakeoffCoverage(pack) {
   const page=S.page,key=S.documentKey,scale=S.scales[page],bounds=S.detectBounds[page]||null;
   if(!pack||pack.key!==key||S.reviewByPage[page]!==pack||S.loading||!(scale>0)||coverageOnPage(pack)?.status==='pending')return;
-  const result={status:'pending',scale,bounds};takeoffCoverageResults.set(pack,result);
+  const prior=coverageOnPage(pack);
+  const result={status:'pending',scale,bounds,admitted:prior?.admitted};takeoffCoverageResults.set(pack,result);
   renderDetectionPanel();
   const current=()=>S.documentKey===key&&S.reviewByPage[page]===pack&&coverageOnPage(pack,page)===result;
   try {
     const {image}=await detectionSource(page);
     if(!current())return;
-    result.rooms=await readCoverageRooms(image,bounds,scale);
+    const found=await readCoverageRooms(image,bounds,scale);
+    // Sans l'enveloppe initiale, le contrôle manuel reste consultatif.
+    result.rooms=result.admitted?found.filter(room=>result.admitted.has(JSON.stringify(room.points))):found;
     result.status='complete';
   }catch{result.status='error';}
   finally{if(current()&&S.page===page&&S.reviewOpen)renderDetectionPanel();}
@@ -4608,6 +4816,11 @@ function renderDetectionPanel() {
     baseboardProducts:Object.entries(catalogDefaults()).filter(([code])=>code.startsWith('PL-')).map(([code])=>({code,name:profile(code).name})),baseboardChoices,baseboardLengths,learnedNotes,autoSave:true,
     showSmallContours:reviewsWithSmallContours.has(pack),
     sanitaryCounts:sanitaryItems,sanitaryAreas:mode==='count'?Object.fromEntries(sanitaryItems.map(item=>[item.id,sanitaryAreaText(item)])):null,takeoffReviewMarkup:takeoffReviewMarkup(pack)});
+  if(pack&&mode==='area'&&typeof document!=='undefined'){
+    const link=document.createElement('button');link.type='button';link.id='reviewValidationCenter';link.className='v4-small-button';
+    link.textContent='Centre de validation';link.onclick=validationCenter;link.setAttribute('aria-haspopup','dialog');
+    $('.review-intro',panel)?.append(link);
+  }
   if(pack?.summary){
     const update=document.createElement('p');update.id='reviewUpdate';update.setAttribute('role','status');update.textContent=pack.summary;
     $('.review-intro',panel)?.append(update);
@@ -4661,7 +4874,8 @@ function renderDetectionPanel() {
     remember();rejectSavedSanitary(item);S.settings={...S.settings,sanitaryRejects:[...keys]};S.detectorCache=null;save();runDetectionPages([S.page]);
   });
   $('#closeReview').onclick=$('#cancelDetection').onclick=closeReview;
-  $('#retryDetection').onclick=()=>openDetectionSettings(null,mode);
+  $('#retryDetection').onclick=()=>openDetectionSettings({detectionDraft:true,scope:'active',selectedPages:[S.page],
+    finishes:detectionFinishDefaults(),doorInches:S.settings.doorInches||36,minArea:S.settings.minArea||1},mode);
   $('#correctDetection').onclick=()=>{closeReview();activateTool('divider');};
   if($('#reviewPage'))$('#reviewPage').onchange=async event=>{await showPage(+event.target.value);renderDetectionPanel();};
   $$('[data-preview]',panel).forEach(button=>button.onclick=()=>previewCandidate(+button.dataset.preview));
@@ -5025,7 +5239,7 @@ async function detectionSource(pageNumber) {
   return {image:offscreen,info};
 }
 const LOCAL_ROOM_ENGINE_VERSION='local-rooms-52-service-rooms';
-const ROOM_WORKER_PLAN=/* BEGIN GENERATED ROOM WORKER */{"offset":2521988,"ranges":[[2233331,2233529],[2233530,2233653],[2233654,2234006],[2234007,2234881],[2235751,2235895],[2236036,2236367],[2236368,2236801],[2236802,2237020],[2237021,2237280],[2237281,2237490],[2237491,2237733],[2237734,2238022],[2238023,2238792],[2238793,2238924],[2238925,2239205],[2245486,2246278],[2246279,2246902],[2246903,2247299],[2247300,2248253],[2248254,2250314],[2250315,2250888],[2250889,2253647],[2253648,2255563],[2256009,2256526],[2256932,2258025],[2258026,2260833],[2265307,2266030],[2266031,2266403],[2266404,2269286],[2269287,2270192],[2270194,2274429],[2274430,2275879],[2275880,2277798],[2277799,2288401],[2288402,2294211],[2305973,2306880],[2306881,2306936],[2306937,2309223],[2309525,2312814],[2313045,2315400],[2315401,2317639],[2323966,2329235],[2329237,2331546],[2331547,2332614],[2332615,2333573],[2333574,2334755],[2334756,2341830],[2341994,2342240],[2355669,2355705],[2355706,2356458],[2356459,2358206],[2358207,2358908],[2522981,2525070],[3072903,3081513],[3083580,3107585],[3107586,3128449],[3128450,3134487],[3422852,3429822],[3429823,3495031],[3657579,3662096],[3769766,3789235],[4266949,4300899],[4300900,4331141],[4331142,4388808],[4388809,4426360],[4426361,4447271],[4447272,4479915],[4479916,4517038],[4517039,4535762],[4544657,4578724],[4578725,4586017],[4609341,4618558],[4643249,4659070],[4659071,4676573],[4805292,4810888],[5746536,5746814],[5746844,5747371],[5750096,5750129],[5750130,5750343],[5750344,5750397],[5750398,5750439],[5750440,5750730],[6178073,6178194],[6178289,6180211],[6181956,6182849],[6182850,6184648],[6184649,6184801],[6184802,6184892],[6184893,6185918],[6185919,6186918],[6186919,6187401],[6187594,6188847],[6188848,6189268],[6193092,6195625],[6195626,6196048],[6199506,6200339],[6200340,6200717],[6313563,6313662]],"handler":"self.onmessage = ({data:{context,input}}) => {\n      try {\n        S = {page:context.page,settings:input.settings,estimation:{materialLibrary:input.materialLibrary}};\n        if(input.wallInspection||input.wallSampling) {\n          const calculate = input.wallSampling ? calculateWallSampling : calculateWallInspection;\n          const result = calculate(input.image,input.info,input.scale,input.settings,input.dividers,input.bounds,context.page);\n          self.postMessage({result},input.wallSampling?[result.mask.buffer]:[]);\n          return;\n        }\n        const result = analyzeLocalRooms({context,input});\n        const model = result.diagnostics.model;\n        const buffers = [model.mask,model.wallMask,model.labels,model.structuralEnvelope?.mask,model.structuralEnvelope?.labels]\n          .filter(value => ArrayBuffer.isView(value)).map(value => value.buffer);\n        self.postMessage({result,sanitaryCache:input.info?.sanitaryCache},[...new Set(buffers)]);\n      } catch (error) {\n        self.postMessage({error:error.message});\n      } finally {input.image.close();}\n    };"}/* END GENERATED ROOM WORKER */;
+const ROOM_WORKER_PLAN=/* BEGIN GENERATED ROOM WORKER */{"offset":2535682,"ranges":[[2233331,2233529],[2233530,2233653],[2233654,2234006],[2234007,2234881],[2235751,2235895],[2236036,2236367],[2236368,2236801],[2236802,2237020],[2237021,2237280],[2237281,2237490],[2237491,2237733],[2237734,2238022],[2238023,2238792],[2238793,2238924],[2238925,2239205],[2245486,2246278],[2246279,2246902],[2246903,2247299],[2247300,2248253],[2248254,2250314],[2250315,2250888],[2250889,2253647],[2253648,2255563],[2256009,2256526],[2256932,2258025],[2258026,2260833],[2265307,2266030],[2266031,2266403],[2266404,2269286],[2269287,2270192],[2270194,2274429],[2274430,2275879],[2275880,2277798],[2277799,2288401],[2288402,2294211],[2305973,2306880],[2306881,2306936],[2306937,2309223],[2309525,2312814],[2313045,2315400],[2315401,2317639],[2323966,2329235],[2329237,2331546],[2331547,2332614],[2332615,2333573],[2333574,2334755],[2334756,2341830],[2341994,2342240],[2355669,2355705],[2355706,2356458],[2356459,2358206],[2358207,2358908],[2536675,2538764],[3091727,3100337],[3124698,3148703],[3148704,3169567],[3169568,3175605],[3463970,3470940],[3470941,3536149],[3698697,3703214],[3810884,3830353],[4308067,4342017],[4342018,4372259],[4372260,4429926],[4429927,4467478],[4467479,4488389],[4488390,4521033],[4521034,4558156],[4558157,4576880],[4585775,4619842],[4619843,4627135],[4650459,4659676],[4684367,4700188],[4700189,4717691],[4846410,4852006],[5803158,5803436],[5803466,5803993],[5806718,5806751],[5806752,5806965],[5806966,5807019],[5807020,5807061],[5807062,5807352],[6244280,6244401],[6244496,6246418],[6248163,6249056],[6249057,6250855],[6250856,6251008],[6251009,6251099],[6251100,6252125],[6252126,6253125],[6253126,6253608],[6253801,6255054],[6255055,6255475],[6259299,6261832],[6261833,6262255],[6265713,6266546],[6266547,6266924],[6390736,6390835]],"handler":"self.onmessage = ({data:{context,input}}) => {\n      try {\n        S = {page:context.page,settings:input.settings,estimation:{materialLibrary:input.materialLibrary}};\n        if(input.wallInspection||input.wallSampling) {\n          const calculate = input.wallSampling ? calculateWallSampling : calculateWallInspection;\n          const result = calculate(input.image,input.info,input.scale,input.settings,input.dividers,input.bounds,context.page);\n          self.postMessage({result},input.wallSampling?[result.mask.buffer]:[]);\n          return;\n        }\n        const result = analyzeLocalRooms({context,input});\n        const model = result.diagnostics.model;\n        const buffers = [model.mask,model.wallMask,model.labels,model.structuralEnvelope?.mask,model.structuralEnvelope?.labels]\n          .filter(value => ArrayBuffer.isView(value)).map(value => value.buffer);\n        self.postMessage({result,sanitaryCache:input.info?.sanitaryCache},[...new Set(buffers)]);\n      } catch (error) {\n        self.postMessage({error:error.message});\n      } finally {input.image.close();}\n    };"}/* END GENERATED ROOM WORKER */;
 let localRoomEngine=null;
 function localDetectionContext({page,image,info,requestId,generation,settings=S.settings,material=S.material,bounds=S.detectBounds[page]||null,dividers=S.dividers[page]||[],point=null}) {
   const meta=S.scaleMeta[page]||{},sheet=S.pageInfo[page]||info;
@@ -5261,6 +5475,13 @@ async function runDetectionPages(pages,mode='area',clockDrafts=new Map(),{full=n
         const count=model.wallDiagnostics.stairRefinedRooms;
         if(count)notes.push({page,message:count===1?'1 contour affiné sur un mur incliné du PDF · à valider':count+' contours affinés sur les murs inclinés du PDF · à valider'});
       }
+      if(mode==='area'&&sanitary.baths.length){
+        candidates=candidates.map(item=>{
+          if(!item.selected||!takeoffCoverage.besideBath(item,sanitary.baths,scale)||chosenRooms.has(item.sourceRoomId)||
+            decisionKeys.has(detectionChoiceKey(job.key,page,item)))return item;
+          return {...flagSmallUnnamedFloor(item,true),reason:'Petit contour fermé en bout de baignoire. Vérifiez si le sol reçoit un fini.'};
+        });
+      }
       const provenance={...detected.provenance,warnings:[...new Set([...detected.warnings,...sanitary.warnings,...model.wallDiagnostics.faceWarnings||[]])]};
       candidates=candidates.map(candidate=>filterIgnoredFixtureAnnotations({...applyDetectionBaseboard(candidate,job.key,page),
         ...detectionFinishes.documentedLocation(candidate,floor,finishNotes,finishCodes),detectionProvenance:provenance},scale));
@@ -5271,6 +5492,23 @@ async function runDetectionPages(pages,mode='area',clockDrafts=new Map(),{full=n
         thresholds.pending=thresholds.pending.filter(row=>{const tag=info.texts?.[row.textIndex];return tag&&inFrame({x:tag.cx,y:tag.cy});});
       }
       S.reviewByPage[page]={key:job.key,items:candidates,engineSource:model.source,engineVersion:LOCAL_ROOM_ENGINE_VERSION,provenance,sanitary,thresholds,wallSummary:{counts:model.wallClassification.counts,unknown:model.wallClassification.warnings.length}};
+      // Le second lecteur travaille sur la même image et dans le même repère.
+      // Il ne modifie ni les contours principaux, ni les décisions de l’estimateur.
+      const pack=S.reviewByPage[page];
+      pack.detectionMode=mode;pack.coverageMaterial=settings.detectionFinishes?.floor||material;
+      pack.detectionScale=scale;
+      if(mode==='area'&&!layout?.ceilings.length&&!job.stopRequested&&!approvedFloorPages().includes(page)){
+        const review={scale,bounds:full.has(page)?null:S.detectBounds[page]||null,status:'pending'};
+        progress.detail='Contrôle des zones oubliées · '+pageName(page);renderWorkbenchProgress();
+        try{
+          review.rooms=takeoffCoverage.interiorRooms(await readCoverageRooms(image,bounds,scale,job),model);
+          review.admitted=new Set(review.rooms.map(room=>JSON.stringify(room.points)));
+          review.status='complete';
+        }catch{review.status='error';}
+        if(job.key!==S.documentKey||S.detectJob!==job||job.cancelled)break;
+        if(!job.stopRequested&&S.reviewByPage[page]===pack&&S.scales[page]===scale)
+          takeoffCoverageResults.set(pack,review);
+      }
       outcome='complete';
       for(const message of detected.warnings)notes.push({page,message});
       for(const message of thresholds?.warnings||[])notes.push({page,message});
@@ -6395,31 +6633,99 @@ function initFoldersUI() {
   $('#assignMeasureFolder').onclick=assignFolderDialog;
   lucide.createIcons();
 }
-function renderUnitInventory() {
-  const folder=$('#unitInventoryFolder');
-  if(!folder)return;
-  const saved=S.settings.unitInventory,scanning=!!S.detectJob,legacy=new Map(),excluded=excludedPlanPages();
-  const byPage=new Map(Object.entries(saved||{}).map(([page,units])=>[+page,units]).filter(([page])=>!excluded.includes(page)));
-  for(const item of activePlanItems()) {
-    if(item.kind!=='area'||!item.detectedUnit||byPage.has(item.page))continue;
+// L'index texte est déjà lu lors de l'ouverture. Le consulter n'exige
+// ni calibration, ni calcul de surfaces, ni nouvelle lecture des PDF.
+let unitProjectIndex=null;
+const detailUnitCache=new WeakMap();
+function detailUnitViews(page) {
+  const info=S.pageInfo[page];
+  if(!info?.texts?.length||info.readError||S.settings.pageCrops?.[page]||
+      quantityTransfer.floorContext(S.sheetNames[page],page,info).primary)return [];
+  if(!detailUnitCache.has(info)){
+    const views=info.texts.some(t=>/^\s*CONST(?:RUCTION)?\.?\s*(?:&|ET)\s*R[EÉ]F/i.test(t.text))?unitDetailIndex.read(info):[];
+    detailUnitCache.set(info,views);
+  }
+  return detailUnitCache.get(info);
+}
+function indexUnitPage(page,info) {
+  if(S.settings.pageCrops?.[page])return;
+  const rows=unitDiscovery.scan(S.sheetNames[page],page,info);
+  if(!rows.length)return;
+  const saved=S.settings.unitInventory?.[page];
+  const merged=saved?.length?unitDiscovery.combine(saved,rows):rows;
+  if(JSON.stringify(saved)!==JSON.stringify(merged))S.settings.unitInventory={...S.settings.unitInventory,[page]:merged};
+}
+function unitRowsOnSheet(page,legacy) {
+  if(S.settings.pageCrops?.[page]||excludedPlanPages().includes(page))return [];
+  const saved=S.settings.unitInventory?.[page],info=S.pageInfo[page];
+  const fallback=legacy??S.items.filter(item=>item.page===page&&item.kind==='area'&&item.detectedUnit).map(item=>item.detectedUnit);
+  const observed=unitDiscovery.scan(S.sheetNames[page],page,info);
+  const rows=saved?.length&&saved.length===observed.length&&saved.every((r,i)=>r.code===observed[i].code&&r.type===observed[i].type)?
+    saved:unitDiscovery.combine(saved,observed,fallback);
+  const edits=S.estimation.workspace?.unitTakeoff?.sets?.find(set=>set.levels===S.documentKey)?.edits;
+  if(!edits?.length)return rows;
+  const numbers=new Map(rows.map(row=>[row.code,row]));
+  for(const edit of edits){
+    if(edit.page!==page||edit.code.endsWith('.M'))continue;
+    if(edit.mode==='exclude')numbers.delete(edit.code);
+    else if(numbers.has(edit.code)||edit.added)numbers.set(edit.code,{code:edit.code,type:edit.type||numbers.get(edit.code)?.type||null});
+  }
+  return [...numbers.values()];
+}
+function indexedUnitBook(){
+  const seen=new Set([...Object.keys(S.settings.unitInventory||{}),...Object.keys(S.pageInfo)].map(Number));
+  const legacy=new Map(),book=new Map(),excluded=new Set(excludedPlanPages());
+  for(const item of S.items){
+    if(item.kind!=='area'||!item.detectedUnit)continue;
+    seen.add(item.page);
     if(!legacy.has(item.page))legacy.set(item.page,[]);
     legacy.get(item.page).push(item.detectedUnit);
   }
-  for(const [page,units] of legacy) {
-    const roster=physicalUnits.roster(units);
-    if(roster.length)byPage.set(page,roster);
+  for(const page of [...seen].sort((a,b)=>a-b)){
+    if(page>S.pages||excluded.has(page)||S.settings.pageCrops?.[page])continue;
+    const rows=unitRowsOnSheet(page,legacy.get(page)||[]);
+    if(rows.length||S.settings.unitInventory?.[page])book.set(page,rows);
   }
-  folder.hidden=!S.plan||(!scanning&&!saved&&!byPage.size);
+  return book;
+}
+function listedDetailBook(){
+  const book=new Map(),excluded=new Set(excludedPlanPages());
+  for(const page of Object.keys(S.pageInfo).map(Number)){
+    if(excluded.has(page))continue;
+    const units=detailUnitViews(page).flatMap(view=>view.listedType===view.type?
+      view.listedCodes.map(code=>({code,type:view.type})):[]);
+    if(units.length)book.set(page,physicalUnits.roster(units));
+  }
+  return book;
+}
+
+function renderUnitInventory() {
+  const folder=$('#unitInventoryFolder');
+  if(!folder)return;
+  const scanning=!!S.detectJob,loading=!!S.indexing||unitProjectIndex?.busy();
+  let byPage=indexedUnitBook();
+  const other=[...byPage.values()].some(rows=>rows.length)?null:unitProjectIndex?.result();
+  if(other)byPage=other.book;
+  const listed=![...byPage.values()].some(rows=>rows.length);
+  if(listed){
+    const details=listedDetailBook();
+    if(details.size)byPage=details;
+  }
+  folder.hidden=!S.plan||(!scanning&&!loading&&!byPage.size&&!S.pdf);
   if(folder.hidden){folder.open=false;return;}
-  const pages=[...byPage].sort(([a],[b])=>a-b),total=pages.reduce((sum,[,units])=>sum+units.length,0);
-  $('#unitInventoryScope').textContent=scanning?'Lecture des feuilles…':'Document actif · repères à vérifier';
-  $('#unitInventoryTotal').textContent=scanning?'…':String(total);
-  const contents=$('#unitInventoryContents'),signature=JSON.stringify([S.documentKey,scanning,pages.map(([page,units])=>[page,pageName(page),units])]);
+  const pages=[...byPage].sort(([a],[b])=>a-b);
+  const occurrences=pages.flatMap(([,rows])=>rows.map(row=>row.code));
+  const total=new Set(occurrences).size,duplicates=occurrences.length-total;
+  $('#unitInventoryScope').textContent=loading?'Lecture des feuilles…':!total?'Aucun repère reconnu':(listed?'Listes des types':other?'Étages du projet':'Document actif')+(duplicates?' · '+duplicates+' répétition(s) à vérifier':' · repères à vérifier');
+  $('#unitInventoryScope').title=other?.name||'';
+  $('#unitInventoryTotal').textContent=total?String(total):scanning||loading?'…':'0';
+  const contents=$('#unitInventoryContents'),signature=JSON.stringify([S.documentKey,other?.key,scanning,pages.map(([page,units])=>[page,other?.titles.get(page)||pageName(page),units])]);
   if(contents.dataset.signature===signature)return;
   contents.dataset.signature=signature;
   const opened=new Set($$('details[open]',contents).map(level=>level.dataset.unitLevel));
   contents.innerHTML=pages.map(([page,units])=>{
-    const level=quantityTransfer.floorContext(S.sheetNames[page],page,S.pageInfo[page]),name=level.level||pageName(page),types=new Map();
+    const sheet=other?.titles.get(page)||S.sheetNames[page],level=quantityTransfer.floorContext(sheet,page,other?{}:S.pageInfo[page]);
+    const name=level.level||sheet?.title||pageName(page),types=new Map();
     for(const unit of units){
       const key=unit.type?.toUpperCase()||'';
       if(!types.has(key))types.set(key,{label:unit.type||'Type à vérifier',numbers:[]});
@@ -6427,7 +6733,7 @@ function renderUnitInventory() {
     }
     const rows=[...types].sort(([a],[b])=>a.localeCompare(b,'fr-CA',{numeric:true})).map(([,type])=>
       `<div class="unit-inventory-row"><span><b>${esc(type.label)}</b><small>${esc(type.numbers.join(', '))}</small></span><strong>${type.numbers.length}</strong></div>`).join('');
-    return `<details class="finish-measure-level" data-unit-level="${page}" ${opened.has(String(page))?'open':''}><summary title="${esc(pageName(page))}">${measureFolders.svg('folder')}<span>${esc([name,level.code].filter(Boolean).join(' · '))}</span><strong>${units.length}</strong></summary>${rows||'<p class="measure-folder-empty">Aucun repère de logement reconnu.</p>'}</details>`;
+    return `<details class="finish-measure-level" data-unit-level="${page}" ${opened.has(String(page))?'open':''}><summary title="${esc(other?.name||pageName(page))}">${measureFolders.svg('folder')}<span>${esc([name,level.code].filter(Boolean).join(' · '))}</span><strong>${units.length}</strong></summary>${rows||'<p class="measure-folder-empty">Aucun repère de logement reconnu.</p>'}</details>`;
   }).join('')||`<p class="measure-folder-empty">${scanning?'Lecture des numéros de logement en cours.':'Aucun repère de logement reconnu sur les feuilles analysées.'}</p>`;
 }
 function folderMeasureRow(item,result=null) {
@@ -15661,6 +15967,293 @@ const geometry = (function createGeometry() {
 
   return { dist, area, perimeter, inside, boundsOf, segmentBounds, boxIndex, getHoles, areaContours, allAreaPoints, grossArea, outerPerimeter, netArea, excludedArea, intersectNet, distanceToSegment, onRing, cross, segmentsCross, validPolygon, lineSections, lineLength };
 })();
+const approvalUnits = (function createApprovalUnits() {
+  const normalize=value=>String(value??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+    .toUpperCase().trim().replace(/[‐‑–−]/g,'-').replace(/\s+/g,' ');
+  const labelCode=value=>normalize(value).match(/^(?:UNITE|LOGEMENT|APPARTEMENT)\s+([A-Z0-9-]+)(?=$|\s+·\s+PLANCHER PRINCIPAL$)/)?.[1];
+  const auxiliary=/\b(?:SALLE (?:DE BAINS?|D['’ ]EAU)|S\.?\s*D\.?\s*[BE]|BATH(?:ROOM)?|WC|DOUCHE|BUANDERIE|LAVAGE|LAUNDRY|CORRIDOR|CIRCULATION)\b/;
+
+  function floorCode(item) {
+    if(item?.kind!=='area'||item.measureOnly||item.wallTakeoff||item.sanitarySource||item.parentId||
+       item.bathroom||(item.laundry&&item.unitGrouping?.source!=='connected-wall-floors')||item.mixedBathroom||item.needsSeparation||item.circulation||
+       item.spaceType&&!['room','dwelling'].includes(item.spaceType)||auxiliary.test(normalize(item.name)))return;
+    const work=item.work||{};
+    if(work.included===false||work.roomBoundary||work.locationScope==='common'||
+       (work.layer||'finish')!=='finish'||work.specificationUsage&&work.specificationUsage!=='floor')return;
+    // Le numéro affecté par l'estimateur prévaut. Un identifiant interne de
+    // pièce ou de logement doit avoir été résolu par workOf avant cet appel.
+    const unit=normalize(work.unit);
+    if(unit||work.unitId||work.roomId)return labelCode(unit)||unit;
+    return normalize(item.detectedUnit?.code)||labelCode(item.detectedUnit?.label)||labelCode(item.name);
+  }
+
+  // Les mêmes arêtes dans les mêmes coordonnées, indépendamment du premier
+  // sommet et du sens de parcours. Une simple égalité de surfaces ne suffit pas.
+  function ringKey(points) {
+    if(!Array.isArray(points)||points.length<3)return null;
+    const vertices=[];
+    for(const p of points){
+      if(!Number.isFinite(p?.x)||!Number.isFinite(p?.y))return null;
+      vertices.push(p.x+','+p.y);
+    }
+    if(new Set(vertices).size<3)return null;
+    const edges=[];
+    for(let i=0;i<vertices.length;i++){
+      const a=vertices[i],b=vertices[(i+1)%vertices.length];
+      if(a!==b)edges.push(a<b?a+'>'+b:b+'>'+a);
+    }
+    return edges.sort().join(';');
+  }
+
+  function duplicateIds(floors) {
+    if(floors.length<2)return [];
+    const groups=new Map(),ids=new Set();
+    for(const item of floors){
+      if(!item.id||!item.material)continue;
+      const work=item.work||{};
+      const contours=[item.points,...item.extraContours||[]].map(ringKey);
+      const holes=[...item.holes||[],...Object.values(item.subzones||{}),...(item.fixtureCuts||[]).map(c=>c.points)].map(ringKey);
+      if(contours.includes(null)||holes.includes(null))continue;
+      const key=JSON.stringify([item.material,work.productId||'',work.specificationId||'',work.roomId||'',contours.sort(),holes.sort()]);
+      const first=groups.get(key);
+      if(!first)groups.set(key,item.id);
+      else if(first!==item.id)ids.add(first).add(item.id);
+    }
+    return [...ids];
+  }
+
+  function inspect({roster,items=[],candidates=[]}={}) {
+    if(!Array.isArray(roster)||!roster.length)return [];
+    const units=new Map();
+    for(const row of roster){
+      const code=normalize(row?.code);
+      if(code&&!units.has(code))units.set(code,{code,type:row.type??null,floors:[],pending:false});
+    }
+    for(const item of items)units.get(floorCode(item))?.floors.push(item);
+    // Le centre affiche déjà les propositions en attente. Elles ne constituent
+    // jamais un second relevé et leurs identifiants ne sont pas retournés.
+    for(const candidate of candidates){
+      if(candidate?.duplicate||candidate?.correctedOrigin||candidate?.autoSavedId)continue;
+      const unit=units.get(floorCode(candidate));
+      if(unit)unit.pending=true;
+    }
+    const issues=[];
+    for(const {code,type,floors,pending} of units.values()){
+      if(!floors.length&&!pending)issues.push({code,type,kind:'missing',ids:[]});
+      const ids=duplicateIds(floors);
+      if(ids.length)issues.push({code,type,kind:'duplicate',ids});
+    }
+    return issues;
+  }
+  return {inspect};
+})();
+const approvalInbox = (function createApprovalInbox(){
+  const categories={coverage:'Oublis possibles',bathEnd:'En bout de bain',sanitary:'Appareils sans sol',candidate:'Propositions',unit:'Logements',finish:'Finis du devis',measure:'Relevés à vérifier',check:'Contrôles incomplets'};
+  const selectable=r=>r.actionable||r.rejectOnly;
+  const normalize=value=>String(value).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+  function filter(rows,page,kind,query){
+    const terms=normalize(query).split(/\s+/).filter(Boolean);
+    return rows.filter(r=>(!page||String(r.page)===page)&&(!kind||r.kind===kind)&&
+      terms.every(term=>normalize([r.title,r.detail,r.level,r.reason].join(' ')).includes(term)));
+  }
+
+  // Le rapprochement repose sur la géométrie canonique, la page et la version
+  // des résultats. Une modification du lot invalide la décision en attente.
+  function stage(request,rows,approve,choices,validate,overlaps){
+    const current=new Map(rows.filter(r=>r.actionable||!approve&&r.rejectOnly).map(r=>[r.key,r]));
+    const changes=new Map(choices.map(choice=>[choice.key,choice])),selected=new Map();
+    if(!request.length)throw Error('Sélectionnez une proposition.');
+    for(const old of request){
+      const row=current.get(old.key);
+      if(!row||row.pack!==old.pack||row.signature!==old.signature||selected.has(row.key))
+        throw Error('Le relevé a changé. Vérifiez la sélection.');
+      const source=row.source;
+      if(approve)for(const prior of selected.values()){
+        if(row.page!==prior.page)continue;
+        const sameUnit=source.detectedUnit?.code&&source.detectedUnit.code===prior.source.detectedUnit?.code&&
+          source.spaceType==='dwelling'&&prior.source.spaceType==='dwelling';
+        if(sameUnit||overlaps(source,prior.source))throw Error('Deux contours sélectionnés se recoupent ou visent le même logement. Examinez-les séparément.');
+      }
+      selected.set(row.key,row);
+      changes.set(row.key,{key:row.key,material:source.material,selected:approve,materialNeedsReview:!!source.materialNeedsReview});
+    }
+    return {entries:[...selected.values()],choices:validate([...changes.values()])};
+  }
+
+  const css=`
+  .v4-dialog.validation-dialog{width:min(915px,96vw);max-width:96vw;padding:0;overflow:hidden;display:flex;flex-direction:column;max-height:92dvh}
+  .v4-dialog.validation-dialog>header{margin:0;padding:10px 16px;color:#f4fafc;background:#182f40}
+  .validation-dialog>header h2,.validation-dialog #closeV4Dialog{color:#fff}
+  .validation-dialog #closeV4Dialog{background:#274456;border-color:#718492}
+  #validationCenter{display:flex;flex-direction:column;min-height:0;overflow:auto;color:#183747;background:white;font:13px/1.45 system-ui,sans-serif}
+  #validationCenter *{box-sizing:border-box}
+  #validationCenter button,#validationCenter select,#validationCenter input{font:inherit;border:1px solid #c4d4de;border-radius:6px;min-height:31px;padding:5px 10px;color:#25465b;background:white;max-width:100%;min-width:0}
+  #validationCenter button{cursor:pointer;font-weight:560;white-space:normal}
+  #validationCenter button:disabled{opacity:.52;cursor:default}
+  #validationCenter button:not(:disabled):hover{background:#e2eff9;color:#163f59}
+  #validationCenter :focus-visible{outline:2px solid #1874b2;outline-offset:-2px}
+  #validationCenter .vc-top,#validationCenter .vc-filters,#validationCenter .vc-foot,#validationCenter .vc-confirm,#validationCenter .vc-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  #validationCenter .vc-top{padding:13px 16px 6px;justify-content:space-between}
+  #validationCenter .vc-top strong{font-size:15px}
+  #validationCenter .vc-info{padding:0 16px 12px;color:#496779}
+  #validationCenter .vc-filters{padding:10px 16px;border-block:1px solid #d4e0e7;background:#f4f8fb}
+  #validationCenter .vc-filters input[type=search]{flex:2 1 185px;width:auto}
+  #validationCenter .vc-filters select{flex:1 1 126px;width:auto}
+  #validationCenter input[type=checkbox]{padding:0;width:16px;min-width:16px;min-height:16px;height:16px;margin:0;accent-color:#076758;cursor:pointer}
+  #validationCenter .vc-list{overflow:auto;min-height:min(160px,26dvh);max-height:53dvh;scrollbar-gutter:stable}
+  #validationCenter [data-entry]{display:grid;grid-template-columns:16px minmax(0,1fr) auto;align-items:center;gap:12px;padding:11px 16px;border-bottom:1px solid #e0e8ee}
+  #validationCenter [data-entry]:focus-within{background:#f6faff}
+  #validationCenter [data-entry].vc-picked{background:#e8f4f9}
+  #validationCenter .vc-label{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 10px;text-align:left;align-items:center;padding:2px;border:0;background:transparent;overflow-wrap:anywhere;width:100%}
+  #validationCenter .vc-label strong{font-size:13px}
+  #validationCenter .vc-label span,#validationCenter .vc-label small{font-size:12px;color:#506c80;font-weight:400}
+  #validationCenter .vc-label span{grid-column:1/-1}
+  #validationCenter .vc-type{color:#766022;background:#fff3d6;border-radius:4px;font-size:11px;font-weight:650;padding:3px 6px;white-space:normal}
+  #validationCenter [data-kind=measure] .vc-type{color:#225079;background:#e5f0fd}
+  #validationCenter [data-kind=coverage] .vc-type{color:#065f52;background:#dbf4ee}
+  #validationCenter .vc-actions{justify-content:flex-end;gap:5px}
+  #validationCenter .vc-body{grid-column:2/-1;color:#3c5a6d;padding:6px 10px;border-left:3px solid #afc9da}
+  #validationCenter [hidden]{display:none!important}
+  #validationCenter .vc-go{background:#096855;color:white;border-color:#096855}
+  #validationCenter .vc-no{color:#993d32;border-color:#e2c4bf}
+  #validationCenter .vc-status:not(:empty){padding:8px 16px;background:#edf5ff;color:#233f52}
+  #validationCenter .vc-foot,#validationCenter .vc-confirm{border-top:1px solid #cedce7;padding:11px 16px;background:#f4f8fb;color:#415b6b;font-size:12px}
+  #validationCenter .vc-foot span,#validationCenter .vc-confirm span{flex:1 1 160px}
+  #validationCenter .vc-empty{padding:30px 18px;text-align:center;color:#466475}
+  #validationCenter kbd{font:inherit;font-weight:bold;padding:1px 4px;border:1px solid #c4d4de;border-radius:4px;background:white}
+  @media(max-width:670px){
+    #validationCenter [data-entry]{grid-template-columns:16px minmax(0,1fr);padding:10px;gap:5px 9px}
+    #validationCenter .vc-actions{grid-column:2;justify-content:flex-start}
+    #validationCenter .vc-label{display:flex;flex-direction:column;align-items:flex-start}
+    #validationCenter .vc-filters,#validationCenter .vc-foot{padding:8px}
+    #validationCenter .vc-list{min-height:135px}
+    #validationCenter .vc-filters input[type=search]{flex-basis:80%}
+    #validationCenter .vc-filters select{flex-basis:43%}
+    #validationCenter .vc-keys{display:none}
+  }`;
+
+  function mount(host,{read,apply,visit,esc}){
+    const $=s=>host.querySelector(s);
+    const limit=50;
+    let rows=read(),visible=[],offset=0,prompt=null;
+    const selected=new Set();
+    host.innerHTML=`<style>${css}</style>
+      <div class="vc-top"><strong id="vcCount"></strong><span id="vcRange"></span></div>
+      <div class="vc-info">Vérifiez les contours sur le plan. Les ajouts restent en brouillon et sont exclus des commandes.</div>
+      <div class="vc-filters">
+        <input type="checkbox" id="vcAll" aria-label="Sélectionner toutes les propositions modifiables affichées sur cette page">
+        <input type="search" id="vcFind" placeholder="Rechercher une unité, un fini…" aria-label="Rechercher dans les contrôles">
+        <select id="vcLevel" aria-label="Étage ou feuille"></select><select id="vcKind" aria-label="Type de contrôle"></select>
+      </div>
+      <div class="vc-list" role="list" aria-label="Points à vérifier"></div>
+      <div class="vc-status" role="status"></div>
+      <div class="vc-confirm" hidden><span></span><button data-act="cancel">Annuler</button><button data-act="commit"></button></div>
+      <div class="vc-foot"></div>`;
+    const list=$('.vc-list'),foot=$('.vc-foot'),all=$('#vcAll'),notice=$('.vc-status'),confirm=$('.vc-confirm');
+    const level=$('#vcLevel'),kind=$('#vcKind'),search=$('#vcFind');
+    const button=(action,label,style='')=>`<button type="button" data-act="${action}" class="${style}">${label}</button>`;
+    function options(){
+      const pages=new Map(rows.filter(r=>r.page).map(r=>[r.page,r.level]));
+      const oldLevel=level.value,oldKind=kind.value;
+      level.replaceChildren(new Option('Tous les étages',''));
+      for(const [page,name] of [...pages].sort(([a],[b])=>a-b))level.add(new Option(name,String(page)));
+      kind.replaceChildren(new Option('Tous les types',''));
+      for(const [code,label] of Object.entries(categories)){
+        const count=rows.filter(r=>r.kind===code).length;
+        if(count)kind.add(new Option(label+' ('+count+')',code));
+      }
+      if(pages.has(+oldLevel))level.value=oldLevel;
+      if(rows.some(r=>r.kind===oldKind))kind.value=oldKind;
+    }
+    function mark(){
+      const choices=visible.filter(selectable);
+      all.checked=!!choices.length&&choices.length===selected.size;
+      all.disabled=!choices.length;
+      all.indeterminate=selected.size>0&&!all.checked;
+      for(const box of list.querySelectorAll('input')){
+        const node=box.closest('[data-entry]');
+        box.checked=selected.has(visible[+node.dataset.entry]);node.classList.toggle('vc-picked',box.checked);
+      }
+      foot.innerHTML=selected.size?`<span>${selected.size} sélectionnée(s)</span>${button('clear','Désélectionner')}${button('deny','Refuser','vc-no')}${[...selected].every(r=>r.actionable)?button('add','Ajouter au relevé','vc-go'):''}`:
+        `<span class="vc-keys">Sur une proposition &nbsp; <kbd>X</kbd> Sélectionner &nbsp; <kbd>A</kbd> Ajouter &nbsp; <kbd>D</kbd> Refuser</span>${offset?button('prev','Précédent'):''}${offset+limit<+list.dataset.count?button('next','Suivant'):''}`;
+    }
+    function draw(){
+      const filtered=filter(rows,level.value,kind.value,search.value);
+      selected.clear();
+      offset=Math.max(0,Math.min(offset,Math.floor((filtered.length-1)/limit)*limit));
+      visible=filtered.slice(offset,offset+limit);
+      list.dataset.count=filtered.length;
+      $('#vcCount').textContent=filtered.length===1?'1 point à vérifier':filtered.length+' points à vérifier';
+      $('#vcRange').textContent=filtered.length>limit?`${offset+1}–${offset+visible.length} sur ${filtered.length}`:'';
+      list.innerHTML=visible.map((row,index)=>`<div role="listitem" data-entry="${index}" data-kind="${row.kind}">
+        ${selectable(row)?`<input type="checkbox" aria-label="Sélectionner ${esc(row.title)}">`:'<span></span>'}
+        <button class="vc-label" data-act="detail" aria-expanded="false" aria-controls="vcInfo${index}">
+          <strong>${esc(row.title)} ⌄</strong><b class="vc-type">${categories[row.kind]}</b>
+          <span>${esc([row.level,row.detail].filter(Boolean).join(' · '))}</span></button>
+        <div class="vc-actions">${button('view',row.visit||'Voir le plan')}${selectable(row)?button('deny','Refuser','vc-no'):''}${row.actionable?button('add','Ajouter','vc-go'):''}</div>
+        <div class="vc-body" id="vcInfo${index}" hidden>${esc(row.reason)}</div></div>`).join('')||
+        `<div class="vc-empty">${rows.length?'Aucun résultat pour ces filtres.':'Aucun point en attente. Lancez « Détecter les surfaces » pour contrôler les plans.'}</div>`;
+      list.scrollTop=0;mark();
+    }
+    function clearPrompt(){
+      prompt=null;confirm.hidden=true;foot.hidden=false;
+      list.inert=false;$('.vc-filters').inert=false;
+    }
+    function ask(entries,approve){
+      if(!entries.length||entries.some(r=>!selectable(r)))return;
+      if(approve&&entries.some(r=>!r.actionable)){notice.textContent='Examinez les contours en bout de bain sur le plan avant tout ajout individuel.';return;}
+      prompt={entries,approve,opener:document.activeElement};
+      const subject=entries.length===1?'« '+entries[0].title+' »':entries.length+' propositions';
+      notice.textContent='';
+      confirm.querySelector('span').textContent=approve?'Ajouter '+subject+' en brouillon ?':'Refuser '+subject+' pour ces contours ? Les relevés existants restent intacts.';
+      const submit=$('[data-act=commit]');
+      submit.textContent=approve?'Ajouter en brouillon':'Confirmer le refus';submit.className=approve?'vc-go':'vc-no';
+      confirm.hidden=false;foot.hidden=true;
+      $('[data-act=cancel]').focus();list.inert=true;$('.vc-filters').inert=true;
+    }
+    function reset(){notice.textContent='';offset=0;draw();}
+    search.oninput=level.onchange=kind.onchange=reset;
+    all.onchange=()=>{selected.clear();if(all.checked)for(const row of visible)if(selectable(row))selected.add(row);mark();};
+    list.onchange=event=>{
+      const row=visible[+event.target.closest('[data-entry]').dataset.entry];
+      if(selectable(row)){if(event.target.checked)selected.add(row);else selected.delete(row);mark();}
+    };
+    host.onclick=e=>{
+      const el=e.target.closest('[data-act]');if(!el)return;
+      const node=el.closest('[data-entry]'),row=node&&visible[+node.dataset.entry],action=el.dataset.act;
+      if(prompt){
+        const {entries,approve,opener}=prompt;
+        if(action==='cancel'){clearPrompt();opener?.focus();return;}
+        if(action!=='commit')return;
+        clearPrompt();
+        try{notice.textContent=apply(entries,approve);}
+        catch(error){notice.textContent=error.message;}
+        rows=read();options();draw();search.focus();return;
+      }
+      if(action==='detail'){
+        const detail=node.querySelector('.vc-body');detail.hidden=!detail.hidden;
+        el.setAttribute('aria-expanded',String(!detail.hidden));
+      }
+      if(action==='view')visit(row);
+      if(action==='next'||action==='prev'){offset+=action==='next'?limit:-limit;draw();list.querySelector('button')?.focus();}
+      if(action==='clear'){selected.clear();mark();all.focus();}
+      if(action==='add'||action==='deny')ask(row?[row]:[...selected],action==='add');
+    };
+    host.onkeydown=e=>{
+      if(!['Escape','Tab'].includes(e.key))e.stopPropagation();
+      if(prompt||e.altKey||e.metaKey||e.ctrlKey||e.shiftKey||e.repeat||e.isComposing||!e.target.matches('.vc-label'))return;
+      const node=e.target.closest('[data-entry]'),i=+node.dataset.entry,row=visible[i],key=e.key.toLowerCase();
+      if(key==='arrowdown'||key==='arrowup'){
+        e.preventDefault();list.querySelector('[data-entry="'+(i+(key==='arrowup'?-1:1))+'"] .vc-label')?.focus();return;
+      }
+      if(!selectable(row)||!['a','d','x'].includes(key))return;
+      e.preventDefault();
+      if(key==='x')node.querySelector('input').click();else ask(selected.size?[...selected]:[row],key==='a');
+    };
+    options();draw();search.focus();
+  }
+  return {filter,stage,mount};
+})();
 const takeoffCoverage = (function createTakeoffCoverage(geometry, clipping) {
   const { area, boundsOf, areaContours } = geometry;
   const toRing = points => points.map(({ x, y }) => [x, y]);
@@ -15669,18 +16262,70 @@ const takeoffCoverage = (function createTakeoffCoverage(geometry, clipping) {
     points.every(point => Number.isFinite(point?.x) && Number.isFinite(point?.y));
   const overlaps = (a, b) => a.x < b.right && b.x < a.right && a.y < b.bottom && b.y < a.bottom;
 
+  // Un vide fermé dans le prolongement d'une baignoire est parfois la
+  // gaine technique entre deux logements. On le laisse à l'examen, sans
+  // déduire un appareil ni modifier la surface voisine.
+  function besideBath(item,baths,scale) {
+    if(!item.unnamed||item.spaceType!=='room'||item.bathroom||item.laundry||item.detectedFinishCodes?.length||
+      item.finishSpecificationId||item.sanitaryEvidence?.length||item.unitGrouping||item.detectedUnit?.source!=='structural-envelope'||
+      item.floorEvidence?.source!=='local-envelope'||!(scale>0)||!(item.qty>0&&item.qty<6)||!valid(item.points))return false;
+    return baths.some(({kind,axes,center,outlineOnly})=>{
+      if(kind!=='bath'||outlineOnly||!axes?.major||!axes.minor||!center)return false;
+      const {major,minor,length,width}=axes;
+      const end=length*scale/2,side=width*scale/2;
+      if(!(end>=1.8&&end<4&&side>.65&&side<2))return false;
+      let left=Infinity,right=-Infinity,top=Infinity,bottom=-Infinity;
+      for(const p of item.points){
+        const x=(p.x-center.x)*scale,y=(p.y-center.y)*scale;
+        const u=x*major.x+y*major.y,v=x*minor.x+y*minor.y;
+        left=Math.min(left,u);right=Math.max(right,u);top=Math.min(top,v);bottom=Math.max(bottom,v);
+      }
+      const gap=Math.max(left,-right)-end;
+      const aligned=Math.min(bottom,side)-Math.max(top,-side);
+      return gap>=0&&gap<=1.25&&right-left<=1.7&&bottom-top<=3.5&&aligned>=side*1.2&&aligned>=(bottom-top)*.6;
+    });
+  }
+
+  // Le tracé indépendant sert à repérer des oublis, y compris sous le
+  // minimum choisi pour le premier lecteur. Sur un plan d'étage complexe,
+  // vérifier l'appui du contour sur l'enveloppe avant de le proposer.
+  function interiorRooms(rooms,model) {
+    const e=model?.structuralEnvelope;
+    if(!e?.labels||!e.mask||!e.enclosed?.size||!e.units?.size||!(model.factor>0))return rooms;
+    return rooms.filter(room=>{
+      if(!valid(room.points))return false;
+      const box=boundsOf(room.points);
+      let votes=0,interior=0;
+      for(let i=0;i<9;i++)for(let j=0;j<9;j++){
+        const p={x:box.x+(i+.5)*(box.right-box.x)/9,y:box.y+(j+.5)*(box.bottom-box.y)/9};
+        if(!geometry.inside(p,room.points))continue;
+        const x=Math.floor(p.x*model.factor),y=Math.floor(p.y*model.factor);
+        if(x<0||y<0||x>=model.width||y>=model.height)continue;
+        const at=y*model.width+x;if(e.mask[at])continue;
+        votes++;
+        if(e.enclosed.has(e.labels[at]))interior++;
+      }
+      return votes>=4&&interior>=votes*.6;
+    });
+  }
+
+
   function findZones(rooms, coveredItems, feetPerPixel) {
     if (!(feetPerPixel > 0 && Number.isFinite(feetPerPixel))) return [];
     // Use the recorded outer footprints so intentional cuts (e.g. showers) stay excluded from review.
     const covered = coveredItems.flatMap(areaContours).filter(valid)
       .map(points => ({ bounds: boundsOf(points), polygon: [toRing(points)] }));
-    const zones = [];
+    const zones = [], seen = new Set();
     for (const room of rooms) {
       if (!valid(room.points) || ['loggia', 'balcony', 'terrace'].includes(room.type)) continue;
-      const total = area(room.points), box = boundsOf(room.points);
+      const ring = room.points;
+      const closed = ring[0].x === ring.at(-1).x && ring[0].y === ring.at(-1).y;
+      const outline = closed ? ring.slice(0, -1) : ring;
+      if (!geometry.validPolygon(outline)) continue;
+      const total = area(outline), box = boundsOf(outline);
       if (total * feetPerPixel ** 2 < 10) continue;
       const neighbours = covered.filter(entry => overlaps(box, entry.bounds)).map(entry => entry.polygon);
-      const polygon = [toRing(room.points)];
+      const polygon = [toRing(outline)];
       const uncovered = neighbours.length ? clipping.difference(polygon, ...neighbours) : [[
         [...polygon[0], polygon[0][0]],
       ]];
@@ -15689,13 +16334,22 @@ const takeoffCoverage = (function createTakeoffCoverage(geometry, clipping) {
         const [points, ...holes] = component.map(fromRing);
         const missing = area(points) - holes.reduce((sum, ring) => sum + area(ring), 0);
         const estimatedFeet2 = missing * feetPerPixel ** 2;
-        if (missing >= total * 0.25 && estimatedFeet2 >= 10) zones.push({ points, holes, estimatedFeet2 });
+        if (missing < total * 0.25 || estimatedFeet2 < 10 || !geometry.validPolygon(points)) continue;
+        // Éviter les bandes de murs et les lignes de cote longues et étroites.
+        const bounds=boundsOf(points),span=Math.max(bounds.right-bounds.x,bounds.bottom-bounds.y);
+        if(!(span>0)||missing*feetPerPixel/span<1.5)continue;
+        const signature = JSON.stringify([points, holes]);
+        if (seen.has(signature)) continue;
+        seen.add(signature);
+        // Un reste de découpe peut être un seuil, une cloison ou un meuble.
+        // Seul un contour complet peut être soumis comme nouveau brouillon.
+        zones.push({ points, holes, estimatedFeet2, whole: !holes.length && Math.abs(missing-total) <= 1e-7 });
       }
     }
     return zones.sort((left, right) => right.estimatedFeet2 - left.estimatedFeet2);
   }
 
-  return { findZones };
+  return { findZones, interiorRooms, besideBath };
 })(geometry, surfaceClipper);
 const corridorWalls = (function createCorridorWalls() {
   const SNAP = .025, MIN_WALL = .4, MAX_WALL = 1.25, MIN_WIDTH = 3, MAX_WIDTH = 8;
@@ -43764,6 +44418,311 @@ const quantitySummaryUIFactory = (function createQuantitySummaryUI({document,sta
   }
   return {bind};
 });
+const unitProjectIndexFactory = (function createUnitProjectIndex({getState,documents,open,read,scan,render}) {
+  let current=null,task=null,cache=null;
+  function source(){
+    const s=getState(),workspace=s.estimation?.workspace,project=workspace?.project?.id;
+    if(!project||!s.pdf||!workspace.documents?.length)return null;
+    const docs=documents(),active=docs.find(d=>d.key===s.documentKey);
+    if(!active)return null;
+    const set=workspace.unitTakeoff?.sets?.[0];
+    const eligible=docs.filter(d=>{
+      if(d.key===active.key)return false;
+      const doc=workspace.documents.find(f=>f.fingerprint===d.key);
+      return doc&&doc.discipline!=='design'&&!/(?:design|finis|int[eé]rieur|agrandi|unit[eé]s?|d[eé]tails?|structure|m[eé]canique)/i.test(d.type+' '+d.name)
+        &&(doc.discipline==='architecture'||/architec|[eé]tages?|niveaux?|plans?\s+de\s+plancher|floor/i.test(d.type+' '+d.name));
+    });
+    const doc=set?.levels?docs.find(d=>d.key===set.levels&&d.key!==active.key):eligible.length===1?eligible[0]:null;
+    if(!doc)return null;
+    const key=JSON.stringify([project,doc.key,doc.pages,doc.excludedPages||[]]);
+    return {key,doc,set:set?.levels===doc.key?set:null};
+  }
+  function result(){
+    if(!current)return null;
+    const ref=source();
+    if(!ref||ref.key!==current.key)return null;
+    if(!ref.set?.edits?.length)return current;
+    const book=new Map();
+    for(const [page,rows] of current.book){
+      const byNumber=new Map(rows.map(row=>[row.code,row]));
+      for(const e of ref.set.edits){
+        if(e.page!==page||e.code.endsWith('.M'))continue;
+        if(e.mode==='exclude')byNumber.delete(e.code);
+        else if(e.added||byNumber.has(e.code))byNumber.set(e.code,{code:e.code,type:e.type||byNumber.get(e.code)?.type||null});
+      }
+      if(byNumber.size)book.set(page,[...byNumber.values()]);
+    }
+    return {...current,book};
+  }
+  function refresh(){
+    current=null;task=null;
+    const ref=source();
+    if(!ref)return;
+    const {key,doc}=ref,s=getState(),token=s.indexToken,pdf=s.pdf;
+    if(cache?.key===key){current=cache;render();return;}
+    const valid=()=>getState().indexToken===token&&getState().pdf===pdf&&source()?.key===key;
+    const run={token,pdf};
+    task=run;
+    run.promise=(async()=>{
+      let handle;
+      const book=new Map(),titles=new Map(),excluded=new Set(doc.excludedPages);
+      try{
+        handle=await open(doc.key);
+        if(handle.pdf.numPages!==doc.pages)return;
+        for(let page=1;page<=doc.pages;page++){
+          if(!valid())return;
+          if(excluded.has(page))continue;
+          const info=await read(handle,page);
+          if(!valid())return;
+          const sheet={code:info.code||'',title:info.title||''};
+          const rows=scan(sheet,page,info);
+          if(rows.length){book.set(page,rows);titles.set(page,sheet);}
+          await new Promise(resolve=>setTimeout(resolve,0));
+        }
+        if(valid()&&book.size)cache=current={key,book,titles,name:doc.name};
+      }catch{
+        // Un original indisponible ne doit pas effacer les repères actifs.
+      }finally{
+        try{await handle?.release();}catch{}
+        if(task===run){task=null;if(valid())render();}
+      }
+    })();
+    return run.promise;
+  }
+  return {refresh,result,busy:()=>!!task&&task.token===getState().indexToken&&task.pdf===getState().pdf};
+});
+const takeoffTransform = (function createTakeoffTransform() {
+  const finite=p=>Number.isFinite(p?.x)&&Number.isFinite(p?.y);
+  const normalize=(degrees,period=360)=>{
+    if(!Number.isFinite(degrees))throw new Error('Angle de pose invalide.');
+    const value=degrees%period;
+    return value<0?value+period:value||0;
+  };
+
+  function transform(item,action,pivot,viewDegrees=0) {
+    if(!['left','right','horizontal','vertical'].includes(action))throw new Error('Transformation de relevé inconnue.');
+    if(!finite(pivot)||!Number.isSafeInteger(viewDegrees)||viewDegrees%90!==0)throw new Error('Centre ou orientation de la vue invalide.');
+    if(!Array.isArray(item?.points)||!item.points.length)throw new Error('Tracé absent.');
+
+    // Coordonnées du plan, y vers le bas. Seuls les deux miroirs échangent
+    // leurs axes quand la vue pivote d'un quart de tour.
+    const turn=action==='right'?90:action==='left'?-90:0;
+    const flipX=(action==='horizontal')!==(viewDegrees%180!==0);
+    const angle=(value,period)=>normalize(turn?value+turn:(flipX?180:0)-value,period);
+    function move(point) {
+      if(!finite(point))throw new Error('Coordonnées du tracé invalides.');
+      const dx=point.x-pivot.x,dy=point.y-pivot.y;
+      let x=point.x,y=point.y;
+      if(turn===90){x=pivot.x-dy;y=pivot.y+dx;}
+      else if(turn===-90){x=pivot.x+dy;y=pivot.y-dx;}
+      else if(flipX)x=pivot.x-dx;
+      else y=pivot.y-dy;
+      if(!Number.isFinite(x)||!Number.isFinite(y))throw new Error('Coordonnées transformées invalides.');
+      return {...point,x,y};
+    }
+    const ring=points=>points.map(move);
+    const sanitary=proof=>{
+      const result={...proof};
+      for(const key of ['basinRing','drainRing','footprintRing']){
+        if(proof[key])result[key]=ring(proof[key]);
+      }
+      if(proof.wallSupportSegments)result.wallSupportSegments=proof.wallSupportSegments.map(segment=>({
+        ...segment,a:move(segment.a),b:move(segment.b)
+      }));
+      return result;
+    };
+
+    // Ne pas réordonner les sommets : les départs de section et les repères
+    // d'extrémité doivent conserver leurs indices, même après un miroir.
+    const out=structuredClone(item);
+    out.points=ring(out.points);
+    if(out.extraContours)out.extraContours=out.extraContours.map(ring);
+    if(out.holes)out.holes=out.holes.map(ring);
+    if(out.subzones)out.subzones=Object.fromEntries(Object.entries(out.subzones).map(([id,points])=>[id,ring(points)]));
+    if(out.entranceReference)out.entranceReference=ring(out.entranceReference);
+    if(out.entranceJoints)out.entranceJoints=out.entranceJoints.map(joint=>({...joint,points:ring(joint.points)}));
+    if(out.fixtureCuts)out.fixtureCuts=out.fixtureCuts.map(cut=>({
+      ...cut,points:ring(cut.points),...(cut.absorbedHoles?{absorbedHoles:cut.absorbedHoles.map(ring)}:{})
+    }));
+    if(out.fixturePending)out.fixturePending=out.fixturePending.map(hint=>{
+      if(hint.cx===undefined&&hint.cy===undefined)return hint;
+      const {x:cx,y:cy}=move({x:hint.cx,y:hint.cy});
+      return {...hint,cx,cy};
+    });
+    if(out.sanitaryEvidence)out.sanitaryEvidence=out.sanitaryEvidence.map(sanitary);
+    if(out.sanitarySource?.identityRing)out.sanitarySource.identityRing=ring(out.sanitarySource.identityRing);
+    if(out.sanitarySource?.geometry)out.sanitarySource.geometry=sanitary(out.sanitarySource.geometry);
+
+    // Un mur linéaire se calcule sur son développé local en pouces. Un sol
+    // se calcule directement dans les coordonnées de la feuille.
+    if(item.kind==='linear'&&item.work?.lineRole==='wall'&&!item.wallTakeoff?.elevation)return out;
+    if(out.tiling){
+      out.tiling.reviewedSignature='';
+      if(out.tiling.source?.startsWith('architectural-')){
+        out.tiling.source='manual';
+        delete out.tiling.sourceRef;
+      }
+      // Le départ implicite d'une trame rectangulaire est le coin supérieur
+      // gauche avant transformation. Les tapis suivent leur propre corridor.
+      if(!out.layout&&item.kind==='area'&&!/^TAP/.test(item.material||'')){
+        const origin={x:Infinity,y:Infinity};
+        for(const p of item.points){origin.x=Math.min(origin.x,p.x);origin.y=Math.min(origin.y,p.y);}
+        out.layout={origin,angle:0,joint:0};
+      }
+    }
+    const layout=out.layout;
+    if(layout){
+      layout.origin=move(layout.origin);
+      layout.angle=angle(layout.angle);
+      // En quinconce, la rangée de départ doit rester une rangée paire.
+      // Inverser l'axe qui porte le décalage d'une demi-tuile préserve
+      // cette alternance. Pour un décalage en X, conserver le sens de Y.
+      if(!turn&&out.tiling){
+        const {width,height,pattern}=out.tiling;
+        const square=Math.abs(width-height)<1e-7;
+        const brick=pattern==='brick'||pattern===undefined&&!square&&/^TAP/.test(out.material||'');
+        if(brick&&(square||width>height))layout.angle=normalize(layout.angle+180);
+      }
+      // L'angle du corridor est recalculé à partir du tracé. Ce décalage
+      // relatif ne change de sens que lors d'une réflexion.
+      if(layout.autoRotation!==undefined&&!turn)layout.autoRotation=normalize(-layout.autoRotation);
+      if(layout.rollAngle!==undefined)layout.rollAngle=angle(layout.rollAngle,180);
+      else if(turn&&[0,90].includes(layout.rollDirection))layout.rollDirection=90-layout.rollDirection;
+    }
+    return out;
+  }
+  return {transform};
+})();
+const unitDiscovery = (function createUnitDiscovery(physicalUnits, quantityTransfer) {
+  const cache=new WeakMap(), limit=3000;
+  const normalize=value=>String(value??'').trim().toUpperCase();
+  const order=new Intl.Collator('fr-CA',{numeric:true});
+  const byCode=(a,b)=>order.compare(a.code,b.code)||a.code.localeCompare(b.code);
+  const token=label=>label?.physicalUnit||{label:label?.text};
+
+  function scan(sheet,page,info) {
+    if(!Number.isSafeInteger(page)||page<1||!Array.isArray(info?.labels)||!info.labels.length||
+       info.readError||info.excerpt||sheet?.excerpt)return [];
+    // Vérifier le contexte même si le PDF est en cache. Le titre et le statut
+    // d'extrait peuvent changer sans nouvelle lecture de la couche de texte.
+    const floor=quantityTransfer.floorContext(sheet,page,info);
+    if(floor.title&&!floor.primary)return [];
+    for(const title of [floor.title,info.title,sheet?.custom]){
+      if(quantityTransfer.excludedFloorTitle(title)||
+        /\b(?:EXTRAIT|EXCERPT|CUISINE|ÉBÉNISTERIE|EBENISTERIE|UNIT[ÉE]S? TYPES?)\b/i.test(title||''))return [];
+    }
+    let entry=cache.get(info);
+    if(!entry||entry.labels!==info.labels||entry.count!==info.labels.length){
+      // roster exige un numéro de logement explicite ou une paire type-numéro.
+      // Les numéros isolés (cotes, portes) ne deviennent pas des logements.
+      const rows=physicalUnits.roster(info.labels.map(token));
+      entry={labels:info.labels,count:info.labels.length,rows:rows.length<=limit?rows:[]};
+      cache.set(info,entry);
+    }
+    return entry.rows.map(row=>({...row}));
+  }
+
+  function combine(saved,observed,legacy=[]) {
+    const merged=new Map();
+    for(const source of [saved,observed,legacy]){
+      if(!Array.isArray(source)||!source.length)continue;
+      const rows=physicalUnits.roster(source);
+      // Ne jamais publier une partie arbitraire d'un registre excessif.
+      if(rows.length>limit||merged.size+rows.filter(row=>!merged.has(row.code)).length>limit)continue;
+      for(const row of rows){
+        if(!merged.get(row.code)?.type)merged.set(row.code,row);
+      }
+    }
+    return [...merged.values()].sort(byCode);
+  }
+
+  function locate({sheet,page,info,rows,contains}) {
+    const empty={unit:null,ambiguous:false};
+    const observed=scan(sheet,page,info);
+    if(!observed.length||typeof contains!=='function')return empty;
+    let match=null;
+    for(const label of info.labels){
+      if(!Number.isFinite(label?.cx)||!Number.isFinite(label?.cy))continue;
+      const [row]=physicalUnits.roster([token(label)]);
+      if(!row||!contains({x:label.cx,y:label.cy}))continue;
+      if(match&&match.code!==row.code)return {unit:null,ambiguous:true};
+      // Le texte simple et son couple type-numéro peuvent être surimprimés.
+      if(!match||!match.label.physicalUnit&&label.physicalUnit)match={label,code:row.code};
+    }
+    if(!match)return empty;
+    const row=(rows??observed).find(unit=>unit.code===match.code);
+    if(!row)return empty;
+    const identity=physicalUnits.identity(match.label);
+    return {unit:{...identity,code:row.code,type:row.type??null,label:identity.label||'UNITÉ '+row.code},ambiguous:false};
+  }
+
+  function similar(type,inventory) {
+    const wanted=normalize(type);
+    if(!wanted||!inventory)return [];
+    const entries=inventory instanceof Map||Array.isArray(inventory)?inventory:Object.entries(inventory);
+    const result=[];
+    for(const [key,rows] of entries){
+      const page=Number(key);
+      if(!Number.isSafeInteger(page)||page<1||!Array.isArray(rows))continue;
+      // Ne jamais rabattre un type inversé ou une variante sur le type de base.
+      for(const row of physicalUnits.roster(rows)){
+        if(normalize(row.type)===wanted)result.push({page,...row});
+      }
+    }
+    return result.sort((a,b)=>a.page-b.page||byCode(a,b));
+  }
+
+  // Un repère imprimé appartient au logement entier. Une petite pièce sans
+  // repère peut en reprendre le type si elle reste dans le même agrandi.
+  function detailView(item,views,layout) {
+    const points=item?.points;
+    if(!points?.length||!views?.length||!layout?.at||item.extraContours?.length)return null;
+    let x=Infinity,y=Infinity,right=-Infinity,bottom=-Infinity;
+    for(const p of points){
+      x=Math.min(x,p.x);y=Math.min(y,p.y);right=Math.max(right,p.x);bottom=Math.max(bottom,p.y);
+    }
+    const cell=layout.at(x,y);
+    if(!cell||cell.ceiling||layout.at(right,bottom)!==cell||layout.at(right,y)!==cell||layout.at(x,bottom)!==cell)return null;
+    const matches=views.filter(v=>v.type===cell.type&&layout.at(v.x,v.y)===cell);
+    return matches.length===1?matches[0]:null;
+  }
+
+  // Lecture consultative des listes saisies sur un agrandi. « 4-20 » est
+  // un numéro à part entière. Deux numéros reliés peuvent aussi être une plage.
+  function compareList(value,numbers) {
+    const text=normalize(value);
+    if(!numbers?.length||!text||numbers.includes(text))return null;
+    const list=/^\d{3,5}(?:\s*-\s*\d{3,5}){2,}$/.test(text)||/^\d{3,5}(?:\s*[,;/]\s*\d{3,5})+$/.test(text);
+    if(!list&&!/^\d{3,5}$/.test(text))return null;
+    const manual=new Set(text.split(/\s*[-,;/]\s*/));
+    const onPlan=new Set(numbers);
+    const missing=list?[...onPlan].filter(n=>!manual.has(n)):[];
+    const unexpected=[...manual].filter(n=>!onPlan.has(n));
+    return missing.length||unexpected.length?{missing,unexpected}:null;
+  }
+
+  // Le choix d'un utilisateur est réutilisable comme raccourci de saisie.
+  // Aucun contour, numéro de logement ou multiplicateur n'est recopié.
+  // Les choix non validés restent sur la feuille courante.
+  function finishExamples(items,approved,finishes,currentPage) {
+    const choices=new Map(),byId=new Map();
+    for(const [key,entry] of finishes){
+      if(entry.ignored||entry.conflict||entry.workingDraft||entry.scope!=='units'||!entry.usages?.includes('floor'))continue;
+      for(const id of [entry.id,...(entry.aliases||[])])if(id)byId.set(id,{key,entry});
+    }
+    for(const item of items){
+      const work=item.work;
+      if(item.kind!=='area'||work?.specificationOrigin!=='manual'||work.included===false||work.roomBoundary||
+         work.locationScope==='common'||item.wallTakeoff||item.measureOnly||item.overlapReview||
+         item.status!=='confirmée'&&!approved.has(item.page)&&item.page!==currentPage)continue;
+      const match=byId.get(work.specificationId);
+      if(!match||choices.has(match.key))continue;
+      choices.set(match.key,{key:match.key,code:match.entry.code,page:item.page});
+    }
+    return [...choices.values()];
+  }
+  return {scan,combine,locate,similar,detailView,compareList,finishExamples};
+})(physicalUnits,quantityTransfer);
 const quantityTransferUIFactory = (function createQuantityTransferUI({document,getReport,transfer,review,getReview,getFollowup,saveReview,openSource,openHistory,encodeWorkbook,downloadBlob,openDialog,closeDialog,toast,projectName,summaryUI,openMethods}) {
   /* JMC-BN — Adaptations locales de Row Expand, Heatmap Chart, Bounding Box Citations,
      Decision Inbox et Approval Queue. Notices MIT des composants de référence.
@@ -46020,7 +46979,7 @@ const atelierCommandRailFactory = (function createAtelierCommandRail(options={})
   function install(){if(installed)return;installed=true;const rail=doc.querySelector('.atelier-command-rail'),tools=$('workspaceTools');if(!rail||!tools)return;
     const analysisIds=['stepDetect','baseboardAnalysisBtn','learningCenterBtn','detectSanitaryBtn','devisToolBtn','pdfFinishSearchBtn','pdfSheetLinksBtn','legendToolBtn','wallTakeoffBtn'];options.detachRibbon?.(analysisIds);
     const analysis=panel('planAnalysisPanel','Analyse des plans','planAnalysisClose'),more=panel('projectToolsPanel','Autres commandes','projectToolsClose');
-    group(analysis,'Détection automatique',[['stepDetect','Détecter les surfaces','Choisir les feuilles et vérifier les contours proposés'],['baseboardAnalysisBtn','Analyse des plinthes','Associer les plinthes aux finis et aux locaux, puis suivre les murs'],['detectSanitaryBtn','Douches et bains-douches','Repérer les appareils et vérifier les emprises au sol'],['wallTakeoffBtn','Relevé mural','Préparer les dosserets et la céramique murale'],['learningCenterBtn','Centre d’apprentissage','Comparer les tracés et retrouver des corrections validées']]);
+    group(analysis,'Détection automatique',[['stepDetect','Détecter les surfaces','Choisir les feuilles et vérifier les contours proposés'],['validationCenterBtn','Centre de validation','Vérifier les oublis, les doublons et les finis par étage'],['baseboardAnalysisBtn','Analyse des plinthes','Associer les plinthes aux finis et aux locaux, puis suivre les murs'],['detectSanitaryBtn','Douches et bains-douches','Repérer les appareils et vérifier les emprises au sol'],['wallTakeoffBtn','Relevé mural','Préparer les dosserets et la céramique murale'],['learningCenterBtn','Centre d’apprentissage','Comparer les tracés et retrouver des corrections validées']]);
     group(analysis,'Lecture et recherche',[['devisToolBtn','Devis & finis','Produits et prescriptions des plans'],['pdfFinishSearchBtn','Rechercher dans les plans','Codes de finis et texte dans tous les PDF'],['pdfSheetLinksBtn','Liens sur le plan','Activer ou désactiver les repères et leurs aperçus'],['legendToolBtn','Lire une légende','Texte PDF, OCR local disponible ou saisie manuelle']]);
     const note=doc.createElement('p');note.className='atelier-panel-note';note.textContent='Les résultats restent à vérifier. Les recherches de texte et les liens ne sont pas tous des traitements IA.';analysis.append(note);
     group(more,'Plans et relevés',[['stepOpen','Ajouter un plan','PDF ou image — également accessible dans Projet et pages'],['saveProjectBtn','Exporter le relevé · JSON','Relevé seul, sans les plans originaux · Ctrl+S']]);
@@ -50277,7 +51236,7 @@ function bindPlanFolderSummary(summary,select,newName) {
 }
 function planFilingDetails(prefix,existingItem=null,includeName=true) {
   const context=existingItem?surfaceLocation(existingItem,workOf(existingItem)):null;
-  const rows=context?.unitRows||S.settings.unitInventory?.[S.page]||physicalUnits.roster(S.items.filter(item=>item.page===S.page).map(item=>item.detectedUnit));
+  const rows=context?.unitRows||unitRowsOnSheet(S.page);
   return `<details id="${prefix}Filing" class="trace-details plan-filing"><summary>Dossier et finis</summary>
     <div class="trace-fields">
       <label class="trace-field"><span class="trace-caption">Dossier</span><select id="${prefix}Folder">${folderOptions(existingItem?.folderId)}${S.folders.length<200?'<option value="__new_surface_folder__">Créer un dossier…</option>':''}</select></label>
@@ -50376,7 +51335,7 @@ function catalogueMaterialEditor(code='') {
       remember();
       S.estimation.materialLibrary=library;
       if(Object.hasOwn(S.estimation.catalog,reference))S.estimation.catalog[reference]={...S.estimation.catalog[reference],name};
-      if(!material){S.activeSpecification=null;S.material=reference;}
+      if(!material){S.activeSpecification=null;S.material=reference;S.explicitTraceMaterial=S.material;}
       S.detectorCache=null;
       save();closeDialog();refresh();
       if(!S.selection.size)$('[data-library-edit="'+reference+'"]')?.focus();
@@ -50405,7 +51364,7 @@ function bindMaterialLibrary(host) {
   $('#openMouldingTakeoff',host).onclick=()=>mouldingTakeoffDialog();
   $$('[data-library-edit]',host).forEach(button=>{button.onclick=()=>catalogueMaterialEditor(button.dataset.libraryEdit);});
   $$('[data-material]',host).forEach(button=>{button.onclick=()=>{
-    S.activeSpecification=null;S.material=button.dataset.material;
+    S.activeSpecification=null;S.material=button.dataset.material;S.explicitTraceMaterial=S.material;
     renderInspector();$('[data-material="'+S.material+'"]',host)?.focus();
   };});
   $$('[data-moulding]',host).forEach(button=>{button.onclick=()=>{
@@ -50787,10 +51746,18 @@ function recordContourAudit(item,previous) {
   recordReleveAudit('contour',String(item.name||'Surface').slice(0,140)+quantity,item.page||S.page);
 }
 function snapshot() {
-  return structuredClone({items:S.items, folders:S.folders||[],scales:S.scales, scaleMeta:S.scaleMeta,
+  const copy=structuredClone({items:S.items, folders:S.folders||[],scales:S.scales, scaleMeta:S.scaleMeta,
     selected:S.selected,selection:[...S.selection],sheetNames:S.sheetNames,settings:S.settings,dividers:S.dividers,detectBounds:S.detectBounds,project:S.project,estimation:S.estimation,
     reviewByPage:S.reviewByPage||{},reviewBatchPages:S.reviewBatchPages||[],reviewOpen:!!S.reviewOpen,previewFocus:S.previewFocus,
     previewSelection:[...(S.previewSelection||[])],previewSelectionPage:S.previewSelectionPage});
+  // Les contours bruts ne changent pas. Garder leur référence avec le paquet
+  // cloné, mais recalculer les différences sur les mesures après annulation.
+  if(typeof takeoffCoverageResults!=='undefined')for(const [page,pack] of Object.entries(copy.reviewByPage)){
+    const result=coverageOnPage(S.reviewByPage[page],+page);
+    if(result?.status==='complete')takeoffCoverageResults.set(pack,{status:'complete',scale:result.scale,
+      bounds:copy.detectBounds?.[page]||null,rooms:result.rooms,admitted:result.admitted});
+  }
+  return copy;
 }
 function remember() {
   S.pointRedo=null;
@@ -51036,7 +52003,7 @@ function openDocument(key,name,pdf,pages,importProgress=null,initialRecord=null)
   S.reviewByPage={};S.reviewOpen=false;S.detectionNotes=[];S.detectJob=null;S.analysisProgress=null;S.importProgress=importProgress;
   if($('#reviewPanel')){$('#reviewPanel').hidden=true;$('.app').classList.remove('review-open');}
   clearPageCropDrag();
-  S.specificationJob=null;S.activeSpecification=null;S.documentKey = key; S.fileName = name; S.pdf = pdf; S.pages = logicalPages; S.page = 1;S.libraryEmpty=false;
+  S.specificationJob=null;S.activeSpecification=null;S.explicitTraceMaterial=null;S.documentKey = key; S.fileName = name; S.pdf = pdf; S.pages = logicalPages; S.page = 1;S.libraryEmpty=false;
   S.items = Array.isArray(record.items) ? record.items.map(item=>item.sportFinish?withLegacySportName(item):item) : [];S.folders=Array.isArray(record.folders)?record.folders:[];
   S.scales=record.scales||{};S.scaleMeta=record.scaleMeta||{};S.pageInfo={};S.sheetNames=record.sheetNames||{};S.settings={doorInches:36,minArea:1,threshold:180,bathroomMaterial:'CER-12X24',surfaceDisplay:'materials',surfaceLabels:true,...record.settings};S.dividers=record.dividers||{};S.detectBounds=record.detectBounds||{};S.estimation=record.estimation||{catalog:{},group:'project'};S.detectorCache=null;S.preview=null;S.indexedPages=0;S.indexing=false;++S.indexToken;
   S.estimation=projectSession.attach(record)||S.estimation;
@@ -51154,7 +52121,13 @@ async function loadFile(file,options={}) {
         // Un fichier Design importé avant l'architecture a pu perdre son tour
         // d'indexation. Le relire depuis la bibliothèque sans quitter le plan.
         if(S.estimation.workspace?.documents?.length)S.indexTask.then(()=>{
-          if(token===S.loadVersion&&S.indexToken===indexToken&&S.pdf===pdf)designFinishReader.scan();
+          if(token===S.loadVersion&&S.indexToken===indexToken&&S.pdf===pdf){
+            designFinishReader.scan();
+            if(![...indexedUnitBook().values()].some(rows=>rows.length)){
+              unitProjectIndex.refresh();
+              if(unitProjectIndex.busy())renderUnitInventory();
+            }
+          }
         });
       }
     } else {
@@ -51221,7 +52194,11 @@ async function showPage(number,options={}) {
       }
     }
     S.page=number;S.plan=offscreen;S.pageInfo[number]=info;
-    if(!crops?.[number]){rememberSheet(number,info);pdfIntelligenceUI?.capture(S.documentKey,number,info);}
+    if(!crops?.[number]){
+      rememberSheet(number,info);
+      if(!options.readOnly&&info.labels?.length)indexUnitPage(number,info);
+      pdfIntelligenceUI?.capture(S.documentKey,number,info);
+    }
     S.detectorCache=null;S.preview=null;S.previewFocus=null;S.previewSelection=new Set();S.selectionBox=null;S.fixturePreview=null;S.dragging=null;S.tool='select'; S.draft = []; setSelection([]); S.anchorId = null;
     if (!crops?.[number] && !options.preserveQuantities && !S.scales[number] && info.candidates.length === 1 && !info.ambiguous) {
       const candidate = info.candidates[0]; S.scales[number] = candidate.feetPerInch / PDF_DPI;
@@ -51546,7 +52523,9 @@ async function indexDocument(pdf,options={}) {
       // Conserver la version la plus récente, notamment ses tracés vectoriels.
       const info=S.pageInfo[n]||readInfo;
       if(!info.code&&labels[n-1]&&/^[A-Z]/.test(labels[n-1]))info.code=labels[n-1];
-      S.pageInfo[n]=info;rememberSheet(n,info);pdfIntelligenceUI?.capture(key,n,info);
+      S.pageInfo[n]=info;rememberSheet(n,info);
+      if(!options.readOnly&&info.labels?.length)indexUnitPage(n,info);
+      pdfIntelligenceUI?.capture(key,n,info);
       if(specificationJob)specificationReadPage(specificationJob,finishInfo.outlineLegend?{...finishInfo,code:info.code}:info,n);
       if(!options.preserveQuantities&&!S.scales[n]&&info.candidates.length===1&&!info.ambiguous) {
         const candidate=info.candidates[0];S.scales[n]=candidate.feetPerInch/PDF_DPI;
@@ -51554,6 +52533,7 @@ async function indexDocument(pdf,options={}) {
       }
       S.indexedPages=n;renderPages();
       if(n===S.page)refresh();
+      else if(info.labels?.length&&S.plan)renderUnitInventory();
       await new Promise(resolve=>setTimeout(resolve,0));
     }
   }finally {
@@ -53230,7 +54210,7 @@ function finishArea(points,method='Tracé polygonal',interiorParent=null) {
   const item={id:uid(),kind:'area',name:label+' '+number,material,
     points:structuredClone(points),holes:[],qty:area(points)*S.scale*S.scale,waste:0,wasteConfirmed:false,work:{layer:S.settings.activeLayer||'finish'},page:S.page,status:'à valider',method:grid?'Tracé avec grille':method};
   if(!setup)item.work=workOf(item);
-  let createdFolder=null;
+  let createdFolder=null,recognition=null;
   if(interiorParent) {
     const {baseboard,wall,revisionMatchId,...placement}=workOf(interiorParent);
     item.work=workOf({...item,work:placement});
@@ -53244,9 +54224,20 @@ function finishArea(points,method='Tracé polygonal',interiorParent=null) {
       catch(error){return toast(error.message);}
     }
   }else if(setup){
-    try{createdFolder=applySurfaceTraceSetup(item,setup.fields);}
-    catch(error){return toast(error.message);}
-  }else applyActiveSpecification([item]);
+    try{
+      recognition=recognizeSurfaceTrace(item,setup.fields);
+      createdFolder=applySurfaceTraceSetup(item,recognition);
+    }catch(error){return toast(error.message);}
+  }else {
+    applyActiveSpecification([item]);
+    if(S.pdf&&['area','rectangle'].includes(S.tool)&&!item.work.roomBoundary){
+      const fields={scope:'auto',finish:item.material,waste:null,finishLocked:!!S.activeSpecification||S.explicitTraceMaterial===S.material};
+      try{
+        recognition=recognizeSurfaceTrace(item,fields);
+        if(recognition.recognizedUnit||recognition.recognizedType||recognition.autoFinish)applySurfaceTraceSetup(item,recognition);
+      }catch(error){return toast(error.message);}
+    }
+  }
   let items=S.items,overlap=null;
   if(interiorParent){
     items=structuredClone(S.items);
@@ -53262,6 +54253,7 @@ function finishArea(points,method='Tracé polygonal',interiorParent=null) {
   if(interiorParent){interiorTrace=null;toast('Zone intérieure ajoutée. Choisissez son fini dans les propriétés.');}
   else if(overlap)toast('Surface enregistrée. '+surfaceOverlapMessage(1,!overlap.polygons.length));
   else if(grid?.optimizePose)surfaceEditor(item.id,false,true);
+  else if(recognition){const message=recognizedTraceMessage(recognition,item);if(message)toast(message);}
 }
 function forgetAutomaticMeasures(ids) {
   // The review pack is transient. A reopened draft still retains its original
@@ -53488,7 +54480,7 @@ function openDialog(title,body,kind='') {
   installMovableWindow($('.v4-dialog'),$('.v4-dialog > header'));
   $('#closeV4Dialog').onclick=closeDialog;$('#closeV4Dialog').focus();
 }
-function closeDialog() {traceReportsUI?.dialogClosed();$('#overlay').innerHTML='';S.preview=null;S.fixturePreview=null;S.dialogReturnFocus?.focus?.();draw();}
+function closeDialog() {traceReportsUI?.dialogClosed();const keepPreview=S.reviewOpen&&$('#validationCenter');$('#overlay').innerHTML='';if(!keepPreview)S.preview=null;S.fixturePreview=null;S.dialogReturnFocus?.focus?.();draw();}
 function helpDialog() {
   const rows=[
     ['Molette','Zoom centré sur le pointeur'],['Bouton central / Espace + glisser','Déplacer le plan'],
@@ -54286,6 +55278,131 @@ function selectSurfaceAt(point,event) {
   else if(!(event.ctrlKey||event.metaKey||event.shiftKey)){S.previewFocus=null;setSelection([]);refresh();}
 }
 
+// Les quatre outils transforment la sélection réelle dans le repère de la
+// feuille. Ils n'utilisent ni la rotation du PDF ni la commande de pose.
+const transformCommands=[
+  ['left','Gauche','Faire pivoter à gauche','90° vers la gauche'],
+  ['right','Droite','Faire pivoter à droite','90° vers la droite'],
+  ['vertical','Vertical','Retourner à la verticale','Inverser le haut et le bas'],
+  ['horizontal','Horizontal','Retourner à l’horizontale','Inverser la gauche et la droite']
+];
+function transformIcon(action){
+  const turn=action==='left'||action==='right';
+  const shape=turn?'<path d="M3 20 10 4v16Z" fill="#2475aa"/><path d="M12 20V10l10 10Z" fill="#96a7b5"/><path d="M20 12V9q0-4-5-4h-1m3-3-3 3 3 3" fill="none" stroke="#148665" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>':
+    '<path d="M4 10V3l16 7Z" fill="#96a7b5"/><path d="M4 14v7l16-7Z" fill="#2475aa"/><path d="M2 12h20" stroke="currentColor" stroke-width="1.2" stroke-dasharray="2 1.4"/>';
+  const transform=action==='right'?'translate(24 0) scale(-1 1)':action==='horizontal'?'rotate(90 12 12)':'';
+  return '<svg width="23" height="23" viewBox="0 0 24 24" aria-hidden="true"><g transform="'+transform+'">'+shape+'</g></svg>';
+}
+function takeoffSelection(){
+  const selected=S.items.filter(i=>i.page===S.page&&S.selection.has(i.id));
+  if(!selected.length||selected.length!==S.selection.size)return {reason:'Sélectionnez les relevés sur une seule feuille.'};
+  if(!S.plan||S.loading||S.detectJob||S.dragging||S.draft.length)return {reason:'Terminez le tracé ou l’analyse en cours.'};
+  const ids=new Set(selected.map(i=>i.id)),page=S.items.filter(i=>i.page===S.page);
+  const children=new Map();
+  for(const item of page){
+    const id=item.parentId||item.sanitarySource?.parentId;
+    if(!id)continue;
+    if(!children.has(id))children.set(id,[]);
+    children.get(id).push(item.id);
+  }
+  for(const id of ids)for(const child of children.get(id)||[])ids.add(child);
+  const group=page.filter(i=>ids.has(i.id));
+  for(const item of group){
+    if(contourLocked(item))return {reason:'Déverrouillez le tracé et les éléments liés avant de les transformer.'};
+    if(item.work?.roomBoundary||isKitchenElevation(item))return {reason:'Ce contour est lié au dessin d’origine.'};
+    if(item.sanitarySource?.parentId&&!ids.has(item.sanitarySource.parentId))return {reason:'Sélectionnez la salle de bains pour transformer aussi ses appareils.'};
+    if(item.mdfSource||item.floorBaseboardSources?.length)return {reason:'Détachez la plinthe pour transformer son tracé séparément.'};
+    if(!item.points?.length)return {reason:'Le relevé ne contient aucun point.'};
+  }
+  if(group.length===1&&allAreaPoints(group[0]).length<2)return {reason:'Sélectionnez plusieurs points ou un tracé.'};
+  return {selected,ids,group,page};
+}
+function transformTakeoffSelection(action){
+  const request=takeoffSelection();
+  if(request.reason)return toast(request.reason);
+  const {selected,ids,group,page}=request;
+  const box=boundsOf(selected.flatMap(allAreaPoints)),pivot={x:(box.x+box.right)/2,y:(box.y+box.bottom)/2};
+  const changes=new Map(),parents=new Set();
+  try{
+    for(const source of group){
+      const next=takeoffTransform.transform(source,action,pivot,viewRotation());
+      if(!insideSheet(next))throw Error('Le relevé dépasserait la feuille.');
+      if(next.kind==='area'){
+        if(!validPolygon(next.points)||next.extraContours&&!surfaceEditing.validContours(next)||
+          !strictInteriorHoles(next).every(ring=>outerContains(next,ring)))throw Error('Le contour ou une découpe est invalide.');
+        if(next.parentId&&!ids.has(next.parentId))parents.add(next.parentId);
+      }
+      changes.set(next.id,next);
+    }
+    // Les sous-zones indépendantes changent aussi le trou de leur parent.
+    for(const id of parents){
+      const parent=page.find(i=>i.id===id);
+      if(!parent||contourLocked(parent))throw Error('Vérifiez la surface parente et son verrouillage.');
+      const copy={...parent,subzones:{...parent.subzones}};
+      const moving=group.filter(i=>i.parentId===id);
+      for(const child of moving)delete copy.subzones[child.id];
+      for(const child of moving){
+        const next=changes.get(child.id);
+        if(next.extraContours?.length||!containsRing(copy,next.points))throw Error('La zone sortirait de sa surface ou croiserait une découpe.');
+        copy.subzones[next.id]=structuredClone(next.points);
+      }
+      changes.set(id,copy);
+    }
+    const peers=page.map(i=>changes.get(i.id)||i);
+    for(const source of group){
+      const next=changes.get(source.id);
+      if(!isOverlapSurface(next))continue;
+      const room=S.estimation.workspace?.rooms.find(r=>r.id===next.work?.roomId);
+      if(room)zones.validate({zone:next,room,peers:peers.filter(i=>i.id!==next.id),documentKey:S.documentKey,page:S.page});
+      const bounds=boundsOf(allAreaPoints(next));
+      for(const other of page){
+        if(ids.has(other.id)||other.id===next.parentId||!isOverlapSurface(other)||zones.layer(other)!==zones.layer(next))continue;
+        const b=boundsOf(allAreaPoints(other));
+        if(b.x>=bounds.right||b.right<=bounds.x||b.y>=bounds.bottom||b.bottom<=bounds.y)continue;
+        const overlap=surfaceEditing.netOverlap(next,other).area;
+        if(overlap>1e-7&&overlap>surfaceEditing.netOverlap(source,other).area+1e-7)
+          throw Error('Le tracé chevaucherait « '+other.name+' ».');
+      }
+    }
+  }catch(error){toast(error.message+' Sélection inchangée.');return;}
+  remember();
+  for(const changed of changes.values()){
+    if(changed.kind==='area')syncEditedSurface(changed,true);
+    else {changed.status='à valider';changed.geometryEdited=true;}
+    if(changed.wallTakeoff)changed.wallTakeoff={...changed.wallTakeoff,reviewed:false};
+  }
+  S.items=S.items.map(i=>{
+    if(changes.has(i.id))return changes.get(i.id);
+    if(changes.has(i.mdfSource?.id)||i.floorBaseboardSources?.some(s=>changes.has(s.id)))return {...i,status:'à valider'};
+    return i;
+  });
+  for(const item of group)if(item.kind==='area')recordContourAudit(changes.get(item.id),item);
+  S.tool='select';setSelection([...S.selection]);save();refresh();
+  toast('Tracé transformé · Quantités nettes conservées. Vérifiez la pose et les éléments liés. Ctrl+Z pour annuler.');
+}
+function renderTakeoffTransforms(host){
+  host?.querySelector('#takeoffTransformTools')?.remove();
+  if(!S.selection.size||!S.plan||!host)return;
+  const {reason}=takeoffSelection();
+  const toolbar=document.createElement('section');
+  toolbar.id='takeoffTransformTools';toolbar.setAttribute('aria-label','Orientation du relevé');
+  toolbar.innerHTML='<div class="transform-title">Orientation du relevé</div><div class="transform-actions">'+
+    transformCommands.map(([key,short,label,description])=>'<button type="button" data-takeoff-transform="'+key+'" aria-label="'+label+'" title="'+esc(reason||description)+'" '+(reason?'disabled':'')+'>'+transformIcon(key)+'<span>'+short+'</span></button>').join('')+'</div>';
+  const anchor=host.querySelector('.quantity')||host.querySelector('.panel-head');
+  if(anchor)anchor.after(toolbar);else host.prepend(toolbar);
+  toolbar.onclick=e=>{
+    const button=e.target.closest('[data-takeoff-transform]');
+    if(button&&!button.disabled)transformTakeoffSelection(button.dataset.takeoffTransform);
+  };
+}
+function focusTakeoffTransforms(){
+  revealTakeoffProperties();
+  const panel=$('#takeoffTransformTools');
+  if(!panel)return;
+  panel.scrollIntoView({block:'nearest'});
+  panel.querySelector('button:not(:disabled)')?.focus({preventScroll:true});
+}
+
 function renderInspector() {
   renderInspectorBase();const host=inspectorPropertiesHost(),item=S.items.find(i=>i.id===S.selected);
   delete host.dataset.arranged;
@@ -54322,6 +55439,7 @@ function renderInspector() {
   specificationUI?.render();
   if(S.selection.size===1)workspaceAppearance?.organizeInspector(host,item?{...item,scaleVerified:item.kind==='count'||isMouldingPoint(item)||S.scaleMeta[item.page]?.verified,viewLocation:quantityTransfer.locationFor(item,S,workOf(item))}:null);
   if(S.selection.size===1&&item?.sanitarySource&&['shower','bath-shower'].includes(item.sanitaryType))renderWallTypeCard(host,item);
+  renderTakeoffTransforms(host);
 }
 function revealTakeoffProperties() {
   if(!specificationUI||S.reviewOpen)return;
@@ -54929,6 +56047,8 @@ async function importProject(file,{active,attach}={}) {
       for(const page of Object.keys(priorCrops||{}))delete S.pageInfo[page];
     }
     for(const key of ['detectionChoices','detectionBaseboardChoices','splitSingleDwelling','sanitaryRejects','sanitaryCountChoices','sanitaryCountRejects','fixtureAnnotationRejects','releveAudit','detectionFinishes','wallSamples','wallFaceReviews','baseboardAnalysis','baseboardSpans','kitchenBacksplash','kitchenBacksplashRejects','unitInventory','floorReviews','traceReports']){if(data.settings&&Object.hasOwn(data.settings,key))S.settings[key]=data.settings[key];else delete S.settings[key];}
+    // Les anciens relevés peuvent contenir un registre vide après la lecture du PDF.
+    for(const [page,info] of Object.entries(S.pageInfo||{}))if(info?.labels?.length&&+page<=S.pages)indexUnitPage(+page,info);
     S.project=String(data.project||S.project).slice(0,200);S.detectorCache=null;S.scale=S.scales[S.page]||null;
     for(let n=1;n<=S.pages;n++)recalculatePage(n);
     applyAutomaticFiling(S.items.filter(item=>item.autoTakeoff||item.sanitarySource||item.takeoffFiling?.mode==='auto').map(item=>item.id));setSelection([]);
@@ -55472,7 +56592,7 @@ function surfaceRoomName(item) {
 function surfaceLocation(item,work) {
   const location=quantityTransfer.locationFor(item,S,work),parent=S.items.find(entry=>entry.id===item.parentId),
     recognized=item.detectedUnit?.code||parent?.detectedUnit?.code||parent?.work?.unit||(!work.unit?location.unit:'');
-  const unitRows=S.settings.unitInventory?.[item.page]||physicalUnits.roster(S.items.filter(row=>row.page===item.page).map(row=>row.detectedUnit));
+  const unitRows=unitRowsOnSheet(item.page);
   const scope=work.locationScope||(work.unit||work.unitId?'unit':'auto');
   return {location,known:scope==='unit'?location.unit:recognized,recognized,unitRows,scope};
 }
@@ -55504,14 +56624,187 @@ function validateSurfaceTraceFields(fields,documentFinishes) {
   if(fields.waste!==null&&!finiteRange(fields.waste,0,1000))throw new Error('Entrez une perte entre 0 et 1 000 %.');
   return {material,entry};
 }
+function recognitionFinishes(page,documentFinishes,target) {
+  const codes=new Set(materialsFor().map(m=>normalizeName(m.code)));
+  const refs=new Set();
+  for(const entry of documentFinishes.values()){
+    if(entry.ignored||entry.conflict||entry.workingDraft)continue;
+    codes.add(normalizeName(entry.code));
+    if(!target||target===entry.scope)refs.add(entry.code);
+  }
+  const printed=new Set(),info=S.pageInfo[page];
+  for(const row of info?.texts||[]){
+    if(row.cx>=info.contentRight||row.cy<=info.height*.06||row.cy>=info.height*.94)continue;
+    const code=normalizeName(String(row.text??'').replace(/^\s*FINI(?:\s+DU\s+PLANCHER)?\s*[:–-]\s*/i,''));
+    if(codes.has(code))printed.add(code);
+  }
+  return {printed:[...printed],refs:[...refs]};
+}
+function traceMatches(type,book,views) {
+  if(!type)return [];
+  const compare=views.length&&![...book.values()].some(rows=>rows.length)?unitProjectIndex?.result()?.book||book:book;
+  const matches=unitDiscovery.similar(type,compare);
+  const numbers=new Set(matches.map(row=>row.code));
+  if(!matches.length)for(const view of views){
+    if(view.type!==type||view.listedType!==type)continue;
+    for(const code of view.listedCodes)numbers.add(code);
+  }
+  return [...numbers];
+}
+function traceExampleTools(host,finish,page,views,finishes) {
+  let update=null;
+  const info=S.pageInfo[page],layout=unitDetailIndex.layout(info,views);
+  const pageItems=S.items.filter(i=>i.page===page&&i.work?.included!==false&&
+    (i.kind==='area'&&!i.work?.roomBoundary&&!i.wallTakeoff||i.kind==='count'&&i.sanitaryType));
+  if(pageItems.length){
+    const lines=document.createElement('div');
+    lines.className='trace-example-lines';
+    host.append(lines);
+    const groups=new Map();
+    for(const item of pageItems){
+      const view=unitDiscovery.detailView(item,views,layout);
+      if(!view)continue;
+      if(!groups.has(view.type))groups.set(view.type,[]);
+      groups.get(view.type).push(item);
+    }
+    update=(type,numbers)=>{
+      const items=groups.get(type)||[],alerts=[],labels=[];
+      for(const item of items){
+        if(item.kind==='count'){labels.push(item.name+' × '+item.qty);continue;}
+        const code=displayCodeForItem(item);
+        labels.push(code+' · '+fmt(item.qty,2)+' pi²');
+        const diff=unitDiscovery.compareList(item.work?.unit,numbers);
+        if(diff?.missing.length)alerts.push(code+' · À vérifier dans la liste saisie — '+diff.missing.join(', '));
+        if(diff?.unexpected.length)alerts.push(code+' · Hors liste pour ce type — '+diff.unexpected.join(', '));
+      }
+      lines.hidden=!labels.length;
+      lines.textContent=labels.length?'Sur cet agrandi · '+labels.join('  /  '):'';
+      for(const message of new Set(alerts)){
+        const alert=document.createElement('div');alert.className='trace-list-alert';
+        alert.textContent=message;lines.append(alert);
+      }
+    };
+  }
+  const examples=unitDiscovery.finishExamples(S.items,new Set(approvedFloorPages()),finishes,page);
+  if(!examples.length)return update;
+  const group=document.createElement('div');
+  group.className='trace-reuse';group.textContent='Mes finis manuels';
+  for(const example of examples){
+    if(!Array.from(finish.options).some(o=>o.value===example.key))continue;
+    const b=document.createElement('button');
+    b.type='button';b.textContent=example.code;
+    b.title='Fini choisi sur '+pageName(example.page)+' · Le tracé et son départ restent à définir';
+    b.onclick=()=>{finish.value=example.key;finish.dispatchEvent(new Event('change',{bubbles:true}));};
+    group.append(b);
+  }
+  if(group.children.length)host.append(group);
+  return update;
+}
+function bindTraceRecognition(form,scope,unit,finish,previous) {
+  const host=$('#surfaceTraceRecognition',form),page=S.page;
+  let locked=previous?!!previous.finishLocked:!!S.activeSpecification||S.explicitTraceMaterial===S.material;
+  const draw=()=>{
+    const book=indexedUnitBook(),views=detailUnitViews(page),rows=book.get(page)||[];
+    const active=scope.value==='unit'?rows.find(row=>row.code===unit.value.trim().toUpperCase()):null;
+    const groups=new Set([...rows.map(r=>r.type),...views.map(v=>v.type)].filter(Boolean));
+    const target=scope.value==='common'?'common':rows.length||views.length||scope.value==='unit'?'units':'';
+    const finishes=detectionDocumentFinishes(),{printed,refs}=recognitionFinishes(page,finishes,target);
+    const choices=[...groups].sort((a,b)=>a.localeCompare(b,'fr-CA',{numeric:true}));
+    const type=active?.type||choices.find(t=>t===$('#traceRecognizedType',host)?.value)||choices[0];
+    const showUnits=scope.value!=='common'&&(rows.length||views.length);
+    const summary=showUnits?(rows.length?rows.length+' logement'+(rows.length>1?'s':''):'Agrandissements')+' · '+choices.length+' type'+(choices.length>1?'s':''):'';
+    const codes=printed.length?printed:refs;
+    const short=(list,n)=>esc(list.slice(0,n).join(', '))+(list.length>n?' et '+(list.length-n)+' autres':'');
+    host.innerHTML='<div class="recognition-summary"><b>Selon le plan</b><span>'+esc(summary||(!S.pdf?'Tracé manuel':S.indexing?'Lecture en cours…':scope.value==='common'?'Espace commun':'Aucune unité identifiée'))+'</span></div>'+
+      (showUnits?'<div class="recognition-matches">'+(type?'<select id="traceRecognizedType" aria-label="Consulter les logements de ce type" title="Consulter les correspondances, sans affecter le tracé" '+(active?.type?'disabled':'')+'>'+choices.map(t=>'<option '+(type===t?'selected':'')+'>'+esc(t)+'</option>').join('')+'</select>':'')+'<span id="traceRecognizedNumbers"></span></div>':'')+
+      '<div>'+(codes.length?'<b>'+(printed.length?'Finis sur la feuille':target==='units'?'Finis des unités':target==='common'?'Finis communs':'Finis du devis')+'</b> · '+short(codes,10):'Aucun code de fini reconnu. Le fini choisi sera conservé.')+'</div>'+
+      (codes.length?'<label class="recognition-auto"><input id="traceRecognizeFinish" type="checkbox" '+(locked?'':'checked')+'>Utiliser le fini si le tracé permet de l’identifier</label>':'')+
+      (scope.value==='auto'&&showUnits?'<small>Le tracé reste unique. Aucun autre logement n’est mesuré.</small>':'');
+    const select=$('#traceRecognizedType',host),text=$('#traceRecognizedNumbers',host);
+    const updateExamples=showUnits&&views.length?traceExampleTools(host,finish,page,views,finishes):null;
+    const numbers=()=>{
+      const codes=select?traceMatches(select.value,book,views):rows.map(row=>row.code);
+      text.textContent=codes.length?codes.join(', '):'Liste à vérifier';
+      text.title=text.textContent;
+      if(select)updateExamples?.(select.value,codes);
+    };
+    if(text)numbers();
+    if(select)select.onchange=numbers;
+    const check=$('#traceRecognizeFinish',host);
+    if(check)check.onchange=()=>{locked=!check.checked;};
+  };
+  scope.addEventListener('change',draw);unit.addEventListener('input',draw);
+  finish.addEventListener('change',()=>{locked=true;const check=$('#traceRecognizeFinish',host);if(check)check.checked=false;});
+  draw();
+  form.refreshRecognition=draw;
+  if(S.indexing&&S.indexTask)S.indexTask.then(()=>{if(form.isConnected&&S.page===page)draw();},()=>{});
+  return ()=>locked||!$('#traceRecognizeFinish',host);
+}
+// La mesure reste manuelle et unique. Aucun autre logement ne reçoit une
+// quantité par simple ressemblance du type ou par proximité du cartouche.
+function recognizeSurfaceTrace(item,fields) {
+  const page=item.page,info=S.pageInfo[page];
+  if(!info||S.settings.pageCrops?.[page]||fields.sportFinish||fields.locationLabel)return fields;
+  const next={...fields},sheet=S.sheetNames[page],rows=unitRowsOnSheet(page);
+  if(fields.scope==='auto'){
+    const result=unitDiscovery.locate({sheet,page,info,rows,contains:p=>insideItem(p,item)});
+    if(result.ambiguous){next.recognitionWarning='Plusieurs logements dans le contour. Vérifiez la localisation.';return next;}
+    if(result.unit){
+      next.recognizedUnit=result.unit;
+      if(!next.name)next.name='UNITÉ '+result.unit.code;
+    }else if(!rows.length){
+      const examples=detailUnitViews(page);
+      if(examples.length){
+        const views=examples.filter(v=>insideItem(v,item)),layout=unitDetailIndex.layout(info,examples);
+        const view=views.length===1?views[0]:!views.length?unitDiscovery.detailView(item,examples,layout):null;
+        if(view&&!layout.onCeiling(item)){
+          next.recognizedType=view.type;
+          next.secondaryTrace=!views.length;
+          if(!next.name)next.name='Type '+view.type;
+        }
+      }
+    }
+  }
+  if(fields.finishLocked||fields.waste!==null||fields.baseboard||!info.texts?.length)return next;
+  const scope=fields.scope==='common'?'common':fields.scope==='unit'||next.recognizedUnit||next.recognizedType?'units':'unspecified';
+  const finishes=detectionDocumentFinishes(),signal=surfaceFinishOnPlan(item,finishes);
+  const entry=finishes.get(signal?.key);
+  if(signal?.ambiguous||entry&&scope!=='unspecified'&&entry.scope!=='unspecified'&&entry.scope!==scope){
+    next.recognitionWarning='Finis à départager dans le contour. Vérifiez le fini choisi.';return next;
+  }
+  if(signal?.key)next.autoFinish=signal.key;
+  else {
+    const room=surfaceRoomName(item)||fields.name&&{name:fields.name};
+    if(room&&isBathroom(room.name)){
+      const bath=detectionFinishes.documentedBathroom([...finishes.values()],{name:room.name,scope});
+      if(bath)next.autoFinish='devis:'+bath.id;
+    }else if(!room&&!next.secondaryTrace&&(next.recognizedUnit||next.recognizedType)){
+      const candidates=[...finishes.values()].filter(e=>e.scope==='units'&&!e.conflict&&!e.ignored&&!e.workingDraft&&
+        /(?:VINYL|PLANCHER PRINCIPAL|SEJOUR|SALON|HABITABLE)/.test(normalizeName(e.family+' '+e.label))&&
+        !/(?:SALLE DE BAIN|DOUCHE|CUISINE|LAVAGE|BUANDERIE|BALCON|CORRIDOR)/.test(normalizeName(e.label)));
+      if(candidates.length===1)next.autoFinish='devis:'+candidates[0].id;
+    }
+  }
+  if(next.autoFinish)next.finish=next.autoFinish;
+  return next;
+}
+function recognizedTraceMessage(fields,item) {
+  const type=fields?.recognizedUnit?.type||fields?.recognizedType;
+  const matches=type?traceMatches(type,indexedUnitBook(),detailUnitViews(item.page)):[];
+  return [fields?.recognizedUnit?'Logement '+fields.recognizedUnit.code:'',type,
+    matches.length>1?matches.length+' logements de ce type':'',
+    fields?.autoFinish?'Fini '+displayCodeForItem(item)+' à vérifier':'',fields?.recognitionWarning].filter(Boolean).join(' · ');
+}
+
 function surfaceTraceDialog(tool,previous=null) {
   const documentFinishes=detectionDocumentFinishes();
   for(const [key,entry] of documentFinishes)if(entry.ignored)documentFinishes.delete(key);
   const context={plan:S.plan,documentKey:S.documentKey,page:S.page,tool},
-    unitRows=S.settings.unitInventory?.[S.page]||physicalUnits.roster(S.items.filter(item=>item.page===S.page).map(item=>item.detectedUnit)),
+    unitRows=unitRowsOnSheet(S.page),
     title=tool==='rectangle'?'Préparer le rectangle':'Préparer la surface',
     options=finishMaterialOptions(mat(S.material).code,S.activeSpecification?.id,documentFinishes);
   openDialog(title,`<form id="surfaceTraceForm">
+    <div id="surfaceTraceRecognition" aria-live="polite"></div>
     <div class="trace-fields">
       <label class="trace-field"><span class="trace-caption">Nom</span><input id="surfaceTraceName" maxlength="300" placeholder="Zone ${S.items.filter(item=>item.kind==='area').length+1}" value="${esc(previous?.name||'')}"></label>
       <label class="trace-field"><span class="trace-caption">Fini</span><select id="surfaceTraceFinish">${options}</select></label>
@@ -55545,6 +56838,7 @@ function surfaceTraceDialog(tool,previous=null) {
   };
   scope.onchange=folder.onchange=finish.onchange=updateFields;updateFields();
   bindPlanFolderSummary($('#surfaceTraceFiling summary'),folder,folderName);
+  const finishLocked=bindTraceRecognition(form,scope,unit,finish,previous);
   bindPlanColor(form);
   form.addEventListener('invalid',showInvalidWorkField,true);
   $('#surfaceTraceCancel').onclick=closeDialog;
@@ -55552,7 +56846,7 @@ function surfaceTraceDialog(tool,previous=null) {
     event.preventDefault();
     try{
       if(!sameSurfaceTraceSheet(context)||S.loading||S.detectJob)throw new Error('Rouvrez la fiche depuis la feuille à mesurer.');
-      const fields={name:$('#surfaceTraceName').value.trim(),traceColor:readPlanColor(form),finish:finish.value,scope:scope.value,unit:unit.value.trim(),
+      const fields={name:$('#surfaceTraceName').value.trim(),traceColor:readPlanColor(form),finish:finish.value,finishLocked:finishLocked(),scope:scope.value,unit:unit.value.trim(),
         folder:folder.value,folderName:folderName.value.trim(),baseboard:$('#surfaceTraceBaseboard').value,
         waste:waste.disabled||waste.value===''?null:waste.valueAsNumber};
       validateSurfaceTraceFields(fields,documentFinishes);
@@ -55577,7 +56871,12 @@ function applySurfaceTraceSetup(item,fields) {
     if(fields.locationLabel)item.locationLabel=fields.locationLabel;
     if(fields.tiling)item.tiling=fields.tiling;
   }
-  if(entry)applySpecification(item,entry);
+  if(fields.recognizedUnit){
+    const level=quantityTransfer.floorContext(S.sheetNames[item.page],item.page,S.pageInfo[item.page]).level;
+    Object.assign(item.work,{unit:fields.recognizedUnit.code,type:fields.recognizedUnit.type||'',level:level||item.work.level});
+  }else if(fields.recognizedType)item.work.type=fields.recognizedType;
+  if(entry)applySpecification(item,entry,fields.autoFinish?'auto':'manual');
+  if(fields.autoFinish){item.materialSource=fields.autoFinish.startsWith('devis:')?'fini du devis proposé':'code du plan';item.materialNeedsReview=true;}
   if(fields.baseboard)item.work.baseboard={...item.work.baseboard,enabled:true,code:fields.baseboard};
   if(fields.waste!==null&&!usesTileCalculation(item)){item.waste=fields.waste;item.wasteConfirmed=true;}
   const created=applyPlanFiling(item,fields);
@@ -58985,6 +60284,7 @@ function surfaceContextEntries(item){
     {id:'custom-properties',label:'Propriétés…',run:current=>openItemEditor(current.id),separatorBefore:true},
     {id:'custom-hide',label:'Masquer',run:current=>workspaceAppearance.showMeasure(current.id,false),title:'Réafficher avec l’œil dans Mesures du plan'},
     edit('move','Déplacer',()=>activateTool('moveSurface')),
+    edit('transform','Pivoter ou retourner…',focusTakeoffTransforms),
     {id:'custom-lock',label:locked?'Déverrouiller':'Verrouiller',run:toggleContourLock,title:'Protection du contour dans ce navigateur'},
     {id:'custom-labels',label:S.settings.surfaceLabels?'Masquer les étiquettes':'Voir les étiquettes',
       title:'Étiquettes des surfaces sur le plan',run:()=>{
@@ -59631,9 +60931,18 @@ window.onblur=()=>{S.spaceHeld=false;cancelInteriorDrag();if(S.dragging){const b
 $('#toggleTileGrid').onclick=()=>{S.tileGrid=!S.tileGrid;refresh();};$('#tileSettings').onclick=tileModal;$('#tileOriginBtn').onclick=activateOrigin;
 $('#helpBtn').onclick=helpDialog;$('#saveProjectBtn').onclick=exportProject;
 $('#projectInput').onchange=event=>{importProject(event.target.files[0]);event.target.value='';};
+unitProjectIndex=unitProjectIndexFactory({
+  getState:()=>S,documents:pdfProjectDocuments,open:readProjectPdf,scan:unitDiscovery.scan,
+  read:async(handle,page)=>{
+    const pdfPage=await handle.pdf.getPage(page);
+    try{return extractSheetInfo((await pdfPage.getTextContent()).items,pdfPage.getViewport({scale:PDF_RENDER_SCALE}));}
+    finally{pdfPage.cleanup();}
+  },
+  render:()=>{renderUnitInventory();$('#surfaceTraceForm')?.refreshRecognition?.();}
+});
 const designFinishReader=designFinishReaderFactory({
   getState:()=>S,catalog:specificationCatalog,open:readProjectPdf,inspect:inspectSpecificationPage,
-  readPage:collectSpecificationPage,result:specificationDocument,render:()=>specificationUI?.render(),save:()=>save()
+  readPage:collectSpecificationPage,result:specificationDocument,render:()=>{specificationUI?.render();$('#surfaceTraceForm')?.refreshRecognition?.();},save:()=>save()
 });
 specificationUI=specificationPanelFactory({onShow:()=>designFinishReader.scan(),host:$('#inspector'),getState:()=>S,onLayoutChange:()=>draw(),getView:specificationView,getQuantityView:specificationQuantities,onApply:assignSpecificationSelection,onActivate:chooseSpecification,onEdit:editSpecification,onIgnore:ignoreSpecification,onSource:showSpecificationSource,onRescan:rescanProjectSpecifications,onImport:type=>$(type==='design'?'#designPlanInput':'#architecturePlanInput')?.click(),onSelectItems:ids=>{setSelection(ids);refresh();}});
 specificationUI.install();
@@ -60102,6 +61411,8 @@ dashboardUI=projectDashboardUIFactory({model:projectDashboard,getState:()=>S,esc
     return true;
   }});
 dashboardUI.install();
+$('.app').insertAdjacentHTML('beforeend','<button type="button" id="validationCenterBtn" aria-haspopup="dialog"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 7 3 3 5-6M5 5 2 15v5h20v-5L19 5M2 15h6l2 2h4l2-2h6"/></svg>Centre de validation</button>');
+$('#validationCenterBtn').onclick=validationCenter;
 const atelierCommandRail=atelierCommandRailFactory({
   interfaceGeometry,closeOtherTools:()=>closeAdvancedTools(false),
   onAction:(panel,opener)=>{if(panel.contains(S.dialogReturnFocus))S.dialogReturnFocus=opener;},
