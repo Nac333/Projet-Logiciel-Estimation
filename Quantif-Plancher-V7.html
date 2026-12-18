@@ -5250,7 +5250,7 @@ async function detectionSource(pageNumber) {
   return {image:offscreen,info};
 }
 const LOCAL_ROOM_ENGINE_VERSION='local-rooms-52-service-rooms';
-const ROOM_WORKER_PLAN=/* BEGIN GENERATED ROOM WORKER */{"offset":2535682,"ranges":[[2233331,2233529],[2233530,2233653],[2233654,2234006],[2234007,2234881],[2235751,2235895],[2236036,2236367],[2236368,2236801],[2236802,2237020],[2237021,2237280],[2237281,2237490],[2237491,2237733],[2237734,2238022],[2238023,2238792],[2238793,2238924],[2238925,2239205],[2245486,2246278],[2246279,2246902],[2246903,2247299],[2247300,2248253],[2248254,2250314],[2250315,2250888],[2250889,2253647],[2253648,2255563],[2256009,2256526],[2256932,2258025],[2258026,2260833],[2265307,2266030],[2266031,2266403],[2266404,2269286],[2269287,2270192],[2270194,2274429],[2274430,2275879],[2275880,2277798],[2277799,2288401],[2288402,2294211],[2305973,2306880],[2306881,2306936],[2306937,2309223],[2309525,2312814],[2313045,2315400],[2315401,2317639],[2323966,2329235],[2329237,2331546],[2331547,2332614],[2332615,2333573],[2333574,2334755],[2334756,2341830],[2341994,2342240],[2355669,2355705],[2355706,2356458],[2356459,2358206],[2358207,2358908],[2536675,2538764],[3091852,3100462],[3124823,3148828],[3148829,3169692],[3169693,3175730],[3464095,3471065],[3471066,3536274],[3698822,3703339],[3811009,3830478],[4308192,4342142],[4342143,4372384],[4372385,4430051],[4430052,4467603],[4467604,4488514],[4488515,4521158],[4521159,4558281],[4558282,4577005],[4585900,4619967],[4619968,4627260],[4650584,4659801],[4684492,4700313],[4700314,4717816],[4846535,4852131],[5828632,5828910],[5828940,5829467],[5832192,5832225],[5832226,5832439],[5832440,5832493],[5832494,5832535],[5832536,5832826],[6270496,6270617],[6270712,6272634],[6274379,6275272],[6275273,6277071],[6277072,6277224],[6277225,6277315],[6277316,6278341],[6278342,6279341],[6279342,6279824],[6280017,6281270],[6281271,6281691],[6285515,6288048],[6288049,6288471],[6291929,6292762],[6292763,6293140],[6420128,6420227]],"handler":"self.onmessage = ({data:{context,input}}) => {\n      try {\n        S = {page:context.page,settings:input.settings,estimation:{materialLibrary:input.materialLibrary}};\n        if(input.wallInspection||input.wallSampling) {\n          const calculate = input.wallSampling ? calculateWallSampling : calculateWallInspection;\n          const result = calculate(input.image,input.info,input.scale,input.settings,input.dividers,input.bounds,context.page);\n          self.postMessage({result},input.wallSampling?[result.mask.buffer]:[]);\n          return;\n        }\n        const result = analyzeLocalRooms({context,input});\n        const model = result.diagnostics.model;\n        const buffers = [model.mask,model.wallMask,model.labels,model.structuralEnvelope?.mask,model.structuralEnvelope?.labels]\n          .filter(value => ArrayBuffer.isView(value)).map(value => value.buffer);\n        self.postMessage({result,sanitaryCache:input.info?.sanitaryCache},[...new Set(buffers)]);\n      } catch (error) {\n        self.postMessage({error:error.message});\n      } finally {input.image.close();}\n    };"}/* END GENERATED ROOM WORKER */;
+const ROOM_WORKER_PLAN=/* BEGIN GENERATED ROOM WORKER */{"offset":2535682,"ranges":[[2233331,2233529],[2233530,2233653],[2233654,2234006],[2234007,2234881],[2235751,2235895],[2236036,2236367],[2236368,2236801],[2236802,2237020],[2237021,2237280],[2237281,2237490],[2237491,2237733],[2237734,2238022],[2238023,2238792],[2238793,2238924],[2238925,2239205],[2245486,2246278],[2246279,2246902],[2246903,2247299],[2247300,2248253],[2248254,2250314],[2250315,2250888],[2250889,2253647],[2253648,2255563],[2256009,2256526],[2256932,2258025],[2258026,2260833],[2265307,2266030],[2266031,2266403],[2266404,2269286],[2269287,2270192],[2270194,2274429],[2274430,2275879],[2275880,2277798],[2277799,2288401],[2288402,2294211],[2305973,2306880],[2306881,2306936],[2306937,2309223],[2309525,2312814],[2313045,2315400],[2315401,2317639],[2323966,2329235],[2329237,2331546],[2331547,2332614],[2332615,2333573],[2333574,2334755],[2334756,2341830],[2341994,2342240],[2355669,2355705],[2355706,2356458],[2356459,2358206],[2358207,2358908],[2536675,2538764],[3091871,3100481],[3124842,3148847],[3148848,3169711],[3169712,3175749],[3465950,3472920],[3472921,3538129],[3700677,3705194],[3812864,3832333],[4310047,4343997],[4343998,4374239],[4374240,4431906],[4431907,4469458],[4469459,4490369],[4490370,4523013],[4523014,4560136],[4560137,4578860],[4587755,4621822],[4621823,4629115],[4652439,4661656],[4686347,4702168],[4702169,4719671],[4848390,4853986],[5844610,5844888],[5844918,5845445],[5848170,5848203],[5848204,5848417],[5848418,5848471],[5848472,5848513],[5848514,5848804],[6286474,6286595],[6286690,6288612],[6290357,6291250],[6291251,6293049],[6293050,6293202],[6293203,6293293],[6293294,6294319],[6294320,6295319],[6295320,6295802],[6295995,6297248],[6297249,6297669],[6301493,6304026],[6304027,6304449],[6307907,6308740],[6308741,6309118],[6436106,6436205]],"handler":"self.onmessage = ({data:{context,input}}) => {\n      try {\n        S = {page:context.page,settings:input.settings,estimation:{materialLibrary:input.materialLibrary}};\n        if(input.wallInspection||input.wallSampling) {\n          const calculate = input.wallSampling ? calculateWallSampling : calculateWallInspection;\n          const result = calculate(input.image,input.info,input.scale,input.settings,input.dividers,input.bounds,context.page);\n          self.postMessage({result},input.wallSampling?[result.mask.buffer]:[]);\n          return;\n        }\n        const result = analyzeLocalRooms({context,input});\n        const model = result.diagnostics.model;\n        const buffers = [model.mask,model.wallMask,model.labels,model.structuralEnvelope?.mask,model.structuralEnvelope?.labels]\n          .filter(value => ArrayBuffer.isView(value)).map(value => value.buffer);\n        self.postMessage({result,sanitaryCache:input.info?.sanitaryCache},[...new Set(buffers)]);\n      } catch (error) {\n        self.postMessage({error:error.message});\n      } finally {input.image.close();}\n    };"}/* END GENERATED ROOM WORKER */;
 let localRoomEngine=null;
 function localDetectionContext({page,image,info,requestId,generation,settings=S.settings,material=S.material,bounds=S.detectBounds[page]||null,dividers=S.dividers[page]||[],point=null}) {
   const meta=S.scaleMeta[page]||{},sheet=S.pageInfo[page]||info;
@@ -6679,7 +6679,7 @@ function unitRowsOnSheet(page,legacy) {
   for(const edit of edits){
     if(edit.page!==page||edit.code.endsWith('.M'))continue;
     if(edit.mode==='exclude')numbers.delete(edit.code);
-    else if(numbers.has(edit.code)||edit.added)numbers.set(edit.code,{code:edit.code,type:edit.type||numbers.get(edit.code)?.type||null});
+    else if(numbers.has(edit.code)||edit.added)numbers.set(edit.code,{code:edit.code,type:edit.detached?null:edit.type||numbers.get(edit.code)?.type||null});
   }
   return [...numbers.values()];
 }
@@ -19014,6 +19014,17 @@ const projects = (function createProjects() {
       for(const set of settings.sets){
         if(!isObject(set)||!valid(set.levels,512)||!valid(set.details,512))invalid();
         const pair=JSON.stringify([set.levels,set.details]);if(seen.has(pair))invalid();seen.add(pair);
+        if(set.groupSources!==undefined){
+          const ids=new Set();
+          if(!Array.isArray(set.groupSources)||set.groupSources.length>50000)invalid();
+          for(const entry of set.groupSources){
+            if(!isObject(entry)||!valid(entry.id)||!valid(entry.type,80)||!valid(entry.unit,24000)||
+              !Number.isSafeInteger(entry.page)||entry.page<1)invalid();
+            const key=JSON.stringify([entry.page,entry.id]);
+            if(ids.has(key))invalid();
+            ids.add(key);
+          }
+        }
         for(const field of ['links','edits']){
           const ids=new Set();
           if(!Array.isArray(set[field])||set[field].length>50000)invalid();
@@ -19021,6 +19032,7 @@ const projects = (function createProjects() {
             if(!isObject(row)||!Number.isSafeInteger(row.page)||row.page<1)invalid();
             if(field==='links'){if(!valid(row.id)||!valid(row.type))invalid();}
             else if(!valid(row.code)||!['direct','type','exclude'].includes(row.mode)||
+              row.detached!==undefined&&(row.detached!==true||row.mode!=='direct')||
               row.mode==='type'&&!valid(row.type)||row.type!==undefined&&!valid(row.type)||
               row.added!==undefined&&typeof row.added!=='boolean')invalid();
             const id=JSON.stringify([row.page,field==='links'?row.id:row.code]);if(ids.has(id))invalid();ids.add(id);
@@ -21046,7 +21058,7 @@ const unitMethod = (function createUnitMethod() {
       for(const e of editsByPage.get(f.page)||[])if(e.added&&!byCode.has(e.code))byCode.set(e.code,[{code:e.code,type:''}]);
       for(const [code,units] of byCode){
         const found=units[0],edit=changes.get(identity({page:f.page,code})),matches=listed.get(code)||[];
-        const type=edit?.type||found.type,missing=!matches.length,other=matches.some(m=>m.type!==type);
+        const type=edit?.detached?'':edit?.type||found.type,missing=!matches.length,other=matches.some(m=>m.type!==type);
         const warnings=[];
         if(!found.type)warnings.push(edit?.added?'Ajout manuel':'Type absent');
         if(units.length>1)warnings.push('Repère répété au plan');
@@ -21063,7 +21075,7 @@ const unitMethod = (function createUnitMethod() {
           }
         }
         rows.push({...found,page:f.page,sheet:f.sheet,level:f.level,original:found.type,type,
-          upper:code.endsWith('.M'),warnings,mode:edit?.mode||'auto',added:!!edit?.added});
+          upper:code.endsWith('.M'),...(edit?.detached?{detached:true}:{}),warnings,mode:edit?.mode||'auto',added:!!edit?.added});
       }
     }
     const byCode=group(rows,r=>r.code);
@@ -21078,7 +21090,7 @@ const unitMethod = (function createUnitMethod() {
     }
     const extras=[...listed].filter(([code])=>!byCode.has(code)).map(([code,list])=>({code,type:list[0].type}));
     return {rows:rows.sort((a,b)=>a.page-b.page||sort(a.code,b.code)),extras,
-      types:[...new Set([...views.keys(),...rows.map(r=>r.type)])].sort(sort),views,
+      types:[...new Set([...views.keys(),...rows.flatMap(r=>r.detached?[r.original]:[r.type])])].sort(sort),views,
       homes:new Set(rows.filter(r=>!r.upper&&r.mode!=='exclude').map(r=>r.code)).size};
   }
   function calculate(inventory,config,records,method){
@@ -21128,7 +21140,7 @@ const unitMethod = (function createUnitMethod() {
   }
   return {floor,reconcile,calculate,sourceIds};
 })();
-const unitMethodPanelFactory = (function createUnitMethodPanel({document,model,detailIndex,variationNotes,transfer,getState,documents,readPdf,readSheet,readWallTags,records,
+const unitMethodPanelFactory = (function createUnitMethodPanel({document,assignments,assignmentUI,model,detailIndex,variationNotes,transfer,getState,documents,readPdf,readSheet,readWallTags,records,
   persist,openDialog,closeDialog,openSource,openTraces,openWallTypes,detect,exportBook,esc,toast}){
   const fmt=n=>Number.isFinite(n)?n.toLocaleString('fr-CA',{maximumFractionDigits:2}):'—';
   const count=(n,word)=>n+' '+word+(n>1?'s':'');
@@ -21178,16 +21190,18 @@ const unitMethodPanelFactory = (function createUnitMethodPanel({document,model,d
     const {rows}=model.calculate(index,config,records(),'types');
     return {config,rows};
   }
-  function open(){
+  function open(options={}){
     const state=getState(),workspace=state.estimation?.workspace,project=workspace?.project,docs=documents();
     if(!project||!docs.length){toast('Ouvrez un projet avec ses plans PDF pour répartir les logements.');return;}
     const old=workspace.unitTakeoff?.sets||[],saved=old[0],same=last?.project===project.id;
+    let showAssignments=options.assign===true;
     let method=project.takeoffMethod||'levels',config,index,data,items=[],floors=[],details=[],phase=0,busy=false;
     let tab=same?last.tab:'floors',active=same?last.type:'',query='',level='',issues=false,expanded=new Set(),editRow=-1,onlyPage=false;
+    if(options.type)active=options.type;
     const wallPages=new Map(),openWalls=new Set();
-    const docFor=(key,rx)=>docs.find(d=>d.key===key)||docs.find(d=>rx.test(d.name))||docs[0];
+    const docFor=(key,rx)=>docs.find(d=>d.key===key)||docs.find(d=>rx.test(d.name)&&!/(?:design|finis|int[eé]rieur)/i.test(d.name))||docs[0];
     const fileOptions=d=>docs.map(row=>select(row.key,d.key,row.name)).join('');
-    const levelDoc=docFor(saved?.levels,/tage|niveau|level|floor/i),detailDoc=docFor(saved?.details,/unit|agrandi|type/i);
+    const levelDoc=docFor(options.levels||saved?.levels,/tage|niveau|level|floor/i),detailDoc=docFor(options.details||saved?.details,/unit|agrandi|type/i);
     openDialog('Tableau des quantités · Logements',css+`<div id="umPanel">
       <div class="bar"><strong>${esc(project.name)}</strong><span class="spacer"></span><button data-act="detect">Détecter sur le plan</button><button data-act="traces">Tableau des tracés</button>${openWallTypes?'<button data-act="wall-types">Murs par type</button>':''}<button id="umExport" class="primary" data-act="excel" disabled>Exporter Excel</button></div>
       <div class="bar tools"><label>Méthode de relevé<select id="umMethod">${select('levels',method,'Par étage')}${select('types',method,'Par unités types')}</select></label>
@@ -21209,9 +21223,12 @@ const unitMethodPanelFactory = (function createUnitMethodPanel({document,model,d
     const save=async(next,mode=method)=>{
       if(!alive()||busy)return false;
       busy=true;root.inert=true;
-      const all=getState().estimation.workspace.unitTakeoff?.sets||[];
-      const sets=[next,...all.filter(a=>a.levels!==next.levels||a.details!==next.details)];
       try{
+        const all=getState().estimation.workspace.unitTakeoff?.sets||[];
+        if(assignments&&next.edits!==config?.edits&&data){
+          next=assignments.preserve(next,data.rows,items);
+        }
+        const sets=[next,...all.filter(a=>a.levels!==next.levels||a.details!==next.details)];
         await persist(project.id,mode,{version:1,sets});
         if(!alive())return false;
         method=mode;config=next;message('');return true;
@@ -21265,6 +21282,19 @@ const unitMethodPanelFactory = (function createUnitMethodPanel({document,model,d
         !details.length?'Aucun agrandi reconnu. Vous pouvez associer vos tracés du PDF choisi manuellement.':'',!floors.length||!details.length);
       $('Body').hidden=false;$('Export').disabled=!floors.length;$('Method').disabled=false;
       recalc();
+      if(showAssignments&&floors.length){
+        showAssignments=false;
+        assign($('Transfer'),options.type);
+      }
+    }
+    function assign(trigger,type=active){
+      assignmentUI.open({root,model:assignments,rows:data.rows,types:index.types,type,config,esc,save,trigger,
+        done:chosen=>{
+          active=chosen;tab='types';editRow=-1;
+          issues=false;level=query='';$('Level').value=$('Search').value='';expanded.clear();
+          recalc();message('Affectations enregistrées · '+chosen+' · Les tracés d’origine sont conservés.');
+          $('Transfer')?.focus({preventScroll:true});
+        }});
     }
     function recalc(keep=false){
       index=model.reconcile(floors,details,config.edits);
@@ -21274,6 +21304,7 @@ const unitMethodPanelFactory = (function createUnitMethodPanel({document,model,d
       const pending=data.rows.filter(r=>r.pending).length,upper=data.rows.filter(r=>r.upper&&r.mode!=='exclude').length;
       $('Metrics').innerHTML=`<span><b>${index.homes}</b> logement${index.homes>1?'s':''}</span><span><b>${upper}</b> mezzanine${upper>1?'s':''}</span><span><b>${typeCount}</b> type${typeCount>1?'s':''}</span><span><b>${data.covered}</b> / ${data.rows.filter(r=>r.mode!=='exclude').length} repères chiffrés</span>
       <button data-act="issues" class="${pending?'warn':'fine'}" aria-pressed="${issues}">${pending} à vérifier${issues?' · Voir tout':''}</button>
+      ${assignments&&assignmentUI?'<button type="button" id="umTransfer" data-act="transfer">Affecter les logements</button>':''}
       <button data-act="add">+ Logement</button>${index.extras.length?'<span class="warn">Sans étage · '+esc(index.extras.map(e=>e.code+' '+e.type).join(', '))+'</span>':''}`;
       render(keep);
     }
@@ -21450,6 +21481,7 @@ const unitMethodPanelFactory = (function createUnitMethodPanel({document,model,d
       if(a==='detect'){closeDialog();return detect();}
       if(a==='recheck')return load(true);
       if(!index)return;
+      if(a==='transfer')return assign(b);
       if(a==='excel')return exportBook(sheets());
       if(a==='issues'){expanded.clear();issues=!issues;query='';level='';$('Level').value=$('Search').value='';tab='floors';editRow=-1;return recalc();}
       if(a==='add'){
@@ -43965,7 +43997,7 @@ const quantitySummaryExcelFactory = (function createQuantitySummaryExcel({idx,mo
   }
   return {open,line,appendix,get name(){return name;}};
 });
-const quantitySummaryUIFactory = (function createQuantitySummaryUI({document,states,dispatch,describe,model,finishGuide,transfer,summary,template,workbook,blank,
+const quantitySummaryUIFactory = (function createQuantitySummaryUI({document,states,dispatch,openAssignments,describe,model,finishGuide,transfer,summary,template,workbook,blank,
   projectName,excelFactory,files,plans,downloadBlob,append,closeDialog,openWallTypes}) {
   const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const {palette,swatch,normalize,amount,fmt,suffix}=model;
@@ -44337,6 +44369,7 @@ const quantitySummaryUIFactory = (function createQuantitySummaryUI({document,sta
       return `<section class="qs-box qs-distribution">
         <div class="qs-title qs-flex">${swatch(kind)}<div><h3 title="${esc(p.label)}">${esc(title)}</h3>${small(join(p.manufacturer,p.model,p.color,p.format))}</div>
         <span class="qs-end">${sources} tracé${sources>1?'s':''} · ${rows.length} logement${rows.length>1?'s':''}</span>
+        ${openAssignments?'<button type="button" id="qsAssignHomes">Affecter les logements</button>':''}
         <button type="button" id="qsDispatchCSV">Exporter en CSV</button></div>
         <div class="qs-scroll"><table aria-label="Répartition nette par niveau et par logement">
         <thead><tr><th>Niveau</th><th>Logements</th><th>Net (${esc(suffix(p))})</th><th>Types</th><th>Feuille du tracé</th></tr></thead>
@@ -44380,7 +44413,16 @@ const quantitySummaryUIFactory = (function createQuantitySummaryUI({document,sta
       if(!product){area.innerHTML=`<p class="qs-pad">${products.length?'Aucun local trouvé. Modifie la recherche ou le bloc.':'Aucun relevé disponible pour ce projet.'}</p>`;return;}
       area.innerHTML=`<div class="qs-shell ${focus?'qs-detail':''}"><div class="qs-side">${side(list)}</div>${distributed?dispatchTable(product,dispatchRows(product)):table(ls)}${focus?'<section id="qsPane" class="qs-pane" aria-label="Détail du relevé"></section>':''}</div>`;
       $('.qs-side').scrollLeft=saved;
-      if(distributed)$('#qsDispatchCSV').onclick=exportDispatch;
+      if(distributed){
+        $('#qsDispatchCSV').onclick=exportDispatch;
+        if(openAssignments)$('#qsAssignHomes').onclick=()=>{
+          try{
+            fresh();
+            const first=selectedHome||dispatchRows(product)[0];
+            openAssignments(first?.type,first?.group.doc,first?.source.documentKey);
+          }catch(e){note(e.message,true);}
+        };
+      }
       finishGuide.bind(area);
       if(focus)detail(controller.signal);
     }
@@ -44586,7 +44628,7 @@ const unitProjectIndexFactory = (function createUnitProjectIndex({getState,docum
       for(const e of ref.set.edits){
         if(e.page!==page||e.code.endsWith('.M'))continue;
         if(e.mode==='exclude')byNumber.delete(e.code);
-        else if(e.added||byNumber.has(e.code))byNumber.set(e.code,{code:e.code,type:e.type||byNumber.get(e.code)?.type||null});
+        else if(e.added||byNumber.has(e.code))byNumber.set(e.code,{code:e.code,type:e.detached?null:e.type||byNumber.get(e.code)?.type||null});
       }
       if(byNumber.size)book.set(page,[...byNumber.values()]);
     }
@@ -44939,29 +44981,229 @@ const unitTraceLink = (function createUnitTraceLink() {
   }
   return {index,bind,validValue,maxLength};
 })();
+const unitAssignments = (function createUnitAssignments(link) {
+  const id=r=>JSON.stringify([r.page,r.code]);
+  const sourceId=r=>JSON.stringify([r.page,r.id]);
+  function begin(rows,type){
+    if(!type||!type.trim()||type.length>80)throw new Error('Choisissez un type de logement.');
+    const homes=[],initial=new Set(),counts=new Map();
+    const base=rows.filter(r=>!r.upper&&!r.code.endsWith('.M')&&r.mode!=='exclude');
+    for(const r of base)counts.set(r.code,1+(counts.get(r.code)||0));
+    for(const r of base){
+      if(r.blocked||counts.get(r.code)!==1||r.warnings?.includes('Repère répété au plan'))continue;
+      const key=id(r);
+      homes.push({key,row:r});
+      if(r.type===type&&r.mode!=='direct')initial.add(key);
+    }
+    function changes(assigned){
+      const added=[],removed=[];
+      for(const h of homes){
+        if(assigned.has(h.key)===initial.has(h.key))continue;
+        (assigned.has(h.key)?added:removed).push(h);
+      }
+      const replaced=added.filter(h=>h.row.type&&h.row.type!==type||h.row.mode==='direct'&&!h.row.detached);
+      return {added,removed,replaced,count:added.length+removed.length};
+    }
+    function apply(config,assigned,confirmed=false){
+      const {added,removed,replaced,count}=changes(assigned);
+      if(!count)return config;
+      if(replaced.length&&!confirmed)throw new Error('Confirmez le changement des affectations existantes.');
+      const touched=new Set([...added,...removed].map(h=>h.key));
+      const edits=config.edits.filter(e=>!touched.has(id(e)));
+      for(const {row:r} of added)edits.push({page:r.page,code:r.code,type,mode:'type',...(r.added?{added:true}:{})});
+      // Une unité retirée conserve son identité et les mesures de son étage.
+      for(const {row:r} of removed)edits.push({page:r.page,code:r.code,mode:'direct',detached:true,...(r.added?{added:true,type}:{})});
+      return {...config,edits};
+    }
+    return {type,homes,initial,blocked:base.length-homes.length,changes,apply};
+  }
+  // Un instantané rattache le tracé à la liste complète constatée AVANT
+  // correction. Un numéro isolé ne devient jamais un modèle à multiplier.
+  function preserve(config,rows,records){
+    const registry=link.index(new Map([[0,rows.filter(r=>r.mode!=='exclude'&&!r.upper&&!r.detached&&!r.blocked)]]));
+    const previous=new Map((config.groupSources||[]).map(r=>[sourceId(r),r]));
+    const groupSources=[];
+    for(const r of records){
+      if(r.documentKey!==config.details||r.scope!=='units'||r.repeat!==1||!r.unit)continue;
+      const group=registry.byName(r.type||r.traceName),saved=previous.get(sourceId(r));
+      if(saved&&saved.unit===r.unit&&saved.type===(r.type||r.traceName))groupSources.push(saved);
+      else if(group?.codes.length>1&&group.value===r.unit&&group.type===(r.type||r.traceName)){
+        groupSources.push({page:r.page,id:r.id,unit:r.unit,type:group.type});
+      }
+    }
+    if(!groupSources.length&&!config.groupSources)return config;
+    return {...config,groupSources};
+  }
+  return {begin,preserve};
+})(unitTraceLink);
+const unitAssignmentUI = (function createUnitAssignmentUI() {
+  const css=`<style>
+  #umPanel.assigning>:not(.ua){display:none}
+  #umPanel .ua{font-size:13px;color:#203b50}
+  #umPanel .ua :focus-visible{outline:2px solid #1368ab;outline-offset:2px}
+  #umPanel .ua .ua-line{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  #umPanel .ua h3{margin:0;font-size:17px;color:#173448}
+  #umPanel .ua .ua-grid{display:grid;grid-template-columns:minmax(0,1fr) 112px minmax(0,1fr);gap:14px;margin:14px 0}
+  #umPanel .ua .ua-panel{border:1px solid #c3d4e0;border-radius:7px;background:white;min-width:0;overflow:hidden}
+  #umPanel .ua .ua-panel header{padding:12px;background:#f4f7fa;border-bottom:1px solid #d5e2eb;display:block;position:static;height:auto;color:#19394f}
+  #umPanel .ua .ua-panel:last-child header{background:#eaf4fc;color:#165b90}
+  #umPanel .ua .ua-panel strong{font-size:14px;overflow-wrap:anywhere}
+  #umPanel .ua .ua-total{margin-left:auto;background:white;border:1px solid #cddfea;padding:1px 8px;border-radius:12px;font-weight:700}
+  #umPanel .ua input[type=search]{width:100%;background:white;padding:8px 9px;margin:10px 0 8px}
+  #umPanel .ua input[type=checkbox]{width:15px;height:15px;accent-color:#15659e;flex:none;margin:0}
+  #umPanel .ua .ua-all,#umPanel .ua .ua-row,#umPanel .ua .ua-confirm{display:flex;align-items:center;gap:9px;cursor:pointer}
+  #umPanel .ua .ua-list{height:clamp(190px,36vh,370px);overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable}
+  #umPanel .ua .ua-row{padding:10px 12px;color:#24465e;border-bottom:1px solid #e0e9f1;min-height:48px}
+  #umPanel .ua .ua-row:hover{background:#f2f7fb}
+  #umPanel .ua .ua-row:has(:checked){background:#e6f2fc;box-shadow:inset 3px 0 #1668a2}
+  #umPanel .ua .ua-no{flex:0 0 48px;color:#124d80;font-size:14px;overflow-wrap:anywhere}
+  #umPanel .ua .ua-level{font-weight:400;color:#536c80}
+  #umPanel .ua .ua-tag{margin-left:auto;background:#edf2f7;color:#405f75;border-radius:4px;padding:3px 6px;overflow-wrap:anywhere}
+  #umPanel .ua .ua-assigned{color:#09604d;background:#e6f5ef}
+  #umPanel .ua .ua-need{color:#805200;background:#fff1cc}
+  #umPanel .ua .ua-move{display:grid;gap:10px;align-content:center}
+  #umPanel .ua .ua-move button{min-height:36px;width:100%;font-weight:600;text-align:center}
+  #umPanel .ua button:disabled{cursor:default;opacity:.45}
+  #umPanel .ua .ua-review{padding:10px 13px;background:#f2f6fa;border-radius:6px;line-height:1.65;max-height:175px;overflow:auto;overflow-wrap:anywhere}
+  #umPanel .ua .ua-confirm{margin:8px 0;color:#794b10;background:#fff4dc;border-radius:6px;padding:9px 11px}
+  #umPanel .ua .ua-actions{margin-top:12px;justify-content:flex-end}
+  #umPanel .ua #uaReset{margin-right:auto}
+  #umPanel .ua .ua-type{display:flex;align-items:center;gap:8px;margin-left:auto}
+  #umPanel .ua #uaType{max-width:260px;width:auto;min-width:140px;background:#fff}
+  #umPanel .ua .ua-hint{color:#53697c;margin:5px 0 0}
+  #umPanel .ua .ua-empty{padding:24px 12px;text-align:center;color:#577083}
+  @media(max-width:760px){#umPanel .ua .ua-grid{grid-template-columns:1fr;gap:7px}#umPanel .ua .ua-move{display:flex}#umPanel .ua .ua-list{height:150px}#umPanel .ua .ua-type{margin:0}}
+  </style>`;
+  function open({root,rows,type,types,model,config,save,done,esc,trigger}){
+    const choices=types.filter(t=>t&&t.length<=80&&!/\+M_2NIV(?:\(INV\))?$/.test(t));
+    if(!choices.length)throw new Error('Définissez un type de logement avant de répartir les logements.');
+    const doc=root.ownerDocument,panel=doc.createElement('div');
+    panel.className='ua';panel.setAttribute('role','region');panel.setAttribute('aria-label','Affecter les logements');
+    const list=side=>`<section class="ua-panel"><header>
+      <div class="ua-line"><strong id="uaLabel${side}"></strong><span class="ua-total" id="uaCount${side}"></span></div>
+      <input id="uaFind${side}" type="search" autocomplete="off" placeholder="N° unité, type, niveau…" aria-label="${side?'Chercher dans le type':'Chercher parmi les autres logements'}">
+      <label class="ua-all"><input type="checkbox" id="uaAll${side}"><span id="uaCheck${side}"></span></label>
+      </header><div class="ua-list" id="uaList${side}" role="group" aria-labelledby="uaLabel${side}"></div></section>`;
+    panel.innerHTML=css+`<div class="ua-line"><h3>Affecter les logements</h3><label class="ua-type">Type d’unité
+      <select id="uaType">${choices.map(t=>`<option ${t===type?'selected':''} value="${esc(t)}">${esc(t)}</option>`).join('')}</select></label></div>
+      <p class="ua-hint">Coche les logements à déplacer, puis utilise les flèches. Un logement retiré reste dans son étage.</p>
+      <div class="ua-grid">${list(0)}<div class="ua-move"><button type="button" id="uaAdd" class="primary">Ajouter →</button>
+        <button type="button" id="uaRemove">← Retirer</button></div>${list(1)}</div>
+      <div id="uaReview" role="status" class="ua-review"></div>
+      <label class="ua-confirm" hidden id="uaWarn"><input type="checkbox" id="uaConfirm">Je confirme le changement des affectations existantes.</label>
+      <div role="alert" class="warn" id="uaError" hidden></div>
+      <div class="ua-actions ua-line"><button type="button" id="uaReset">Réinitialiser</button>
+      <button type="button" id="uaCancel">Annuler</button><button type="button" id="uaApply" class="primary">Appliquer</button></div>`;
+    const $=n=>panel.querySelector('#ua'+n),selected=[new Set(),new Set()];
+    const clean=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+    let state,assigned,saving=false;
+    const visible=[[],[]];
+    function checks(side){
+      const count=selected[side].size,n=visible[side].length,c=$('All'+side);
+      c.checked=n>0&&count===n;c.indeterminate=count>0&&count<n;c.disabled=!n;
+      $('Check'+side).textContent='Tout cocher · '+n+' affiché'+(n>1?'s':'')+(count?' · '+count+' sélectionné'+(count>1?'s':''):'');
+      $(side?'Remove':'Add').disabled=!count;
+    }
+    function renderSide(side){
+      const q=clean($('Find'+side).value),list=$('List'+side);
+      const members=state.homes.filter(h=>assigned.has(h.key)===!!side);
+      $('Count'+side).textContent=members.length;
+      $('Label'+side).textContent=side?'Affectés à '+state.type:'Autres logements';
+      visible[side]=members.filter(({row:r})=>!q||clean([r.code,r.level,r.level.replace(/^Niv /,'Niveau '),r.sheet,side?state.type:r.type,r.type?'':'À affecter'].join(' ')).includes(q));
+      list.innerHTML=visible[side].map(({key,row:r},i)=>{
+        const removed=!side&&state.initial.has(key);
+        const label=side?state.type:removed||r.detached?'Par étage':r.mode==='direct'?'Mesure directe':r.type||'À affecter';
+        return `<label class="ua-row"><input type="checkbox" value="${i}" data-side="${side}" data-home="${esc(r.code)}" ${selected[side].has(key)?'checked':''}>
+          <b class="ua-no">${esc(r.code)}</b><span class="ua-level">${esc(r.level)} · ${esc(r.sheet)}</span>
+          <span class="ua-tag ${side?'ua-assigned':removed||!r.type?'ua-need':''}">${esc(label)}</span></label>`;
+      }).join('')||'<div class="ua-empty">'+(q?'Aucun résultat.':'Aucun logement.')+'</div>';
+      list.scrollTop=0;checks(side);
+    }
+    function review(){
+      const change=state.changes(assigned),parts=[];
+      if(change.added.length)parts.push('Ajouts · '+change.added.map(({row:r})=>r.code+(r.type?' ('+r.type+' → '+state.type+')':'')).join(', '));
+      if(change.removed.length)parts.push('Retour à la mesure par étage · '+change.removed.map(h=>h.row.code).join(', '));
+      if(!change.count)parts.push('Aucun changement. Les affectations s’appliquent aux tracés du type, tous étages confondus.');
+      if(state.blocked)parts.push(state.blocked+' repère(s) ambigu(s) à vérifier dans le tableau des étages.');
+      $('Review').textContent=parts.join(' • ');
+      $('Type').disabled=!!change.count;
+      $('Warn').hidden=!change.replaced.length;
+      $('Apply').disabled=!change.count||!!change.replaced.length&&!$('Confirm').checked;
+    }
+    function refresh(){
+      selected.forEach(s=>s.clear());$('Confirm').checked=false;$('Error').hidden=true;
+      renderSide(0);renderSide(1);review();
+    }
+    function reset(){
+      state=model.begin(rows,$('Type').value);assigned=new Set(state.initial);
+      $('Find0').value=$('Find1').value='';refresh();
+    }
+    function move(side){
+      for(const key of selected[side])side?assigned.delete(key):assigned.add(key);
+      $('Find'+(1-side)).value='';refresh();$('Find'+(1-side)).focus();
+    }
+    function close(saved){
+      panel.remove();root.classList.remove('assigning');
+      if(saved)done(state.type);else trigger?.focus();
+    }
+    for(const side of [0,1]){
+      $('Find'+side).oninput=()=>{selected[side].clear();renderSide(side);};
+      $('All'+side).onchange=e=>{
+        selected[side]=new Set(e.target.checked?visible[side].map(h=>h.key):[]);
+        for(const c of $('List'+side).querySelectorAll('input'))c.checked=e.target.checked;
+        checks(side);
+      };
+      $('List'+side).onchange=e=>{
+        const c=e.target,home=visible[side][+c.value];
+        if(!home)return;
+        if(c.checked)selected[side].add(home.key);else selected[side].delete(home.key);
+        checks(side);
+      };
+    }
+    panel.onclick=panel.onchange=e=>e.stopPropagation();
+    $('Type').onchange=reset;$('Confirm').onchange=review;
+    $('Add').onclick=()=>move(0);$('Remove').onclick=()=>move(1);
+    $('Reset').onclick=reset;$('Cancel').onclick=()=>close(false);
+    $('Apply').onclick=async()=>{
+      if(saving||$('Apply').disabled)return;
+      saving=true;
+      try{
+        const next=state.apply(config,assigned,$('Confirm').checked);
+        if(await save(next)&&panel.isConnected)close(true);
+      }catch(e){$('Error').hidden=false;$('Error').textContent=e.message;}
+      finally{saving=false;}
+    };
+    reset();root.classList.add('assigning');root.append(panel);$('Find0').focus();
+  }
+  return {open};
+})();
 const quantityDispatch = (function createQuantityDispatch(transfer,link) {
   const text=value=>String(value??'').trim().toUpperCase();
   const sort=new Intl.Collator('fr-CA',{numeric:true});
   const isDetail=title=>/\b(?:AGRANDI\w*|UNIT[ÉE]S? TYPES?|LOGEMENTS? TYPES?|TYPICAL UNITS?)\b/i.test(title);
   function inventory(states){
-    const levels=[],numbers=new Map(),book=new Map();
+    const levels=[],numbers=new Map(),book=new Map(),saved=new Map();
     for(const state of states){
       const doc=state.documentKey||'legacy',workspace=state.estimation?.workspace;
       const ref=workspace?.documents?.find(d=>d.fingerprint===doc);
       if(ref?.excluded)continue;
       const ignored=new Set(ref?.excludedPages);
-      const rules=workspace?.unitTakeoff?.sets?.filter(s=>s.levels===doc)||[];
+      const rule=workspace?.unitTakeoff?.sets?.find(s=>s.levels===doc);
+      for(const r of rule?.groupSources||[]){
+        const key=JSON.stringify([rule.details,r.page,r.id]);
+        saved.set(key,saved.has(key)?null:r);
+      }
       for(const [pageKey,units] of Object.entries(state.settings?.unitInventory||{})){
         const page=Number(pageKey);
         if(!units.length||ignored.has(page)||state.settings?.pageCrops?.[page])continue;
         const ctx=transfer.floorContext(state.sheetNames?.[page],page);
         if(!ctx.primary||!ctx.level)continue;
         const local=new Map(units.map(row=>[row.code,{...row}]));
-        for(const rule of rules)for(const e of rule.edits||[]){
+        for(const e of rule?.edits||[]){
           if(e.page!==page||e.code.endsWith('.M'))continue;
           const row=local.get(e.code);
           if(e.mode==='exclude')local.delete(e.code);
-          else if(row||e.added)local.set(e.code,{code:e.code,type:e.type||row?.type,direct:e.mode==='direct'});
+          else if(row||e.added)local.set(e.code,{code:e.code,type:e.detached?null:e.type||row?.type,direct:e.mode==='direct'});
         }
         if(!local.size)continue;
         const key=JSON.stringify([doc,page]),level=ctx.level.replace(/^Niv /,'Niveau ');
@@ -44974,12 +45216,12 @@ const quantityDispatch = (function createQuantityDispatch(transfer,link) {
         }
       }
     }
-    return {levels,numbers,registry:link.index(book)};
+    return {levels,numbers,saved,registry:link.index(book)};
   }
   function build(report,states,idx){
     const result=new Map();
     if(!report.units.some(u=>u.product.scope==='units'&&u.unit))return result;
-    const {levels,numbers,registry}=inventory(states);
+    const {levels,numbers,saved,registry}=inventory(states);
     if(!levels.length)return result;
     const targets=new Map(),byProduct=new Map();
     for(const u of report.units){
@@ -44995,19 +45237,25 @@ const quantityDispatch = (function createQuantityDispatch(transfer,link) {
         const sourceSheet=ctx.code||'p. '+page;
         const problem=()=>data.issues.add(sourceSheet+' · '+(item.name||u.unit||p.code||'Tracé sans type'));
         const numbered=text(u.unit),type=text(u.type||work.type||item.name);
-        const individual=numbers.get(numbered),match=registry.byUnit(numbered);
+        const individual=numbers.get(numbered);
         const direct=ctx.primary&&individual?.group.doc===source.documentKey&&individual.group.page===page;
         const detail=!ctx.primary&&isDetail(ctx.title)&&!sheet?.excerpt&&!state.settings?.pageCrops?.[page];
+        const known=saved.get(JSON.stringify([source.documentKey,page,source.id]));
+        // Une affectation confirmée peut changer la liste de ce type. Ne
+        // jamais l'appliquer à un autre tracé ou à une saisie individuelle.
+        const bound=detail&&known&&known.unit===numbered&&known.type===type&&
+          /^(?:\d{3,5}(?:-\d{3,5})+|[^,]+, .+)$/.test(numbered);
+        const match=bound?registry.byName(type):registry.byUnit(numbered);
         // Le texte du champ n'est jamais séparé par les tirets. Seules une
         // clé individuelle et la liste complète du registre sont recevables.
-        if((!direct&&!detail)||!numbered||!match||!Number.isFinite(u.net)||
+        if((!direct&&!detail)||!numbered||!match?.value||!Number.isFinite(u.net)||
           (detail&&(work.locationScope!=='unit'||!type||registry.byName(type)!==match))||
           (direct&&u.type&&registry.byName(u.type)!==match)||
           (work.unit&&text(work.unit)!==numbered)||(work.type&&registry.byName(work.type)!==match)||
           (work.repeat??1)!==1||!Number.isFinite(source.net)||source.net<0||!p.code){
           problem();continue;
         }
-        const list=numbered===match.value?match.codes:[numbered];
+        const list=bound||numbered===match.value?match.codes:[numbered];
         if(list.some(n=>!numbers.get(n))||
           (u.level&&list.some(n=>transfer.levelCode(numbers.get(n).group.level)!==transfer.levelCode(u.level)))){
           problem();continue;
@@ -61327,7 +61575,7 @@ function quantityLocationMeta(item,state,source,p) {
 const projectQuantitySummary=quantitySummaryFactory();
 const locationDetails=quantityLocationFactory({summary:projectQuantitySummary});
 const quantityTransferUI=quantityTransferUIFactory({document,getReport:quantityTransferReport,transfer:quantityTransfer,openMethods:()=>unitPanel.open(),
-  summaryUI:quantitySummaryUIFactory({document,dispatch:quantityDispatch,openWallTypes:openWallTypeDialog,projectName:()=>S.project,states:()=>projectStates(),describe:quantityLocationMeta,
+  summaryUI:quantitySummaryUIFactory({document,dispatch:quantityDispatch,openAssignments:(type,levels,details)=>unitPanel.open({assign:true,type,levels,details}),openWallTypes:openWallTypeDialog,projectName:()=>S.project,states:()=>projectStates(),describe:quantityLocationMeta,
     model:locationDetails,finishGuide:quantityFinishGuide,transfer:quantityTransfer,summary:projectQuantitySummary,
     template:quantityTemplateFactory(),workbook:quantityWorkbookFactory(globalThis.JSZip,DOMParser,XMLSerializer),
     blank:quantitySheetFactory(globalThis.JSZip).blank,append:quantityAppendixFactory(globalThis.JSZip,DOMParser,XMLSerializer).append,excelFactory:quantitySummaryExcelFactory,
@@ -61418,7 +61666,7 @@ traceReportsUI=traceReportsFactory({document,canvas,state:S,model:traceReports,m
   canSearch:()=>supervised.scope()!=='off'&&supervised.enabled(),
   more:()=>learningCenter.open('search')});
 const releveComparisonUI=releveComparisonUIFactory({document,esc,getState:()=>S,model:releveComparison,versions:releveVersions,quantities:quantityTransferUI});
-const unitPanel=unitMethodPanelFactory({document,openWallTypes:openWallTypeDialog,model:unitMethod,detailIndex:unitDetailIndex,variationNotes:unitVariationNotes,transfer:quantityTransfer,
+const unitPanel=unitMethodPanelFactory({document,assignments:unitAssignments,assignmentUI:unitAssignmentUI,openWallTypes:openWallTypeDialog,model:unitMethod,detailIndex:unitDetailIndex,variationNotes:unitVariationNotes,transfer:quantityTransfer,
   getState:()=>S,documents:pdfProjectDocuments,readPdf:readProjectPdf,
   readSheet:async(source,n)=>{
     const page=await source.pdf.getPage(n);
@@ -61439,6 +61687,7 @@ const unitPanel=unitMethodPanelFactory({document,openWallTypes:openWallTypeDialo
       if(S.estimation.workspace?.project.id===id)S.estimation={...S.estimation,workspace:before};
       throw new Error('Répartition non enregistrée. Vérifiez la sauvegarde locale.');
     }
+    renderUnitInventory();
   },
   openDialog,closeDialog,openSource:openPdfSource,openTraces:quantityTransferUI.open,detect:()=>openDetectionSettings(),
   exportBook:async sheets=>downloadBlob(await workbooks.encode(sheets),'JMC-BN-Logements.xlsx'),esc,toast});
