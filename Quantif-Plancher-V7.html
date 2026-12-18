@@ -1930,7 +1930,72 @@ function sanitaryWallSupport(footprint,model,scale) {
   if(near.length>1024)return;
   return near.map(s=>({a:{...s.a},b:{...s.b}}));
 }
-function applySanitaryProposals(candidates,info,scale,model,documentKey,page,roi,views=null) {
+// Seules les vues de construction corroborées par leurs symboles et leurs
+// faces sont remplacées. Les choix restent liés à leurs contours d'origine.
+function symbolUnitFloors(candidates,info,model,layout,settings,material,page,scale,documentKey,reconsider,notes){
+  const diag=model.wallDiagnostics,paths=info.vectorWalls;
+  if(!diag?.profile?.active||diag.profileMode!=='auto'||diag.mode!=='structure'||settings.wallSamples?.[page]?.length||
+    settings.pageCrops?.[page]||!paths?.length||paths.length>200000||info.sanitaryTruncated)return;
+  const views=unitDetailIndex.read(info);
+  if(views.length<2)return;
+  const rejected=new Set(settings.sanitaryRejects||[]);
+  const baths=sanitaryForPage(info,scale).baths.filter(b=>!rejected.has(sanitaryRejectionKey(documentKey,page,b.id)));
+  if(baths.length<2)return;
+  const result=unitSymbols.analyze({views,layout,baths,paths,lines:lineSegments(paths,0,120,.01),
+    profile:diag.profile,scale,render:PDF_RENDER_SCALE});
+  const knownShapes=new Set();
+  for(const {floor,wet,footprint,bath} of result.groups){
+    knownShapes.add(detectionChoiceKey(documentKey,page,floor));
+    const rim=footprint||bath.footprintRing;
+    knownShapes.add(detectionChoiceKey(documentKey,page,rim?{...wet,holes:[rim]}:wet));
+  }
+  const protectedViews=new Set(),footprints=new Map(),fresh=new Set(),solved=new Set();
+  const cell=p=>layout.at(p.x,p.y);
+  for(const choice of [...(settings.detectionChoices||[]),...(settings.detectionBaseboardChoices||[])]){
+    if(reconsider&&detectionChecks.rejectionPage(choice,documentKey)===page)continue;
+    try{
+      const [,key,sheet,ring]=JSON.parse(choice.key);
+      if(key===documentKey&&sheet===page&&ring?.length){
+        const [x,y]=ring[0];
+        if(!knownShapes.has(choice.key))protectedViews.add(layout.at(x,y));
+      }
+    }catch{return;}
+  }
+  for(const item of S.items){
+    if(item.page!==page||item.kind!=='area'||!item.points?.length||item.measureOnly)continue;
+    if(item.autoTakeoff&&knownShapes.has(item.autoTakeoff.key))continue;
+    if(!item.autoTakeoff||item.geometryEdited||item.status==='confirmée'||item.materialSource==='choix estimateur'){
+      for(const p of item.points)protectedViews.add(cell(p));
+    }
+  }
+  const registry=traceUnitRegistry(page),codes=materialsFor().map(entry=>entry.code);
+  for(const {view,box,bath,floor,wet,footprint} of result.groups){
+    if(protectedViews.has(box)||Math.min(floor.qty,wet.qty)<settings.minArea)continue;
+    if(candidates.some(c=>c.points.some(p=>cell(p)===box)&&(!c.unnamed||c.detectedFinishCodes?.length||c.materialSource==='code du plan'||c.points.some(p=>cell(p)!==box))))continue;
+    // Une pièce indépendante de taille significative exige le lecteur général.
+    if(candidates.some(c=>cell(c.points[0])===box&&c.qty>=25&&
+      !c.points.some(p=>inside(p,floor.points)||inside(p,wet.points))&&
+      !floor.points.concat(wet.points).some(p=>inside(p,c.points))))continue;
+    const record=registry.byName(view.type);
+    const unit=record?.value&&record.codes.includes(view.code)&&view.listedType===view.type&&
+      view.listedCodes?.length===record.codes.length&&view.listedCodes.every(code=>record.codes.includes(code))?record.value:'';
+    const pair=[floor,wet].map((room,i)=>{
+      const bathroom=i===1,spaceType=bathroom?'bathroom':'dwelling',name=view.type;
+      const finish=detectionFinishes.propose({bathroom,spaceType,activeMaterial:material,name,page},codes,settings.detectionFinishes);
+      return {...room,...finish,kind:'area',name,page,spaceType,bathroom,selected:true,unnamed:false,
+        status:'à valider',method:'Unité type · symboles et faces de murs',work:{unit,type:view.type,repeat:1}};
+    });
+    if(pair.some(c=>!c.material))continue;
+    solved.add(box);
+    for(const c of pair)fresh.add(c);
+    if(footprint)footprints.set(bath.id,footprint);
+  }
+  if(!fresh.size)return;
+  const retained=candidates.filter(c=>!solved.has(cell(c.points[0])));
+  notes.push({page,message:'Bibliothèque locale · '+result.stats.repeated+' motifs répétés sur la feuille. '+solved.size+' unités types avec sol et salle de bains séparés. Vérifier les seuils et les emprises.'});
+  return {candidates:retained.concat([...fresh]),fresh,footprints};
+}
+function applySanitaryProposals(candidates,info,scale,model,documentKey,page,roi,views=null,footprints=null) {
   const detection=sanitaryForPage(info,scale,roi),rejected=new Set(S.settings.sanitaryRejects||[]),observed=[...detection.baths];
   for(const outline of model.patternBaths||[]){
     if(outline.roomOnly)continue;
@@ -1940,6 +2005,12 @@ function applySanitaryProposals(candidates,info,scale,model,documentKey,page,roi
   }
   const physical=views?observed.filter(bath=>!views.onCeiling({points:[bath.center]})):observed;
   const baths=physical.filter(bath=>!rejected.has(sanitaryRejectionKey(documentKey,page,bath.id))).map(bath=>({...bath,wallSupportSegments:sanitaryWallSupport(bath.footprintRing,model,scale)}));
+  for(const bath of baths){
+    const ring=footprints?.get(bath.id);
+    if(!ring||bath.footprintRing)continue;
+    bath.footprintRing=ring;
+    bath.wallSupportSegments=sanitaryWallSupport(ring,model,scale);
+  }
   const result=sanitaryRooms.associate(baths,candidates,{scale,model});
   result.pending=result.pending.filter(entry=>!baths.some(bath=>bath.id===entry.symbolId&&bath.outlineOnly));
   for(const match of result.assignments) {
@@ -3783,6 +3854,10 @@ function syncSanitaryQuantities(protectedPages=new Set()) {
     const source=proposal.sanitarySource,existing=S.items.find(item=>item.sanitarySource?.sourceKey===source.sourceKey);
     if(existing){
       const prior=existing.sanitarySource;
+      if(source.parentId&&existing.status!=='confirmée'&&prior.classificationSource!=='manual'&&existing.work&&!existing.work.type&&!existing.work.unit&&!existing.work.unitId&&!existing.work.roomId){
+        const room=S.items.find(i=>i.id===source.parentId&&i.page===proposal.page&&i.method==='Unité type · symboles et faces de murs');
+        if(room?.work?.type)Object.assign(existing.work,{type:room.work.type,unit:room.work.unit||''});
+      }
       if(source.parentId){prior.parentId=source.parentId;delete prior.roomNeedsReview;delete prior.geometry;delete prior.identityRing;}
       else{if(source.geometry)prior.geometry=structuredClone(source.geometry);if(source.identityRing)prior.identityRing=structuredClone(source.identityRing);}
       if(existing.status!=='confirmée'&&prior.classificationSource!=='manual'&&prior.typeNeedsReview&&!source.typeNeedsReview&&source.classificationSource==='fixture-cut'){
@@ -3796,6 +3871,9 @@ function syncSanitaryQuantities(protectedPages=new Set()) {
     const rejectedAnnotation=cut&&rejects.has(JSON.stringify([S.documentKey,proposal.page,cut.annotationKey]));
     if(rejects.has(source.sourceKey)||rejectedAnnotation||manualSanitaryForProposal(proposal)||S.items.length>=3000)continue;
     const item={...proposal,id:uid(),name:sanitaryTypeLabel(proposal.sanitaryType),method:'Comptage sanitaire proposé',work:{layer:'finish'},wasteConfirmed:true};
+    if(parent?.method==='Unité type · symboles et faces de murs'&&parent.work?.type){
+      Object.assign(item.work,{type:parent.work.type,unit:parent.work.unit||''});
+    }
     item.work=workOf(item);S.items.push(item);}
   refreshSanitarySpecifications(null,protectedPages);
 }
@@ -3898,6 +3976,47 @@ function changeSanitaryType(id,type) {
   const item=S.items.find(item=>item.id===id&&item.sanitarySource);if(!item||!['shower','bath-shower','bath','unknown'].includes(type))return;
   remember();const choices=(S.settings.sanitaryCountChoices||[]).filter(choice=>choice.key!==item.sanitarySource.sourceKey);choices.push({key:item.sanitarySource.sourceKey,type});if(choices.length>5000)return toast('Limite de choix sanitaires atteinte : exportez le projet.');S.settings={...S.settings,sanitaryCountChoices:choices};item.sanitaryType=type;item.name=sanitaryTypeLabel(type);item.sanitarySource={...item.sanitarySource,classificationSource:'manual',typeNeedsReview:type==='unknown'};item.status='à valider';refreshSanitarySpecifications(item.page);save();refresh();
 }
+// Une relance sur une ancienne feuille ne doit pas imbriquer les morceaux de
+// mobilier dans les nouveaux sols. Préparer les deux remplacements ensemble,
+// uniquement si tous les anciens relevés de la vue sont des brouillons intacts.
+function refreshSymbolDrafts(batch,notes){
+  const types=batch.filter(c=>c.method==='Unité type · symboles et faces de murs');
+  const options={documentKey:S.documentKey,version:LOCAL_ROOM_ENGINE_VERSION,items:S.items};
+  const decisions=new Set([...(S.settings.detectionChoices||[]),...(S.settings.detectionBaseboardChoices||[])].map(c=>c.key));
+  for(const page of new Set(types.map(c=>c.page))){
+    const layout=unitDetailIndex.layout(S.pageInfo[page]),onPage=types.filter(c=>c.page===page);
+    for(const main of onPage.filter(c=>!c.bathroom)){
+      const box=layout.at(main.points[0].x,main.points[0].y);
+      if(!box||box.ceiling)continue;
+      const within=p=>layout.at(p.x,p.y)===box;
+      const pair=onPage.filter(c=>within(c.points[0]));
+      const old=S.items.filter(i=>i.page===page&&i.kind==='area'&&!i.measureOnly&&i.points.some(within));
+      if(!old.length||old.every(i=>i.method===main.method))continue;
+      const frame=main.detectionProvenance.context.frame;
+      const safe=old.every(i=>{
+        const meta=i.autoTakeoff?.provenance?.context,f=meta?.frame;
+        const generic=i.unnamed&&((!i.bathroom&&i.method==='Contours intérieurs'&&/^Pièce détectée \d+$/.test(i.name))||
+          (i.bathroom&&i.method==='Contours intérieurs'+visionBathMethod&&i.name==='Salle de bains proposée · '+box.type));
+        return generic&&(!workspaceAppearance||workspaceAppearance.isMeasureVisible(i.id)&&!workspaceAppearance.isContourLocked(i.id))&&
+          !i.detectedUnit&&!i.laundry&&!i.baseboardSource&&!i.hidden&&!i.notes&&!i.comment&&!i.color&&i.points.every(within)&&!decisions.has(i.autoTakeoff?.key)&&
+          f?.width===frame.width&&f.height===frame.height&&f.pdfRenderScale===frame.pdfRenderScale&&meta.calibration?.feetPerPixel===S.scales[page]&&
+          automaticContourRefresh.defaultDraft(i,options);
+      });
+      if(!safe||pair.length!==2||!pair.every(c=>c.selected&&!c.importIssue)||!pair.some(c=>c.bathroom&&c.sanitaryEvidence?.length===1)||
+         S.items.length-old.length+2>3000){
+        for(const c of pair)if(!linkedDetectedItem(c,true)){c.selected=false;c.importIssue='Relevés existants conservés. Comparer les surfaces de cette vue';}
+        continue;
+      }
+      const ids=new Set(old.map(i=>i.id)),drafts=pair.map(c=>newDetectedDraft(c,page));
+      const others=S.items.filter(i=>!ids.has(i.id));
+      if(drafts.some(c=>others.some(i=>i.kind==='area'&&i.page===page&&surfaceOverlapWith(c,i))))continue;
+      S.items=others.concat(drafts);
+      for(const [index,c] of pair.entries())c.autoSavedId=drafts[index].id;
+      if([...S.selection].some(id=>ids.has(id)))setSelection([...S.selection].filter(id=>!ids.has(id)));
+      notes.push({page,message:box.type+' · '+old.length+' anciens fragments automatiques remplacés par les deux sols. Annulation possible.'});
+    }
+  }
+}
 function refreshAutomaticContours(candidates,modelsByPage=null,allowSameVersion=false) {
   const plan={updates:[],removeIds:[],links:[],bathroomInsertions:[],refusals:[],deferred:[],warnings:[]};
   // Chaque feuille possède son propre budget ; un niveau complexe ne bloque
@@ -3934,6 +4053,9 @@ function refreshAutomaticContours(candidates,modelsByPage=null,allowSameVersion=
 function newDetectedDraft(source,page){
   const candidate={...structuredClone(source),id:uid(),page,status:'à valider',waste:0,wasteConfirmed:false,work:{layer:'finish',...(source.work?.baseboard?{baseboard:structuredClone(source.work.baseboard)}:{})},
     autoTakeoff:{documentKey:S.documentKey,key:detectionChoiceKey(S.documentKey,page,source),...(source.detectionProvenance?{provenance:structuredClone(source.detectionProvenance)}:{})}};
+  if(source.method==='Unité type · symboles et faces de murs'&&source.work?.type){
+    Object.assign(candidate.work,{type:source.work.type,unit:source.work.unit||''});
+  }
   candidate.work=workOf(candidate);applyDetectedSpecification(candidate,source);
   for(const key of ['selected','mixedBathroom','importIssue','autoSavedId','duplicate','detectionProvenance','finishSpecificationId'])delete candidate[key];
   return candidate;
@@ -5433,8 +5555,8 @@ async function detectionSource(pageNumber) {
   const [,info]=await Promise.all([page.render({canvasContext:offscreen.getContext('2d'),viewport}).promise,inspectPdfScale(page,!isCrop)]);
   return {image:offscreen,info};
 }
-const LOCAL_ROOM_ENGINE_VERSION='local-rooms-54-wall-profiles';
-const ROOM_WORKER_PLAN=/* BEGIN GENERATED ROOM WORKER */{"offset":2546739,"ranges":[[2233331,2233529],[2233530,2233653],[2233654,2234006],[2234007,2234881],[2235751,2235895],[2236036,2236367],[2236368,2236801],[2236802,2237020],[2237021,2237280],[2237281,2237490],[2237491,2237733],[2237734,2238022],[2238023,2238792],[2238793,2238924],[2238925,2239205],[2245486,2246278],[2246279,2246902],[2246903,2247299],[2247300,2248253],[2248254,2250314],[2250315,2250888],[2250889,2253647],[2253648,2255563],[2256009,2256526],[2256932,2258025],[2258026,2260833],[2265307,2266166],[2266167,2266539],[2266540,2269487],[2269488,2270393],[2270395,2274630],[2274631,2276080],[2276081,2277999],[2278000,2288891],[2288892,2294701],[2306863,2307770],[2307771,2307826],[2307827,2310113],[2310415,2313704],[2313935,2316290],[2316291,2318529],[2324856,2330125],[2330127,2332436],[2332437,2333582],[2333583,2334541],[2334542,2335723],[2335724,2344411],[2344575,2344821],[2358462,2358498],[2358499,2359251],[2359252,2361735],[2361736,2362437],[2547751,2549840],[3123686,3132296],[3156657,3180662],[3180663,3201526],[3201527,3207564],[3497765,3504735],[3504736,3570690],[3733238,3737755],[3845425,3864894],[4342608,4376558],[4376559,4406800],[4406801,4464467],[4480797,4518348],[4518349,4539259],[4539260,4571903],[4571904,4609026],[4609027,4627750],[4636645,4670712],[4670713,4682130],[4682131,4689423],[4712747,4721964],[4746655,4762476],[4762477,4779979],[4908698,4914294],[5928757,5929035],[5929065,5929592],[5932317,5932350],[5932351,5932564],[5932565,5932618],[5932619,5932660],[5932661,5932951],[6054902,6054932],[6370640,6370761],[6370856,6372778],[6374523,6375416],[6375417,6377215],[6377216,6377368],[6377369,6377459],[6377460,6378485],[6378486,6379485],[6379486,6379968],[6380161,6381414],[6381415,6381835],[6385659,6388192],[6388193,6388615],[6392073,6392906],[6392907,6393284],[6520272,6520371]],"handler":"self.onmessage = ({data:{context,input}}) => {\n      try {\n        S = {page:context.page,settings:input.settings,estimation:{materialLibrary:input.materialLibrary}};\n        if(input.wallInspection||input.wallSampling) {\n          const calculate = input.wallSampling ? calculateWallSampling : calculateWallInspection;\n          const result = calculate(input.image,input.info,input.scale,input.settings,input.dividers,input.bounds,context.page);\n          self.postMessage({result},input.wallSampling?[result.mask.buffer]:[]);\n          return;\n        }\n        const result = analyzeLocalRooms({context,input});\n        const model = result.diagnostics.model;\n        const buffers = [model.mask,model.wallMask,model.labels,model.structuralEnvelope?.mask,model.structuralEnvelope?.labels]\n          .filter(value => ArrayBuffer.isView(value)).map(value => value.buffer);\n        self.postMessage({result,sanitaryCache:input.info?.sanitaryCache},[...new Set(buffers)]);\n      } catch (error) {\n        self.postMessage({error:error.message});\n      } finally {input.image.close();}\n    };"}/* END GENERATED ROOM WORKER */;
+const LOCAL_ROOM_ENGINE_VERSION='local-rooms-55-unit-symbols';
+const ROOM_WORKER_PLAN=/* BEGIN GENERATED ROOM WORKER */{"offset":2555068,"ranges":[[2233331,2233529],[2233530,2233653],[2233654,2234006],[2234007,2234881],[2235751,2235895],[2236036,2236367],[2236368,2236801],[2236802,2237020],[2237021,2237280],[2237281,2237490],[2237491,2237733],[2237734,2238022],[2238023,2238792],[2238793,2238924],[2238925,2239205],[2245486,2246278],[2246279,2246902],[2246903,2247299],[2247300,2248253],[2248254,2250314],[2250315,2250888],[2250889,2253647],[2253648,2255563],[2256009,2256526],[2256932,2258025],[2258026,2260833],[2269765,2270624],[2270625,2270997],[2270998,2273945],[2273946,2274851],[2274853,2279088],[2279089,2280538],[2280539,2282457],[2282458,2293349],[2293350,2299159],[2311321,2312228],[2312229,2312284],[2312285,2314571],[2314873,2318162],[2318393,2320748],[2320749,2322987],[2329314,2334583],[2334585,2336894],[2336895,2338040],[2338041,2338999],[2339000,2340181],[2340182,2348869],[2349033,2349279],[2362920,2362956],[2362957,2363709],[2363710,2366193],[2366194,2366895],[2556080,2558169],[3132683,3141293],[3165654,3189659],[3189660,3210523],[3210524,3216561],[3520768,3527738],[3527739,3593693],[3756241,3760758],[3868428,3887897],[4365624,4399574],[4399575,4429816],[4429817,4487483],[4503813,4541364],[4541365,4562275],[4562276,4594919],[4594920,4632042],[4632043,4650766],[4659661,4693728],[4693729,4705146],[4705147,4712439],[4735763,4744980],[4769671,4785492],[4785493,4802995],[4931714,4937310],[5951773,5952051],[5952081,5952608],[5955333,5955366],[5955367,5955580],[5955581,5955634],[5955635,5955676],[5955677,5955967],[6077918,6077948],[6393656,6393777],[6393872,6395794],[6397539,6398432],[6398433,6400231],[6400232,6400384],[6400385,6400475],[6400476,6401501],[6401502,6402501],[6402502,6402984],[6403177,6404430],[6404431,6404851],[6408675,6411208],[6411209,6411631],[6415089,6415922],[6415923,6416300],[6543288,6543387]],"handler":"self.onmessage = ({data:{context,input}}) => {\n      try {\n        S = {page:context.page,settings:input.settings,estimation:{materialLibrary:input.materialLibrary}};\n        if(input.wallInspection||input.wallSampling) {\n          const calculate = input.wallSampling ? calculateWallSampling : calculateWallInspection;\n          const result = calculate(input.image,input.info,input.scale,input.settings,input.dividers,input.bounds,context.page);\n          self.postMessage({result},input.wallSampling?[result.mask.buffer]:[]);\n          return;\n        }\n        const result = analyzeLocalRooms({context,input});\n        const model = result.diagnostics.model;\n        const buffers = [model.mask,model.wallMask,model.labels,model.structuralEnvelope?.mask,model.structuralEnvelope?.labels]\n          .filter(value => ArrayBuffer.isView(value)).map(value => value.buffer);\n        self.postMessage({result,sanitaryCache:input.info?.sanitaryCache},[...new Set(buffers)]);\n      } catch (error) {\n        self.postMessage({error:error.message});\n      } finally {input.image.close();}\n    };"}/* END GENERATED ROOM WORKER */;
 let localRoomEngine=null;
 function localDetectionContext({page,image,info,requestId,generation,settings=S.settings,material=S.material,bounds=S.detectBounds[page]||null,dividers=S.dividers[page]||[],point=null}) {
   const meta=S.scaleMeta[page]||{},sheet=S.pageInfo[page]||info;
@@ -5638,7 +5760,12 @@ async function runDetectionPages(pages,mode='area',clockDrafts=new Map(),{full=n
           const count=before-candidates.length;
           if(count)notes.push({page,message:'Vues de plafond · '+count+' propositions écartées du relevé de plancher.'});
       }
-      const sanitary=applySanitaryProposals(candidates,sanitaryInfo,scale,model,job.key,page,bounds,layout);
+      const symbols=mode==='area'&&layout?.ceilings.length&&!bounds&&!dividers.length&&typeof unitSymbols!=='undefined'
+        ?symbolUnitFloors(candidates,sanitaryInfo,model,layout,settings,material,page,scale,job.key,reconsider,notes):null;
+      if(symbols)candidates=symbols.candidates;
+      const sanitary=applySanitaryProposals(candidates,sanitaryInfo,scale,model,job.key,page,bounds,layout,symbols?.footprints);
+      // Ne pas recaler les faces vectorielles exactes sur les traits du mobilier.
+      if(symbols)candidates=candidates.filter(c=>!symbols.fresh.has(c));
       if(sanitary.ceilingCount)notes.push({page,message:'Vues de plafond · '+sanitary.ceilingCount+' symboles exclus du comptage sanitaire.'});
       sanitary.uncertain=(model.sanitaryFloorHints||[]).filter(hint=>!layout?.onCeiling({points:[hint.center]})&&!sanitary.baths.some(appliance=>dist(appliance.center,hint.center)*scale<1));
       const hasNames=candidates.some(item=>!item.unnamed);
@@ -5687,6 +5814,7 @@ async function runDetectionPages(pages,mode='area',clockDrafts=new Map(),{full=n
           return {...flagSmallUnnamedFloor(item,true),reason:'Petit contour fermé en bout de baignoire. Vérifiez si le sol reçoit un fini.'};
         });
       }
+      if(symbols)candidates.push(...Array.from(symbols.fresh,restoreChoice));
       const provenance={...detected.provenance,warnings:[...new Set([...detected.warnings,...sanitary.warnings,...model.wallDiagnostics.faceWarnings||[]])]};
       candidates=candidates.map(candidate=>filterIgnoredFixtureAnnotations({...applyDetectionBaseboard(candidate,job.key,page),
         ...detectionFinishes.documentedLocation(candidate,floor,finishNotes,finishCodes),detectionProvenance:provenance},scale));
@@ -5787,6 +5915,7 @@ async function runDetectionPages(pages,mode='area',clockDrafts=new Map(),{full=n
   if(refreshed.updates.length)notes.push({page:S.page,message:refreshed.updates.length+' ancien(s) contour(s) automatique(s) actualisé(s) · brouillons à valider'});
   if(refreshed.removeIds.length)notes.push({page:S.page,message:refreshed.removeIds.length+' ancien(s) fragment(s) automatique(s) retiré(s) sur les feuilles analysées'});
   for(const message of refreshed.warnings)notes.push({page:S.page,message});
+  if(!job.cancelled&&batch.some(c=>c.method==='Unité type · symboles et faces de murs'))refreshSymbolDrafts(batch,notes);
   const bathroomFragments=new Map((refreshed.bathroomInsertions||[]).map(entry=>[batch[entry.index],entry.fragmentIds]));
   const added=synchronizeDetected(batch,{automatic:true,bathroomFragments,protectedPages,priorFloors});
   if(kitchen.items.length)addKitchenItems(kitchen.items);
@@ -21280,6 +21409,289 @@ const wallTypeTags = (function createWallTypeTags() {
   }
   return {read};
 })();
+const unitSymbols = (function createUnitSymbols(geometry){
+  // Une signature appartient à la feuille en cours, dans les unités physiques
+  // du plan. Ni pixels du PDF ni corrections de l'estimateur ne sont réécrits.
+  const {inside,area,validPolygon,dist}=geometry;
+  function library(groups,paths,scale,pen){
+    const motifs=new Map();
+    for(const group of groups){
+      const pieces=new Map();
+      for(const line of group.lines){
+        const {pathIndex:id}=line;
+        if(line.width>pen*.7||paths[id].brightness>110)continue;
+        if(!pieces.has(id))pieces.set(id,[]);
+        pieces.get(id).push(line);
+      }
+      for(const [id,strokes] of pieces){
+        if(strokes.length<3||strokes.length>120)continue;
+        const pts=strokes.flatMap(({a,b})=>[a,b]);
+        const {x,y,right,bottom}=geometry.boundsOf(pts),w=(right-x)*scale,h=(bottom-y)*scale;
+        if(Math.min(w,h)<.32||Math.max(w,h)>8)continue;
+        const center={x:(right+x)/2,y:(bottom+y)/2};
+        const toKey=(p,sx,sy,swap)=>{
+          const u=Math.round((p.x-center.x)*scale*24)*sx,v=Math.round((p.y-center.y)*scale*24)*sy;
+          return swap?[v,u].join(','):[u,v].join(',');
+        };
+        const variants=[];
+        for(const sx of [-1,1])for(const sy of [-1,1])for(const swap of [true,false]){
+          variants.push(strokes.map(({a,b})=>[toKey(a,sx,sy,swap),toKey(b,sx,sy,swap)].sort().join('/')).sort().join(';'));
+        }
+        const key=Math.round(paths[id].width/pen*20)+'|'+variants.sort()[0];
+        if(!motifs.has(key))motifs.set(key,[]);
+        motifs.get(key).push({id,group,center});
+      }
+    }
+    let repeated=0,sanitary=0;
+    for(const instances of motifs.values()){
+      if(new Set(instances.map(o=>o.group)).size<2)continue;
+      repeated++;
+      const wet=instances.every(o=>dist(o.group.bath.center,o.center)*scale<3);
+      if(wet)sanitary++;
+      for(const {id,group} of instances){
+        group.ignore.add(id);
+        if(wet)group.wetSymbols++;
+      }
+    }
+    return {repeated,sanitary};
+  }
+
+  // Reconstituer les faces sur leurs coordonnées vectorielles. Les seules
+  // grandes interruptions admissibles sont bornées par deux jambages.
+  function walls(group,pen,scale,paths){
+    const axes=[];
+    for(const l of group.lines){
+      if(group.ignore.has(l.pathIndex)||Math.abs(l.width-pen)>pen*.04||paths[l.pathIndex].brightness>60)continue;
+      const vertical=Math.abs(l.ux)<.008;
+      if(!vertical&&Math.abs(l.uy)>.008)continue;
+      const u=vertical?'y':'x',v=vertical?'x':'y';
+      axes.push({vertical,d:(l.a[v]+l.b[v])*scale/2,a:Math.min(l.a[u],l.b[u])*scale,b:Math.max(l.a[u],l.b[u])*scale});
+    }
+    if(axes.length<20||axes.length>900)return [];
+    const runs=[];
+    for(const vertical of [true,false]){
+      const rows=[];
+      const supported=l=>l.b-l.a>.7||l.b-l.a<.37||axes.some(s=>l.vertical!==s.vertical&&s.d>=l.a-.1&&s.d<=l.b+.1&&l.d>=s.a-.1&&l.d<=s.b+.1);
+      for(const l of axes.filter(t=>t.vertical===vertical&&supported(t)).sort((a,b)=>a.d-b.d)){
+        let last=rows.at(-1);
+        if(!last||l.d-last.d>.07){last={d:l.d,parts:[]};rows.push(last);}
+        last.parts.push(l);
+      }
+      for(const {d,parts} of rows){
+        let run;
+        for(const {a,b} of parts.sort((a,b)=>a.a-b.a)){
+          if(!run||a-run.b>.23){run={vertical,d,a,b};runs.push(run);}
+          else run.b=Math.max(run.b,b);
+        }
+      }
+    }
+    // Refermer les retours courts des coins, puis les ouvertures dont les
+    // jambages se font face. Conserver les passages de penderie ouverts.
+    const bridges=[];
+    for(const l of runs){
+      if(l.b-l.a<1)continue;
+      for(const t of [l.a,l.b]){
+        const side=t===l.a?-1:1;
+        for(const r of runs){
+          if(l.vertical===r.vertical||Math.abs(l.d-r.a)>.25&&Math.abs(l.d-r.b)>.25)continue;
+          const gap=(r.d-t)*side;
+          if(bridges.length>900)return [];
+          if(gap>0&&gap<1.5&&r.b-r.a>3){
+            const end=Math.abs(l.d-r.a)<.25?r.a:r.b;
+            bridges.push({...l,a:Math.min(t,r.d),b:Math.max(t,r.d),bridge:true});
+            if(Math.abs(end-l.d)>.08)bridges.push({...r,a:Math.min(end,l.d),b:Math.max(end,l.d),bridge:true});
+          }
+        }
+      }
+    }
+    for(const [i,l] of runs.entries()){
+      const r=runs[i+1];
+      if(!r||l.vertical!==r.vertical||l.d!==r.d)continue;
+      const gap=r.a-l.b;
+      if(gap>10)continue;
+      const caps=t=>runs.filter(s=>s.vertical!==l.vertical&&Math.abs(s.d-t)<.1&&s.a<=l.d+.09&&s.b>=l.d-.09);
+      const matched=caps(l.b).some(a=>caps(r.a).some(b=>{
+        const overlap=Math.min(a.b,b.b)-Math.max(a.a,b.a);
+        return overlap>.075&&overlap<2.2&&(gap<4.1||overlap>.72);
+      }));
+      if(!matched)continue;
+      if(gap>1&&(gap<3.05||gap>4.1)&&!runs.some(s=>s.vertical===l.vertical&&Math.abs(s.d-l.d)>.72&&Math.abs(s.d-l.d)<2.2&&Math.abs(s.b-l.b)<.10))continue;
+      bridges.push({...l,a:l.b,b:r.a,bridge:true});
+      if(gap>2.95&&gap<3.65){
+        for(const c of [...caps(l.b),...caps(r.a)]){
+          const d=Math.abs(c.a-l.d)<.1?c.b:c.a;
+          if(Math.abs(l.d-d)<.24||Math.abs(l.d-d)>.65)continue;
+          if(!runs.some(s=>s.vertical===l.vertical&&Math.abs(s.d-d)<.08&&(Math.abs(s.b-l.b)<.15||Math.abs(s.a-r.a)<.15)))continue;
+          bridges.push({...l,d,a:l.b,b:r.a,bridge:true});
+        }
+      }
+    }
+    return runs.concat(bridges);
+  }
+  // Les cellules sont délimitées par les coordonnées des faces elles-mêmes.
+  // Un passage vers le bord, une boucle ambiguë ou une aire vide annule l'essai.
+  function trace(walls,scale,seed){
+    const coordinates=vertical=>{
+      const values=[];
+      for(const l of walls)if(l.vertical===vertical)values.push(l.d);else values.push(l.a,l.b);
+      const axis=[];
+      for(const x of values.sort((a,b)=>a-b))if(!axis.length||x-axis.at(-1)>.095)axis.push(x);
+      return [axis[0]-1,...axis,axis.at(-1)+1];
+    };
+    if(!walls.length)return;
+    const xs=coordinates(true),ys=coordinates(false),width=xs.length,height=ys.length;
+    if(width*height>160000)return;
+    const barriers=new Uint8Array(width*height),seen=new Uint8Array(width*height);
+    for(const l of walls){
+      const u=l.vertical?ys:xs,v=l.vertical?xs:ys;
+      const a=u.findIndex(x=>x>=l.a-.096),b=u.findIndex(x=>x>=l.b-.096),d=v.findIndex(x=>x>=l.d-.096);
+      for(let i=a;i<b;i++)if(l.vertical)barriers[i*width+d]|=1;else barriers[d*width+i]|=2;
+    }
+    const x=xs.findIndex(x=>x>seed.x*scale)-1,y=ys.findIndex(y=>y>seed.y*scale)-1;
+    if(x<1||y<1)return;
+    const queue=[y*width+x];
+    seen[queue[0]]=1;
+    for(let i=0;i<queue.length;i++){
+      const k=queue[i],x=k%width,y=Math.floor(k/width);
+      if(!x||!y||x>=width-2||y>=height-2)return;
+      const visit=(next,blocked)=>{if(!blocked&&!seen[next]){seen[next]=1;queue.push(next);}};
+      visit(k-1,barriers[k]&1);visit(k+1,barriers[k+1]&1);
+      visit(k-width,barriers[k]&2);visit(k+width,barriers[k+width]&2);
+    }
+    const edges=new Map();
+    let ambiguous=false;
+    const add=(a,b)=>{if(edges.has(a))ambiguous=true;edges.set(a,b);};
+    for(const k of queue){
+      if(!seen[k-width])add(k,k+1);
+      if(!seen[k+1])add(k+1,k+1+width);
+      if(!seen[k+width])add(k+1+width,k+width);
+      if(!seen[k-1])add(k+width,k);
+    }
+    if(ambiguous)return;
+    const rings=[];
+    while(edges.size){
+      const start=edges.keys().next().value,indices=[];
+      let cursor=start;
+      do{
+        if(!edges.has(cursor))return;
+        indices.push(cursor);
+        const next=edges.get(cursor);edges.delete(cursor);cursor=next;
+      }while(cursor!==start);
+      const points=indices.filter((k,i)=>k-indices[(i+indices.length-1)%indices.length]!==indices[(i+1)%indices.length]-k)
+        .map(k=>({x:xs[k%width]/scale,y:ys[Math.floor(k/width)]/scale}));
+      rings.push(points);
+    }
+    rings.sort((a,b)=>area(b)-area(a));
+    const points=rings[0];
+    if(!points||points.length>160||!validPolygon(points)||!inside(seed,points))return;
+    return {points,qty:area(points)*scale*scale,holes:rings.slice(1)};
+  }
+
+  // Un trait fin qui borde réellement une autre face sur une longue portée
+  // impose de revenir au lecteur général. Un meuble répété n'écarte jamais
+  // une paire porteuse ou une cloison de plume différente.
+  function uncertainWalls(group,pen,scale,paths,floor,wet){
+    const fine=[];
+    for(const l of group.lines){
+      if(paths[l.pathIndex].brightness>90||l.length*scale<5)continue;
+      const mid={x:(l.a.x+l.b.x)/2,y:(l.a.y+l.b.y)/2};
+      if(![floor,wet].some(r=>inside(mid,r.points)&&
+        r.points.every((p,i)=>geometry.distanceToSegment(mid,p,r.points[(i+1)%r.points.length])*scale>.17)))continue;
+      if(Math.abs(l.ux)>.01&&Math.abs(l.uy)>.01){
+        if(l.width>=pen*.9)return true;
+        continue;
+      }
+      if(Math.abs(l.width-pen)<=pen*.04)continue;
+      if(l.length*scale<6&&group.ignore.has(l.pathIndex))continue;
+      const v=Math.abs(l.ux)<.01?'x':'y',u=v==='x'?'y':'x';
+      const d=l.a[v]*scale,a=Math.min(l.a[u],l.b[u])*scale,b=Math.max(l.a[u],l.b[u])*scale;
+      // Les rangées de cintres traversent les deux rails de la penderie.
+      if(l.width<pen*.7&&group.lines.filter(t=>Math.abs(t.width-l.width)<pen*.03&&
+        Math.abs(t.a[u]-t.b[u])*scale<.05&&Math.min(t.a[v],t.b[v])*scale<d&&
+        Math.max(t.a[v],t.b[v])*scale>d&&t.a[u]*scale>a&&t.a[u]*scale<b&&
+        t.length*scale>1&&t.length*scale<2.5).length>=6)continue;
+      if(fine.length>300)return true;
+      if(fine.some(s=>s.v===v&&Math.abs(s.width-l.width)<pen*.04&&Math.abs(d-s.d)>.27&&
+        Math.abs(d-s.d)<1.2&&Math.min(b,s.b)-Math.max(a,s.a)>5))return true;
+      fine.push({a,b,d,v,width:l.width});
+    }
+    return false;
+  }
+
+  // Exiger les deux sens du trait du tablier, son reflet au dos du bain
+  // et les trois faces de la niche. La cuve ne donne jamais la déduction.
+  function outerRim(group,wet,scale,pen){
+    const {bath,lines}=group;
+    if(bath.kind==='shower'||bath.footprintRing||!group.wetSymbols)return;
+    const edge=[];
+    for(const {a,b,width,ux,uy,length,pathIndex} of lines){
+      if(width>pen*.7||length*scale<4||length*scale>6.5||Math.min(Math.abs(ux),Math.abs(uy))>.003)continue;
+      const u=Math.abs(ux)>.99?'x':'y',v=u==='x'?'y':'x';
+      const midpoint=(a[u]+b[u])/2,d=(a[v]+b[v])/2,offset=d-bath.center[v];
+      if(Math.abs(midpoint-bath.center[u])*scale>.14||Math.abs(offset)*scale<1.05||Math.abs(offset)*scale>1.75)continue;
+      edge.push({u,v,d,offset,lo:Math.min(a[u],b[u]),hi:Math.max(a[u],b[u]),forward:a[u]<b[u],pathIndex});
+    }
+    const rims=edge.filter(l=>l.forward&&edge.some(r=>r.u===l.u&&!r.forward&&r.pathIndex!==l.pathIndex&&
+      Math.max(Math.abs(r.d-l.d),Math.abs(r.lo-l.lo),Math.abs(r.hi-l.hi))*scale<.015));
+    if(rims.length!==1)return;
+    const {lo,hi,d,u,v,offset}=rims[0];
+    const backs=wet.points.filter((p,i)=>{
+      const q=wet.points[(i+1)%wet.points.length];
+      return Math.abs(p[v]-(d-2*offset))*scale<.09&&p[v]===q[v]&&
+        Math.min(p[u],q[u])<=lo+.09/scale&&Math.max(p[u],q[u])>=hi-.09/scale;
+    });
+    if(backs.length!==1)return;
+    const back=backs[0][v];
+    const point=(x,y)=>({[u]:x,[v]:y});
+    const ring=[point(lo,d),point(hi,d),point(hi,back),point(lo,back)];
+    if(!bath.basinRing.every(p=>inside(p,ring)))return;
+    for(const i of [1,2,3]){
+      const a=ring[i],b=ring[(i+1)%4];
+      for(const f of [.08,.5,.92]){
+        const q={x:a.x+(b.x-a.x)*f,y:a.y+(b.y-a.y)*f};
+        if(!wet.points.some((p,j)=>geometry.distanceToSegment(q,p,wet.points[(j+1)%wet.points.length])*scale<.09))return;
+      }
+    }
+    return ring;
+  }
+
+  function analyze({views,layout,baths,paths,lines,profile,scale,render}){
+    const groups=[],empty={groups:[],stats:{repeated:0,sanitary:0}};
+    const style=profile?.styles?.[0];
+    if(!(scale>0&&render>0)||!profile?.active||profile.styles.length!==1||style.tone!=='noir'||
+      !(style.pairs>=12&&style.points>0)||views.length<2||views.length>32||lines.length>150000)return empty;
+    // Le parcours part du séjour et du bain. Une chambre fermée demande
+    // une graine indépendante avant de pouvoir réunir ses sols au séjour.
+    // Seul un titre de studio reconnu par l’index autorise ce remplacement.
+    if(!views.every(v=>/^(?:GR\.)?BAC-\d+[A-Z]?(?:\(INV\))?$/.test(v.type)))return empty;
+    const pen=style.points*render;
+    for(const view of views){
+      const box=layout.at(view.x,view.y);
+      if(!box||box.ceiling||!view.code||view.type!==box.type||!layout.ceilings.some(c=>c.type===view.type)||
+        views.some(other=>other!==view&&layout.at(other.x,other.y)===box))continue;
+      const local=baths.filter(b=>layout.at(b.center.x,b.center.y)===box);
+      if(local.length!==1||local[0].basinRing?.length<3||!Array.isArray(local[0].basinRing))continue;
+      groups.push({view,box,bath:local[0],ignore:new Set(),wetSymbols:0,lines:[]});
+    }
+    if(groups.length<2)return empty;
+    const byBox=new Map(groups.map(g=>[g.box,g]));
+    for(const l of lines)byBox.get(layout.at((l.a.x+l.b.x)/2,(l.a.y+l.b.y)/2))?.lines.push(l);
+    const stats=library(groups,paths,scale,pen),solved=[];
+    if(stats.repeated-stats.sanitary<3||!stats.sanitary)return empty;
+    for(const group of groups){
+      const {view,box,bath}=group;
+      if(!group.wetSymbols||group.ignore.size-group.wetSymbols<3)continue;
+      const axes=walls(group,pen,scale,paths);
+      const floor=trace(axes,scale,view),wet=trace(axes,scale,bath.center);
+      if(!floor||!wet||uncertainWalls(group,pen,scale,paths,floor,wet)||floor.holes.length||wet.holes.length||floor.qty<90||floor.qty>1400||
+        wet.qty<20||wet.qty>160||floor.qty<wet.qty*2||inside(bath.center,floor.points)||
+        !bath.basinRing.every(p=>inside(p,wet.points))||!floor.points.concat(wet.points).every(p=>layout.at(p.x,p.y)===box))continue;
+      solved.push({view,box,bath,floor,wet,footprint:outerRim(group,wet,scale,pen),ignored:group.ignore.size});
+    }
+    return {groups:solved,stats};
+  }
+  return {analyze};
+})(geometry);
 const unitDetailIndex = (function createUnitDetailIndex() {
   const norm = value => String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '')
     .toUpperCase().replace(/[‐‑–−]/g, '-').replace(/\s+/g, ' ').trim();
@@ -28386,7 +28798,7 @@ const automaticContourRefresh = (function createAutomaticContourRefresh(geometry
       return {updates:[],removeIds:[],links:[],refusals:[],deferred:[],aborted:true,warnings:['Budget d’actualisation atteint : anciens relevés conservés.']};
     }
   }
-  return {plan,pristine,retractable,wallFacePredecessor,clockScaleDraft};
+  return {plan,pristine,retractable,wallFacePredecessor,clockScaleDraft,defaultDraft};
 })(geometry, detectionDecisions);
 const takeoffLearning = (function createTakeoffLearning(geometry) {
   const {area,inside,distanceToSegment,excludedArea}=geometry;
