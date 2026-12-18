@@ -3959,8 +3959,11 @@ function applySpecificationSuggestions(items) {
 function specificationView() {
   const data=specificationCatalog.validate(specificationData()),entries=specificationCatalog.entries(data),job=S.specificationJob||designFinishReader.active()?.progress;
   const current=data.documents.find(doc=>doc.key===S.documentKey);
-  return {documents:data.documents,entries,notes:data.documents.flatMap(doc=>doc.notes),job,
-    status:S.specificationError?'Analyse à compléter · '+S.specificationError:job?(job.name?'Design · '+job.name+' · ':'Lecture des finis · ')+job.done+'/'+job.total+' feuilles':current?(S.specificationCacheReused?'Analyse enregistrée · ':'')+entries.length+' références pertinentes dans le projet':data.documents.length?entries.length+' références repérées · ajoutez les autres sources':'Ajoutez les plans Architecture ou Design. Leurs finis seront recherchés automatiquement.'};
+  const sources=S.estimation?.workspace?.documents||[];
+  const hasDesign=sources.some(doc=>!doc.excluded&&designFinishReader.isDesign(doc))||
+    data.documents.some(doc=>!sources.some(source=>source.fingerprint===doc.key)&&designFinishReader.isDesign(doc));
+  return {documents:data.documents,entries,notes:data.documents.flatMap(doc=>doc.notes),job,hasDesign,
+    status:S.specificationError?'Analyse à compléter · '+S.specificationError:job?(job.name?job.name+' · ':'Lecture des finis · ')+job.done+'/'+job.total+' feuilles':current?(S.specificationCacheReused?'Analyse enregistrée · ':'')+entries.length+' références pertinentes dans le projet':data.documents.length?entries.length+' références repérées · ajoutez les autres sources':'Ajoutez les plans Architecture ou Design. Leurs finis seront recherchés automatiquement.'};
 }
 function specificationQuantities(options={}) {
   const documentScope=options.scope==='document',selected=!documentScope&&options.scope!=='page'&&S.selection.size>0,items=activePlanItems().filter(item=>(documentScope||item.page===S.page)&&(!selected||S.selection.has(item.id))),groups=new Map();
@@ -3989,7 +3992,7 @@ function specificationQuantities(options={}) {
   if(options.byReference)return {rows:[...groups.values()]};
   return {label:(documentScope?'Tous niveaux':selected?'Sélection · '+items.length+' mesure(s)':'Feuille '+S.page)+' · net unique',rows:[...groups.values()].sort((a,b)=>a.code.localeCompare(b.code,undefined,{numeric:true})||a.usageLabel.localeCompare(b.usageLabel)||(a.levelSort||'').localeCompare(b.levelSort||''))};
 }
-function chooseSpecification(id) {const entry=specificationCatalog.getEntry(specificationData(),id);if(!entry)return;S.activeSpecification={id:entry.id};const material=specificationMaterial(entry);if(material)S.material=material;toast(entry.code+' choisi pour les prochains tracés compatibles.');refresh();}
+function chooseSpecification(id) {const entry=specificationCatalog.getEntry(specificationData(),id);if(!entry)return;if(entry.usages.includes('unspecified'))return editSpecification(id);S.activeSpecification={id:entry.id};const material=specificationMaterial(entry);if(material)S.material=material;toast(entry.code+' choisi pour les prochains tracés compatibles.');refresh();}
 function assignSpecificationSelection(id) {
   const entry=specificationCatalog.getEntry(specificationData(),id),items=S.items.filter(item=>item.page===S.page&&S.selection.has(item.id));if(!entry||!items.length)return toast('Sélectionnez une mesure sur le plan.');
   if(items.some(item=>!entry.usages.includes(specificationUsage(item,entry))||item.sanitarySource||item.measureOnly||workOf(item).roomBoundary))return toast('La sélection contient une mesure incompatible avec ce fini.');
@@ -3997,8 +4000,10 @@ function assignSpecificationSelection(id) {
 }
 function editSpecification(id) {
   const entry=specificationCatalog.getEntry(specificationData(),id);if(!entry)return;
-  openDialog('Corriger le fini '+entry.code,`<form id="specificationEditForm"><div class="v4-fields">${[['code','Code du devis'],['label','Description'],['model','Modèle / collection'],['color','Couleur'],['formatText','Format indiqué']].map(([field,label])=>`<label>${label}<input id="specEdit${field}" value="${esc(entry[field])}" maxlength="${field==='code'?40:1000}"></label>`).join('')}</div><p>La source d’origine reste conservée. Cette correction sera reprise à la prochaine ouverture.</p><p id="specEditError" class="v4-error" role="alert"></p><div class="modal-actions"><button type="button" id="specEditCancel">Annuler</button><button type="submit" class="primary">Enregistrer le fini</button></div></form>`);
-  $('#specEditCancel').onclick=closeDialog;$('#specificationEditForm').onsubmit=event=>{event.preventDefault();try{const patch=Object.fromEntries(['code','label','model','color','formatText'].map(field=>[field,$('#specEdit'+field).value.trim()]));const next=specificationCatalog.override(specificationData(),id,patch);remember();S.estimation.specifications=next;for(const item of S.items)if(entry.aliases.includes(item.work?.specificationId)){item.status='à valider';item.materialNeedsReview=true;}closeDialog();save();refresh();}catch(error){$('#specEditError').textContent=error.message;}};
+  const ambiguous=specificationData().documents.some(doc=>doc.entries.some(row=>row.id===id&&row.usages.includes('unspecified')));
+  const usage=ambiguous?`<label>Usage du fini<select id="specEditUsage">${[['unspecified','À préciser'],['floor','Sol'],['wall','Mur'],['backsplash','Dosseret'],['floor,wall','Sol et mur']].map(([key,title])=>`<option value="${key}" ${entry.usages.join(',')===key?'selected':''}>${title}</option>`).join('')}</select></label>`:'';
+  openDialog('Corriger le fini '+entry.code,`<form id="specificationEditForm"><div class="v4-fields">${[['code','Code du devis'],['label','Description'],['model','Modèle / collection'],['color','Couleur'],['formatText','Format indiqué']].map(([field,label])=>`<label>${label}<input id="specEdit${field}" value="${esc(entry[field])}" maxlength="${field==='code'?40:1000}"></label>`).join('')}${usage}</div><p>La source d’origine reste conservée. Cette correction sera reprise à la prochaine ouverture.</p><p id="specEditError" class="v4-error" role="alert"></p><div class="modal-actions"><button type="button" id="specEditCancel">Annuler</button><button type="submit" class="primary">Enregistrer le fini</button></div></form>`);
+  $('#specEditCancel').onclick=closeDialog;$('#specificationEditForm').onsubmit=event=>{event.preventDefault();try{const patch=Object.fromEntries(['code','label','model','color','formatText'].map(field=>[field,$('#specEdit'+field).value.trim()]));if(ambiguous)patch.usages=$('#specEditUsage').value.split(',');const next=specificationCatalog.override(specificationData(),id,patch);remember();S.estimation.specifications=next;for(const item of S.items)if(entry.aliases.includes(item.work?.specificationId)){item.status='à valider';item.materialNeedsReview=true;}closeDialog();save();refresh();}catch(error){$('#specEditError').textContent=error.message;}};
 }
 function ignoreSpecification(id) {try {const next=specificationCatalog.ignore(specificationData(),id);remember();S.estimation.specifications=next;save();refresh();toast('Référence masquée dans les propositions. Ses affectations existantes sont conservées.');}catch(error){toast(error.message);}}
 async function showSpecificationSource(id) {
@@ -4012,6 +4017,28 @@ function specificationBegin(pdf,key,force=false) {
   if(reused){S.specificationJob=null;specificationUI?.render();return null;}
   const job={key,pdf,force,indexToken:S.indexToken,total:pdf.numPages,done:0,pages:new Map(),unreadable:0};S.specificationJob=job;specificationUI?.render();return job;
 }
+// Lecture réservée aux légendes. Les lettres reconstituées ne doivent
+// modifier ni le plan, ni les échelles, ni les outils de tracé.
+async function specificationPageInfo(loadPage,info) {
+  if(info.readError)return info;
+  // Les cartouches restent parfois sélectionnables sur une légende tracée.
+  if(info.texts?.length>24&&(!info.texts.some(t=>/\b(?:TABLEAU|L[EÉ]GENDE)\b.{0,60}\b(?:FINIS|FINITIONS|REV[EÊ]TEMENTS)\b/i.test(t.text))||
+    info.texts.some(t=>/\bDESCRIPTION\b/i.test(t.text))))return info;
+  try{
+    let paths=info.vectorWalls;
+    if(!info.vectorRead){
+      const page=await loadPage(),list=await page.getOperatorList();
+      if(list.fnArray.length>1000000)return info;
+      paths=extractWallPaths(list,page.getViewport({scale:PDF_RENDER_SCALE}));
+    }
+    const letters=finishOutlines.read(paths,PDF_RENDER_SCALE);
+    if(!letters.length)return info;
+    return {...info,hasText:true,outlineLegend:true,texts:[...(info.texts||[]),...letters]};
+  }catch{return info;}
+}
+async function inspectSpecificationPage(page) {
+  return specificationPageInfo(()=>page,await inspectPdfScale(page));
+}
 function specificationReadPage(job,info,page) {
   if(!job||S.specificationJob!==job||S.documentKey!==job.key||S.pdf!==job.pdf||S.indexToken!==job.indexToken)return;
   collectSpecificationPage(job,info,page);
@@ -4022,8 +4049,14 @@ function collectSpecificationPage(job,info,page) {
   let result;
   try{
     const texts=(info.texts||[]).map(row=>({...row,text:row.text.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g,'')}));
-    result=finishSchedules.analyze({documentKey:job.key,page,sheetName:info.code||'',revision,texts,width:info.width,height:info.height});
+    const label=job.labels?.[page-1];
+    const sheetName=info.code||(label&&/^[A-Z]/.test(label)?label:'');
+    result=finishSchedules.analyze({documentKey:job.key,page,sheetName,revision,texts,width:info.width,height:info.height});
   }catch(error){result={entries:[],notes:[],issues:[{message:'Feuille '+page+' : '+error.message}]};}
+  if(info.outlineLegend){
+    if(!job.outlinePages)job.outlinePages=[];
+    job.outlinePages.push(page);
+  }
   job.pages.set(page,result);
   job.done=job.pages.size;
   if(!info.hasText||info.readError)job.unreadable++;
@@ -4038,9 +4071,11 @@ function specificationFinish(job) {
     const unchanged=!job.force&&previous?.pages===next.pages&&previous.scannedPages===next.pages&&
       previous.status==='ready'&&next.status==='ready'&&!previous.entries.length&&!next.entries.length&&
       !previous.notes.length&&!next.notes.length&&!previous.issues.length&&!next.issues.length;
-    if(!unchanged)S.estimation.specifications=specificationCatalog.replaceDocument(catalog,next);
+    if(unchanged)next.name=previous.name;
+    if(!unchanged||previous.engineVersion!==next.engineVersion)
+      S.estimation.specifications=specificationCatalog.replaceDocument(catalog,next,{preserveReferences:true});
     S.specificationJob=null;S.specificationCacheReused=false;
-    if(!job.readOnly)applySpecificationSuggestions(S.items);
+    if(!job.readOnly&&!previous)applySpecificationSuggestions(S.items);
     save();refresh();
   }catch(error){
     S.specificationJob=null;S.specificationError=error.message;refresh();
@@ -4049,6 +4084,7 @@ function specificationFinish(job) {
 }
 function specificationDocument(job,name) {
   const pages=[...job.pages.values()],issues=[...new Set(pages.flatMap(page=>page.issues.map(issue=>issue.message||issue.code||'Lecture à vérifier')))];
+  if(job.outlinePages?.length)issues.push('Lettres dessinées reconnues p. '+job.outlinePages.slice(0,20).join(', ')+(job.outlinePages.length>20?'…':'')+'. Vérifiez les codes et les formats sur le plan.');
   if(job.unreadable)issues.push(job.unreadable+' feuille(s) sans texte lisible.');
   if(job.done<job.total)issues.push('Lecture interrompue : '+job.done+'/'+job.total+' feuilles.');
   return {key:job.key,name,pages:job.total,scannedPages:job.done,engineVersion:finishSchedules.version,status:job.done===job.total&&!job.unreadable&&!issues.length?'ready':'partial',entries:pages.flatMap(page=>page.entries),notes:pages.flatMap(page=>page.notes),issues};
@@ -4056,24 +4092,26 @@ function specificationDocument(job,name) {
 async function rescanProjectSpecifications() {
   if(S.specificationJob||designFinishReader.active()||S.indexing)return;
   const token=S.indexToken,key=S.documentKey;
-  await rescanSpecifications({readOnly:true});
+  await rescanSpecifications({readOnly:true,fresh:true});
   if(S.indexToken===token&&S.documentKey===key)await designFinishReader.scan(true);
 }
-async function rescanSpecifications({readOnly=false,stopped=()=>false}={}) {
+async function rescanSpecifications({readOnly=false,fresh=false,stopped=()=>false}={}) {
   if(!S.pdf||S.specificationJob)return;const pdf=S.pdf,key=S.documentKey,token=S.indexToken,job=specificationBegin(pdf,key,true);
   job.readOnly=readOnly;
   const interrupted=()=>stopped()||S.pdf!==pdf||S.documentKey!==key||S.indexToken!==token;
+  try{job.labels=await pdf.getPageLabels();}catch{}
   try {
     for(let n=1;n<=pdf.numPages;n++) {
       if(interrupted())return;
-      const info=S.pageInfo[n]||await inspectPdfScale(await pdf.getPage(n));
+      const info=!fresh&&S.pageInfo[n]?await specificationPageInfo(()=>pdf.getPage(n),S.pageInfo[n]):
+        await inspectSpecificationPage(await pdf.getPage(n));
       if(interrupted())return;
       specificationReadPage(job,info,n);
       await new Promise(resolve=>setTimeout(resolve,0));
     }
     if(!interrupted())specificationFinish(job);
   } catch(error) {
-    if(S.specificationJob===job)toast('Analyse des finis interrompue : '+error.message);
+    if(S.specificationJob===job){S.specificationError=error.message;toast('Analyse des finis interrompue : '+error.message);}
   } finally {
     if(S.specificationJob===job){S.specificationJob=null;refresh();}
   }
@@ -4987,7 +5025,7 @@ async function detectionSource(pageNumber) {
   return {image:offscreen,info};
 }
 const LOCAL_ROOM_ENGINE_VERSION='local-rooms-52-service-rooms';
-const ROOM_WORKER_PLAN=/* BEGIN GENERATED ROOM WORKER */{"offset":2519274,"ranges":[[2233331,2233529],[2233530,2233653],[2233654,2234006],[2234007,2234881],[2235751,2235895],[2236036,2236367],[2236368,2236801],[2236802,2237020],[2237021,2237280],[2237281,2237490],[2237491,2237733],[2237734,2238022],[2238023,2238792],[2238793,2238924],[2238925,2239205],[2245486,2246278],[2246279,2246902],[2246903,2247299],[2247300,2248253],[2248254,2250314],[2250315,2250888],[2250889,2253647],[2253648,2255563],[2256009,2256526],[2256932,2258025],[2258026,2260833],[2265307,2266030],[2266031,2266403],[2266404,2269286],[2269287,2270192],[2270194,2274429],[2274430,2275879],[2275880,2277798],[2277799,2288401],[2288402,2294211],[2305973,2306880],[2306881,2306936],[2306937,2309223],[2309525,2312814],[2313045,2315400],[2315401,2317639],[2323966,2329235],[2329237,2331546],[2331547,2332614],[2332615,2333573],[2333574,2334755],[2334756,2341830],[2341994,2342240],[2355669,2355705],[2355706,2356458],[2356459,2358206],[2358207,2358908],[2520267,2522356],[3070306,3078916],[3080983,3104988],[3104989,3125852],[3125853,3131890],[3420255,3427225],[3427226,3492434],[3654982,3659499],[3767169,3786638],[4264352,4298302],[4298303,4328544],[4328545,4386211],[4386212,4423763],[4423764,4444674],[4444675,4477318],[4477319,4514441],[4514442,4533165],[4542060,4576127],[4576128,4583420],[4606744,4615961],[4640652,4656473],[4656474,4673976],[4802695,4808291],[5712804,5713082],[5713112,5713639],[5716364,5716397],[5716398,5716611],[5716612,5716665],[5716666,5716707],[5716708,5716998],[6144107,6144228],[6144323,6146245],[6147990,6148883],[6148884,6150682],[6150683,6150835],[6150836,6150926],[6150927,6151952],[6151953,6152952],[6152953,6153435],[6153628,6154881],[6154882,6155302],[6159126,6161659],[6161660,6162082],[6165540,6166373],[6166374,6166751],[6279597,6279696]],"handler":"self.onmessage = ({data:{context,input}}) => {\n      try {\n        S = {page:context.page,settings:input.settings,estimation:{materialLibrary:input.materialLibrary}};\n        if(input.wallInspection||input.wallSampling) {\n          const calculate = input.wallSampling ? calculateWallSampling : calculateWallInspection;\n          const result = calculate(input.image,input.info,input.scale,input.settings,input.dividers,input.bounds,context.page);\n          self.postMessage({result},input.wallSampling?[result.mask.buffer]:[]);\n          return;\n        }\n        const result = analyzeLocalRooms({context,input});\n        const model = result.diagnostics.model;\n        const buffers = [model.mask,model.wallMask,model.labels,model.structuralEnvelope?.mask,model.structuralEnvelope?.labels]\n          .filter(value => ArrayBuffer.isView(value)).map(value => value.buffer);\n        self.postMessage({result,sanitaryCache:input.info?.sanitaryCache},[...new Set(buffers)]);\n      } catch (error) {\n        self.postMessage({error:error.message});\n      } finally {input.image.close();}\n    };"}/* END GENERATED ROOM WORKER */;
+const ROOM_WORKER_PLAN=/* BEGIN GENERATED ROOM WORKER */{"offset":2521988,"ranges":[[2233331,2233529],[2233530,2233653],[2233654,2234006],[2234007,2234881],[2235751,2235895],[2236036,2236367],[2236368,2236801],[2236802,2237020],[2237021,2237280],[2237281,2237490],[2237491,2237733],[2237734,2238022],[2238023,2238792],[2238793,2238924],[2238925,2239205],[2245486,2246278],[2246279,2246902],[2246903,2247299],[2247300,2248253],[2248254,2250314],[2250315,2250888],[2250889,2253647],[2253648,2255563],[2256009,2256526],[2256932,2258025],[2258026,2260833],[2265307,2266030],[2266031,2266403],[2266404,2269286],[2269287,2270192],[2270194,2274429],[2274430,2275879],[2275880,2277798],[2277799,2288401],[2288402,2294211],[2305973,2306880],[2306881,2306936],[2306937,2309223],[2309525,2312814],[2313045,2315400],[2315401,2317639],[2323966,2329235],[2329237,2331546],[2331547,2332614],[2332615,2333573],[2333574,2334755],[2334756,2341830],[2341994,2342240],[2355669,2355705],[2355706,2356458],[2356459,2358206],[2358207,2358908],[2522981,2525070],[3072903,3081513],[3083580,3107585],[3107586,3128449],[3128450,3134487],[3422852,3429822],[3429823,3495031],[3657579,3662096],[3769766,3789235],[4266949,4300899],[4300900,4331141],[4331142,4388808],[4388809,4426360],[4426361,4447271],[4447272,4479915],[4479916,4517038],[4517039,4535762],[4544657,4578724],[4578725,4586017],[4609341,4618558],[4643249,4659070],[4659071,4676573],[4805292,4810888],[5746536,5746814],[5746844,5747371],[5750096,5750129],[5750130,5750343],[5750344,5750397],[5750398,5750439],[5750440,5750730],[6178073,6178194],[6178289,6180211],[6181956,6182849],[6182850,6184648],[6184649,6184801],[6184802,6184892],[6184893,6185918],[6185919,6186918],[6186919,6187401],[6187594,6188847],[6188848,6189268],[6193092,6195625],[6195626,6196048],[6199506,6200339],[6200340,6200717],[6313563,6313662]],"handler":"self.onmessage = ({data:{context,input}}) => {\n      try {\n        S = {page:context.page,settings:input.settings,estimation:{materialLibrary:input.materialLibrary}};\n        if(input.wallInspection||input.wallSampling) {\n          const calculate = input.wallSampling ? calculateWallSampling : calculateWallInspection;\n          const result = calculate(input.image,input.info,input.scale,input.settings,input.dividers,input.bounds,context.page);\n          self.postMessage({result},input.wallSampling?[result.mask.buffer]:[]);\n          return;\n        }\n        const result = analyzeLocalRooms({context,input});\n        const model = result.diagnostics.model;\n        const buffers = [model.mask,model.wallMask,model.labels,model.structuralEnvelope?.mask,model.structuralEnvelope?.labels]\n          .filter(value => ArrayBuffer.isView(value)).map(value => value.buffer);\n        self.postMessage({result,sanitaryCache:input.info?.sanitaryCache},[...new Set(buffers)]);\n      } catch (error) {\n        self.postMessage({error:error.message});\n      } finally {input.image.close();}\n    };"}/* END GENERATED ROOM WORKER */;
 let localRoomEngine=null;
 function localDetectionContext({page,image,info,requestId,generation,settings=S.settings,material=S.material,bounds=S.detectBounds[page]||null,dividers=S.dividers[page]||[],point=null}) {
   const meta=S.scaleMeta[page]||{},sheet=S.pageInfo[page]||info;
@@ -5444,7 +5482,6 @@ function initManualUI() {
     manualButton('manualSegment','waypoints','Segments','Mesurer des segments indépendants · J','segment','manual-segment')
   ].join('');
   const correction=[
-    manualButton('ribbon-manualExclude','surface-subtract','Déduire','Déduire une zone · X'),
     manualButton('manualExclude','surface-subtract','Soustraire','Soustraire une zone · X','exclude','manual-segment'),
     manualButton('manualUndo','undo-2','Annuler','Annuler la dernière modification · Ctrl+Z'),
     manualButton('manualRedo','redo-2','Rétablir','Rétablir la modification · Ctrl+Y')
@@ -5453,10 +5490,10 @@ function initManualUI() {
   const group=(id,label,buttons='',showLabel=false)=>`<div class="manual-group" role="group" aria-label="${label}">${showLabel?`<span class="aite-toolbar-group-label" aria-hidden="true">${label}</span>`:''}<div id="${id}" class="manual-group-buttons">${buttons}</div></div>`;
   workflow.insertAdjacentHTML('beforebegin',`<section id="manualRibbon" class="manual-ribbon" aria-label="Ruban de relevé">
     <div class="manual-ribbon-scroll" role="toolbar" aria-label="Outils du relevé">
+      ${group('ribbonCorrection','Corriger',correction,true)}
       ${group('ribbonPrepare','Préparer',measure,true)}
       ${group('ribbonDetection','Détecter','',true)}
       ${group('ribbonTakeoff','Tracer',takeoff,true)}
-      ${group('ribbonCorrection','Corriger',correction,true)}
       ${group('ribbonProject','Projet')}
       ${group('ribbonNavigation','Navigation',navigation)}
       ${group('ribbonLayout','Calepinage')}
@@ -5640,7 +5677,7 @@ function initRibbonOverflow() {
   main.insertAdjacentHTML('afterend','<section id="advancedTools" class="advanced-tools" aria-label="Outils supplémentaires du ruban" hidden><header><strong>Autres outils</strong><button type="button" id="closeAdvanced" aria-label="Fermer les autres outils">×</button></header><div id="ribbonOverflowGroups"></div></section>');
   const panel=$('#advancedTools'),toggle=$('#advancedToggle'),holder=$('#manualOverflowHolder'),groups=$$('.manual-group',strip),entries=[];
   const overflowFirst=['planOverlayBtn','manualRedo','manualGrid','manualCount','manualMoulding','ribbon-manualFit',
-    'ribbon-manualExclude','manualUndo','ribbon-stepDetect','divider','region','manualLinear','wallSamplesBtn','traceWallBtn','baseboardToolsBtn','wallLayersToggle','manualDimension','sportsFloorBtn','manualScale','reportErrorBtn','manualRectangle','manualArea'];
+    'manualUndo','ribbon-stepDetect','divider','region','manualLinear','wallSamplesBtn','traceWallBtn','baseboardToolsBtn','wallLayersToggle','manualDimension','sportsFloorBtn','manualScale','reportErrorBtn','manualRectangle','manualArea'];
   const moreOnly=new Set(['manualExclude','deleteSelection','wallTakeoffBtn','helpBtn','demoBtn','catalogNav','ordersBtn','manualSegment']);
   groups.forEach(group=>{
     const home=$('.manual-group-buttons',group),overflow=document.createElement('div');overflow.className='ribbon-overflow-group';overflow.hidden=true;
@@ -38080,13 +38117,281 @@ const materialLibrary = (function createMaterialLibrary() {
   }
   return {validate,surfaces,profiles,profile,edit};
 })();
+const finishOutlines = (function createFinishOutlines() {
+  const alphabet = {
+    "01111111111114": [["E","JQJPBJJJBHJBJAAQ"],["H","BQBJJQKQJABHBAAQ"],["K","BQBKHQJQJABHBAAQ"],["X","EQHKQQKHKAEAAAAQ"],["+","KQKKQGKGGAAGAKGQ"]],
+    "01114": [["I","AADADQAQ"],["-","AAQAQIAI"],[".","AAQAQQAQ"],["-","AAQAQEAE"]],
+    "01111111140221114": [["A","BQDMJQGAAQEGGGDK"]],
+    "0112221112211111111114011111111114": [["R","BQGKJMKHGABQJDGH"]],
+    "011111111114": [["N","BQBDJQKAJAJPAAAQ"],["F","BQBJHJBHBBJBAAAQ"]],
+    "011111111111111140111111111111114": [["O","ANJQJAAJANHBHPBJ"]],
+    "0111111114": [["T","GQGBKBKAAAABEBEQ"]],
+    "01111114": [["L","HQHPBPBAAAAQHQ"],["\"","EQEIEAAAAIAQEQ"],["L","LQLOCOCAAAAQLQ"],["'","AQFFFAAAAFAQAQ"],["'","AQFLFAAAALAQAQ"]],
+    "0222222222222212222222222222222124": [["S","BPJMBGGBGAAGHKDP"]],
+    "02111111212211111122111124": [["C","HNBMDBKEDAANHPJK"]],
+    "0111111111111111111114": [["U","JJGPBMBAANHQKJJA"]],
+    "011111111111114011111111114": [["P","BQHJJBAAAQEBHEEH"]],
+    "011114011114": [[":","CCCAAAACCQCOAOAQ"],["i","BBBAAAABBQBEAEAQ"],["=","QAAAADQDQIAIALQL"]],
+    "011111111111114011111111111114": [["D","EQKHAAAQBBJEEPBP"]],
+    "01111111111114011114": [["É","HQBPHKBJHDAQFCFA"]],
+    "01111111112111114": [["M","BQGQMDNQMAHPDAAQ"]],
+    "0221111111111122221214": [["t","DPDNEEDAAEBNBQEP"]],
+    "01221221114": [["1","EAEADDAEBEDDDQEQ"]],
+    "012211111221221111222222221214022222222214": [["a","IQKEAEIEAIIOGMCK"]],
+    "011112121111111114": [["r","CQCGECGCEACCAAAQ"]],
+    "0111111111111401111111111114": [["o","AOIQKCCACEGCIMEO"]],
+    "021111112212211111122124": [["C","IOEOCEIEICAECQKK"]],
+    "011114": [["/","BQGAEAAQBQ"]],
+    "01111111111111401111111111114": [["0","ANGQJDADANEBHMEP"]],
+    "0111111111111112212140111111114": [["e","GOCIIAACGQGOECIG"]],
+    "01112211114": [["V","GQKAJAGMEMBAAADQ"],["V","HQOAMAJLHLCAAAHQ"]],
+    "022212222222221240222124": [["e","JOCLLHCCHQLLCCJH"]],
+    "01111111111111111140111111111111401111111111114": [["B","EQHHHAAQHEBHGJEP"]],
+    "022222222221222222222222221214": [["S","EQKICEIEEACGIKCM"]],
+    "011111111111401114": [["4","HQJMHKGAAMGQBKGK"]],
+    "022221112212211122221114": [["2","BPEMJDBBBBHEDKJQ"]],
+    "012222111222221112222222211114": [["m","COECJOLCOOMAHCCA"]],
+    "0211111121111112211111122124": [["5","BPJNGGJBAJEHHMBN"]],
+    "01111111111222122211111111111111114": [["G","KKHPBEKDHAANMPGK"]],
+    "01111222111222211111114": [["n","CQCGICIQKCIACCAA"]],
+    "0111111111111111111401111111111114": [["p","BQEMHBBBAQEBGGEK"],["d","HQGGAGDQGQBGGKBP"]],
+    "02221111111111122221214": [["t","EOEOFFEAAECFCQFO"]],
+    "021111111111112212211111112111111211124": [["3","BPJMJGBBEBEHHMBM"]],
+    "012222122211114": [["r","CQCJFFHFFAFCCAAQ"]],
+    "0211111112111111122122211111111111111221111124": [["S","COLJFFHCHACHJLAL"]],
+    "01221111111112111111114": [["n","CQCCJFLQJACCAQAQ"]],
+    "022222222240222222224": [["o","AOHQLJACAOFCHOCO"],["o","COJOLHCCCOHCJLFL"]],
+    "01111112221112221111114": [["U","KQIAEOCOAAAOGQIQ"]],
+    "011111111111111111111111140111111111111401111111111114": [["8","DHGQGHADBEHEBMHM"]],
+    "02111111111111111111221112401111111111114": [["6","HBAJJNDGEBJEEHEP"]],
+    "012212222222122222222222222214022222222214": [["a","JQLCCCJCCJHQJLCL"]],
+    "01111221112211111114": [["h","BQBJEGGQHJEEBGAA"]],
+    "01111111111111111114": [["W","FOJHMOMJLJHAEJAA"]],
+    "022212211114": [["7","HBEGBMDQEJJBAAAB"]],
+    "0211111111122121112402211111111122114": [["Q","LLFAAMMPJNFNEBJI"]],
+    "022222221222222222124": [["c","HLFLHCHFHACCHQJL"]],
+    "0111122111114": [["Y","GQGJJAGEDEBAEJEQ"]],
+    "0111222111111111211111114": [["u","LQJJFOCJAJFQJQJQ"]],
+    "012211111122111114": [["X","BQGJKQHHKAGHBAGH"]],
+    "021111111111111111111211112401111111111114": [["9","BPJDAEHJEPAMEJEB"]],
+    "01112222222221140222222224": [["d","JQHFCEAMHOCFHJCM"]],
+    "012111111221111211114": [["W","EQHBNQPAMJHADKAA"]],
+    "02212222124": [[")","CNDIBAAACGCIAQBQ"]],
+    "02222222222221402222222214": [["0","CQKMICCACQECGOCI"]],
+    "02222122214": [["(","DQBIBGCDCAAIANCQ"]],
+    "02111111111111222122111111111111222111221111112211111111112401122222111114": [["@","INADJPLFIDFNHLHH"]],
+    "011111222122221111114": [["f","DQEGDEEBDABBAEBG"]],
+    "01222221112211111111122222111114": [["m","CMECHMMCOMOAFAAA"]],
+    "012221111111112111114": [["h","CQCHFFHJJJHECAAQ"]],
+    "0222222222222221222222222222222222124": [["S","AOKOCGICGAAGKMEO"]],
+    "012222222222111140222222224": [["p","CQFMJHFACACQHEFL"]],
+    "022222222212222222222124": [["C","JMEOCFJCJCAECOML"]],
+    "0112222111222222211140122222114": [["R","CQFJLQJJLCAQHCJH"]],
+    "022222222212222222221114": [["2","EOGKKECAECIECMKQ"]],
+    "02222222222221222222212222222124": [["3","COJLJECAFCEHHJCO"]],
+    "0211111111122111214": [["J","BPGQHKGAEPDPAMAM"]],
+    "01111111111114011111114": [["Ê","HQBPHJBFADFCFADC"]],
+    "022212222222221240222124011114": [["é","GOCLIGCOINDICKGA"]],
+    "01111111111114011111111111140111140111111111111401111111111114": [["%","AHEAEDBEKAPPJMMP"]],
+    "01111111121114": [["7","KQKPDNKBAAJBHDAQ"]],
+    "022222222222402222222224": [["o","AMFQMHFAAMFCLHEM"]],
+    "011211111121114": [["Z","KQKOCOKCAAACICAQ"]],
+    "01111111122111114": [["X","CQHLLQLAHFHFAAAQ"]],
+    "0222222221111140222222224": [["b","COHOHFCFAQCHHLCM"]],
+    "0222222222221222222222222221214": [["S","FQJKCFHFBBAHGLCL"]],
+    "02222222222222222212402222222224": [["6","KCAKKOEIGCKEIKEO"]],
+    "0111111111111111140111111111111114": [["D","FQMEAQAQFQLFFOCO"]],
+    "0222221112222221114": [["U","LJFOCMCAAMFQLMMA"]],
+    "02212211114": [[",","FFFLALAQLFLAFAFF"],[",","LFFLALFQQFQALALF"],[":","FFFLALAQFFFAAAAF"],[",","AFAFALAQFFFAAAAF"],["J","FFFLAQAQLLLAFAFF"],[",","LFFLAQFQQLQALALF"],["'","AFALALAQFFFAAAAF"],["J","FFFLAQAQLFLAFAFF"]],
+    "02111111111111111111111221111112401111111111114": [["g","BPHADAEMEPANDBEK"]],
+    "01111111140221114011114": [["À","BQHNGDAQFGGLFAGC"]],
+    "011111111111111111401111111111114": [["q","HQGBBABMGKBBGGBK"]],
+    "011111111212111111111114": [["f","EQFFEEFCEACEAFCQ"]],
+    "0222222224": [[",","EMIQMMMIMAIAEAAI"],["d","EQIQMQMIMEIAEEAI"],["b","AQEQIQMIIEEAAEAI"],["p","AMEQIMMIIAEAAAAI"]],
+    "022222211111122222222124": [["5","CQHOFFJCAJEHHOCM"]],
+    "01111111111111111114011111111111114": [["b","BPGQGEBGBQEGGKEP"]],
+    "02222222122222222124": [["C","HOEMEEJELCCCFQMM"],["C","MBDBDNPKKMGMHDKG"]],
+    "0122121211111122211122140211111122140211122124": [["&","JQGMEAAMJQDBDGBN"]],
+    "01111111112211114": [["M","CQFQLCMQJAHMEAAQ"]],
+    "02221112211122221214": [["y","BQDPHAEJBADMBPAQ"]],
+    "01222222221140222222221114": [["D","AQJPKFFAECHGHOCO"]],
+    "01122222211140122222114": [["P","CQFJLCHAAQFCJCFH"]],
+    "0222222222222222222221240222222224": [["9","COJHCCFJHMCMEJEC"]],
+    "022211122111222221214": [["y","CQEOHAEJAAELCOCQ"]],
+    "022221112222222222221240222222224": [["g","COJMHCAFHMCOFCFL"]],
+    "01111111111112111114": [["w","FMJFMMMHMHHAEHAA"]],
+    "011111111111114": [["M","CQCCHQLQOAJAEAAQ"]],
+    "0222222222140222222224": [["o","CPLPGABECPGEKMEM"]],
+    "011111111401114": [["A","HAFACQEMLQHAFKJK"]],
+    "0111111111111111111111111111111111111114": [["G","LJFOHCMEAHMMHJHJ"]],
+    "0222122211114": [["7","HCFHCQEQHHJCAAAC"]],
+    "0112221112222222111401222222114": [["R","DQFKNQHKJBDQGDHG"]],
+    "02222222222222122222222222222124": [["S","CQLOHHFCLCAFJMEO"]],
+    "011114011114011114": [["Ï","CQCCBQBBAABBEACB"]],
+    "0222222222222122402222222222214": [["Q","MLLAAHHQLOHOEELH"]],
+    "022222222222222224022222222402222222224": [["8","ALHQJFAFFCFHFJFO"]],
+    "02221222222221240222214": [["e","JMGMNBBBHQKKEGJD"]],
+    "0111401114": [["\"","AADADQAQEAHAHQEQ"],[".","AADADQAQFNINIQFQ"],["-","AJFJFMAMHAJAJQHQ"],[".","ANDNDQAQJAMAMQJQ"],[".","ANDNDQAQEAHAHQEQ"]],
+    "0222211122222124": [["J","AQEQJOJAHLFOCOAL"]],
+    "022221222214": [["(","EQBHBEEADAADAMDQ"]],
+    "022212222124": [[")","EMEHEDAABBDEAQBQ"]],
+    "022222222222111401222222114012222222114": [["B","FQLLLCAQJCFHJJJM"]],
+    "022221222111114": [["r","EKEGHDKAGAEBAAEQ"]],
+    "0111140111111111211214": [["j","EBDADQENDDDNANBP"]],
+    "0122121114": [["1","HAEACCAEAHEEEQHQ"]],
+    "011222222111402222221114": [["P","CQEKKFEACQGCGGCH"]],
+    "01222222221222222222211114": [["G","JKGOEFJFGAAJGQLH"],["G","MLJNFEMFJAAHJQPH"]],
+    "0111140221112221214": [["j","CBBACBBQCDBOAPAQ"]],
+    "011111111111111111111111111114011114": [["#","EQHQJJJEHAAFALFF"]],
+    "02222221112222221114": [["U","AJCQJQLAJKHOCMCA"]],
+    "021221221221221214": [["*","GGGNNNKGQDKAGDAG"],["*","DKDNKNKKNDKAGGAG"]],
+    "011111114": [["T","EQHQHDMDMAAAADED"],[">","OHAAACLJAOAQOJOH"],["V","KQOALAHMDAAAFQKQ"]],
+    "0111111111114": [["E","AQMQDODKKHDHLDLA"],["H","AQDQKKKQMAKADHDA"]],
+    "021112212211122124": [["C","FQLLJLCLFDJGLFAG"]],
+    "0222222221112222221114": [["U","AJCOKPNMKAJMEMDA"]],
+    "01111111222221222211114": [["t","FDBCAGBOFQHOFNHG"]],
+    "022222222222222222122222222222222222111222222222221402222222222224": [["@","IMEBNPDFLLIEIMJI"]],
+    "0222222222240222222224": [["o","BMJQNBEABMHDKMGM"],["o","CONOHACCCOHDKLEL"]],
+    "0111111401111114": [["\"","EQEIAAAQMQMIIAIQ"]],
+    "022212222222221240222124011111114": [["ê","GNCLFFFQGNGGGDCD"]],
+    "02221222222222212212222212402222222214": [["a","EDKEBPKPPGBBKKEK"]],
+    "022212222211111114": [["y","EMCOBQEQGPHLJADA"]],
+    "022222222222122222212222222124": [["3","CPKKIBBBFCEGGIEN"]],
+    "0222222221402222222222224": [["0","BBCOKIBBHDGNEMEC"]],
+    "0111222222221140222222224": [["q","JQHACACLHLCCHFCJ"]],
+    "0112222222111402222221114": [["P","DQFKLGJAAQGDHFDG"]],
+    "01111111401114": [["A","AQDQLMMQJAGAHEHE"]],
+    "01111112214011224": [["R","AQDQFLMQMFAADDJF"]],
+    "01221224": [["(","DQEQCIEBDAAIDQ"]],
+    "0221224": [[")","BQEIBAABBIAQ"]],
+    "022122212221222124": [["S","GQKHEELEHAEJKMDM"]],
+    "011111111111111140111111111111114011111114": [["Ô","AOJOCDAKGFFPBKFA"]],
+    "0222222222221222222222222124": [["S","DPPMEEJDMBAEKMGN"]],
+    "022222111112222221114": [["n","QGPBEBAAEJGDMEMQ"]],
+    "02222222221222222221114": [["2","DOGMLECBEDHDEJLQ"]],
+    "0122222222222212222222222211114": [["G","NJIODFKCNCEBEPPI"]],
+    "0222222222222221240222222224": [["6","JAAIJOGGHCJAHIFO"]],
+    "011122222211122222114": [["u","QQMAKMGNEAAKGQMN"],["h","AADQEGHGJQMKKEDG"]],
+    "0222222222212214012222222222214": [["Q","OKHAHPOQOKHMEELJ"]],
+    "0122222222221140222222111402222221114": [["B","AQLMLFAAJFCGHJHO"]],
+    "01111111140221114011111114": [["Ä","BQGNFDBQFHDHFADC"]],
+    "02222122221214": [["(","DNDLDEEABDBMDQDN"]],
+    "02222122222214": [[")","CQEMDDCACECKCMAQ"]],
+    "012222222222221140222222111402222221114": [["B","AQNOMEGAJEFGJKJN"]],
+    "0122222111222211114": [["h","CQDHGGIIJIIECGAA"]],
+    "022221222221114": [["J","HKHMEMAKGQJPKKHA"]],
+    "0112222211140122222114": [["P","CQFJJCFACQFCIFFI"]],
+    "02222222222122401222222222214": [["Q","KLGABOKQKLGNCFJI"]],
+    "0111111111111112212140111111114011114": [["é","DPHKDEAPGNDGGJED"]],
+    "012222211122222111222222211114": [["m","CNDCHNKDOFPBIBCA"]],
+    "0222222212222222222124": [["C","JNDNECLFHAAIDPML"]],
+    "022222111222221114": [["U","JJFOCMCAAJFQLNLA"]],
+    "0221212222222222222124022222211402222214": [["&","LOJLFAALLQFCGFEO"]],
+    "01111111114": [["Y","HQHJMAKACAAAFJFQ"]],
+    "012211111221221111222222221214022222222214011114": [["à","GQHHBHGHBPGQDPGK"]],
+    "01222221112222211114": [["n","CQEEHCKQMGLBCCAA"]],
+    "02222222221402222222224": [["O","CNLOJBCCCNICLICN"]],
+    "011222111222222211140122222114": [["R","CQFJLQHIIAAQICIH"]],
+    "0222222222122222221114": [["2","FOHLJFFAEEFEEJJQ"]]
+  };
+  const sizes = [2, 2, 6, 4, 0];
+  function glyph(path) {
+    if (!path || path.length < 5 || path.length > 600) return null;
+    let x = Infinity, y = Infinity, right = -Infinity, bottom = -Infinity, ops = '';
+    const ends = [];
+    for (let i = 0; i < path.length;) {
+      const op = path[i++], n = sizes[op];
+      if (n === undefined || i + n > path.length) return null;
+      ops += op;
+      for (let j = 0; j < n; j += 2) {
+        const u = path[i++], v = path[i++];
+        x = Math.min(x, u); y = Math.min(y, v);
+        right = Math.max(right, u); bottom = Math.max(bottom, v);
+      }
+      if (n) ends.push(i - 2);
+    }
+    const w = right - x, h = bottom - y, side = Math.max(w, h);
+    if (!(w > 0 && h > 0 && side >= 0.08 && side <= 80)) return null;
+    const candidates = alphabet[ops];
+    let char = '?';
+    if (candidates) {
+      const points = [], count = Math.min(ends.length, 8);
+      for (let j = 0; j < count; j++) {
+        const i = ends[Math.floor(j * ends.length / count)];
+        points.push(Math.round((path[i] - x) * 16 / side), Math.round((path[i + 1] - y) * 16 / side));
+      }
+      let best = 8 * points.length;
+      for (const [letter, sample] of candidates) {
+        let distance = 0;
+        for (let i = 0; i < points.length && distance <= best; i++)
+          distance += (points[i] - (sample.charCodeAt(i) - 65)) ** 2;
+        if (distance < best) { best = distance; char = letter; }
+      }
+    }
+    return { x, y, right, bottom, h, cy: y + h / 2, char };
+  }
+
+  function read(paths, scale = 1) {
+    if (!(scale > 0 && Number.isFinite(scale))) return [];
+    if (!Array.isArray(paths) || paths.length < 40 || paths.length > 100000) return [];
+    // Conserver l'ordre d'impression pour ne pas mélanger les tableaux
+    // parallèles. Un masque d'impression peut répéter un fragment de ligne.
+    const seen = new Set(), rows = [];
+    let previous = null, row = null, work = 0;
+    for (const entry of paths) {
+      if (!entry?.fill || !(entry.fillBrightness <= 130) || !Array.isArray(entry.path)) continue;
+      work += entry.path.length;
+      if (work > 5000000) return [];
+      // Les matrices PDF sont souvent en simple précision. Stabiliser
+      // les coordonnées au millième de point avant de classer la lettre.
+      if (entry.path.length > 600) continue;
+      const path = entry.path.slice();
+      for (let i = 0; i < path.length;) {
+        const n = sizes[path[i++]];
+        if (n === undefined || i + n > path.length) break;
+        for (let j = 0; j < n; j++, i++) path[i] = Math.round(path[i] * 1000 / scale) * scale / 1000;
+      }
+      const g = glyph(path);
+      if (!g) continue;
+      const key = [g.char, g.x.toFixed(2), g.y.toFixed(2), g.right.toFixed(2), g.bottom.toFixed(2)].join('/');
+      if (seen.has(key)) continue;
+      seen.add(key);
+      const size = Math.max(g.h, previous?.h || 0, row?.size || 0);
+      const gap = previous ? (g.x - previous.right) / size : 0;
+      if (!previous || g.x < previous.x - size * 0.03 || gap > 0.46 ||
+          Math.abs(g.cy - previous.cy) > size * 0.58 || row.text.length >= 180) {
+        row = { text: '', x: g.x, y: g.y, right: g.right, bottom: g.bottom, size: g.h };
+        rows.push(row);
+      } else {
+        // Les chiffres étroits laissent un blanc intérieur plus important.
+        const digits = /\d$/.test(row.text) && /\d/.test(g.char);
+        if (!digits && (gap > 0.28 || gap > 0.25 && row.text.endsWith(' ET'))) row.text += ' ';
+      }
+      row.y = Math.min(row.y, g.y); row.bottom = Math.max(row.bottom, g.bottom);
+      row.right = Math.max(row.right, g.right); row.size = Math.max(row.size, g.h);
+      row.text += g.char;
+      previous = g;
+    }
+    // Des symboles de plan ressemblent à des lettres. Exiger une légende
+    // structurée avant de transmettre les mots au lecteur des finis.
+    const words = new Set(rows.flatMap(row => row.text.toUpperCase().normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '').split(/\s+/)));
+    if (!['LEGENDE', 'TABLEAU'].some(w => words.has(w)) ||
+        !['TYPE', 'CODE'].some(w => words.has(w)) || !words.has('DESCRIPTION') ||
+        !['LOCALISATION', 'EMPLACEMENT', 'FOURNISSEUR', 'FABRICANT'].some(w => words.has(w))) return [];
+    return rows.map(({ x, y, right, bottom, text }) => ({
+      x, y, width: right - x, height: bottom - y, text: text.replace(/(\d)["']{2}/g, '$1"')
+    }));
+  }
+  return { read };
+})();
 const finishSchedules = (function createFinishSchedules() {
   // Coordonnées PDF haut-gauche, sans dépendance au zoom, au DOM ou au réseau.
   // Les résultats sont des lectures sourcées, jamais des produits confirmés.
   const LIMITS = { items: 50000, words: 100000, chars: 2000000, tables: 100, entries: 3000, notes: 300, coordinate: 10000000 };
   const families = new Set(['vinyl', 'wood', 'laminate', 'ceramic', 'carpet', 'baseboard', 'moulding', 'threshold']);
   const scopes = new Set(['units', 'common', 'unspecified']);
-  const usages = new Set(['floor', 'wall', 'backsplash', 'baseboard', 'moulding', 'threshold']);
+  const usages = new Set(['floor', 'wall', 'backsplash', 'baseboard', 'moulding', 'threshold', 'unspecified']);
   const forbidden = new Set(['__proto__', 'prototype', 'constructor']);
   const controls = /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/;
   const codePattern = /^[a-z]{1,6}[-\u2010-\u2013]?\d{1,5}[a-z]?(?:[-.]\d{1,4})?$/i;
@@ -38162,7 +38467,8 @@ const finishSchedules = (function createFinishSchedules() {
       if (!families.has(entry.family)) throw new TypeError('Famille de fini invalide.');
       if (!scopes.has(entry.scope)) throw new TypeError('Portée de fini invalide.');
       array(entry.usages, 'Usages du fini');
-      if (!entry.usages.length || entry.usages.length > usages.size || new Set(entry.usages).size !== entry.usages.length || entry.usages.some(usage => !usages.has(usage))) {
+      if (!entry.usages.length || entry.usages.length > usages.size || new Set(entry.usages).size !== entry.usages.length ||
+        entry.usages.some(usage => !usages.has(usage)) || (entry.usages.includes('unspecified') && entry.usages.length !== 1)) {
         throw new TypeError('Usage de fini invalide.');
       }
       const result = {
@@ -38227,12 +38533,12 @@ const finishSchedules = (function createFinishSchedules() {
     return words;
   }
 
-  function makeLines(words) {
+  function makeLines(words, tolerance = 0.46) {
     const lines = [];
     words.sort((a, b) => a.cy - b.cy || a.x - b.x || a.text.localeCompare(b.text));
     for (const word of words) {
       let line = lines[lines.length - 1];
-      if (!line || Math.abs(line.cy - word.cy) > Math.min(line.height, word.height) * 0.46) {
+      if (!line || Math.abs(line.cy - word.cy) > Math.min(line.height, word.height) * tolerance) {
         line = { words: [], cy: word.cy, height: word.height, y: word.y, bottom: word.bottom };
         lines.push(line);
       }
@@ -38257,7 +38563,7 @@ const finishSchedules = (function createFinishSchedules() {
 
   function scopeOf(text) {
     const s = norm(text);
-    if (/\b(COMMUNS?|COMMON)\b/.test(s)) return 'common';
+    if (/\b(COMMUNES?|COMMUNS?|COMMON)\b/.test(s)) return 'common';
     if (/\b(UNITES?|LOGEMENTS?|UNITS?)\b/.test(s)) return 'units';
     return 'unspecified';
   }
@@ -38268,10 +38574,12 @@ const finishSchedules = (function createFinishSchedules() {
       const start = group.findIndex(word => /^(TABLEAU|LEGENDE|NOTES)$/.test(norm(word.text)));
       if (start < 0) continue;
       const words = group.slice(start), text = fieldText(words), s = norm(text);
-      const legend = /^LEGENDE (?:DES )?(?:FINIS|FINITIONS|REVETEMENTS)\b/.test(s);
-      if (!legend && !/^TABLEAU\b/.test(s) && !/^NOTES? GENERALES? FINIS\b/.test(s)) continue;
+      const legend = /^LEGENDE (?:DES PLANS? )?(?:DES )?(?:FINIS|FINITIONS|REVETEMENTS|MATERIAUX)\b/.test(s);
+      if (!/^(?:TABLEAU|LEGENDE)\b/.test(s) && !/^NOTES? GENERALES? FINIS\b/.test(s)) continue;
       const rect = bounds(words);
-      const kind = /^NOTES/.test(s) ? 'notes' : /\bBOISERIES?\b/.test(s) ? 'woodwork' : /\bQUINCAILLERIE\b/.test(s) ? 'hardware' :
+      const kind = /^LEGENDE (?:DES )?SYMBOLES? DE[S]? FINIS?\b/.test(s) ? 'symbols' :
+        /^LEGENDE/.test(s) && !legend ? 'other' :
+        /^NOTES/.test(s) ? 'notes' : /\bBOISERIES?\b/.test(s) ? 'woodwork' : /\bQUINCAILLERIE\b/.test(s) ? 'hardware' :
         legend || /\bFINIS\b/.test(s) ? 'finishes' : 'other';
       const floorOnly = /\b(?:DE|DU) (?:PLANCHERS?|SOLS?)\b/.test(s) &&
         !/\b(MURS?|MURALE?S?|MURAUX|PLAFONDS?|DOSSERETS?|PLINTHES?)\b/.test(s);
@@ -38284,7 +38592,9 @@ const finishSchedules = (function createFinishSchedules() {
     const s = norm(text).replace(/[^A-Z]/g, '');
     if (s === 'TYPE' || s === 'CODE') return 'code';
     if (['DESCRIPTION', 'DESIGNATION', 'MATERIAU', 'REVETEMENT'].includes(s)) return 'label';
-    if (['COMPAGNIE', 'CIE', 'FABRICANT', 'MANUFACTURIER'].includes(s)) return 'manufacturer';
+    if (['LOCALISATION', 'EMPLACEMENT'].includes(s)) return 'location';
+    if (['COMPAGNIE', 'CIE', 'FABRICANT', 'MANUFACTURIER', 'FOURNISSEUR'].includes(s)) return 'manufacturer';
+    if (['COMMENTAIRE', 'COMMENTAIRES', 'REMARQUES', 'IMAGE'].includes(s)) return 'comment';
     if (s === 'SERIE') return 'series';
     if (s === 'MODELE') return 'model';
     if (s === 'COULEUR') return 'color';
@@ -38304,7 +38614,9 @@ const finishSchedules = (function createFinishSchedules() {
         for (let j = i + 1; j < line.words.length; j++) {
           const word = line.words[j], name = headerName(word.text);
           if (name === 'code') break;
-          if (word.x - columns[columns.length - 1].right > line.height * 16) break;
+          const wide = ['label', 'location', 'manufacturer', 'comment'].includes(name);
+          const maxGap = wide ? Math.min(first.height, word.height) * 24 : line.height * 16;
+          if (word.x - columns[columns.length - 1].right > maxGap) break;
           if (name && !columns.some(column => column.name === name)) columns.push({ name, ...word });
         }
         if (!columns.some(column => column.name === 'label') || columns.length < 3) continue;
@@ -38316,26 +38628,77 @@ const finishSchedules = (function createFinishSchedules() {
     return result;
   }
 
+  function hasDetailColumns(columns) {
+    return columns[1].name === 'label' && columns[2].name === 'location' && columns[3]?.name === 'manufacturer';
+  }
+
+  // Un seul titre peut être centré sur plusieurs blocs ou sur le premier.
+  // N'étendre que des colonnes répétées à la même hauteur et aux mêmes
+  // espacements. Un autre titre même hors lot arrête la propagation.
+  function repeatedHeaders(headers) {
+    const groups = [];
+    for (const header of headers) {
+      const group = groups.at(-1), prev = group?.at(-1);
+      if (prev && hasDetailColumns(prev.columns) && hasDetailColumns(header.columns) &&
+        Math.abs(prev.y - header.y) < Math.min(prev.height, header.height) * 0.5) {
+        const offset = header.columns[0].cx - prev.columns[0].cx;
+        const span = prev.columns[3].cx - prev.columns[0].cx;
+        if (offset > span && offset < span * 2.7 && prev.columns.slice(1, 4).every((col, i) =>
+          Math.abs(header.columns[i + 1].cx - col.cx - offset) < span * 0.1)) {
+          group.push(header);
+          continue;
+        }
+      }
+      groups.push([header]);
+    }
+    return groups.filter(group => group.length > 1);
+  }
+
   function tablesFrom(heads, headers, bottom) {
     const tables = [];
+    const repeated = repeatedHeaders(headers);
+    const below = (header, head) => header.y >= head.bottom - head.height * 0.2 && header.y - head.bottom < head.height * 7;
     for (const head of heads) {
       if (!['finishes', 'woodwork', 'hardware'].includes(head.kind)) continue;
-      const candidates = headers.filter(header => header.y >= head.bottom - head.height * 0.2 && header.y - head.bottom < head.height * 7 &&
-        head.cx > header.x && head.cx < header.right);
-      const header = candidates.sort((a, b) => a.y - b.y || Math.abs((a.x + a.right) / 2 - head.cx) - Math.abs((b.x + b.right) / 2 - head.cx))[0];
-      if (!header) continue;
-      const next = heads.find(other => other.y > header.bottom && other.cx > header.x && other.cx < header.right);
-      tables.push({ ...header, head, bottom: next ? next.y : bottom });
+      const candidates = headers.filter(header => below(header, head) && head.cx > header.x && head.cx < header.right);
+      const first = candidates.sort((a, b) => a.y - b.y || Math.abs((a.x + a.right) / 2 - head.cx) - Math.abs((b.x + b.right) / 2 - head.cx))[0];
+      const shared = head.kind === 'finishes' && repeated.find(group => {
+        const within = title => below(group[0], title) && title.cx > group[0].x && title.cx < group.at(-1).right;
+        return (!first || group.includes(first)) && within(head) && !heads.some(other => other !== head && within(other));
+      });
+      for (const header of shared || (first ? [first] : [])) {
+        const next = heads.find(other => other.y > header.bottom && other.cx > header.x && other.cx < header.right);
+        tables.push({ ...header, head, bottom: next ? next.y : bottom });
+      }
     }
     return tables.sort((a, b) => a.head.y - b.head.y || a.x - b.x);
+  }
+
+  // Un même code peut provenir de plusieurs fragments PDF (« AB - 2 »).
+  // Exiger des fragments voisins sur une ligne, sans déplacer les mots source.
+  function readCode(words, start = 0) {
+    const first = words[start];
+    if (!first) return null;
+    let code = first.text.replace(/:$/, '');
+    if (codePattern.test(code)) return { code, length: 1 };
+    if (!/^[a-z]{1,6}[-\u2010-\u2013]?$/i.test(code)) return null;
+    for (let i = start + 1; i < words.length && i <= start + 2; i++) {
+      const prev = words[i - 1], word = words[i];
+      if (word.x - prev.right > Math.min(prev.height, word.height)) break;
+      code += word.text.replace(/:$/, '');
+      if (codePattern.test(code)) return { code, length: i - start + 1 };
+      if (!/^[-\u2010-\u2013]$/.test(word.text)) break;
+    }
+    return null;
   }
 
   function cellsFor(words, columns) {
     const cells = {};
     for (const column of columns) cells[column.name] = [];
-    const leadingCode=words[0]&&codePattern.test(words[0].text)&&words[0].cx<(columns[0].cx+columns[1].cx)/2?words[0]:null;
-    for (const word of words) {
-      let index = leadingCode&&word!==leadingCode?1:0;
+    const leading = readCode(words);
+    const length = leading && words[leading.length - 1].cx < (columns[0].cx + columns[1].cx) / 2 ? leading.length : 0;
+    for (const [i, word] of words.entries()) {
+      let index = length && i >= length ? 1 : 0;
       while (index < columns.length - 1 && word.cx >= (columns[index].cx + columns[index + 1].cx) / 2) index++;
       cells[columns[index].name].push(word);
     }
@@ -38353,8 +38716,9 @@ const finishSchedules = (function createFinishSchedules() {
     return '';
   }
 
-  function classify(label, category, kind, floorHeading = false) {
-    const s = norm(label);
+  function classify(label, category, kind, floorHeading = false, details = null) {
+    const s = norm(label).replace(/\bVINYLE BOIS\b/g, 'VINYLE');
+    if (/\b(VOIR|CONSULTER|SE REFERER)\b/.test(s)) return null;
     if (/\b(ARMOIRES?|EBENISTERIE|COMPTOIRS?|CAISSONS?|VANITES?|LAVABOS?|ROBINETS?|EVIERS?|TAPIS ROULANTS?|PEINTURES?|PAPIER PEINT)\b/.test(s)) return null;
     if (/\bSEUILS?\b/.test(s)) return { family: 'threshold', usages: ['threshold'] };
     if (/\bQUARTZ\b/.test(s)) return null;
@@ -38370,14 +38734,157 @@ const finishSchedules = (function createFinishSchedules() {
       [category] = materials;
     }
     if (!families.has(category)) return null;
+    const usage = details ? s + ' ' + norm(details.location) : s;
     const result = [];
-    if (/\b(PLANCHERS?|SOLS?|FLOOR)\b/.test(s)) result.push('floor');
-    if (/\b(MURS?|MURALE?S?|MURAUX|WALLS?)\b/.test(s)) result.push('wall');
-    if (/\b(DOSSERETS?|DOSSERTS?|BACKSPLASH)\b/.test(s)) result.push('backsplash');
+    if (/\b(PLANCHERS?|SOLS?|FLOOR)\b/.test(usage)) result.push('floor');
+    if (/\b(MURS?|MURALE?S?|MURAUX|WALLS?)\b/.test(usage)) result.push('wall');
+    if (/\b(DOSSERETS?|DOSSERTS?|BACKSPLASH)\b/.test(usage)) result.push('backsplash');
     if (!result.length && (floorHeading || ['ceramic', 'carpet'].includes(category) &&
       (/\b(LOBBY|CORRIDORS?)\b/.test(s) || explicitSection && /\b(TAPIS|MOQUETTE)\b/.test(s)))) result.push('floor');
+    if (!result.length && details && (category === 'carpet' ||
+      category === 'vinyl' && /\b(PLANCHES?|TUILES?|LAMES?|DALLES?)\b/.test(s))) result.push('floor');
+    // Un produit décrit sans surface précise reste consultable. Une salle
+    // de bains ne permet pas à elle seule de choisir entre sol et murs.
+    if (!result.length && details && (category === 'ceramic' || category === 'vinyl') &&
+      (details.model || details.formatText)) result.push('unspecified');
     if (!result.length) return null;
     return { family: category, usages: result };
+  }
+
+  // Dans les légendes à fiches, le code est souvent centré à mi-hauteur.
+  // Les champs alignés de la description délimitent les cellules bien mieux
+  // que les milieux des titres de colonnes, dont les largeurs sont inégales.
+  function detailedRows(table, lines) {
+    const [type, description, location, supplier, comment] = table.columns;
+    if (table.head.kind !== 'finishes' || !hasDetailColumns(table.columns)) return null;
+    const h = table.height, body = [], starts = [];
+    let bottom = table.y + h;
+    for (const line of lines) {
+      if (line.cy <= table.y + h || line.y >= table.bottom) continue;
+      const words = line.words.filter(w => w.cx >= table.x && w.cx < (comment?.cx ?? table.right));
+      if (!words.length) continue;
+      if (line.y - bottom > h * 12) break;
+      bottom = line.bottom;
+      body.push(words);
+      const marker = words.find(w => w.x > type.cx && w.x < description.right &&
+        /^(MODELE|COLLECTION|COULEUR|DIMENSIONS?|FORMAT|COMPAGNIE|SERIE)\b/.test(norm(w.text)));
+      if (marker) starts.push(marker.x);
+    }
+    if (!starts.length) return null;
+    const left = starts.sort((a, b) => a - b)[Math.floor(starts.length / 2)];
+    const aligned = Math.abs(left - description.x) < h;
+    const edge = (a, b, start) => {
+      if (aligned && b) return b.x - h * 0.3;
+      const reflected = 2 * a.cx - start;
+      return b && (reflected < a.right || reflected > b.x) ? (a.cx + b.cx) / 2 : reflected;
+    };
+    const loc = edge(description, location, left), company = edge(location, supplier, loc);
+    const right = edge(supplier, comment, company), rows = [];
+    let current, field;
+    for (const words of body) {
+      const codeWords = words.filter(w => w.cx < left - h * 0.3);
+      const desc = words.filter(w => w.cx >= left - h * 0.3 && w.cx < loc);
+      const place = words.filter(w => w.cx >= loc && w.cx < company);
+      const vendor = words.filter(w => w.cx >= company && w.cx < right);
+      const text = fieldText(desc), attr = /^([\p{L}]+)\s*:\s*(.*)$/u.exec(text);
+      const name = attr ? norm(attr[1]) : '';
+      // Un téléphone peut se trouver sur la même ligne que la suite d’une
+      // couleur. Il ne débute pas une fiche et reste hors des textes source.
+      const contact = /@|\b(CONTACT|REP|TEL|TELEPHONE|COURRIEL|FAX)\b|\d{3}[-. ]?\d{4}/.test(norm(fieldText(vendor)));
+      const material = vendor.length && !contact && norm(text).split(/[^A-Z]+/).some(categoryOf);
+      const start = text && (!name || name === 'PRODUIT') && (place.length || material || !current);
+      if (start) {
+        field = 'label';
+        current = { words: [], codes: [], fields: new Map(), location: [], supplier: contact ? [] : vendor };
+        rows.push(current);
+      }
+      if (!current) continue;
+      if (codeWords.length) {
+        const leading = readCode(codeWords);
+        current.codes.push(leading?.length === codeWords.length ? leading.code : '');
+      }
+      if (text) {
+        if (name && name !== 'PRODUIT') field = name;
+        if (!current.fields.has(field)) current.fields.set(field, []);
+        current.fields.get(field).push(attr ? attr[2] : text);
+      }
+      current.location.push(...place);
+      current.words.push(...codeWords, ...desc, ...place);
+      if (start) current.words.push(...current.supplier);
+    }
+    return rows;
+  }
+
+  function detailedProduct(row, head) {
+    if (row.codes.length !== 1 || !row.codes[0]) return null;
+    const get = (...keys) => clean((keys.map(key => row.fields.get(key)).find(Boolean) || []).join(' '));
+    const material = get('label'), location = valueText(row.location);
+    const manufacturer = get('COMPAGNIE', 'FABRICANT', 'CIE') || valueText(row.supplier).replace(/^(?:CIE|COMPAGNIE)\s*:\s*/i, '');
+    const model = clean(get('COLLECTION', 'SERIE') + ' ' + get('MODELE'));
+    const color = get('COULEUR'), formatText = get('DIMENSIONS', 'DIMENSION', 'FORMAT');
+    if (!material || !(model || color || formatText)) return null;
+    const type = classify(material, '', head.kind, head.floorOnly, { location, model, formatText });
+    if (!type) return null;
+    const scope = scopeOf(location);
+    const data = { code: row.codes[0], label: [material, get('FINI'), location].filter(Boolean).join(' · '), ...type,
+      scope: scope === 'unspecified' ? head.scope : scope, manufacturer, model, color, formatText };
+    const instructions = ['COULIS', 'MOULURE', 'INSTALLATION', 'POSE', 'HAUTEUR']
+      .filter(key => get(key)).map(key => key + ' : ' + get(key));
+    return { data, note: instructions.length ? data.code + ' — ' + instructions.join(' · ') : '' };
+  }
+
+  // Une légende de symboles peut établir l'usage d'une fiche de la même
+  // feuille. Conserver sa propre preuve, distincte du rectangle du produit.
+  function applySymbols(heads, lines, entries, addNote) {
+    const hints = new Map();
+    for (const head of heads.filter(h => h.kind === 'symbols')) {
+      const left = head.x - head.height, right = head.x + (head.right - head.x) * 1.5;
+      const next = heads.find(h => h.y > head.bottom && h.cx >= left && h.cx <= right);
+      const local = [];
+      let bottom = head.bottom;
+      for (const line of lines) {
+        if (line.y <= head.bottom) continue;
+        if (line.y - bottom > head.height * 3 || (next && line.y >= next.y)) break;
+        const words = line.words.filter(w => w.cx >= left && w.cx < right && !/^[?•·]+$/.test(w.text));
+        if (!words.length) continue;
+        local.push(...words);
+        bottom = line.bottom;
+      }
+      // Un symbole encadré et sa légende peuvent être décalés en hauteur.
+      // Les regrouper localement sans la ligne de texte du cartouche voisin.
+      const rows = makeLines(local, 0.6).map(line => line.words);
+      for (let i = 0; i < rows.length; i++) {
+        const words = rows[i], after = rows[i + 1], leading = readCode(words);
+        const near = after && after[0].y - words[0].y <= head.height * 2;
+        if (/^JONCTION DE PLANCHER\b/.test(norm(fieldText(words)))) {
+          const more = near && Math.abs(after[0].x - words[0].x) < head.height && !readCode(after);
+          const evidence = more ? [...words, ...after] : words;
+          addNote(fieldText(evidence), evidence, head.scope);
+          continue;
+        }
+        if (!leading || Math.abs(words[0].x - head.x) > head.height) continue;
+        const label = fieldText(words.slice(leading.length)), key = norm(leading.code);
+        if (!/^FINI (?:DE |DU )?PLANCHER\b/.test(norm(label))) continue;
+        const base = near && /^\d{1,2}\s+(?:FINI )?PLINTHE\b/.test(norm(fieldText(after))) &&
+          Math.abs(after[0].cx - words[0].cx) <= head.height &&
+          Math.abs(after[1].x - words[leading.length].x) <= head.height;
+        const type = classify(label, '', 'finishes');
+        if (hints.has(key) || type?.usages.length !== 1 || type.usages[0] !== 'floor') hints.set(key, null);
+        else hints.set(key, { type, scope: head.scope, words: base ? [...words, ...after] : words });
+      }
+    }
+    if (!hints.size) return;
+    const unique = new Map();
+    for (const entry of entries) {
+      const key = norm(entry.code);
+      unique.set(key, unique.has(key) ? null : entry);
+    }
+    for (const [key, hint] of hints) {
+      const entry = unique.get(key);
+      if (!entry || !hint || entry.family !== hint.type.family || (hint.scope !== 'unspecified' && hint.scope !== entry.scope)) continue;
+      if (entry.usages[0] === 'unspecified') entry.usages = ['floor'];
+      if (entry.usages.includes('floor')) addNote(fieldText(hint.words), hint.words, entry.scope);
+    }
   }
 
   // Certaines légendes n'ont que deux colonnes, sans en-tête. Partir
@@ -38389,20 +38896,21 @@ const finishSchedules = (function createFinishSchedules() {
       if (line.y - bottom > head.height * 3) break;
       const start = line.words.findIndex(word => Math.abs(word.x - x) <= head.height);
       if (start < 0) continue;
-      const first = line.words[start], code = first.text.replace(/:$/, '');
-      if (bottom === head.bottom && headerName(code) === 'code' && headerName(line.words[start + 1]?.text || '') === 'label') {
+      const first = line.words[start];
+      if (bottom === head.bottom && headerName(first.text) === 'code' && headerName(line.words[start + 1]?.text || '') === 'label') {
         bottom = line.bottom;
         continue;
       }
-      if (!codePattern.test(code)) break;
-      const row = [first];
-      for (let i = start + 1; i < line.words.length; i++) {
+      const leading = readCode(line.words, start);
+      if (!leading) break;
+      const row = line.words.slice(start, start + leading.length);
+      for (let i = start + leading.length; i < line.words.length; i++) {
         const word = line.words[i];
-        if (word.x - row.at(-1).right > line.height * (row.length === 1 ? 7 : 3.5) || codePattern.test(word.text)) break;
+        if (word.x - row.at(-1).right > line.height * (row.length === leading.length ? 7 : 3.5) || codePattern.test(word.text)) break;
         row.push(word);
       }
-      if (row.length === 1) break;
-      yield { code, row };
+      if (row.length === leading.length) break;
+      yield { ...leading, row };
       x = first.x;
       bottom = line.bottom;
     }
@@ -38439,7 +38947,28 @@ const finishSchedules = (function createFinishSchedules() {
       if (notes.length >= LIMITS.notes || text.length > 12000) return;
       notes.push({ id: identifier(prefix, [scope, text]), text, scope, source: makeSource(rowWords) });
     };
+    const addProduct = (data, words, note) => {
+      const raw = fieldText(words);
+      if (raw.length > 12000 || data.label.length > 2000 || data.manufacturer.length > 1000 ||
+        data.model.length > 2000 || data.color.length > 1000 || data.formatText.length > 512) {
+        issues.push({ code: 'row-text-limit', message: 'Une ligne dépasse la limite de texte et reste à vérifier.' });
+        return;
+      }
+      entries.push({ id: identifier('finish-', data), ...data, source: makeSource(words) });
+      if (note === undefined && /\b(HAUTEUR|POSE|INSTALLATION)\b/.test(norm(raw))) note = raw;
+      if (note) addNote(note, words, data.scope);
+    };
     for (const table of tables) {
+      const details = detailedRows(table, lines);
+      if (details) {
+        for (const row of details) {
+          const product = detailedProduct(row, table.head);
+          if (product) addProduct(product.data, row.words, product.note);
+          else stats.skippedRows++;
+          if (entries.length > LIMITS.entries) return budget();
+        }
+        continue;
+      }
       let category = '', scope = table.head.scope, current = null, lastBottom = table.y;
       const flush = () => {
         if (!current) return;
@@ -38452,12 +38981,10 @@ const finishSchedules = (function createFinishSchedules() {
             // Garder la dimension reconnue, sa graphie et son unité, sans le contact.
             dimension=rawFormat.match(/^(\d+(?:[.,]\d+)?(?:\s+\d+\/\d+)?\s*(?:cm|mm|m|po|in|["'″’]+)?\s*[x×]\s*\d+(?:[.,]\d+)?(?:\s+\d+\/\d+)?\s*(?:cm|mm|m|po|in|["'″’]+)?)/i),
             formatText=dimension?dimension[1].trim():rawFormat;
-          const raw = fieldText(current.words);
-          if (raw.length <= 12000 && manufacturer.length <= 1000 && model.length <= 2000 && color.length <= 1000 && formatText.length <= 512) {
-            const data = { code: current.code, label, ...type, scope: current.scope, manufacturer, model, color, formatText };
-            entries.push({ id: identifier('finish-', data), ...data, source: makeSource(current.words) });
-            if (/\b(HAUTEUR|POSE|INSTALLATION)\b/.test(norm(raw))) addNote(raw, current.words, current.scope);
-          } else issues.push({ code: 'row-text-limit', message: 'Une ligne dépasse la limite de texte et reste à vérifier.' });
+          const data = { code: current.code, label, ...type, scope: current.scope, manufacturer, model, color, formatText };
+          // La preuve exportée s'arrête avant la colonne des contacts.
+          const contacts = new Set(current.cells.contact || []);
+          addProduct(data, current.words.filter(word => !contacts.has(word) && !word.text.includes('@')));
         } else stats.skippedRows++;
         current = null;
       };
@@ -38470,7 +38997,8 @@ const finishSchedules = (function createFinishSchedules() {
         // ne reprend jamais la dernière catégorie rencontrée dans ses colonnes.
         if(line.y-lastBottom>Math.max(line.height,table.height)*4)break;
         const cells = cellsFor(local, table.columns), codeWords = cells.code || [];
-        const code = codeWords.length === 1 && codePattern.test(codeWords[0].text) ? codeWords[0].text : '';
+        const leading = readCode(codeWords);
+        const code = leading?.length === codeWords.length ? leading.code : '';
         const text = fieldText(local), section = categoryOf(text);
         if (section) { flush(); category = section; lastBottom = line.bottom; continue; }
         if (/^(UNITES?|ESPACES? COMMUNS?)$/.test(norm(text))) { flush(); scope = scopeOf(text); lastBottom = line.bottom; continue; }
@@ -38489,9 +39017,9 @@ const finishSchedules = (function createFinishSchedules() {
     if (tables.length + compact.length > LIMITS.tables) return budget();
     for (const head of compact) {
       let counted = false;
-      for (const { code, row } of legendRows(head, lines)) {
+      for (const { code, length, row } of legendRows(head, lines)) {
         if (fieldText(row).length > 12000) continue;
-        const label = valueText(row.slice(1));
+        const label = valueText(row.slice(length));
         if (!label || label.length > 2000) continue;
         const type = classify(label, '', head.kind, head.floorOnly);
         if (!type) continue;
@@ -38557,7 +39085,29 @@ const finishSchedules = (function createFinishSchedules() {
       }
       flush();
     }
+    applySymbols(heads, lines, entries, addNote);
     const parts=lines.flatMap(line=>segments(line).map(words=>({words,line,text:fieldText(words)})));
+    // Les numéros de section et de modèle ne sont pas des codes de fini.
+    for (let i = 0; i < parts.length; i++) {
+      const part = parts[i], text = norm(part.text), start = part.words[0];
+      const heading = /^\d{1,2}\s*[.)]?\s*PLINTHES?$/.test(text);
+      if (!heading && !/\bQUART DE ROND\b.*\bPLINTHE\b/.test(text)) continue;
+      let evidence = part.words;
+      for (let j = i + 1; j < parts.length; j++) {
+        const next = parts[j], lead = next.words[0];
+        if (next.line.cy - part.line.cy > start.height * (heading ? 3.5 : 1.8)) break;
+        if (lead.y <= start.y || Math.abs(lead.x - start.x) > start.height * (heading ? 2 : 1)) continue;
+        if (heading ? /\bPLINTHE\b.*\bHAUTEUR.*\d/.test(norm(next.text)) :
+          /^(LOGEMENTS?|UNITES?|ESPACES? COMMUNS?)\.?$/.test(norm(next.text))) {
+          const words = next.words[0].text.match(/^[,•·]+$/) ? next.words.slice(1) : next.words;
+          evidence = [...part.words, ...words];
+        }
+        break;
+      }
+      if (heading && evidence === part.words) continue;
+      const note = fieldText(evidence);
+      addNote(note, evidence, scopeOf(note));
+    }
     // Un renvoi d’architecture indique où lire les finis. Il ne désigne
     // aucun produit. La suite doit appartenir à la même colonne de texte.
     for (let i = 0; i < parts.length; i++) {
@@ -38604,7 +39154,7 @@ const finishSchedules = (function createFinishSchedules() {
     return { entries: validateEntries(entries), notes, issues, stats };
   }
 
-  return { version: 6, analyze, validateEntries };
+  return { version: 7, analyze, validateEntries };
 })();
 const specificationCatalog = (function createSpecificationCatalog(schedules) {
   const version=1,limits={documents:200,entries:10000,notes:3000,characters:2000000};
@@ -38646,15 +39196,24 @@ const specificationCatalog = (function createSpecificationCatalog(schedules) {
     const ignored=list(value.ignored,limits.entries).map(id=>text(id,128));if(new Set(ignored).size!==ignored.length)fail('refus dupliqué.');
     const result={version,documents,overrides,ignored};if(JSON.stringify(result).length>limits.characters)fail('catalogue trop volumineux.');return result;
   }
-  function replaceDocument(raw,doc) {const state=validate(raw),next=documentOf(doc);return validate({...state,documents:[...state.documents.filter(row=>row.key!==doc.key),next]});}
+  function replaceDocument(raw,doc,{preserveReferences=false}={}) {
+    const state=validate(raw),next=documentOf(doc),previous=state.documents.find(row=>row.key===next.key);
+    // Même garantie pour le PDF ouvert et les documents relus en arrière-plan.
+    // Une lecture interrompue ne doit pas orpheliner les références affectées.
+    if(preserveReferences&&previous?.entries.length){
+      const ids=new Set(next.entries.map(row=>row.id));
+      if(previous.entries.some(old=>!ids.has(old.id)))fail('Lecture différente. Références précédentes conservées, vérifiez la source.');
+    }
+    return validate({...state,documents:[...state.documents.filter(row=>row.key!==doc.key),next]});
+  }
   function reusable(raw,key,pages) {
     // Préserver les anciennes références et notes du relevé. Relire seulement
-    // les anciens résultats vides quand le moteur reconnaît de nouveaux tableaux.
+    // les anciens résultats vides ou limités à un renvoi vers une autre feuille.
     return reusableDocument(validate(raw).documents.find(row=>row.key===key),pages);
   }
   function reusableDocument(doc,pages) {
     return !!doc&&doc.engineVersion<=schedules.version&&doc.pages===pages&&doc.scannedPages===pages&&
-      (doc.engineVersion===schedules.version||doc.entries.length>0||doc.notes.length>0);
+      (doc.engineVersion===schedules.version||doc.entries.length>0||doc.notes.some(note=>!note.id.startsWith('finish-ref-')));
   }
   function identity(e) {return JSON.stringify([norm(e.code),e.scope,e.family,[...e.usages].sort(),norm(e.label),norm(e.manufacturer),norm(e.model),norm(e.color),norm(e.formatText)]);}
   function entries(raw,options={}) {
@@ -38700,19 +39259,24 @@ const specificationCatalog = (function createSpecificationCatalog(schedules) {
 })(finishSchedules);
 const designFinishReaderFactory = (function createDesignFinishReader({getState, catalog, open, inspect, readPage, result, render, save}) {
   let running=null;
-  function sources() {
+  function isDesign(doc) {
+    return doc.discipline==='design'||doc.planTypeId==='design'||doc.planFolderId==='design'||
+      ((!doc.discipline||doc.discipline==='other')&&!doc.planFolderId&&
+        /(?:^|[^a-z])(?:design|finis|int[eé]rieur)(?:[^a-z]|$)/i.test(doc.fileName||doc.name));
+  }
+  function sources(force=false) {
     const state=getState(), workspace=state.estimation?.workspace;
     if(!workspace?.project?.id)return [];
+    // Relancer couvre également les autres sources déjà affichées dans le panneau.
+    const registered=force?new Set(state.estimation.specifications?.documents.map(row=>row.key)):null;
     return (workspace.documents||[]).filter(doc=>{
       if(doc.excluded||!doc.fingerprint?.startsWith('pdf:')||doc.fingerprint===state.documentKey)return false;
-      if(doc.discipline==='design'||doc.planTypeId==='design'||doc.planFolderId==='design')return true;
-      return (!doc.discipline||doc.discipline==='other')&&!doc.planFolderId&&
-        /(?:^|[^a-z])(?:design|finis|int[eé]rieur)(?:[^a-z]|$)/i.test(doc.fileName||doc.name);
+      return isDesign(doc)||registered?.has(doc.fingerprint);
     }).map(doc=>({key:doc.fingerprint,name:doc.fileName||doc.name,pages:doc.sourcePageCount||doc.pageCount,
       excluded:new Set((doc.excludedPages||[]).filter(n=>n<=(doc.sourcePageCount||doc.pageCount)))})).filter(doc=>doc.excluded.size<doc.pages);
   }
   function pending(force=false) {
-    const docs=sources();
+    const docs=sources(force);
     if(!docs.length||force)return docs;
     const specs=getState().estimation?.specifications;
     const stored=new Map((specs?.documents||[]).map(d=>[d.key,d]));
@@ -38737,7 +39301,7 @@ const designFinishReaderFactory = (function createDesignFinishReader({getState, 
       const failures=[];
       for(const doc of queue) {
         if(!run.current())return;
-        const eligible=()=>run.current()&&sources().some(source=>source.key===doc.key&&source.pages===doc.pages&&
+        const eligible=()=>run.current()&&sources(force).some(source=>source.key===doc.key&&source.pages===doc.pages&&
           source.excluded.size===doc.excluded.size&&[...source.excluded].every(n=>doc.excluded.has(n)));
         if(!eligible())continue;
         const job={key:doc.key,name:doc.name,total:doc.pages,done:0,pages:new Map(),unreadable:0};
@@ -38746,6 +39310,7 @@ const designFinishReaderFactory = (function createDesignFinishReader({getState, 
         try {
           handle=await open(doc.key);
           if(handle.pdf.numPages!==doc.pages)throw new Error('Nombre de feuilles différent de la source enregistrée.');
+          try{job.labels=await handle.pdf.getPageLabels?.();}catch{}
           for(let n=1;n<=doc.pages;n++){
             if(!run.current())return;
             if(doc.excluded.has(n))continue;
@@ -38762,12 +39327,8 @@ const designFinishReaderFactory = (function createDesignFinishReader({getState, 
             next.issues=next.issues.filter(note=>!note.startsWith('Lecture interrompue'));
             next.issues.push(doc.excluded.size+' feuille(s) retirée(s) ignorée(s).');
           }
-          const current=getState().estimation,previous=current.specifications?.documents.find(row=>row.key===doc.key);
-          // Une relecture incomplète ne doit pas orpheliner des références affectées.
-          const ids=new Set(next.entries.map(row=>row.id));
-          if(previous?.entries.some(old=>!ids.has(old.id)))
-            throw new Error('Lecture différente. Références précédentes conservées, vérifiez la source.');
-          current.specifications=catalog.replaceDocument(current.specifications,next);
+          const current=getState().estimation;
+          current.specifications=catalog.replaceDocument(current.specifications,next,{preserveReferences:true});
           save();
         } catch(error) {
           if(eligible())failures.push(doc.name+' · '+error.message);
@@ -38775,30 +39336,39 @@ const designFinishReaderFactory = (function createDesignFinishReader({getState, 
           if(handle)await handle.release();
         }
       }
-      if(run.current()&&failures.length)getState().specificationError=failures.join(' / ');
+      if(run.current()&&failures.length)getState().specificationError=[getState().specificationError,...failures].filter(Boolean).join(' / ');
     }).catch(error=>{if(run.current())getState().specificationError=error.message;})
       .finally(()=>{const update=run.current();if(running===run)running=null;if(update)render();});
     return run.task;
   }
-  return {scan,active,pending};
+  return {scan,active,pending,isDesign};
 });
 const specificationPanelFactory = (function createSpecificationPanel(options) {
   const {host,getState,getView,getQuantityView,onApply,onActivate,onEdit,onIgnore,onSource,onRescan,onImport,onSelectItems,onLayoutChange}=options;
   const document=host.ownerDocument;
-  const labels={floor:'Sol',wall:'Mural',backsplash:'Dosseret',baseboard:'Plinthe',moulding:'Moulure',threshold:'Seuil'};
+  const labels={unspecified:'Usage à préciser',floor:'Sol',wall:'Mural',backsplash:'Dosseret',baseboard:'Plinthe',moulding:'Moulure',threshold:'Seuil'};
   const reviewLabels={confirmed:'Confirmées',pending:'À valider',unknown:'Inconnues'};
   let installed=false,active='devis',filter='all',search='',quantityScope='auto',lastSelection='',lastEntries='',lastQuantities='';
   let reviewByEntry=new Map();
   const find=id=>document.getElementById(id);
   const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const count=value=>new Intl.NumberFormat('fr-CA',{maximumFractionDigits:1}).format(value);
+  const normal=value=>value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/×/g,'x').toLowerCase().trim();
+  const compact=value=>value.replace(/[\s'″"‐‑–—-]+/g,'');
+  function matches(entry,term,token) {
+    if(!term)return true;
+    const words=[entry.code,entry.label,entry.model,entry.manufacturer,entry.color,entry.formatText];
+    if(normal(words.join(' ')).includes(term))return true;
+    // Espacements et tirets des codes PDF, pouces et croix des formats.
+    return !!token&&[entry.code,entry.formatText].some(value=>compact(normal(value)).includes(token));
+  }
   function install() {
     if(installed)return;installed=true;host.classList.add('specification-inspector');
     let properties=find('inspectorProperties');
     if(!properties){properties=document.createElement('div');properties.id='inspectorProperties';while(host.firstChild)properties.append(host.firstChild);host.append(properties);}
     properties.className='specification-pane';properties.setAttribute('role','tabpanel');properties.setAttribute('aria-labelledby','specTabProperties');
     const header=document.createElement('div');header.className='specification-tabs-header';header.innerHTML=`<div class="specification-tabs" role="tablist" aria-label="Panneau du relevé"><button type="button" id="specTabProperties" role="tab" data-spec-tab="properties" aria-controls="inspectorProperties">Propriétés</button><button type="button" id="specTabDevis" role="tab" data-spec-tab="devis" aria-controls="specDevisPane">Devis & finis</button><button type="button" id="specTabQuantities" role="tab" data-spec-tab="quantities" aria-controls="specQuantitiesPane">Quantités</button></div><button type="button" id="closeInspector" aria-label="Fermer le panneau" title="Fermer le panneau">×</button>`;host.prepend(header);
-    const devis=document.createElement('section');devis.id='specDevisPane';devis.className='specification-pane';devis.setAttribute('role','tabpanel');devis.setAttribute('aria-labelledby','specTabDevis');devis.innerHTML=`<div class="specification-intro"><h2>Devis & finis</h2><p id="specificationAnalysisStatus" role="status" aria-live="polite">Ajoutez les plans pour repérer leurs finis.</p><progress id="specificationProgress" hidden></progress></div><div class="specification-source-actions"><button type="button" id="specAddArchitecture">+ Architecture</button><button type="button" id="specAddDesign">+ Design</button><button type="button" id="specRescan" title="Relire les finis du plan ouvert et des PDF Design du projet">Relancer</button></div><details id="specSources"><summary id="specSourcesTitle">Sources du projet</summary><div id="specSourcesList"></div></details><label class="specification-search-label" for="specFinishSearch">Rechercher un fini<input id="specFinishSearch" type="search" placeholder="Code, produit, format…" autocomplete="off"></label><div class="specification-filters" aria-label="Localisation des finis"><button type="button" data-spec-filter="all">Tous</button><button type="button" data-spec-filter="units">Unités</button><button type="button" data-spec-filter="common">Espaces communs</button></div><p id="specFinishCount" class="specification-count"></p><div id="specFinishList"></div><details id="specNotes"><summary id="specNotesTitle">Notes de pose</summary><div id="specNotesList"></div></details><p class="specification-help">Les références proviennent des documents. Les quantités viennent des contours et des lignes mesurés.</p>`;host.append(devis);
+    const devis=document.createElement('section');devis.id='specDevisPane';devis.className='specification-pane';devis.setAttribute('role','tabpanel');devis.setAttribute('aria-labelledby','specTabDevis');devis.innerHTML=`<div class="specification-intro"><h2>Devis & finis</h2><p id="specificationAnalysisStatus" role="status" aria-live="polite">Ajoutez les plans pour repérer leurs finis.</p><progress id="specificationProgress" hidden></progress></div><div class="specification-source-actions"><button type="button" id="specAddArchitecture">+ Architecture</button><button type="button" id="specAddDesign">+ Design</button><button type="button" id="specRescan" title="Relire les sources du projet et les PDF Design">Relancer</button></div><details id="specSources"><summary id="specSourcesTitle">Sources du projet</summary><div id="specSourcesList"></div></details><label class="specification-search-label" for="specFinishSearch">Rechercher un fini<input id="specFinishSearch" type="search" placeholder="Code, produit, format…" autocomplete="off"></label><div class="specification-filters" aria-label="Localisation des finis"><button type="button" data-spec-filter="all">Tous</button><button type="button" data-spec-filter="units">Unités</button><button type="button" data-spec-filter="common">Espaces communs</button></div><p id="specFinishCount" class="specification-count"></p><div id="specFinishList"></div><details id="specNotes"><summary id="specNotesTitle">Notes de pose</summary><div id="specNotesList"></div></details><p class="specification-help">Les références proviennent des documents. Les quantités viennent des contours et des lignes mesurés.</p>`;host.append(devis);
     const quantities=document.createElement('section');quantities.id='specQuantitiesPane';quantities.className='specification-pane';quantities.setAttribute('role','tabpanel');quantities.setAttribute('aria-labelledby','specTabQuantities');quantities.innerHTML=`<div class="specification-intro"><h2>Quantités par fini</h2><label for="specQuantityScope">Afficher<select id="specQuantityScope"><option value="auto">Sélection, sinon feuille</option><option value="page">Feuille entière</option></select></label><p id="specQuantityContext"></p></div><div id="specQuantityList"></div><p class="specification-help">Mesures nettes uniques · brouillons inclus. Les pertes et les répétitions sont présentées dans l’estimation.</p>`;host.append(quantities);
     host.addEventListener('click',event=>{
       const tab=event.target.closest('[data-spec-tab]');if(tab){setTab(tab.dataset.specTab,true);return;}
@@ -38841,13 +39411,15 @@ const specificationPanelFactory = (function createSpecificationPanel(options) {
     const source=entry.source,id=esc(entry.id),code=esc(entry.code),scope=entry.scope==='units'?'Unités':entry.scope==='common'?'Espaces communs':'Localisation à préciser';
     const location=[source.sheetName||sourceDocument||'Source','p. '+source.page,source.revision?'rév. '+source.revision:''].filter(Boolean).join(' · ');
     const fullLocation=source.sheetName&&sourceDocument?sourceDocument+' · '+location:location;
+    const pending=entry.usages.includes('unspecified');
     const review=entry.conflict?'<p class="specification-review">Sources contradictoires · à départager</p>':entry.workingDraft?'<p class="specification-review">Source marquée en cours · à vérifier</p>':entry.manual?'<p class="specification-reviewed">Corrigé par vous</p>':'';
     return `<article class="specification-card ${entry.conflict?'has-conflict':''}" data-spec-entry="${id}">
       <div class="specification-card-title"><b class="specification-code">${code}</b><strong>${esc(entry.model||entry.label)}</strong></div>
       <p class="specification-card-meta">${scope} · ${entry.usages.map(usage=>esc(labels[usage])).join(' / ')}${entry.formatText?' · '+esc(entry.formatText.replace(/''/g,'″')):''}</p>
+      ${entry.model&&entry.label.includes(' · ')?`<p class="specification-product-detail">${esc(entry.label)}</p>`:''}
       <p class="specification-product-detail">${esc([entry.manufacturer,entry.color].filter(Boolean).join(' · '))}</p>${review}${reviewControls(entry)}
       <button type="button" class="specification-source-link" data-spec-action="source" data-spec-id="${id}" title="${esc(fullLocation)}">${esc(location)}${entry.sources.length>1?' · '+entry.sources.length+' sources':''} ↗</button>
-      <div class="specification-card-actions"><button type="button" data-spec-action="activate" data-spec-id="${id}">Choisir ce fini</button><button type="button" data-spec-action="apply" data-spec-id="${id}" ${hasSelection?'':'disabled title="Sélectionnez une mesure sur le plan"'}>Appliquer</button><button type="button" data-spec-action="edit" data-spec-id="${id}" aria-label="Modifier ${code}">Modifier</button><button type="button" data-spec-action="ignore" data-spec-id="${id}" aria-label="Ignorer ${code}">×</button></div>
+      <div class="specification-card-actions">${pending?'':`<button type="button" data-spec-action="activate" data-spec-id="${id}">Choisir ce fini</button><button type="button" data-spec-action="apply" data-spec-id="${id}" ${hasSelection?'':'disabled title="Sélectionnez une mesure sur le plan"'}>Appliquer</button>`}<button type="button" data-spec-action="edit" data-spec-id="${id}" aria-label="${pending?'Préciser l’usage de':'Modifier'} ${code}">${pending?'Préciser l’usage':'Modifier'}</button><button type="button" data-spec-action="ignore" data-spec-id="${id}" aria-label="Ignorer ${code}">×</button></div>
     </article>`;
   }
   function render() {
@@ -38857,9 +39429,10 @@ const specificationPanelFactory = (function createSpecificationPanel(options) {
     if(active==='devis') {
       const view=getView();find('specificationAnalysisStatus').textContent=view.status;
       const progress=find('specificationProgress');progress.hidden=!view.job;progress.max=view.job?.total||1;progress.value=view.job?.done||0;find('specRescan').disabled=!state.pdf||state.indexing||!!view.job;
-      find('specSourcesTitle').textContent='Sources analysées · '+view.documents.length;find('specSourcesList').innerHTML=view.documents.length?view.documents.map(doc=>`<p><b>${esc(doc.name)}</b><small>${doc.scannedPages}/${doc.pages} feuilles · ${doc.entries.length} fini${doc.entries.length>1?'s':''} · ${doc.status==='ready'?'analyse enregistrée':'à compléter'}</small>${doc.issues.length?'<small>'+doc.issues.map(esc).join(' · ')+'</small>':''}</p>`).join(''):'<p>Aucune analyse enregistrée. Ajoutez un plan Architecture ou Design.</p>';
+      find('specSourcesTitle').textContent='Sources analysées · '+view.documents.length;find('specSourcesList').innerHTML=view.documents.length?view.documents.map(doc=>`<p><b>${esc(doc.name)}</b><small>${doc.scannedPages}/${doc.pages} feuilles · ${doc.entries.length} fini${doc.entries.length>1?'s':''} · ${doc.status!=='ready'?doc.issues.length===1&&doc.issues[0].startsWith('Lettres dessinées')?'à vérifier':'à compléter':doc.entries.length?'analyse enregistrée':doc.notes.length?'notes seulement':'aucun fini reconnu'}</small>${doc.issues.length?'<small>'+doc.issues.map(esc).join(' · ')+'</small>':''}</p>`).join(''):'<p>Aucune analyse enregistrée. Ajoutez un plan Architecture ou Design.</p>';
       for(const button of host.querySelectorAll('[data-spec-filter]'))button.setAttribute('aria-pressed',String(button.dataset.specFilter===filter));
-      const normal=search.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(),entries=view.entries.filter(e=>(filter==='all'||e.scope===filter)&&[e.code,e.label,e.model,e.manufacturer,e.color,e.formatText].join(' ').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().includes(normal));
+      const term=normal(search),token=compact(term);
+      const entries=view.entries.filter(e=>(filter==='all'||e.scope===filter)&&matches(e,term,token));
       const reviewRows=entries.length?getQuantityView({scope:'page',byReference:true}).rows:[];
       const documentNames=new Map(view.documents.map(doc=>[doc.key,doc.name]));
       // Les agrandissements répètent souvent le même renvoi sur chaque
@@ -38873,17 +39446,18 @@ const specificationPanelFactory = (function createSpecificationPanel(options) {
         if(link)referrals.set(key,row);
       }
       const referral=referrals.values().next().value?.note.text;
-      const attach='Si le plan manque, ajoutez son PDF avec « + Design ».';
-      const signature=JSON.stringify([entries,state.selection?.size||0,reviewRows,[...documentNames],!!view.job,search,filter,referral,view.documents.map(doc=>doc.issues)]);
+      const attach=view.hasDesign?'Le plan Design est déjà joint.':'Si le plan manque, ajoutez son PDF avec « + Design ».';
+      const signature=JSON.stringify([entries,state.selection?.size||0,reviewRows,[...documentNames],!!view.job,search,filter,referral,view.hasDesign,view.documents.map(doc=>doc.issues)]);
       find('specFinishCount').textContent=entries.length+' référence'+(entries.length>1?'s':'')+' pertinente'+(entries.length>1?'s':'');
       if(signature!==lastEntries){
         lastEntries=signature;reviewByEntry=new Map();
         for(const row of reviewRows){if(!reviewByEntry.has(row.entryId))reviewByEntry.set(row.entryId,[]);reviewByEntry.get(row.entryId).push(row);}
-        const filtered=!!search||filter!=='all';
+        const filtered=!!term||filter!=='all';
         const unreadable=view.documents.some(doc=>doc.issues.some(issue=>issue.includes('sans texte lisible')));
-        const hint=referral?esc(referral)+' '+attach:'';
+        const hint=referral?esc(referral)+' '+attach:view.hasDesign?attach:'';
         const scan=unreadable?'Certaines feuilles n’ont pas de texte lisible. Vérifiez la source et ajoutez un PDF avec texte ou une version OCR.':'';
-        const help=filtered?'Effacez la recherche ou sélectionnez Tous.':[hint,scan].filter(Boolean).join(' ')||'Vérifiez la légende du PDF dans Design, puis cliquez sur Relancer pour relire les finis depuis cette feuille.';
+        const retry=view.hasDesign&&!unreadable?'Cliquez sur Relancer pour relire les PDF. Si le résultat reste vide, vérifiez que le texte du tableau des finis est sélectionnable.':'';
+        const help=filtered?'Effacez la recherche ou sélectionnez Tous.':[hint,scan,retry].filter(Boolean).join(' ')||'Vérifiez la légende du PDF dans Design, puis cliquez sur Relancer pour relire les finis depuis cette feuille.';
         find('specFinishList').innerHTML=entries.length?entries.map(entry=>renderEntry(entry,documentNames.get(entry.source.documentKey),state.selection?.size)).join(''):`<div class="specification-empty"><b>${view.job?'Lecture des documents…':filtered?'Aucun fini correspondant':'Aucun fini pertinent repéré'}</b><p>${view.job?'Les références apparaîtront à la fin de la lecture.':help}</p></div>`;
       }
       find('specNotes').hidden=!notes.length;find('specNotesTitle').textContent='Notes utiles · '+notes.length;
@@ -44489,7 +45063,7 @@ const workspaceAppearanceFactory = (function createWorkspaceAppearance({document
     const toolMenu=document.createElement('div');toolMenu.id='planToolsInMore';toolMenu.hidden=true;toolMenu.setAttribute('role','group');toolMenu.setAttribute('aria-label','Outils du plan');find('ribbonOverflowGroups').before(toolMenu);
     parkNavigation(nav);
     installAtelierIcons();
-    for(const [id,label,tip] of [['manualExclude','Déduire','Déduire une zone · X'],['manualFit','Ajuster','Ajuster la feuille · 0'],['stepDetect','Détecter les surfaces','Détecter les surfaces de la feuille · Ctrl+Maj+A']]){
+    for(const [id,label,tip] of [['manualFit','Ajuster','Ajuster la feuille · 0'],['stepDetect','Détecter les surfaces','Détecter les surfaces de la feuille · Ctrl+Maj+A']]){
       const original=find(id),button=find('ribbon-'+id);
       button.setAttribute('aria-label',label);
       button.querySelector('svg').replaceWith(original.querySelector('svg').cloneNode(true));
@@ -44779,7 +45353,7 @@ const workspaceAppearanceFactory = (function createWorkspaceAppearance({document
 
 
     .aite-workspace .stage>#manualRibbon{flex:0 0 auto;min-width:0;width:100%}
-    .aite-workspace #manualRibbon .manual-group[aria-label="Mesurer"]{order:1}.aite-workspace #manualRibbon .manual-group[aria-label="Relevé manuel"]{order:2}.aite-workspace #manualRibbon .manual-group[aria-label="Projet"]{order:3}.aite-workspace #manualRibbon .manual-group[aria-label="Corriger"]{order:4}.aite-workspace #manualRibbon .manual-group[aria-label="Analyse des plans"]{order:5}.aite-workspace #manualRibbon .manual-group[aria-label="Calepinage"]{order:6}
+    .aite-workspace #manualRibbon .manual-group[aria-label="Mesurer"]{order:1}.aite-workspace #manualRibbon .manual-group[aria-label="Relevé manuel"]{order:2}.aite-workspace #manualRibbon .manual-group[aria-label="Projet"]{order:3}.aite-workspace #manualRibbon .manual-group[aria-label="Analyse des plans"]{order:5}.aite-workspace #manualRibbon .manual-group[aria-label="Calepinage"]{order:6}
     .aite-workspace .stagebar .project-command-bar{flex:0 0 auto;gap:5px;margin-left:8px}.aite-workspace .stagebar .project-measure-count{display:none}.aite-workspace .stagebar .plan-angle-control{padding-left:5px;border-color:var(--aite-line)}
     .aite-workspace .atelier-command-rail #workspaceTools>button{position:relative}.aite-workspace .atelier-command-rail #workspaceTools>button>span{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}.aite-workspace .atelier-command-rail #reviewCount{position:absolute;right:0;top:0;background:var(--aite-blue);color:var(--aite-on-accent);border-radius:4px;font:10px/1.2 'Segoe UI',Arial,sans-serif;padding:1px 3px}
     .aite-workspace .atelier-command-rail svg,.aite-workspace .manual-button svg{stroke-width:1.5}
@@ -50962,6 +51536,8 @@ async function indexDocument(pdf,options={}) {
     for(let n=1;n<=pdf.numPages;n++) {
       if(token!==S.indexToken||S.pdf!==pdf||S.documentKey!==key)return;
       const readInfo=S.pageInfo[n]||await inspectPdfScale(await pdf.getPage(n));
+      if(token!==S.indexToken||S.pdf!==pdf||S.documentKey!==key)return;
+      const finishInfo=specificationJob&&await specificationPageInfo(()=>pdf.getPage(n),readInfo);
       // La lecture continue pendant la copie de secours. Publier le nom et
       // l’échelle après le contrôle pour éviter un faux conflit d’import.
       while(S.importCheckpoint&&token===S.indexToken&&S.pdf===pdf&&S.documentKey===key)await S.importCheckpoint;
@@ -50970,7 +51546,8 @@ async function indexDocument(pdf,options={}) {
       // Conserver la version la plus récente, notamment ses tracés vectoriels.
       const info=S.pageInfo[n]||readInfo;
       if(!info.code&&labels[n-1]&&/^[A-Z]/.test(labels[n-1]))info.code=labels[n-1];
-      S.pageInfo[n]=info;rememberSheet(n,info);pdfIntelligenceUI?.capture(key,n,info);if(specificationJob)specificationReadPage(specificationJob,info,n);
+      S.pageInfo[n]=info;rememberSheet(n,info);pdfIntelligenceUI?.capture(key,n,info);
+      if(specificationJob)specificationReadPage(specificationJob,finishInfo.outlineLegend?{...finishInfo,code:info.code}:info,n);
       if(!options.preserveQuantities&&!S.scales[n]&&info.candidates.length===1&&!info.ambiguous) {
         const candidate=info.candidates[0];S.scales[n]=candidate.feetPerInch/PDF_DPI;
         S.scaleMeta[n]={...candidate,source:'automatic',verified:false};recalculatePage(n);
@@ -56339,7 +56916,7 @@ function purchaseRows(lines) { return lines===undefined?calculateProjectOrders()
 function estimateTotals(rows=purchaseRows(),lines=estimateProjectLines()) { return purchasing.estimateTotals(rows,lines); }
 function specificationExportSheets() {
   const rows=specificationCatalog.entries(specificationData(),{includeIgnored:true});if(!rows.length)return [];
-  return [['Devis et finis',[['Code du devis','Description','Localisation','Usages','Fabricant','Modèle','Couleur','Format','Document','Feuille','Page','Révision','Extrait source','Contrôle'],...rows.flatMap(entry=>entry.sources.map(source=>[entry.code,entry.label,entry.scope==='units'?'Unités':entry.scope==='common'?'Espaces communs':'À préciser',entry.usages.join(' / '),entry.manufacturer,entry.model,entry.color,entry.formatText,specificationData().documents.find(doc=>doc.key===source.documentKey)?.name||source.documentKey,source.sheetName,source.page,source.revision,source.text,entry.ignored?'Masqué des propositions':entry.conflict?'Sources contradictoires':entry.workingDraft?'En cours : à vérifier':entry.manual?'Corrigé manuellement':'Extrait du document']))]]];
+  return [['Devis et finis',[['Code du devis','Description','Localisation','Usages','Fabricant','Modèle','Couleur','Format','Document','Feuille','Page','Révision','Extrait source','Contrôle'],...rows.flatMap(entry=>entry.sources.map(source=>[entry.code,entry.label,entry.scope==='units'?'Unités':entry.scope==='common'?'Espaces communs':'À préciser',entry.usages.includes('unspecified')?'Usage à préciser':entry.usages.join(' / '),entry.manufacturer,entry.model,entry.color,entry.formatText,specificationData().documents.find(doc=>doc.key===source.documentKey)?.name||source.documentKey,source.sheetName,source.page,source.revision,source.text,entry.ignored?'Masqué des propositions':entry.conflict?'Sources contradictoires':entry.workingDraft?'En cours : à vérifier':entry.manual?'Corrigé manuellement':'Extrait du document']))]]];
 }
 function validateMdfBaseboard(item,version){
   const source=item.mdfSource,validRef=ref=>ref&&typeof ref.id==='string'&&/^[a-z0-9_-]{1,60}$/i.test(ref.id)&&
@@ -59055,7 +59632,7 @@ $('#toggleTileGrid').onclick=()=>{S.tileGrid=!S.tileGrid;refresh();};$('#tileSet
 $('#helpBtn').onclick=helpDialog;$('#saveProjectBtn').onclick=exportProject;
 $('#projectInput').onchange=event=>{importProject(event.target.files[0]);event.target.value='';};
 const designFinishReader=designFinishReaderFactory({
-  getState:()=>S,catalog:specificationCatalog,open:readProjectPdf,inspect:inspectPdfScale,
+  getState:()=>S,catalog:specificationCatalog,open:readProjectPdf,inspect:inspectSpecificationPage,
   readPage:collectSpecificationPage,result:specificationDocument,render:()=>specificationUI?.render(),save:()=>save()
 });
 specificationUI=specificationPanelFactory({onShow:()=>designFinishReader.scan(),host:$('#inspector'),getState:()=>S,onLayoutChange:()=>draw(),getView:specificationView,getQuantityView:specificationQuantities,onApply:assignSpecificationSelection,onActivate:chooseSpecification,onEdit:editSpecification,onIgnore:ignoreSpecification,onSource:showSpecificationSource,onRescan:rescanProjectSpecifications,onImport:type=>$(type==='design'?'#designPlanInput':'#architecturePlanInput')?.click(),onSelectItems:ids=>{setSelection(ids);refresh();}});
