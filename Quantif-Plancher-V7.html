@@ -5556,7 +5556,7 @@ async function detectionSource(pageNumber) {
   return {image:offscreen,info};
 }
 const LOCAL_ROOM_ENGINE_VERSION='local-rooms-55-unit-symbols';
-const ROOM_WORKER_PLAN=/* BEGIN GENERATED ROOM WORKER */{"offset":2555068,"ranges":[[2233331,2233529],[2233530,2233653],[2233654,2234006],[2234007,2234881],[2235751,2235895],[2236036,2236367],[2236368,2236801],[2236802,2237020],[2237021,2237280],[2237281,2237490],[2237491,2237733],[2237734,2238022],[2238023,2238792],[2238793,2238924],[2238925,2239205],[2245486,2246278],[2246279,2246902],[2246903,2247299],[2247300,2248253],[2248254,2250314],[2250315,2250888],[2250889,2253647],[2253648,2255563],[2256009,2256526],[2256932,2258025],[2258026,2260833],[2269765,2270624],[2270625,2270997],[2270998,2273945],[2273946,2274851],[2274853,2279088],[2279089,2280538],[2280539,2282457],[2282458,2293349],[2293350,2299159],[2311321,2312228],[2312229,2312284],[2312285,2314571],[2314873,2318162],[2318393,2320748],[2320749,2322987],[2329314,2334583],[2334585,2336894],[2336895,2338040],[2338041,2338999],[2339000,2340181],[2340182,2348869],[2349033,2349279],[2362920,2362956],[2362957,2363709],[2363710,2366193],[2366194,2366895],[2556080,2558169],[3132683,3141293],[3165654,3189659],[3189660,3210523],[3210524,3216561],[3520768,3527738],[3527739,3593693],[3759666,3764183],[3871853,3891322],[4369049,4402999],[4403000,4433241],[4433242,4490908],[4507238,4544789],[4544790,4565700],[4565701,4598344],[4598345,4635467],[4635468,4654191],[4663086,4697153],[4697154,4708571],[4708572,4715864],[4739188,4748405],[4773096,4788917],[4788918,4806420],[4935139,4940735],[5955198,5955476],[5955506,5956033],[5958758,5958791],[5958792,5959005],[5959006,5959059],[5959060,5959101],[5959102,5959392],[6081343,6081373],[6397081,6397202],[6397297,6399219],[6400964,6401857],[6401858,6403656],[6403657,6403809],[6403810,6403900],[6403901,6404926],[6404927,6405926],[6405927,6406409],[6406602,6407855],[6407856,6408276],[6412100,6414633],[6414634,6415056],[6418514,6419347],[6419348,6419725],[6546713,6546812]],"handler":"self.onmessage = ({data:{context,input}}) => {\n      try {\n        S = {page:context.page,settings:input.settings,estimation:{materialLibrary:input.materialLibrary}};\n        if(input.wallInspection||input.wallSampling) {\n          const calculate = input.wallSampling ? calculateWallSampling : calculateWallInspection;\n          const result = calculate(input.image,input.info,input.scale,input.settings,input.dividers,input.bounds,context.page);\n          self.postMessage({result},input.wallSampling?[result.mask.buffer]:[]);\n          return;\n        }\n        const result = analyzeLocalRooms({context,input});\n        const model = result.diagnostics.model;\n        const buffers = [model.mask,model.wallMask,model.labels,model.structuralEnvelope?.mask,model.structuralEnvelope?.labels]\n          .filter(value => ArrayBuffer.isView(value)).map(value => value.buffer);\n        self.postMessage({result,sanitaryCache:input.info?.sanitaryCache},[...new Set(buffers)]);\n      } catch (error) {\n        self.postMessage({error:error.message});\n      } finally {input.image.close();}\n    };"}/* END GENERATED ROOM WORKER */;
+const ROOM_WORKER_PLAN=/* BEGIN GENERATED ROOM WORKER */{"offset":2555068,"ranges":[[2233331,2233529],[2233530,2233653],[2233654,2234006],[2234007,2234881],[2235751,2235895],[2236036,2236367],[2236368,2236801],[2236802,2237020],[2237021,2237280],[2237281,2237490],[2237491,2237733],[2237734,2238022],[2238023,2238792],[2238793,2238924],[2238925,2239205],[2245486,2246278],[2246279,2246902],[2246903,2247299],[2247300,2248253],[2248254,2250314],[2250315,2250888],[2250889,2253647],[2253648,2255563],[2256009,2256526],[2256932,2258025],[2258026,2260833],[2269765,2270624],[2270625,2270997],[2270998,2273945],[2273946,2274851],[2274853,2279088],[2279089,2280538],[2280539,2282457],[2282458,2293349],[2293350,2299159],[2311321,2312228],[2312229,2312284],[2312285,2314571],[2314873,2318162],[2318393,2320748],[2320749,2322987],[2329314,2334583],[2334585,2336894],[2336895,2338040],[2338041,2338999],[2339000,2340181],[2340182,2348869],[2349033,2349279],[2362920,2362956],[2362957,2363709],[2363710,2366193],[2366194,2366895],[2556080,2558169],[3132683,3141293],[3165654,3189659],[3189660,3210523],[3210524,3216561],[3520768,3527738],[3527739,3593693],[3767830,3772347],[3880017,3899486],[4377213,4411163],[4411164,4441405],[4441406,4499072],[4515402,4552953],[4552954,4573864],[4573865,4606508],[4606509,4643631],[4643632,4662355],[4671250,4705317],[4705318,4716735],[4716736,4724028],[4747352,4756569],[4781260,4797081],[4797082,4814584],[4943303,4948899],[5963362,5963640],[5963670,5964197],[5966922,5966955],[5966956,5967169],[5967170,5967223],[5967224,5967265],[5967266,5967556],[6089507,6089537],[6405245,6405366],[6405461,6407383],[6409128,6410021],[6410022,6411820],[6411821,6411973],[6411974,6412064],[6412065,6413090],[6413091,6414090],[6414091,6414573],[6414766,6416019],[6416020,6416440],[6420264,6422797],[6422798,6423220],[6426678,6427511],[6427512,6427889],[6554877,6554976]],"handler":"self.onmessage = ({data:{context,input}}) => {\n      try {\n        S = {page:context.page,settings:input.settings,estimation:{materialLibrary:input.materialLibrary}};\n        if(input.wallInspection||input.wallSampling) {\n          const calculate = input.wallSampling ? calculateWallSampling : calculateWallInspection;\n          const result = calculate(input.image,input.info,input.scale,input.settings,input.dividers,input.bounds,context.page);\n          self.postMessage({result},input.wallSampling?[result.mask.buffer]:[]);\n          return;\n        }\n        const result = analyzeLocalRooms({context,input});\n        const model = result.diagnostics.model;\n        const buffers = [model.mask,model.wallMask,model.labels,model.structuralEnvelope?.mask,model.structuralEnvelope?.labels]\n          .filter(value => ArrayBuffer.isView(value)).map(value => value.buffer);\n        self.postMessage({result,sanitaryCache:input.info?.sanitaryCache},[...new Set(buffers)]);\n      } catch (error) {\n        self.postMessage({error:error.message});\n      } finally {input.image.close();}\n    };"}/* END GENERATED ROOM WORKER */;
 let localRoomEngine=null;
 function localDetectionContext({page,image,info,requestId,generation,settings=S.settings,material=S.material,bounds=S.detectBounds[page]||null,dividers=S.dividers[page]||[],point=null}) {
   const meta=S.scaleMeta[page]||{},sheet=S.pageInfo[page]||info;
@@ -24201,6 +24201,49 @@ const wallTiles = (function createWallTiles() {
     return opened;
   }
 
+  // Pièces d'un seul format posé, dans un seul appareil. Un coin est
+  // utilisable tant que ses deux chants sont ceux de la tuile d'origine.
+  // Le centre, même aux bonnes dimensions, finit dans les chutes.
+  function edgeStock(pieces,width,height) {
+    const stock=[],available=new Map();
+    function keep(sheet,x,y,w,h){
+      if(w<=EPS||h<=EPS)return;
+      const left=x<EPS,top=y<EPS;
+      if((!left&&x+w<width-EPS)||(!top&&y+h<height-EPS)){
+        sheet.offcuts.push({x,y,w,h});
+        return;
+      }
+      const key=w+'x'+h;
+      if(!available.has(key))available.set(key,[]);
+      available.get(key).push({sheet,x,y,w,h,left,top});
+    }
+    for(const piece of [...pieces].sort((a,b)=>b.w*b.h-a.w*a.h||b.h-a.h)){
+      const {w,h}=piece;
+      if(!(w>0&&h>0&&w<=width+EPS&&h<=height+EPS))fail('Pièce hors format.');
+      let key,area=Infinity;
+      for(const [size,list] of available){
+        const r=list[0];
+        if(w<=r.w+EPS&&h<=r.h+EPS&&r.w*r.h<area){key=size;area=r.w*r.h;}
+      }
+      let r;
+      if(key===undefined){
+        const sheet={pieces:[],offcuts:[]};
+        stock.push(sheet);
+        r={sheet,x:0,y:0,w:width,h:height,left:true,top:true};
+      }else{
+        const list=available.get(key);
+        r=list.pop();
+        if(!list.length)available.delete(key);
+      }
+      const x=r.left?r.x:r.x+r.w-w, y=r.top?r.y:r.y+r.h-h;
+      r.sheet.pieces.push({...piece,x,y});
+      keep(r.sheet,r.left?x+w:r.x,y,r.w-w,h);
+      keep(r.sheet,r.x,r.top?y+h:r.y,r.w,r.h-h);
+    }
+    for(const list of available.values())for(const {sheet,x,y,w,h} of list)sheet.offcuts.push({x,y,w,h});
+    return stock;
+  }
+
   function layout(input, trackCuts=false) {
     if (!input || typeof input!=='object' || Array.isArray(input)) fail('Pan manquant.');
     const {width,height,tileWidth,tileHeight,start='bl',offsetX=0,offsetY=0,reuse=false} = input;
@@ -24318,7 +24361,10 @@ const wallTiles = (function createWallTiles() {
     const cutTiles = reuse ? cuts-rectangles.length+cutStock(rectangles,tileWidth,tileHeight) : cuts;
     const consumed = whole+cutTiles, withWaste = consumed*tileWidth*tileHeight/144;
     const loss = withWaste ? Math.max(0,100*(1-net/withWaste)) : 0;
-    return {tiles,whole,cuts,consumed,net,withWaste,loss};
+    const result={tiles,whole,cuts,consumed,net,withWaste,loss};
+    // Une case divisée en plusieurs fragments réserve sa tuile entière.
+    if(config.factoryEdges)result.rectangles=rectangles;
+    return result;
   }
 
   function split(input,second,zones) {
@@ -24339,7 +24385,7 @@ const wallTiles = (function createWallTiles() {
     return {primary,secondary};
   }
 
-  return {layout,split};
+  return {layout,split,edgeStock};
 })();
 const wallTypes = (function createWallTypes(tiles) {
   const label=kind=>kind==='shower'?'Douche':'Bain-douche';
@@ -24391,6 +24437,7 @@ const wallTypes = (function createWallTypes(tiles) {
     }
     function finish(t,material,secondary) {
       check(material&&typeof material.finish==='string'&&material.finish.length<=160&&typeof material.reuse==='boolean');
+      check(material.factoryEdges===undefined||typeof material.factoryEdges==='boolean','Mode de découpe invalide.');
       check(range(material.tileWidth,.1,240)&&range(material.tileHeight,.1,240),'Vérifiez le format de la tuile (0,1 à 240 po).');
       check(list(material.faces,3)&&material.faces.length===t.walls);
       for(const [i,f] of material.faces.entries()){
@@ -24535,21 +24582,75 @@ const wallTypes = (function createWallTypes(tiles) {
   }
   function faceInput(t,i,height){
     const width=panWidth(t,i),zones=faceZones(t,i,height);
-    return {width,zones,input:{...grid(t,i,width,height),width,height},
-      second:t.secondary&&grid(t.secondary,i,width,height)};
+    function config(m){
+      const g=grid(m,i,width,height);
+      // Le débit commun se fait après le découpage des zones des deux finis.
+      return g.reuse&&m.factoryEdges?{...g,reuse:false,factoryEdges:true}:g;
+    }
+    return {width,zones,input:{...config(t),width,height},second:t.secondary&&config(t.secondary)};
+  }
+  const edges=m=>m?.reuse&&m.factoryEdges;
+  function countStock(p,consumed,area){
+    p.consumed=consumed;
+    p.withWaste=consumed*area;
+    p.loss=p.withWaste?Math.max(0,100*(1-p.net/p.withWaste)):0;
+  }
+  function poolCuts(material,faces,part,draw){
+    const area=material.tileWidth*material.tileHeight/144;
+    const batches=new Map(),stock=[];
+    let shared=0,duplicates=0;
+    faces.forEach((face,i)=>{
+      const p=face[part],turn=!!material.faces[i].turn;
+      const pieces=p.rectangles||p.tiles.filter(r=>r.cut);
+      if(!batches.has(turn))batches.set(turn,[]);
+      for(const {w,h} of pieces)batches.get(turn).push({w,h,face:i});
+      // Les cases non rectangulaires restent réservées au pan d'origine.
+      p.consumed=p.whole+p.cuts-pieces.length;
+      p.shared=0;
+      delete p.rectangles;
+    });
+    for(const [turn,pieces] of batches){
+      const {tileWidth,tileHeight}=tileSize(material,turn);
+      for(const sheet of tiles.edgeStock(pieces,tileWidth,tileHeight)){
+        const users=new Set(sheet.pieces.map(p=>p.face));
+        if(users.size>1){shared++;duplicates+=users.size-1;}
+        for(const i of users){
+          faces[i][part].consumed++;
+          if(users.size>1)faces[i][part].shared++;
+        }
+        if(draw)stock.push(sheet);
+      }
+    }
+    for(const f of faces)countStock(f[part],f[part].consumed,area);
+    return {area,shared,duplicates,stock};
   }
   function layout(t,height,draw=true) {
     const total=totalsByFinish();
     const faces=t.faces.map((_,i)=>{
       const {width,zones,input,second}=faceInput(t,i,height);
       const {primary,secondary}=zones.length?tiles.split(input,second,zones):
-        {primary:tiles.layout(input,draw),secondary:{...zero(),tiles:[]}};
-      const face={...add(add(zero(),primary),secondary),width,height,label:panLabel(t,i),zones,primary,secondary};
+        {primary:tiles.layout(input,draw&&!input.factoryEdges),secondary:{...zero(),tiles:[]}};
+      return {width,height,label:panLabel(t,i),zones,primary,secondary};
+    });
+    const pools={};
+    if(edges(t))pools.primary=poolCuts(t,faces,'primary',draw);
+    if(edges(t.secondary))pools.secondary=poolCuts(t.secondary,faces,'secondary',draw);
+    for(const face of faces){
+      const {primary,secondary,zones}=face;
+      Object.assign(face,add(add(zero(),primary),secondary));
       if(draw)face.tiles=zones.length?primary.tiles.concat(secondary.tiles):primary.tiles;
       else {delete primary.tiles;delete secondary.tiles;}
       add(total,face);
-      return face;
-    });
+    }
+    // Chaque pan a la liste des tuiles qu'il touche. Au total de l'appareil,
+    // les tuiles à cheval sur deux ou trois pans ne comptent qu'une fois.
+    for(const [part,pool] of Object.entries(pools)){
+      const p=total[part];
+      countStock(p,p.consumed-pool.duplicates,pool.area);
+      p.shared=pool.shared;
+      if(draw)p.stock=pool.stock;
+    }
+    if(pools.primary||pools.secondary)Object.assign(total,add(add(zero(),total.primary),total.secondary));
     return {faces,...total};
   }
   function calculate(inv,t) {
@@ -24601,6 +24702,7 @@ const wallTypes = (function createWallTypes(tiles) {
     const summary=[['Étage','Type','Appareils','Céramique','Format (po)','H. carrelée (po)','Base','Appareils calculés','Net (pi²)','Tuiles consommées','Perte (%)','Avec perte (pi²)','Statut']];
     if(inv.notice)tally.push(['Attention',inv.notice]);
     const detail=[['Étage','Type','Appareils','Pan','Largeur (po)','Hauteur (po)','Départ','Coupe X (po)','Coupe Y (po)','Réemploi par pan','Posées intactes / appareil','Morceaux coupés / appareil','Tuiles consommées / appareil','Net / appareil (pi²)','Avec perte / appareil (pi²)']];
+    if(inv.types.some(t=>edges(t)||edges(t.secondary)))detail[0][9]='Réemploi';
     const zones=[['Étage','Type','Pan','Céramique 2','Zone','Depuis la gauche (po)','Depuis le bas du pan (po)','Largeur (po)','Hauteur (po)','Jusqu’au bord droit','Jusqu’en haut','Statut']];
     if(twoFinishes){
       summary[0].splice(-1,0,'Fini nº');
@@ -24627,18 +24729,29 @@ const wallTypes = (function createWallTypes(tiles) {
           const status=!saved?'Pose à définir':issue||(!first&&r?.net===0?'Aucune zone':!material.finish?'Fini à préciser':'Simulation · hors commande');
           summary.push([f.label,name(t),first?n:'',material.finish,saved?format(material):'',round(height),source||'',
             first?(total?n:0):'',round(r?.net),r?.consumed??'',round(r?.loss),round(r?.withWaste),...(twoFinishes?[ordinal]:[]),status]);
+          const pooled=edges(material),mode=pooled?'Bords d’usine · par appareil':material.reuse?'Oui':'Non';
           panels?.faces.forEach((face,i)=>{
             const {anchor,turn}=material.faces[i],a=grid(material,i,face.width,height),p=face[part];
             const corner=({bl:'Bas gauche',br:'Bas droit',tl:'Haut gauche',tr:'Haut droit'})[a.start];
             const row=[f.label,name(t),first&&i===0?n:'',face.label,face.width,round(height),corner,a.offsetX,a.offsetY,
-              material.reuse?'Oui':'Non',p.whole,p.cuts,p.consumed,round(p.net),round(p.withWaste)];
-            if(twoFinishes)row.push(ordinal,material.finish,format(a),round(p.loss));
-            row.push(p.consumed-p.whole);
+              mode,p.whole,p.cuts,pooled?'':p.consumed,round(p.net),pooled?'':round(p.withWaste)];
+            if(twoFinishes)row.push(ordinal,material.finish,format(a),pooled?'':round(p.loss));
+            row.push(pooled?'':p.consumed-p.whole);
             if(!twoFinishes&&turns)row.push(format(a));
             if(turns)row.push(turn?90:0);
             if(anchors)row.push(anchor?Math.min(anchor.x,face.width):'',anchor?Math.min(anchor.bottom,height):'');
             detail.push(row);
           });
+          // En débit commun, conserver les cotes et le net sur chaque pan.
+          // Seule la ligne de l'appareil porte les quantités à commander.
+          if(panels&&pooled){
+            const p=panels[part],shared=p.shared===1?'1 tuile partagée':p.shared+' tuiles partagées';
+            const row=[f.label,name(t),'','Tous les pans · '+shared,'','','','','',mode,'','',p.consumed,'',round(p.withWaste)];
+            if(twoFinishes)row.push(ordinal,material.finish,format(material),round(p.loss));
+            row.push(p.consumed-p.whole);
+            while(row.length<detail[0].length)row.push('');
+            detail.push(row);
+          }
         }
         // Les rectangles peuvent se recouvrir. Leur union est déjà comprise
         // dans le débit du deuxième fini, sans addition de leurs aires brutes.
@@ -24766,7 +24879,7 @@ const wallAccents = (function createWallAccents() {
       return `<div class="wt-mix"><strong class="wt-step">${t.secondary?'<i>1</i> Choisis tes deux tuiles':'Pose et finis'}</strong>
         <button id="wtMix" type="button" aria-pressed="${!!t.secondary}">${t.secondary?'✓ Deux finis · revenir à un fini':'+ Deuxième fini'}</button></div>`;
     }
-    function settings(t){
+    function settings(t,reuseControl){
       const s=t.secondary;
       if(!s)return '';
       return `<div class="wt-line wt-gap">
@@ -24774,7 +24887,7 @@ const wallAccents = (function createWallAccents() {
         <label>Largeur tuile (po)${number('id="wtTW2"',s.tileWidth)}</label>
         <label>Hauteur tuile (po)${number('id="wtTH2"',s.tileHeight)}</label>
         <button id="wtTurn2" title="Tourner les tuiles du deuxième fini">↻ 90°</button>
-        <label class="wt-check"><input type="checkbox" id="wtReuse2" ${s.reuse?'checked':''}>Réemploi par mur</label>
+        ${reuseControl(s,'2')}
       </div>`;
     }
     function toggle(t){
@@ -25081,6 +25194,13 @@ const wallTypesUI = (function createWallTypesUI(model,accents) {
 #wtDialog .wt-cut-plan :is(th,td){position:static;padding:4px;text-align:center;vertical-align:top}
 #wtDialog .wt-cut-plan :is(th,td):first-child{width:17%}
 #wtDialog .wt-cut-plan td:last-child{color:#804907}
+#wtDialog .wt-cut-plan .wt-sheet{width:42px;height:37px;display:block;margin:auto}
+#wtDialog #wtCommon:not(:empty){margin-top:8px;background:#f6fafc;border:1px solid #ccdfe9;padding:9px;border-radius:6px}
+#wtDialog #wtCommon .wt-stock{display:inline;margin-left:8px}
+#wtDialog #wtCommon .wt-cut-plan :is(th,td){vertical-align:middle;padding:3px}
+#wtDialog #wtCommon .wt-cut-plan td:first-child{font-size:14px}
+#wtDialog #wtCommon .wt-cut-plan td:last-child{color:#85522a}
+#wtDialog .wt-check select{font-size:12px;max-width:200px}
 #wtDialog svg{height:100%;max-width:100%;width:100%}
 #wtDialog .wt-options{display:flex;gap:5px;flex-wrap:wrap;margin-top:8px;justify-content:center}
 #wtDialog .wt-options label:first-child{flex:0 1 126px}
@@ -25135,7 +25255,22 @@ const wallTypesUI = (function createWallTypesUI(model,accents) {
     const sizes=row.sort((a,b)=>a.x-b.x).map(r=>inches.format(r.w));
     return `<div class="wt-widths">${sizes.join(' + ')} po</div>`;
   }
-  function cutPlan(stock){
+  function reuseControl(material,suffix){
+    // Les anciens fichiers avec réemploi conservent le calcul par mur.
+    const factory=material.factoryEdges??!material.reuse;
+    return `<div class="wt-line wt-check"><label class="wt-check"><input type="checkbox" id="wtReuse${suffix}" ${material.reuse?'checked':''}>Réemploi</label>
+      <select id="wtMethod${suffix}" aria-label="Mode de coupe · tuile ${suffix?'B':'A'}">
+        ${option('edges','Bords d’usine',factory)}${option('wall','Libre · par mur',!factory)}
+      </select></div>`;
+  }
+  function sheetDrawing(sheet){
+    const rects=sheet.pieces.concat(sheet.offcuts);
+    const w=Math.max(...rects.map(p=>p.x+p.w)),h=Math.max(...rects.map(p=>p.y+p.h));
+    const blank=`<rect width="${w}" height="${h}" fill="#ffe7bf" stroke="#aa7641" vector-effect="non-scaling-stroke"/>`;
+    const pieces=sheet.pieces.map(p=>`<rect x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}" fill="#cce8f4" stroke="#377394" vector-effect="non-scaling-stroke"/>`).join('');
+    return `<svg class="wt-sheet" aria-hidden="true" viewBox="0 0 ${w} ${h}">${blank}${pieces}</svg>`;
+  }
+  function cutPlan(stock,common=false){
     if(!stock?.length)return '';
     // Une ligne par schéma de coupe. Les pièces et les chutes sont celles
     // d'une seule tuile, même si ce schéma se répète sur les deux côtés.
@@ -25149,15 +25284,28 @@ const wallTypesUI = (function createWallTypesUI(model,accents) {
     }
     const rows=new Map();
     for(const sheet of stock){
-      const cells=`<td>${sizes(sheet.pieces)}</td><td>${sizes(sheet.offcuts)}</td>`;
+      const picture=common?`<td>${sheetDrawing(sheet)}</td>`:'';
+      const cells=`${picture}<td>${sizes(sheet.pieces)}</td><td>${sizes(sheet.offcuts)}</td>`;
       rows.set(cells,(rows.get(cells)||0)+1);
     }
-    return `<details class="wt-cut-plan wt-pro"${rows.size<=3?' open':''}><summary>Découpe par tuile (po)</summary>
-      <table><thead><tr><th>Tuiles</th><th>Pièces par tuile</th><th>Chutes par tuile</th></tr></thead>
+    return `<details class="wt-cut-plan wt-pro"${rows.size<=(common?6:3)?' open':''}><summary>Découpe par tuile (po)${common?' · Bleu = pièces à poser · Sable = chutes':''}</summary>
+      <table><thead><tr><th>Tuiles</th>${common?'<th>Coupe</th>':''}<th>Pièces par tuile</th><th>Chutes par tuile</th></tr></thead>
       <tbody>${[...rows].map(([cells,n])=>`<tr><td><b>${n}</b></td>${cells}</tr>`).join('')}</tbody></table></details>`;
   }
   function stockTotal(pan){
     return `<div class="wt-stock wt-pro">${pan.whole} intacte${pan.whole===1?'':'s'} + ${pan.consumed-pan.whole} à couper = <b>${pan.consumed} tuile${pan.consumed===1?'':'s'}</b></div>`;
+  }
+  function commonPlan(layout,t){
+    if(!layout)return '';
+    return [layout.primary,layout.secondary].map((p,i)=>{
+      if(!p.stock||!p.net)return '';
+      const label=t.secondary?(i?'Tuile B':'Tuile A')+' · ':'';
+      const complex=p.consumed-p.whole-p.stock.length;
+      return `<div><b>${label}Bords d’usine · un appareil</b>${stockTotal(p)}
+        <div class="wt-muted">Les murs du même appareil partagent les tuiles de même fini et de même sens. La bande centrale est écartée.</div>
+        ${complex?`<div class="wt-muted">Dont ${complex} tuile(s) pour les coupes complexes, hors tableau.</div>`:''}
+        ${cutPlan(p.stock,true)}</div>`;
+    }).join('');
   }
   function image(face,start,anchor) {
     const {width:w,height:h,tiles}=face;
@@ -25165,7 +25313,8 @@ const wallTypesUI = (function createWallTypesUI(model,accents) {
     const paths=['',''];
     for(const r of tiles)paths[+r.cut]+='M'+r.x+' '+r.y+'h'+r.w+'v'+r.h+'h-'+r.w+'Z';
     const origin=anchor?tiles.find(r=>r.x-1e-7<=anchor.x&&anchor.x<=r.x+r.w+1e-7&&r.y-1e-7<=h-anchor.bottom&&h-anchor.bottom<=r.y+r.h+1e-7)||tiles[0]:tiles.find(r=>Math.abs(start[0]==='b'?r.y+r.h-h:r.y)<1e-6&&Math.abs(start[1]==='l'?r.x:r.x+r.w-w)<1e-6)||tiles[0];
-    return `<svg viewBox="-0.5 -0.5 ${w+1} ${h+1}" role="img" aria-label="${face.label}, ${face.whole} intactes, ${face.cuts} morceaux coupés, ${face.consumed} tuiles consommées">
+    const use=face.primary.shared===undefined?', '+face.consumed+' tuiles consommées':', débit commun aux murs';
+    return `<svg viewBox="-0.5 -0.5 ${w+1} ${h+1}" role="img" aria-label="${face.label}, ${face.whole} intactes, ${face.cuts} morceaux coupés${use}">
       <path fill="#cce8f4" stroke="#6295ae" stroke-width=".8" vector-effect="non-scaling-stroke" d="${paths[0]}"/>
       <path fill="#ffe7bf" stroke="#ae854b" stroke-width=".8" vector-effect="non-scaling-stroke" d="${paths[1]}"/>
       <rect x="${origin.x}" y="${origin.y}" width="${origin.w}" height="${origin.h}" fill="none" stroke="#00549a" stroke-width="2.3" vector-effect="non-scaling-stroke"/>
@@ -25224,9 +25373,9 @@ const wallTypesUI = (function createWallTypesUI(model,accents) {
             <datalist id="wtProducts">${finishes.map(p=>option(p.name,p.format||p.name)).join('')}</datalist>
             <label>Largeur tuile (po)${number('id="wtTW"',t.tileWidth)}</label><label>Hauteur tuile (po)${number('id="wtTH"',t.tileHeight)}</label>
             <button id="wtTurn" title="Permuter la largeur et la hauteur de la tuile">↻ 90°</button>
-            <label class="wt-check"><input type="checkbox" id="wtReuse" ${t.reuse?'checked':''}>Réemploi par mur</label>
+            ${reuseControl(t,'')}
           </div>
-          ${decor.settings(t)}
+          ${decor.settings(t,reuseControl)}
           <div class="wt-line wt-gap">
             <label>Hauteur à couvrir (${unit})${number('id="wtHeight"',display(t.height),'Auto')}</label>
             <label class="wt-base" title="Pour une pose jusqu’au plafond, indique à quelle hauteur commence la première tuile.">${t.kind==='shower'?'Sol au départ':'Sol au rebord'} (${unit})${number('id="wtRim"',display(t.rim))}</label>
@@ -25235,8 +25384,9 @@ const wallTypesUI = (function createWallTypesUI(model,accents) {
           <div id="wtParts"></div><div id="wtPatterns"></div><div id="wtTools"></div>
           <div class="wt-line"><strong class="wt-grow" id="wtTitle"></strong><small>${t.secondary?'Teinte claire • coupe de tuile':'Bleu • entière &nbsp; Sable • coupe &nbsp; Cadre bleu • départ'}</small></div>
           <div class="wt-pans" id="wtPans"></div><div id="wtZones" class="wt-zones"></div>
+          <div id="wtCommon" class="wt-pro"></div>
           <div id="wtSimpleTotals" aria-live="polite"></div>
-          <div class="wt-muted wt-gap wt-pro">Pose droite, sans joints, ouvertures ni épaisseur de lame. Avec un coin de départ, X et Y indiquent les retraits sur la première tuile. Avec un point choisi, ils indiquent sa position depuis la gauche et le bas du mur carrelé. Les chutes restent sur le même mur et le même fini, sans rotation.${t.secondary?' Une coupe complexe réserve une tuile.':''}</div>
+          <div class="wt-muted wt-gap wt-pro">Pose droite, sans joints, ouvertures ni épaisseur de lame. Avec un coin de départ, X et Y indiquent les retraits sur la première tuile. Avec un point choisi, ils indiquent sa position depuis la gauche et le bas du mur carrelé. En mode libre, le réemploi se limite au même mur et au même fini, sans rotation.${t.secondary?' Une coupe complexe réserve une tuile.':''}</div>
           </div>`:'<div class="wt-box">Sélectionne une douche ou un bain-douche sur le plan, puis précise son format et ses 2 ou 3 murs.</div>'}
       </div>
       <div class="wt-foot"><div class="wt-grow"><strong id="wtStatus"></strong> <span id="wtError" role="alert"></span><div class="wt-muted">Simulation par type · hors commande</div></div>
@@ -25272,7 +25422,13 @@ const wallTypesUI = (function createWallTypesUI(model,accents) {
           for(const [id,k] of [['TW','tileWidth'],['TH','tileHeight']]){
             $(id+suffix).onchange=e=>{material[k]=read(e.target);refresh();};
           }
-          $('Reuse'+suffix).onchange=e=>{material.reuse=e.target.checked;refresh();};
+          const reuse=$('Reuse'+suffix),method=$('Method'+suffix);
+          reuse.onchange=()=>{
+            material.reuse=reuse.checked;
+            material.factoryEdges=method.value==='edges';
+            refresh();
+          };
+          method.onchange=()=>{reuse.checked=true;reuse.onchange();};
         }
         bind(t,'');if(t.secondary)bind(t.secondary,'2');
         for(const [id,k] of [['Height','height'],['Rim','rim']])$(id).onchange=e=>{t[k]=readHeight(e.target);refresh();};
@@ -25294,6 +25450,7 @@ const wallTypesUI = (function createWallTypesUI(model,accents) {
       $('Error').textContent='';$('Status').textContent='';
       if(t){
         $('SimpleTotals').textContent='';$('Totals').textContent='';$('Title').textContent='';$('Parts').textContent='';
+        $('Common').textContent='';
         const i=settings.types.findIndex(v=>model.key(v)===model.key(t));
         if(i===-1)settings.types.push(t);else settings.types[i]=t;
       }
@@ -25333,12 +25490,15 @@ const wallTypesUI = (function createWallTypesUI(model,accents) {
             (t.secondary&&!decor.count(t)?' · fini 2 sans zone':'');
           const r=calc.rows.find(r=>r.f.key===selected),layout=r?.height&&!r.issue?model.layout(t,r.height):null;
           $('Title').textContent=(r?.n?'Un appareil · ':'Aperçu du type · ')+(r?.f.label||'Aucun étage')+(layout?' · '+fmt(layout.net)+' pi² nets · '+fmt(layout.withWaste)+' pi² avec perte':'');
+          $('Common').innerHTML=commonPlan(layout,t);
+          const pooled=layout?.primary.stock||layout?.secondary.stock;
           $('Pans').innerHTML=t.faces.map((face,i)=>{
             const pan=layout?.faces[i],width=i===1?t.length:t.width;
             return `<div data-wt-pan="${i}"><b>${pan?.label||(i===1?'Fond':i===0?'Retour gauche':'Retour droit')} · ${width} po × ${fmt(display(r?.height))} ${unit}</b>
             ${pan&&!t.secondary?widths(pan):''}
             <div class="wt-pan-image">${pan?(t.secondary?decor.image(pan,i,t):image(pan,face.start,face.anchor)):esc(r?.issue||'Hauteur à préciser')}</div>
-            ${pan?`<div class="wt-pro wt-area"><strong>${fmt(pan.net)} → ${fmt(pan.withWaste)} pi²</strong></div>${stockTotal(pan)}`:''}
+            ${pan&&pooled?`<div class="wt-pro wt-area"><strong>${fmt(pan.net)} pi² nets</strong> · ${pan.whole} intactes · ${pan.cuts} morceaux</div>`:
+              pan?`<div class="wt-pro wt-area"><strong>${fmt(pan.net)} → ${fmt(pan.withWaste)} pi²</strong></div>${stockTotal(pan)}`:''}
             ${origins(face,i,'')}${t.secondary?origins(t.secondary.faces[i],i,'2')+decor.pick(t,i):cutPlan(pan?.primary.stock)}</div>`;
           }).join('');
           function origins(f,i,suffix){
