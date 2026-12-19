@@ -1941,8 +1941,10 @@ function symbolUnitFloors(candidates,info,model,layout,settings,material,page,sc
   const rejected=new Set(settings.sanitaryRejects||[]);
   const baths=sanitaryForPage(info,scale).baths.filter(b=>!rejected.has(sanitaryRejectionKey(documentKey,page,b.id)));
   if(baths.length<2)return;
-  const result=unitSymbols.analyze({views,layout,baths,paths,lines:lineSegments(paths,0,120,.01),
-    profile:diag.profile,scale,render:PDF_RENDER_SCALE,samples:settings.wallSamples?.[page]});
+  const omit=new Set(diag.unitExclusions?.ids||[]);
+  const lines=lineSegments(paths,0,200,.01).filter(l=>!omit.has(l.pathIndex));
+  const result=unitSymbols.analyze({views,layout,baths,paths,lines,
+    profile:diag.profile,partitions:diag.unitPartitions,scale,render:PDF_RENDER_SCALE,samples:settings.wallSamples?.[page]});
   const knownShapes=new Set();
   for(const {floor,wet,footprint,bath} of result.groups){
     knownShapes.add(detectionChoiceKey(documentKey,page,floor));
@@ -1969,9 +1971,12 @@ function symbolUnitFloors(candidates,info,model,layout,settings,material,page,sc
     }
   }
   const registry=traceUnitRegistry(page),codes=materialsFor().map(entry=>entry.code);
+  const variants=unitVariationNotes.read(info);
+  const callouts=new Set(),designKeys=(info.texts||[]).filter(t=>/CUISINE|DESIGN/i.test(t.text));
   for(const {view,box,bath,floor,wet,footprint,isBalcony} of result.groups){
     if(protectedViews.has(box)||Math.min(floor.qty,wet.qty)<settings.minArea)continue;
-    if(candidates.some(c=>c.points.some(p=>cell(p)===box)&&(!c.unnamed||c.detectedFinishCodes?.length||c.materialSource==='code du plan'||c.points.some(p=>cell(p)!==box))))continue;
+    const frames=new Set(candidates.filter(c=>c.points.some(p=>cell(p)===box)&&unitSymbols.kitchenKey(c,floor,scale,designKeys)));
+    if(candidates.some(c=>!frames.has(c)&&c.points.some(p=>cell(p)===box)&&(!c.unnamed||c.detectedFinishCodes?.length||c.materialSource==='code du plan'||c.points.some(p=>cell(p)!==box))))continue;
     // Une pièce indépendante de taille significative exige le lecteur général.
     if(candidates.some(c=>cell(c.points[0])===box&&c.qty>=25&&
       !c.points.some(p=>inside(p,floor.points)||inside(p,wet.points))&&
@@ -1987,12 +1992,21 @@ function symbolUnitFloors(candidates,info,model,layout,settings,material,page,sc
     });
     if(pair.some(c=>!c.material))continue;
     solved.add(box);
+    for(const c of frames)callouts.add(c);
+    for(const variant of variants)if(view.listedCodes?.includes(variant.pattern)){
+      notes.push({page,message:view.type+' · '+view.listedCodes.join(', ')+' · Logement '+variant.pattern+' · '+variant.note+'. Vérifier la répartition avant confirmation.'});
+    }
     for(const c of pair)fresh.add(c);
     if(footprint)footprints.set(bath.id,footprint);
   }
   if(!fresh.size)return;
-  const retained=candidates.filter(c=>!solved.has(cell(c.points[0])));
-  notes.push({page,message:'Bibliothèque locale · '+result.stats.repeated+' motifs répétés sur la feuille. '+solved.size+' unités types avec sol et salle de bains séparés. Vérifier les seuils et les emprises.'});
+  const retained=candidates.filter(c=>!callouts.has(c)&&!solved.has(cell(c.points[0])));
+  const doors=result.groups.reduce((n,g)=>n+(solved.has(g.box)?g.doors:0),0);
+  const details=[diag.unitExclusions?.dimensions&&diag.unitExclusions.dimensions+' cotes écartées',
+    result.stats.cabinetPaths&&result.stats.cabinetPaths+' traits de caissons écartés',
+    doors&&doors+' passages intérieurs vérifiés',callouts.size&&'Renvois de cuisine écartés · '+callouts.size].filter(Boolean);
+  notes.push({page,message:'Bibliothèque locale · '+result.stats.repeated+' motifs répétés sur la feuille. '+
+    (details.length?details.join(' · ')+'. ':'')+'Sols et salles de bains séparés pour '+solved.size+' sur '+views.length+' agrandis. Vérifier les seuils et les emprises.'});
   return {candidates:retained.concat([...fresh]),fresh,footprints};
 }
 function applySanitaryProposals(candidates,info,scale,model,documentKey,page,roi,views=null,footprints=null) {
@@ -2200,6 +2214,15 @@ function floorStructurePaths(info,scale,roi,wallDiagnostics){
     furniturePaths=new Set([...furniture.excludePathIndices,...showerFurniture,...kitchen.excludePathIndices,...equipment.excludePathIndices]),symbolFreePaths=inputWallPaths.filter((_,index)=>!furniturePaths.has(index)),
     closetInput=laundryFixtures.filter(sanitaryWallPaths(symbolFreePaths,sanitary.baths,scale),[...(info?.labels||[]),...(info?.texts||[])],{scale}),
     closet=closetPanels.analyze(closetInput,{scale}),wallPaths=closetHatching.filter(closet.paths,{scale});
+  // Conserver les identifiants du dessin original pour le lecteur des
+  // agrandis. Le passage dans le worker ne conserve pas l'identité JS.
+  if(info.vectorWalls?.length&&info.texts?.some(t=>/plafond/i.test(t.text))){
+    const omit=new Set([...furniturePaths].map(i=>inputWallPaths[i]));
+    const annotations=info.annotationEvidence||[];
+    const ids=new Set(annotations.flatMap(r=>r.pathIndices));
+    if(omit.size)info.vectorWalls.forEach((p,i)=>{if(omit.has(p))ids.add(i);});
+    wallDiagnostics.unitExclusions={ids:[...ids],dimensions:annotations.filter(r=>r.kind==='dimension-line').length};
+  }
   Object.assign(wallDiagnostics,{furnitureSymbols:furniture.evidence.length,kitchenFurnitureSymbols:kitchen.evidence.length,equipmentMarkers:equipment.evidence.length,furniturePathsIgnored:furniturePaths.size,closetSymbols:closet.symbols.length,closetPathsIgnored:closet.excludedPathIndices.length,closetPathsModified:closet.modifiedPathIndices.length,furnitureWarnings:[...furniture.warnings,...kitchen.warnings,...equipment.warnings,...closet.warnings]});
   return {sanitary,wallPaths,furniture,inputWallPaths};
 }
@@ -3023,6 +3046,8 @@ function drawWallPaths(context,paths,factor,threshold,scale,texts=[],doorInches=
       const {styles=[],active=false,reason}=learned||{};
       diagnostics.profile={active,styles,reason:reason||(diagnostics.profileMode==='classic'?
         'Lecture classique de cette feuille.':'Les réglages de détection manuels sont prioritaires.'),added:0};
+      if(diagnostics.unitExclusions&&learned?.extra?.length&&learned.extra.length<=12000)
+        diagnostics.unitPartitions=learned.extra.map(s=>[s.a.x,s.a.y,s.b.x,s.b.y]);
       if(added.length){
         const retained=new Set(segments);
         diagnostics.profile.added=added.filter(s=>retained.has(s)).length;
@@ -3968,7 +3993,7 @@ function refreshSanitarySpecifications(page=null,protectedPages=new Set()) {
     if(!result){delete source.specification;delete source.specificationLabel;if(previous&&item.name===previous)item.name=sanitaryTypeLabel(item.sanitaryType);continue;}
     source.specification=result;
     const dimensions=result.dimensions?.proposed?.label,label=(item.sanitaryType==='bath-shower'?'BD':sanitaryTypeLabel(item.sanitaryType))+
-      (dimensions?' '+dimensions:' · dimensions à préciser')+(result.wallConfiguration?'-'+result.wallConfiguration:' · murs à vérifier')+(result.needsReview?' · à vérifier':'');
+      (dimensions?' '+dimensions:' · dimensions à préciser')+(result.wallConfiguration?'-'+result.wallConfiguration:' · murs à vérifier')+(result.needsReview&&result.wallConfiguration?' · à vérifier':'');
     source.specificationLabel=label;if(automatic)item.name=label;
   }
 }
@@ -4066,6 +4091,9 @@ function newDetectedDraft(source,page){
     autoTakeoff:{documentKey:S.documentKey,key:detectionChoiceKey(S.documentKey,page,source),...(source.detectionProvenance?{provenance:structuredClone(source.detectionProvenance)}:{})}};
   if(source.method==='Unité type · symboles et faces de murs'&&source.work?.type){
     Object.assign(candidate.work,{type:source.work.type,unit:source.work.unit||''});
+    // Le lecteur d’agrandis ne renseigne ce champ qu’après concordance
+    // de la liste du plan avec le registre des logements par étage.
+    if(source.work.unit)candidate.work.locationScope='unit';
   }
   candidate.work=workOf(candidate);applyDetectedSpecification(candidate,source);
   for(const key of ['selected','mixedBathroom','importIssue','autoSavedId','duplicate','detectionProvenance','finishSpecificationId'])delete candidate[key];
@@ -5591,8 +5619,8 @@ async function detectionSource(pageNumber) {
   const [,info]=await Promise.all([page.render({canvasContext:offscreen.getContext('2d'),viewport}).promise,inspectPdfScale(page,!isCrop)]);
   return {image:offscreen,info};
 }
-const LOCAL_ROOM_ENGINE_VERSION='local-rooms-55-unit-symbols';
-const ROOM_WORKER_PLAN=/* BEGIN GENERATED ROOM WORKER */{"offset":2556722,"ranges":[[2233331,2233529],[2233530,2233653],[2233654,2234006],[2234007,2234881],[2235751,2235895],[2236036,2236367],[2236368,2236801],[2236802,2237020],[2237021,2237280],[2237281,2237490],[2237491,2237733],[2237734,2238022],[2238023,2238792],[2238793,2238924],[2238925,2239205],[2245486,2246278],[2246279,2246902],[2246903,2247299],[2247300,2248253],[2248254,2250314],[2250315,2250888],[2250889,2253647],[2253648,2255563],[2256009,2256526],[2256932,2258025],[2258026,2260833],[2269789,2270648],[2270649,2271021],[2271022,2273969],[2273970,2274875],[2274877,2279112],[2279113,2280562],[2280563,2282481],[2282482,2293373],[2293374,2299183],[2311345,2312252],[2312253,2312308],[2312309,2314595],[2314897,2318186],[2318417,2320772],[2320773,2323011],[2329338,2334607],[2334609,2336918],[2336919,2338064],[2338065,2339023],[2339024,2340205],[2340206,2348893],[2349057,2349303],[2362944,2362980],[2362981,2363733],[2363734,2366217],[2366218,2366919],[2557734,2559823],[3134898,3143508],[3167869,3191874],[3191875,3212738],[3212739,3218776],[3527177,3534147],[3534148,3600102],[3783441,3787958],[3895628,3915097],[4393375,4427325],[4427326,4457567],[4457568,4515234],[4531564,4569115],[4569116,4590026],[4590027,4622670],[4622671,4659793],[4659794,4678517],[4687412,4721479],[4721480,4732897],[4732898,4740190],[4763514,4772731],[4797422,4813243],[4813244,4830746],[4959465,4965061],[5993219,5993497],[5993527,5994054],[5996779,5996812],[5996813,5997026],[5997027,5997080],[5997081,5997122],[5997123,5997413],[6119364,6119394],[6435102,6435223],[6435318,6437240],[6438985,6439878],[6439879,6441677],[6441678,6441830],[6441831,6441921],[6441922,6442947],[6442948,6443947],[6443948,6444430],[6444623,6445876],[6445877,6446297],[6450121,6452654],[6452655,6453077],[6456535,6457368],[6457369,6457746],[6584734,6584833]],"handler":"self.onmessage = ({data:{context,input}}) => {\n      try {\n        S = {page:context.page,settings:input.settings,estimation:{materialLibrary:input.materialLibrary}};\n        if(input.wallInspection||input.wallSampling) {\n          const calculate = input.wallSampling ? calculateWallSampling : calculateWallInspection;\n          const result = calculate(input.image,input.info,input.scale,input.settings,input.dividers,input.bounds,context.page);\n          self.postMessage({result},input.wallSampling?[result.mask.buffer]:[]);\n          return;\n        }\n        const result = analyzeLocalRooms({context,input});\n        const model = result.diagnostics.model;\n        const buffers = [model.mask,model.wallMask,model.labels,model.structuralEnvelope?.mask,model.structuralEnvelope?.labels]\n          .filter(value => ArrayBuffer.isView(value)).map(value => value.buffer);\n        self.postMessage({result,sanitaryCache:input.info?.sanitaryCache},[...new Set(buffers)]);\n      } catch (error) {\n        self.postMessage({error:error.message});\n      } finally {input.image.close();}\n    };"}/* END GENERATED ROOM WORKER */;
+const LOCAL_ROOM_ENGINE_VERSION='local-rooms-56-unit-passages';
+const ROOM_WORKER_PLAN=/* BEGIN GENERATED ROOM WORKER */{"offset":2558949,"ranges":[[2233331,2233529],[2233530,2233653],[2233654,2234006],[2234007,2234881],[2235751,2235895],[2236036,2236367],[2236368,2236801],[2236802,2237020],[2237021,2237280],[2237281,2237490],[2237491,2237733],[2237734,2238022],[2238023,2238792],[2238793,2238924],[2238925,2239205],[2245486,2246278],[2246279,2246902],[2246903,2247299],[2247300,2248253],[2248254,2250314],[2250315,2250888],[2250889,2253647],[2253648,2255563],[2256009,2256526],[2256932,2258025],[2258026,2260833],[2271006,2271865],[2271866,2272238],[2272239,2275186],[2275187,2276092],[2276094,2280329],[2280330,2281779],[2281780,2284305],[2284306,2295197],[2295198,2301007],[2313169,2314076],[2314077,2314132],[2314133,2316419],[2316721,2320010],[2320241,2322596],[2322597,2324835],[2331162,2336431],[2336433,2338742],[2338743,2339888],[2339889,2340847],[2340848,2342029],[2342030,2350891],[2351055,2351301],[2364942,2364978],[2364979,2365731],[2365732,2368215],[2368216,2368917],[2559961,2562050],[3137125,3145735],[3170096,3194101],[3194102,3214965],[3214966,3221003],[3543399,3550369],[3550370,3617843],[3801182,3805699],[3913369,3932838],[4411116,4445066],[4445067,4475308],[4475309,4532975],[4549305,4586856],[4586857,4607767],[4607768,4640411],[4640412,4677534],[4677535,4696258],[4705153,4739220],[4739221,4750957],[4750958,4758250],[4781574,4790791],[4815482,4831303],[4831304,4848806],[4977525,4983121],[6011279,6011557],[6011587,6012114],[6014839,6014872],[6014873,6015086],[6015087,6015140],[6015141,6015182],[6015183,6015473],[6137424,6137454],[6453162,6453283],[6453378,6455300],[6457045,6457938],[6457939,6459737],[6459738,6459890],[6459891,6459981],[6459982,6461007],[6461008,6462007],[6462008,6462490],[6462683,6463936],[6463937,6464357],[6468181,6470714],[6470715,6471137],[6474595,6475428],[6475429,6475806],[6602794,6602893]],"handler":"self.onmessage = ({data:{context,input}}) => {\n      try {\n        S = {page:context.page,settings:input.settings,estimation:{materialLibrary:input.materialLibrary}};\n        if(input.wallInspection||input.wallSampling) {\n          const calculate = input.wallSampling ? calculateWallSampling : calculateWallInspection;\n          const result = calculate(input.image,input.info,input.scale,input.settings,input.dividers,input.bounds,context.page);\n          self.postMessage({result},input.wallSampling?[result.mask.buffer]:[]);\n          return;\n        }\n        const result = analyzeLocalRooms({context,input});\n        const model = result.diagnostics.model;\n        const buffers = [model.mask,model.wallMask,model.labels,model.structuralEnvelope?.mask,model.structuralEnvelope?.labels]\n          .filter(value => ArrayBuffer.isView(value)).map(value => value.buffer);\n        self.postMessage({result,sanitaryCache:input.info?.sanitaryCache},[...new Set(buffers)]);\n      } catch (error) {\n        self.postMessage({error:error.message});\n      } finally {input.image.close();}\n    };"}/* END GENERATED ROOM WORKER */;
 let localRoomEngine=null;
 function localDetectionContext({page,image,info,requestId,generation,settings=S.settings,material=S.material,bounds=S.detectBounds[page]||null,dividers=S.dividers[page]||[],point=null}) {
   const meta=S.scaleMeta[page]||{},sheet=S.pageInfo[page]||info;
@@ -21463,7 +21491,7 @@ const unitSymbols = (function createUnitSymbols(geometry){
       const pieces=new Map();
       for(const line of group.lines){
         const {pathIndex:id}=line;
-        if(line.width>pen*.7||paths[id].brightness>110)continue;
+        if(line.width>pen*.7||paths[id].brightness>110||group.wallLine?.(line))continue;
         if(!pieces.has(id))pieces.set(id,[]);
         pieces.get(id).push(line);
       }
@@ -21500,12 +21528,61 @@ const unitSymbols = (function createUnitSymbols(geometry){
     return {repeated,sanitary};
   }
 
+  // Une rangée de caissons exige des contours répétés, juxtaposés, de
+  // profondeur compatible et adossés à un long parement. Ne retirer que
+  // les traits fins contenus dans un module, jamais la face d'appui.
+  function cabinetPaths(group,paths,scale,pen){
+    const modules=new Map(),excluded=new Set();
+    for(const l of group.lines){
+      if(!group.ignore.has(l.pathIndex)||l.width>=pen*.65)continue;
+      if(!modules.has(l.pathIndex))modules.set(l.pathIndex,[]);
+      modules.get(l.pathIndex).push(l);
+    }
+    if(modules.size>256||group.lines.length>18000)return excluded;
+    const boxes=[];
+    for(const strokes of modules.values()){
+      const pts=strokes.flatMap(l=>[l.a,l.b]);
+      const box=geometry.boundsOf(pts);
+      if(![box.right-box.x,box.bottom-box.y].every(k=>k*scale>=1.1&&k*scale<=3.6))continue;
+      boxes.push(box);
+    }
+    if(!boxes.length||boxes.length>100)return excluded;
+    const proven=new Set();
+    for(const wall of group.lines){
+      if(wall.length*scale<5||!group.wallLine(wall)||
+        Math.min(Math.abs(wall.ux),Math.abs(wall.uy))>.008)continue;
+      const [u,v,hi,end]=Math.abs(wall.ux)>.99?['x','y','right','bottom']:['y','x','bottom','right'];
+      const d=wall.a[v],a=Math.min(wall.a[u],wall.b[u]),b=Math.max(wall.a[u],wall.b[u]);
+      for(const side of [-1,1]){
+        const row=boxes.filter(box=>{
+          const depth=(box[end]-box[v])*scale;
+          return depth>=1.55&&depth<=2.6&&Math.abs((side>0?box[v]:box[end])-d)*scale<.17&&
+            box[u]>=a-.15/scale&&box[hi]<=b+.15/scale;
+        });
+        for(const box of row)for(const other of row)if(Math.abs(box[hi]-other[u])*scale<.2){
+          proven.add(box);
+          proven.add(other);
+        }
+      }
+    }
+    const rejected=new Set(),aligned=[...proven];
+    if(!aligned.length)return excluded;
+    for(const l of group.lines){
+      if(l.width>=pen*.65||paths[l.pathIndex].brightness>100||group.wallLine(l)){rejected.add(l.pathIndex);continue;}
+      if(aligned.some(box=>[l.a,l.b].every(p=>p.x>=box.x-.03/scale&&p.x<=box.right+.03/scale&&
+        p.y>=box.y-.03/scale&&p.y<=box.bottom+.03/scale)))excluded.add(l.pathIndex);
+      else rejected.add(l.pathIndex);
+    }
+    for(const id of rejected)excluded.delete(id);
+    return excluded;
+  }
+
   // Reconstituer les faces sur leurs coordonnées vectorielles. Les seules
   // grandes interruptions admissibles sont bornées par deux jambages.
-  function walls(group,pen,scale,paths,merge){
+  function walls(group,scale,merge){
     const axes=[];
     for(const l of group.lines){
-      if(group.ignore.has(l.pathIndex)||Math.abs(l.width-pen)>pen*.04||paths[l.pathIndex].brightness>60)continue;
+      if(!group.wallLine(l))continue;
       const vertical=Math.abs(l.ux)<.008;
       if(!vertical&&Math.abs(l.uy)>.008)continue;
       const u=vertical?'y':'x',v=vertical?'x':'y';
@@ -21515,7 +21592,8 @@ const unitSymbols = (function createUnitSymbols(geometry){
     const runs=[];
     for(const vertical of [true,false]){
       const rows=[];
-      const supported=l=>l.b-l.a>.7||l.b-l.a<.37||axes.some(s=>l.vertical!==s.vertical&&s.d>=l.a-.1&&s.d<=l.b+.1&&l.d>=s.a-.1&&l.d<=s.b+.1);
+      const supported=l=>l.b-l.a>.7||group.bedrooms&&axes.some(s=>l.vertical===s.vertical&&s.b-s.a>1&&
+        Math.abs(s.d-l.d)<.02&&(Math.abs(s.b-l.a)<.02||Math.abs(l.b-s.a)<.02))||l.b-l.a<.37||axes.some(s=>l.vertical!==s.vertical&&s.d>=l.a-.1&&s.d<=l.b+.1&&l.d>=s.a-.1&&l.d<=s.b+.1);
       for(const l of axes.filter(t=>t.vertical===vertical&&supported(t)).sort((a,b)=>a.d-b.d)){
         let last=rows.at(-1);
         if(!last||l.d-last.d>merge){last={d:l.d,parts:[]};rows.push(last);}
@@ -21559,7 +21637,8 @@ const unitSymbols = (function createUnitSymbols(geometry){
         return overlap>.075&&overlap<2.2&&(gap<4.1||overlap>.72);
       }));
       if(!matched)continue;
-      if(gap>1&&(gap<3.05||gap>4.1)&&!runs.some(s=>s.vertical===l.vertical&&Math.abs(s.d-l.d)>.72&&Math.abs(s.d-l.d)<2.2&&Math.abs(s.b-l.b)<.10))continue;
+      if(gap>1&&(gap<3.05||gap>4.1)&&!runs.some(s=>s.vertical===l.vertical&&Math.abs(s.d-l.d)>.72&&Math.abs(s.d-l.d)<2.2&&
+        (Math.abs(s.b-l.b)<.10||group.bedrooms&&gap<3.05&&Math.abs(s.a-r.a)<.10)))continue;
       bridges.push({...l,a:l.b,b:r.a,bridge:true});
       if(gap>2.95&&gap<3.65){
         for(const c of [...caps(l.b),...caps(r.a)]){
@@ -21569,6 +21648,46 @@ const unitSymbols = (function createUnitSymbols(geometry){
           bridges.push({...l,d,a:l.b,b:r.a,bridge:true});
         }
       }
+    }
+    // Retenir le quatrième côté fin d'un poteau uniquement quand il
+    // reprend les deux extrémités du U et rencontre une face de façade.
+    if(group.bedrooms)for(const l of runs){
+      if(l.b-l.a<.55||l.b-l.a>3)continue;
+      const u=l.vertical?'y':'x',v=l.vertical?'x':'y';
+      const left=runs.filter(s=>s.vertical!==l.vertical&&Math.abs(s.d-l.a)<.02&&
+        (Math.abs(s.a-l.d)<.02||Math.abs(s.b-l.d)<.02)&&s.b-s.a>.4&&s.b-s.a<2.4);
+      for(const a of left){
+        const d=Math.abs(a.a-l.d)<.02?a.b:a.a;
+        if(!runs.some(b=>b.vertical===a.vertical&&Math.abs(b.d-l.b)<.02&&
+          Math.abs(b.a-a.a)<.02&&Math.abs(b.b-a.b)<.02))continue;
+        if(!runs.some(t=>t.vertical===a.vertical&&t.d>l.a+.1&&t.d<l.b-.1&&t.b-t.a>3&&
+          (Math.abs(t.a-d)<.025||Math.abs(t.b-d)<.025)))continue;
+        if(group.lines.some(t=>Math.abs(t.a[v]*scale-d)<.02&&Math.abs(t.b[v]*scale-d)<.02&&
+          Math.abs(Math.min(t.a[u],t.b[u])*scale-l.a)<.02&&Math.abs(Math.max(t.a[u],t.b[u])*scale-l.b)<.02))
+          bridges.push({...l,d});
+      }
+    }
+    // Une interruption courte des deux parements à la même hauteur peut
+    // être un poteau de façade. Suivre son décroché réellement dessiné.
+    if(group.bedrooms)for(let i=0;i<runs.length-1;i++){
+      const l=runs[i],r=runs[i+1];
+      if(l.vertical!==r.vertical||l.d!==r.d||r.a-l.b<.4||r.a-l.b>1.8||l.b-l.a<3||r.b-r.a<3)continue;
+      const mate=runs.find((m,j)=>m.vertical===l.vertical&&m.d===runs[j+1]?.d&&
+        Math.abs(m.d-l.d)>=.5&&Math.abs(m.d-l.d)<=1.6&&Math.abs(m.b-l.b)<.02&&Math.abs(runs[j+1].a-r.a)<.02);
+      if(!mate)continue;
+      const u=l.vertical?'y':'x',v=l.vertical?'x':'y';
+      const caps=[l.b,r.a].map(t=>group.lines.filter(s=>Math.abs(s.a[u]*scale-t)<.02&&Math.abs(s.b[u]*scale-t)<.02&&
+        Math.min(s.a[v],s.b[v])*scale<=Math.min(l.d,mate.d)+.02&&Math.max(s.a[v],s.b[v])*scale>=Math.max(l.d,mate.d)-.02&&
+        s.length*scale<2.5));
+      if(caps.some(list=>list.length!==1))continue;
+      const edge=group.lines.find(s=>Math.abs(Math.min(s.a[u],s.b[u])*scale-l.b)<.02&&
+        Math.abs(Math.max(s.a[u],s.b[u])*scale-r.a)<.02&&Math.abs(s.a[v]-s.b[v])*scale<.02&&
+        Math.abs(s.a[v]*scale-l.d)<.4&&(s.a[v]*scale-l.d)*(mate.d-l.d)<0&&caps.every(([t])=>
+          t.width===s.width&&Math.min(Math.abs(t.a[v]-s.a[v]),Math.abs(t.b[v]-s.a[v]))*scale<.02));
+      if(!edge)continue;
+      const d=edge.a[v]*scale;
+      bridges.push({...l,d,a:l.b,b:r.a});
+      for(const t of [l.b,r.a])bridges.push({vertical:!l.vertical,d:t,a:Math.min(d,l.d),b:Math.max(d,l.d)});
     }
     return runs.concat(bridges);
   }
@@ -21632,6 +21751,125 @@ const unitSymbols = (function createUnitSymbols(geometry){
     return {points,qty:area(points)*scale*scale,holes:rings.slice(1)};
   }
 
+  // Deux jambages qui ferment les mêmes parements définissent une baie.
+  // Une simple interruption de trait ne permet jamais de joindre deux sols.
+  function passages(axes,group,scale,pen){
+    const byFace=axes.filter(l=>!l.bridge&&l.b-l.a>=.24&&l.b-l.a<=.6);
+    const doors=[],fine=[];
+    for(const l of group.lines){
+      if(group.wallLine(l)||l.width>=pen*.86||l.length*scale>.9||Math.min(Math.abs(l.ux),Math.abs(l.uy))>.008)continue;
+      const vertical=Math.abs(l.ux)<.008,u=vertical?'y':'x',v=vertical?'x':'y';
+      fine.push({vertical,d:l.a[v]*scale,a:Math.min(l.a[u],l.b[u])*scale,b:Math.max(l.a[u],l.b[u])*scale});
+    }
+    if(fine.length>10000||byFace.length>240)return;
+    const close=(a,b)=>Math.abs(a-b)<.022;
+    function trim(cap,side){
+      // Les petits retours plus fins du cadre doivent former un U complet.
+      const line=fine.find(l=>l.vertical===cap.vertical&&close(l.a,cap.a)&&close(l.b,cap.b)&&
+        (l.d-cap.d)*side>.06&&(l.d-cap.d)*side<.26&&[cap.a,cap.b].every(d=>
+          fine.some(t=>t.vertical!==l.vertical&&close(t.d,d)&&
+            close(t.a,Math.min(cap.d,l.d))&&close(t.b,Math.max(cap.d,l.d)))));
+      return line?.d??cap.d;
+    }
+    for(const a of byFace)for(const b of byFace){
+      if(a.vertical!==b.vertical||b.d-a.d<2.1||b.d-a.d>5.8||!close(a.a,b.a)||!close(a.b,b.b))continue;
+      const side=l=>l.vertical!==a.vertical&&(close(l.d,a.a)||close(l.d,a.b));
+      if(![a.a,a.b].every(d=>axes.some(l=>!l.bridge&&side(l)&&close(l.d,d)&&close(l.b,a.d))&&
+        axes.some(l=>!l.bridge&&side(l)&&close(l.d,d)&&close(l.a,b.d))))continue;
+      if(axes.some(l=>!l.bridge&&side(l)&&l.a<b.d-.04&&l.b>a.d+.04))continue;
+      const bridges=axes.filter(l=>l.bridge&&side(l)&&close(l.a,a.d)&&close(l.b,b.d));
+      const start=trim(a,1),end=trim(b,-1);
+      // Pour les passages plus étroits, les deux paires de retours
+      // suffisent à isoler la pièce le temps du contrôle de part et d'autre.
+      if(!bridges.length&&b.d-a.d>3.05)continue;
+      if(!bridges.length)for(const d of [a.a,a.b])bridges.push({vertical:!a.vertical,d,a:a.d,b:b.d,bridge:true,temporary:true});
+      if(![a.a,a.b].every(d=>bridges.some(l=>close(l.d,d))))continue;
+      if(doors.length>=16)return;
+      const vertical=!a.vertical;
+      const point=(d,t)=>({x:(vertical?d:t)/scale,y:(vertical?t:d)/scale});
+      const seeds=[a.a-.15,a.b+.15].map(d=>point(d,(start+end)/2));
+      const returns=[];
+      for(const [cap,t] of [[a,start],[b,end]])if(cap.d!==t){
+        returns.push({...cap,d:t});
+        for(const d of [a.a,a.b])returns.push({vertical,d,a:Math.min(cap.d,t),b:Math.max(cap.d,t)});
+      }
+      doors.push({seeds,bridges,returns,threshold:{vertical,d:(a.a+a.b)/2,a:start,b:end},
+        width:a.b-a.a,clear:end-start});
+    }
+    return doors;
+  }
+
+  // Un noyau de colonne est une exclusion fermée à double trait.
+  // Les îlots dessinés d’une seule plume ne font pas une ouverture.
+  function core(ring,axes,scale){
+    if(ring.length!==4||!validPolygon(ring))return false;
+    const {x,y,right,bottom}=geometry.boundsOf(ring);
+    if([right-x,bottom-y].some(w=>w*scale<.55||w*scale>5.5))return false;
+    return ring.every((p,i)=>{
+      const q=ring[(i+1)%4],vertical=p.x===q.x;
+      if(!vertical&&p.y!==q.y)return false;
+      const u=vertical?'y':'x',v=vertical?'x':'y';
+      const a=Math.min(p[u],q[u])*scale,b=Math.max(p[u],q[u])*scale,d=p[v]*scale;
+      const side=Math.sign(ring[(i+2)%4][v]-p[v]);
+      return axes.some(l=>!l.bridge&&l.vertical===vertical&&(l.d-d)*side>=.12&&(l.d-d)*side<=.58&&
+        Math.min(b,l.b)-Math.max(a,l.a)>(b-a)*.40);
+    });
+  }
+  // Partir de chaque côté des ouvertures intérieures. Le séjour et le bain
+  // sont ancrés par leurs repères. Chaque chambre doit être retrouvée comme
+  // pièce fermée indépendante avant de rouvrir sa porte dans le sol commun.
+  function rooms(group,axes,scale,pen,bedrooms,tolerance){
+    const doors=passages(axes,group,scale,pen);
+    if(!doors?.length)return;
+    const {view,bath}=group;
+    const closed=axes.concat(doors.flatMap(door=>door.bridges.filter(l=>l.temporary)));
+    const local=seed=>trace(closed,scale,seed,tolerance);
+    const living=local(view),bathroom=local(bath.center);
+    if(!living||!bathroom||inside(bath.center,living.points)||living.holes.length>3||living.holes.some(r=>!core(r,axes,scale))||bathroom.holes.length)return;
+    const main=[living],seedsInside=[view],queue=doors.slice(),remove=new Set(),add=[];
+    let beds=0,wetDoors=0,used=0,additional=0;
+    for(let i=0;i<main.length;i++){
+      const room=main[i];
+      for(let j=queue.length-1;j>=0;j--){
+        const door=queue[j],{seeds,bridges,returns,threshold,width,clear}=door;
+        const sides=seeds.map(p=>inside(p,room.points));
+        if(!sides.some(Boolean))continue;
+        queue.splice(j,1);
+        const far=seeds[sides[0]?1:0];
+        if(sides.every(Boolean)||main.some(r=>inside(far,r.points)))return;
+        for(const l of bridges)remove.add(l);
+        add.push(...returns);
+        used++;
+        if(inside(far,bathroom.points)){
+          if(++wetDoors>1)return;
+          add.push(threshold);
+          additional+=width*clear/2;
+          continue;
+        }
+        const next=local(far);
+        if(!next||next.holes.length||next.qty<3||next.qty>350||inside(bath.center,next.points))return;
+        const bounds=geometry.boundsOf(next.points);
+        const short=Math.min(bounds.right-bounds.x,bounds.bottom-bounds.y)*scale;
+        if(next.qty>=60&&short>=6)beds++;
+        else if(next.qty>45||short>5)return;
+        main.push(next);seedsInside.push(far);
+        additional+=width*clear;
+      }
+    }
+    if(beds!==bedrooms||wetDoors!==1)return;
+    const open=closed.filter(l=>!remove.has(l)).concat(add);
+    const floor=trace(open,scale,view,tolerance),wet=trace(open,scale,bath.center,tolerance);
+    if(!floor||!wet||inside(bath.center,floor.points)||inside(view,wet.points))return;
+    // Le retrait des cadres ne doit ni avaler un mur ni ouvrir sur le dehors.
+    const extraWet=wet.qty-bathroom.qty;
+    const delta=floor.qty-main.reduce((n,r)=>n+r.qty,0)-additional;
+    if(extraWet<=0||extraWet>2||Math.abs(delta)>.6||
+       seedsInside.some(p=>!inside(p,floor.points)||inside(p,wet.points)))return;
+    if(floor.holes.length!==living.holes.length||floor.holes.some(r=>!core(r,axes,scale)))return;
+    floor.qty-=floor.holes.reduce((n,r)=>n+area(r)*scale*scale,0);
+    return {floor,wet,doors:used};
+  }
+
   // Un dossier de canapé et ses trois coussins sont tracés à la plume du mobilier.
   // Vérifier les deux rails, les deux extrémités et les deux séparations des assises.
   function sofa(group,l,pen,scale) {
@@ -21667,7 +21905,7 @@ const unitSymbols = (function createUnitSymbols(geometry){
         if(l.width>=pen*.9)return true;
         continue;
       }
-      if(Math.abs(l.width-pen)<=pen*.04)continue;
+      if(group.wallLine(l))continue;
       if(l.length*scale<6&&group.ignore.has(l.pathIndex))continue;
       const v=Math.abs(l.ux)<.01?'x':'y',u=v==='x'?'y':'x';
       const d=l.a[v]*scale,a=Math.min(l.a[u],l.b[u])*scale,b=Math.max(l.a[u],l.b[u])*scale;
@@ -21741,14 +21979,30 @@ const unitSymbols = (function createUnitSymbols(geometry){
         if(x>=a-1&&x+w<=b+1)bars.push({x,w,y});
       }
       const rails=bars.filter(l=>l.x<a+.25&&l.x+l.w>b-.25&&l.y>-.08);
-      if(!rails.some(r=>rails.some(t=>r.y-t.y>.10&&r.y-t.y<.35)))continue;
+      const full=rails.some(r=>rails.some(t=>r.y-t.y>.10&&r.y-t.y<.35));
+      const double=rails.some(r=>bars.some(t=>r.y!==t.y&&Math.abs(r.y-t.y)>.03&&Math.abs(r.y-t.y)<.1&&
+        t.x<=a+.2&&t.x+t.w>=a+(b-a)*.85));
+      if(!full&&!double)continue;
       const posts=[...new Set(bars.filter(l=>l.w>.16&&l.w<.38&&l.y<-.12).map(l=>Math.round(l.x*100)/100))].sort((a,b)=>a-b);
       const pitch=posts[1]-posts[0];
-      if(posts.length>=4&&pitch>=2.5&&pitch<=5&&posts.at(-1)-posts[0]>.6*(b-a)&&
+      if((full&&posts.length>=4&&pitch>=2.5||double&&posts.length>=6&&pitch>=2)&&pitch<=5&&posts.at(-1)-posts[0]>.6*(b-a)&&
         posts.every((p,i)=>Math.abs(p-posts[0]-i*pitch)<.08))return true;
     }
     return false;
   }
+  // Un cadre de renvoi au design peut dépasser la vue de construction.
+  // Exiger son titre et sa référence à l'intérieur, hors du sol mesuré.
+  function kitchenKey(room,floor,scale,texts){
+    if(!room.unnamed||room.qty>18||room.detectedFinishCodes?.length||room.materialSource==='code du plan'||
+      !texts?.length||room.points.length>40)return false;
+    const bounds=geometry.boundsOf(room.points),unit=geometry.boundsOf(floor.points);
+    if(bounds.y<=unit.bottom||bounds.right<unit.x||bounds.x>unit.right||
+      (bounds.bottom-bounds.y)*scale>3||(bounds.right-bounds.x)*scale>7)return false;
+    const words=texts.filter(t=>t.cx>=bounds.x&&t.cx<=bounds.right&&t.cy>=bounds.y&&t.cy<=bounds.bottom);
+    return words.some(t=>/^CUISINE\s+TYPE\s*:?$/i.test(t.text.trim()))&&
+      words.some(t=>/^VOIR\s+S[ÉE]RIE\b.*DESIGN/i.test(t.text.trim()));
+  }
+
   // Les guides de l'estimateur sont prioritaires. Si tous désignent des
   // segments réels de la même plume, ils corroborent la lecture des faces.
   function compatibleGuides(samples,lines,paths,pen,scale){
@@ -21761,50 +22015,75 @@ const unitSymbols = (function createUnitSymbols(geometry){
         l.length*scale>=.7&&geometry.distanceToSegment(sample.facePoint,l.a,l.b)*scale<=.03);
     });
   }
-  function analyze({views,layout,baths,paths,lines,profile,scale,render,samples}){
+  function analyze({views,layout,baths,paths,lines,profile,partitions,scale,render,samples}){
     const groups=[],empty={groups:[],stats:{repeated:0,sanitary:0}};
     const style=profile?.styles?.[0];
-    if(!(scale>0&&render>0)||!profile?.active||profile.styles.length!==1||style.tone!=='noir'||
+    if(!(scale>0&&render>0)||!profile?.active||!style||profile.styles.length>2||!['noir','gris'].includes(style.tone)||
       !(style.pairs>=12&&style.points>0)||views.length<2||views.length>32||lines.length>150000)return empty;
-    // Le parcours part du séjour et du bain. Une chambre fermée demande
-    // une graine indépendante avant de pouvoir réunir ses sols au séjour.
-    // Seul un titre de studio reconnu par l’index autorise ce remplacement.
-    if(!views.every(v=>/^(?:GR\.)?BAC-\d+[A-Z]?(?:\(INV\))?$/.test(v.type)))return empty;
-    const pen=style.points*render;
+    const bedrooms=type=>Number(/^([1-4])C[CH]-\d+[A-Z]?(?:\(INV\))?$/.exec(type)?.[1]||0);
+    const studios=views.filter(v=>/^(?:GR\.)?BAC-\d+[A-Z]?(?:\(INV\))?$/.test(v.type));
+    const apartments=views.filter(v=>bedrooms(v.type));
+    const recognized=new Set([...(studios.length>1?studios:[]),...(apartments.length>1?apartments:[])]);
+    const pen=style.points*render,other=profile.styles[1];
+    if(other&&(!other.connected||!Array.isArray(partitions)||!partitions.length||partitions.length>12000))return empty;
+    const keys=new Set((other?partitions:[]).map(row=>row.join('/')));
+    const tone=l=>paths[l.pathIndex].brightness<=60?'noir':paths[l.pathIndex].brightness<=180?'gris':'clair';
+    // Les parements secondaires sont ceux réellement reliés au réseau
+    // primaire. Une armoire de même plume isolée ne suffit jamais.
+    const wallLine=l=>{
+      const path=paths[l.pathIndex];
+      if(path.colored||path.stroke===false)return false;
+      if(Math.abs(l.width-pen)<=pen*.04&&tone(l)===style.tone)return true;
+      return !!other&&tone(l)===other.tone&&Math.abs(l.width-other.points*render)<=other.points*render*.04&&
+        keys.has([l.a.x,l.a.y,l.b.x,l.b.y].join('/'));
+    };
     if(!compatibleGuides(samples,lines,paths,pen,scale))return empty;
-    for(const view of views){
+    for(const view of recognized){
       const box=layout.at(view.x,view.y);
       if(!box||box.ceiling||!view.code||view.type!==box.type||!layout.ceilings.some(c=>c.type===view.type)||
         views.some(other=>other!==view&&layout.at(other.x,other.y)===box))continue;
       const local=baths.filter(b=>layout.at(b.center.x,b.center.y)===box);
       if(local.length!==1||local[0].basinRing?.length<3||!Array.isArray(local[0].basinRing))continue;
-      groups.push({view,box,bath:local[0],ignore:new Set(),wetSymbols:0,lines:[]});
+      groups.push({view,box,wallLine,bedrooms:bedrooms(view.type),bath:local[0],ignore:new Set(),wetSymbols:0,lines:[]});
     }
     if(groups.length<2)return empty;
     const byBox=new Map(groups.map(g=>[g.box,g]));
     for(const l of lines)byBox.get(layout.at((l.a.x+l.b.x)/2,(l.a.y+l.b.y)/2))?.lines.push(l);
     const stats=library(groups,paths,scale,pen),solved=[];
     if(stats.repeated-stats.sanitary<3||!stats.sanitary)return empty;
+    stats.cabinetPaths=0;
     for(const group of groups){
       const {view,box,bath}=group;
       if(!group.wetSymbols||group.ignore.size-group.wetSymbols<3)continue;
+      const cabinets=cabinetPaths(group,paths,scale,pen);
+      if(cabinets.size){
+        stats.cabinetPaths+=cabinets.size;
+        group.lines=group.lines.filter(l=>!cabinets.has(l.pathIndex));
+      }
       // Garder les décrochements des faces à 0,04 pi (12 mm). Si l'une des
       // boucles reste ouverte, réessayer la paire avec le raccord usuel.
       const pair=(merge,tolerance)=>{
-        const axes=walls(group,pen,scale,paths,merge);
+        const axes=walls(group,scale,merge);
+        const count=group.bedrooms;
+        if(count){
+          const joined=rooms(group,axes,scale,pen,count,tolerance);
+          if(!joined)return [];
+          group.doors=joined.doors;
+          return [joined.floor,joined.wet];
+        }
         return [trace(axes,scale,view,tolerance),trace(axes,scale,bath.center,tolerance)];
       };
       let [floor,wet]=pair(.04,.04);
       if(!floor||!wet)[floor,wet]=pair(.07,.095);
-      if(!floor||!wet||uncertainWalls(group,pen,scale,paths,floor,wet)||floor.holes.length||wet.holes.length||floor.qty<90||floor.qty>1400||
+      if(!floor||!wet||uncertainWalls(group,pen,scale,paths,floor,wet)||(!group.bedrooms&&floor.holes.length)||wet.holes.length||floor.qty<90||floor.qty>1400||
         wet.qty<20||wet.qty>160||floor.qty<wet.qty*2||inside(bath.center,floor.points)||
         !bath.basinRing.every(p=>inside(p,wet.points))||!floor.points.concat(wet.points).every(p=>layout.at(p.x,p.y)===box))continue;
-      solved.push({view,box,bath,floor,wet,footprint:outerRim(group,wet,scale,pen),ignored:group.ignore.size,
+      solved.push({doors:group.doors||0,view,box,bath,floor,wet,footprint:outerRim(group,wet,scale,pen),ignored:group.ignore.size,
         isBalcony:room=>balcony(room,floor,group.lines,pen,scale)});
     }
     return {groups:solved,stats};
   }
-  return {analyze,sofa,balcony,compatibleGuides};
+  return {analyze,sofa,balcony,kitchenKey,compatibleGuides};
 })(geometry);
 const unitDetailIndex = (function createUnitDetailIndex() {
   const norm = value => String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '')
@@ -23029,7 +23308,7 @@ const planAnnotations = (function createPlanAnnotations() {
       return finite(axis) && Math.abs(Math.hypot(axis.x, axis.y) - 1) <= 1e-5 ? [{ t, axis, font, span }] : [];
     });
     if (dimensionWords.length) {
-      const axisCells = new Map(), maxWidth = Math.max(...dimensionWords.map(row => row.font)) * .06;
+      const axisCells = new Map(), maxWidth = Math.max(...dimensionWords.map(row => row.font)) * .065;
       for (const line of lines) {
         if (line.width > maxWidth || line.brightness > 60) continue;
         const length = distance(line.a, line.b), steps = Math.ceil(length / spatialCell);
@@ -23046,13 +23325,15 @@ const planAnnotations = (function createPlanAnnotations() {
         if (!local) continue;
         const matches = [];
         for (const line of local) {
-          if (ids.has(line.id) || line.width > font * .06) continue;
+          if (ids.has(line.id) || line.width > font * .065) continue;
+          const widePen = line.width > font * .06;
           const { a, b } = line, length = distance(a, b), ux = (b.x - a.x) / length, uy = (b.y - a.y) / length;
           if (Math.abs(ux * axis.x + uy * axis.y) < .9994) continue;
           const along = p => (p.x - a.x) * ux + (p.y - a.y) * uy;
           const offset = p => (p.y - a.y) * ux - (p.x - a.x) * uy;
           const center = { x: t.cx, y: t.cy }, middle = along(center), gap = Math.abs(offset(center));
           if (gap < font * .3 || gap > font * 1.7 || middle < span * .3 || middle > length - span * .3) continue;
+          if (widePen && (gap < font * .6 || gap > font * 1.1 || Math.abs(middle - length / 2) > font * .4)) continue;
           // Buckets can contain distant annotation and hatch strokes. Check
           // the actual endpoint distance before applying the local work cap.
           const reach = font * (roomMask ? 1.3 : 3);
@@ -23072,6 +23353,7 @@ const planAnnotations = (function createPlanAnnotations() {
                 slash.width > font * .18 || Math.abs(slash.brightness - line.brightness) > 2 ||
                 Math.min(Math.abs(dx), Math.abs(dy)) / size < .35) continue;
             const fraction = -ca / dy, at = along(slash.a) + fraction * dx;
+            if (widePen && (at < -eps || at > length + eps)) continue;
             if (Math.min(ca, cb) > ink || Math.max(ca, cb) < -ink ||
                 !(at <= middle - span * .3 && Math.abs(at) <= font * 1.2 ||
                   at >= middle + span * .3 && Math.abs(at - length) <= font * 1.2)) continue;
@@ -23088,7 +23370,7 @@ const planAnnotations = (function createPlanAnnotations() {
           });
           if (complete.length !== 2 || !complete.some(m => m.at < middle) || !complete.some(m => m.at > middle)) continue;
           const extensions = [];
-          for (const { at } of complete) {
+          for (const { at, lines: strokes } of complete) {
             // CAD draws the small extensions with the dimension and splits them
             // at the tick. Keep continuous crossing lines and unmatched strokes.
             const tips = { x: a.x + at * ux, y: a.y + at * uy }, halves = [];
@@ -23097,11 +23379,29 @@ const planAnnotations = (function createPlanAnnotations() {
               const far = distance(tips, row.a) <= 2 * eps ? row.b : distance(tips, row.b) <= 2 * eps ? row.a : null;
               if (!far) continue;
               const size = distance(tips, far);
-              if (size < font * .25 || size > font * 1.6 || Math.abs(along(far) - at) > size * .06) continue;
-              halves.push({ row, side: Math.sign(offset(far)) });
+              if (size < font * .25 || size > font * (widePen ? 20 : 1.6) || Math.abs(along(far) - at) > size * .06) continue;
+              halves.push({ row, side: Math.sign(offset(far)), size });
             }
-            if (halves.length === 2 && halves[0].side * halves[1].side === -1) extensions.push(...halves.map(half => half.row));
+            if (halves.length !== 2 || halves[0].side * halves[1].side !== -1) continue;
+            if (widePen) {
+              // Revit émet deux demi-barres à 45°, le petit dépassement
+              // puis le rappel parfois très long. Exiger le bloc entier
+              // aux deux extrémités avant de retirer cette plume plus forte.
+              const ticks = strokes.slice().sort((p, q) => p.slash.id - q.slash.id);
+              halves.sort((p, q) => p.row.id - q.row.id);
+              const first = ticks[0]?.slash.id, overrun = halves[0].size;
+              if (ticks.length !== 2 || ticks[1].slash.id !== first + 1 ||
+                  halves[0].row.id !== first + 2 || halves[1].row.id !== first + 3 ||
+                  overrun < font * .35 || overrun > font * .5 ||
+                  ticks.some(s => distance(s.slash.a, tips) > eps ||
+                    Math.abs(2 * Math.abs(s.dx) - overrun) > eps || Math.abs(2 * Math.abs(s.dy) - overrun) > eps) ||
+                  halves.some(h => distance(h.row.a, tips) > eps || Math.abs(along(h.row.b) - at) > eps)) continue;
+              const end = Math.min(Math.abs(at), Math.abs(at - length));
+              if (end > eps && Math.abs(end - overrun) > eps) continue;
+            }
+            extensions.push(...halves.map(half => half.row));
           }
+          if (widePen && extensions.length !== 4) continue;
           matches.push([line, ...complete.flatMap(m => m.lines.map(s => s.slash)), ...extensions]);
           if (matches.length > 1) break;
         }
@@ -37339,10 +37639,13 @@ const wallProfiles = (function createWallProfiles(geometry) {
       }
     }
     reliable.sort((a,b)=>b.score-a.score||b.points-a.points);
-    const main=reliable.find(g=>g.tone==='noir');
+    const main=reliable.find(g=>g.tone==='noir')||reliable.find(g=>g.tone==='gris'&&g.coherent&&g.count>=12);
     if(!main)return insufficient();
     const styles=[main],support=new Map(),extra=[];
-    const secondary=reliable.filter(g=>g.tone!=='noir'&&Math.abs(g.points-main.points)<=.04*main.points);
+    // Accepter aussi une cloison d'une autre épaisseur de plume, y compris
+    // en noir. La cohérence et la connexion au réseau restent obligatoires.
+    const secondary=reliable.filter(g=>g!==main&&g.points>=.45*main.points&&g.points<=1.6*main.points&&
+      (g.tone!==main.tone||Math.abs(g.points-main.points)>.08*main.points));
     const pen=secondary.find(g=>g.coherent);
     const record=(s,distance)=>{
       const id=key(s);
@@ -37393,9 +37696,9 @@ const wallProfiles = (function createWallProfiles(geometry) {
         extra.push(...connected);
       }
     }
-    return {active:true,support,extra,styles:styles.map(g=>({points:g.points,tone:g.tone,pairs:g.count})),
-      reason:extra.length?'Les deux tons de trait sont reliés par des paires de faces et leurs raccords.':
-        secondary.length&&!pen?'Espacements irréguliers sur les traits plus clairs. Aucun de ces traits ajouté au calcul.':
+    return {active:true,support,extra,styles:styles.map(g=>({points:g.points,tone:g.tone,pairs:g.count,...(g===main?{}:{connected:true})})),
+      reason:extra.length?'Les deux styles de trait sont reliés par des paires de faces et leurs raccords.':
+        secondary.length&&!pen?'Espacements irréguliers sur les autres traits. Aucun de ces traits ajouté au calcul.':
         'Les paires de faces confirment la plume des murs.'};
   }
   // L’image segmentée est plus grossière que le PDF. Compléter seulement
