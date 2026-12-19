@@ -5556,7 +5556,7 @@ async function detectionSource(pageNumber) {
   return {image:offscreen,info};
 }
 const LOCAL_ROOM_ENGINE_VERSION='local-rooms-55-unit-symbols';
-const ROOM_WORKER_PLAN=/* BEGIN GENERATED ROOM WORKER */{"offset":2555068,"ranges":[[2233331,2233529],[2233530,2233653],[2233654,2234006],[2234007,2234881],[2235751,2235895],[2236036,2236367],[2236368,2236801],[2236802,2237020],[2237021,2237280],[2237281,2237490],[2237491,2237733],[2237734,2238022],[2238023,2238792],[2238793,2238924],[2238925,2239205],[2245486,2246278],[2246279,2246902],[2246903,2247299],[2247300,2248253],[2248254,2250314],[2250315,2250888],[2250889,2253647],[2253648,2255563],[2256009,2256526],[2256932,2258025],[2258026,2260833],[2269765,2270624],[2270625,2270997],[2270998,2273945],[2273946,2274851],[2274853,2279088],[2279089,2280538],[2280539,2282457],[2282458,2293349],[2293350,2299159],[2311321,2312228],[2312229,2312284],[2312285,2314571],[2314873,2318162],[2318393,2320748],[2320749,2322987],[2329314,2334583],[2334585,2336894],[2336895,2338040],[2338041,2338999],[2339000,2340181],[2340182,2348869],[2349033,2349279],[2362920,2362956],[2362957,2363709],[2363710,2366193],[2366194,2366895],[2556080,2558169],[3132683,3141293],[3165654,3189659],[3189660,3210523],[3210524,3216561],[3520768,3527738],[3527739,3593693],[3756241,3760758],[3868428,3887897],[4365624,4399574],[4399575,4429816],[4429817,4487483],[4503813,4541364],[4541365,4562275],[4562276,4594919],[4594920,4632042],[4632043,4650766],[4659661,4693728],[4693729,4705146],[4705147,4712439],[4735763,4744980],[4769671,4785492],[4785493,4802995],[4931714,4937310],[5951773,5952051],[5952081,5952608],[5955333,5955366],[5955367,5955580],[5955581,5955634],[5955635,5955676],[5955677,5955967],[6077918,6077948],[6393656,6393777],[6393872,6395794],[6397539,6398432],[6398433,6400231],[6400232,6400384],[6400385,6400475],[6400476,6401501],[6401502,6402501],[6402502,6402984],[6403177,6404430],[6404431,6404851],[6408675,6411208],[6411209,6411631],[6415089,6415922],[6415923,6416300],[6543288,6543387]],"handler":"self.onmessage = ({data:{context,input}}) => {\n      try {\n        S = {page:context.page,settings:input.settings,estimation:{materialLibrary:input.materialLibrary}};\n        if(input.wallInspection||input.wallSampling) {\n          const calculate = input.wallSampling ? calculateWallSampling : calculateWallInspection;\n          const result = calculate(input.image,input.info,input.scale,input.settings,input.dividers,input.bounds,context.page);\n          self.postMessage({result},input.wallSampling?[result.mask.buffer]:[]);\n          return;\n        }\n        const result = analyzeLocalRooms({context,input});\n        const model = result.diagnostics.model;\n        const buffers = [model.mask,model.wallMask,model.labels,model.structuralEnvelope?.mask,model.structuralEnvelope?.labels]\n          .filter(value => ArrayBuffer.isView(value)).map(value => value.buffer);\n        self.postMessage({result,sanitaryCache:input.info?.sanitaryCache},[...new Set(buffers)]);\n      } catch (error) {\n        self.postMessage({error:error.message});\n      } finally {input.image.close();}\n    };"}/* END GENERATED ROOM WORKER */;
+const ROOM_WORKER_PLAN=/* BEGIN GENERATED ROOM WORKER */{"offset":2555068,"ranges":[[2233331,2233529],[2233530,2233653],[2233654,2234006],[2234007,2234881],[2235751,2235895],[2236036,2236367],[2236368,2236801],[2236802,2237020],[2237021,2237280],[2237281,2237490],[2237491,2237733],[2237734,2238022],[2238023,2238792],[2238793,2238924],[2238925,2239205],[2245486,2246278],[2246279,2246902],[2246903,2247299],[2247300,2248253],[2248254,2250314],[2250315,2250888],[2250889,2253647],[2253648,2255563],[2256009,2256526],[2256932,2258025],[2258026,2260833],[2269765,2270624],[2270625,2270997],[2270998,2273945],[2273946,2274851],[2274853,2279088],[2279089,2280538],[2280539,2282457],[2282458,2293349],[2293350,2299159],[2311321,2312228],[2312229,2312284],[2312285,2314571],[2314873,2318162],[2318393,2320748],[2320749,2322987],[2329314,2334583],[2334585,2336894],[2336895,2338040],[2338041,2338999],[2339000,2340181],[2340182,2348869],[2349033,2349279],[2362920,2362956],[2362957,2363709],[2363710,2366193],[2366194,2366895],[2556080,2558169],[3132683,3141293],[3165654,3189659],[3189660,3210523],[3210524,3216561],[3520768,3527738],[3527739,3593693],[3759666,3764183],[3871853,3891322],[4369049,4402999],[4403000,4433241],[4433242,4490908],[4507238,4544789],[4544790,4565700],[4565701,4598344],[4598345,4635467],[4635468,4654191],[4663086,4697153],[4697154,4708571],[4708572,4715864],[4739188,4748405],[4773096,4788917],[4788918,4806420],[4935139,4940735],[5955198,5955476],[5955506,5956033],[5958758,5958791],[5958792,5959005],[5959006,5959059],[5959060,5959101],[5959102,5959392],[6081343,6081373],[6397081,6397202],[6397297,6399219],[6400964,6401857],[6401858,6403656],[6403657,6403809],[6403810,6403900],[6403901,6404926],[6404927,6405926],[6405927,6406409],[6406602,6407855],[6407856,6408276],[6412100,6414633],[6414634,6415056],[6418514,6419347],[6419348,6419725],[6546713,6546812]],"handler":"self.onmessage = ({data:{context,input}}) => {\n      try {\n        S = {page:context.page,settings:input.settings,estimation:{materialLibrary:input.materialLibrary}};\n        if(input.wallInspection||input.wallSampling) {\n          const calculate = input.wallSampling ? calculateWallSampling : calculateWallInspection;\n          const result = calculate(input.image,input.info,input.scale,input.settings,input.dividers,input.bounds,context.page);\n          self.postMessage({result},input.wallSampling?[result.mask.buffer]:[]);\n          return;\n        }\n        const result = analyzeLocalRooms({context,input});\n        const model = result.diagnostics.model;\n        const buffers = [model.mask,model.wallMask,model.labels,model.structuralEnvelope?.mask,model.structuralEnvelope?.labels]\n          .filter(value => ArrayBuffer.isView(value)).map(value => value.buffer);\n        self.postMessage({result,sanitaryCache:input.info?.sanitaryCache},[...new Set(buffers)]);\n      } catch (error) {\n        self.postMessage({error:error.message});\n      } finally {input.image.close();}\n    };"}/* END GENERATED ROOM WORKER */;
 let localRoomEngine=null;
 function localDetectionContext({page,image,info,requestId,generation,settings=S.settings,material=S.material,bounds=S.detectBounds[page]||null,dividers=S.dividers[page]||[],point=null}) {
   const meta=S.scaleMeta[page]||{},sheet=S.pageInfo[page]||info;
@@ -24166,13 +24166,13 @@ const wallTiles = (function createWallTiles() {
 
   // Même débit rectangulaire que tile-layout, sans rotation. La plus petite
   // chute compatible reçoit la pièce. Les deux chutes restantes sont disjointes.
-  function cutStock(pieces, tileWidth, tileHeight) {
+  function cutStock(pieces, tileWidth, tileHeight, stock, reuse=true) {
     pieces.sort((a,b)=>b.w*b.h-a.w*a.h || b.h-a.h);
     const free = [];
     let opened = 0;
     for (const {w,h} of pieces) {
       let best = -1, area = Infinity;
-      for (let i=0;i<free.length;i++) {
+      for (let i=0;reuse && i<free.length;i++) {
         const r = free[i];
         if (w<=r.w+EPS && h<=r.h+EPS && r.w*r.h<area) {
           best=i;
@@ -24182,17 +24182,26 @@ const wallTiles = (function createWallTiles() {
       let source;
       if (best===-1) {
         source={w:tileWidth,h:tileHeight};
+        if (stock) {
+          source.sheet={pieces:[],offcuts:[]};
+          stock.push(source.sheet);
+        }
         opened++;
       } else {
         source=free.splice(best,1)[0];
       }
-      if (source.w-w>EPS) free.push({w:source.w-w,h});
-      if (source.h-h>EPS) free.push({w:source.w,h:source.h-h});
+      // Suivre la tuile d'origine pour distinguer les chutes réutilisées
+      // des restes définitifs, sans rejouer le débit dans l'interface.
+      const sheet=source.sheet;
+      if (sheet) sheet.pieces.push({w,h});
+      if (source.w-w>EPS) free.push({w:source.w-w,h,sheet});
+      if (source.h-h>EPS) free.push({w:source.w,h:source.h-h,sheet});
     }
+    if (stock) for (const {sheet,w,h} of free) sheet.offcuts.push({w,h});
     return opened;
   }
 
-  function layout(input) {
+  function layout(input, trackCuts=false) {
     if (!input || typeof input!=='object' || Array.isArray(input)) fail('Pan manquant.');
     const {width,height,tileWidth,tileHeight,start='bl',offsetX=0,offsetY=0,reuse=false} = input;
     if (!valid(width,.01,1200) || !valid(height,.01,1200))
@@ -24214,10 +24223,13 @@ const wallTiles = (function createWallTiles() {
     for (const row of rows) for (const column of columns) {
       tiles.push({x:column.at,y:row.at,w:column.length,h:row.length,cut:column.cut || row.cut});
     }
-    const consumed = reuse ? whole+cutStock(tiles.filter(t=>t.cut),tileWidth,tileHeight) : cells;
+    const stock=trackCuts ? [] : undefined;
+    const consumed = reuse || stock ? whole+cutStock(tiles.filter(t=>t.cut),tileWidth,tileHeight,stock,reuse) : cells;
     const net = width*height/144, withWaste = consumed*tileWidth*tileHeight/144;
     const loss = Math.max(0,100*(1-net/withWaste));
-    return {tiles,whole,cuts,consumed,net,withWaste,loss};
+    const result={tiles,whole,cuts,consumed,net,withWaste,loss};
+    if (stock) result.stock=stock;
+    return result;
   }
 
   // Les bords horizontaux des zones délimitent des bandes dans lesquelles
@@ -24531,7 +24543,7 @@ const wallTypes = (function createWallTypes(tiles) {
     const faces=t.faces.map((_,i)=>{
       const {width,zones,input,second}=faceInput(t,i,height);
       const {primary,secondary}=zones.length?tiles.split(input,second,zones):
-        {primary:tiles.layout(input),secondary:{...zero(),tiles:[]}};
+        {primary:tiles.layout(input,draw),secondary:{...zero(),tiles:[]}};
       const face={...add(add(zero(),primary),secondary),width,height,label:panLabel(t,i),zones,primary,secondary};
       if(draw)face.tiles=zones.length?primary.tiles.concat(secondary.tiles):primary.tiles;
       else {delete primary.tiles;delete secondary.tiles;}
@@ -24588,12 +24600,13 @@ const wallTypes = (function createWallTypes(tiles) {
     }
     const summary=[['Étage','Type','Appareils','Céramique','Format (po)','H. carrelée (po)','Base','Appareils calculés','Net (pi²)','Tuiles consommées','Perte (%)','Avec perte (pi²)','Statut']];
     if(inv.notice)tally.push(['Attention',inv.notice]);
-    const detail=[['Étage','Type','Appareils','Pan','Largeur (po)','Hauteur (po)','Départ','Coupe X (po)','Coupe Y (po)','Réemploi par pan','Entières / appareil','Coupes / appareil','Consommées / appareil','Net / appareil (pi²)','Avec perte / appareil (pi²)']];
+    const detail=[['Étage','Type','Appareils','Pan','Largeur (po)','Hauteur (po)','Départ','Coupe X (po)','Coupe Y (po)','Réemploi par pan','Posées intactes / appareil','Morceaux coupés / appareil','Tuiles consommées / appareil','Net / appareil (pi²)','Avec perte / appareil (pi²)']];
     const zones=[['Étage','Type','Pan','Céramique 2','Zone','Depuis la gauche (po)','Depuis le bas du pan (po)','Largeur (po)','Hauteur (po)','Jusqu’au bord droit','Jusqu’en haut','Statut']];
     if(twoFinishes){
       summary[0].splice(-1,0,'Fini nº');
       detail[0].push('Fini nº','Céramique','Format (po)','Perte (%)');
     }
+    detail[0].push('Tuiles à couper / appareil');
     if(turns){
       if(!twoFinishes)detail[0].push('Format posé (po)');
       detail[0].push('Rotation des tuiles (°)');
@@ -24620,7 +24633,8 @@ const wallTypes = (function createWallTypes(tiles) {
             const row=[f.label,name(t),first&&i===0?n:'',face.label,face.width,round(height),corner,a.offsetX,a.offsetY,
               material.reuse?'Oui':'Non',p.whole,p.cuts,p.consumed,round(p.net),round(p.withWaste)];
             if(twoFinishes)row.push(ordinal,material.finish,format(a),round(p.loss));
-            else if(turns)row.push(format(a));
+            row.push(p.consumed-p.whole);
+            if(!twoFinishes&&turns)row.push(format(a));
             if(turns)row.push(turn?90:0);
             if(anchors)row.push(anchor?Math.min(anchor.x,face.width):'',anchor?Math.min(anchor.bottom,height):'');
             detail.push(row);
@@ -25045,6 +25059,7 @@ const wallTypesUI = (function createWallTypesUI(model,accents) {
 #wtDialog .wt-kpis span{flex:1 1 100px;border-right:1px solid #c1d8e7;padding:0 12px;color:#375369;font-size:12px}
 #wtDialog .wt-kpis span:last-child{border:0}
 #wtDialog .wt-kpis b{display:block;font-size:19px;font-weight:680;color:#18364d}
+#wtDialog .wt-kpis small{display:block}
 #wtDialog .wt-kpis span:last-child b{color:#09614b}
 #wtDialog .wt-levels{max-height:245px;overflow:auto;border:1px solid #d0dce4;border-radius:6px}
 #wtDialog table{width:100%;border-collapse:collapse;font-size:12px;white-space:nowrap}
@@ -25057,6 +25072,15 @@ const wallTypesUI = (function createWallTypesUI(model,accents) {
 #wtDialog .wt-pans{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:10px;margin-top:8px}
 #wtDialog [data-wt-pan]{background:#f8fbfd;border:1px solid #ccdfe9;padding:9px;border-radius:6px;min-width:0;text-align:center}
 #wtDialog .wt-pan-image{display:flex;height:175px;align-items:center;justify-content:center;margin:6px 0}
+#wtDialog .wt-widths{color:#35566d;font-size:12px;margin-top:3px}
+#wtDialog .wt-stock{margin-top:4px;font-size:13px;font-variant-numeric:tabular-nums}
+#wtDialog .wt-stock b{color:#09614b}
+#wtDialog .wt-cut-plan{margin-top:8px;border-top:1px solid #d7e2e9;padding-top:6px;font-size:12px;text-align:left}
+#wtDialog .wt-cut-plan summary{color:#085c96;font-weight:600}
+#wtDialog .wt-cut-plan table{margin-top:5px;white-space:normal}
+#wtDialog .wt-cut-plan :is(th,td){position:static;padding:4px;text-align:center;vertical-align:top}
+#wtDialog .wt-cut-plan :is(th,td):first-child{width:17%}
+#wtDialog .wt-cut-plan td:last-child{color:#804907}
 #wtDialog svg{height:100%;max-width:100%;width:100%}
 #wtDialog .wt-options{display:flex;gap:5px;flex-wrap:wrap;margin-top:8px;justify-content:center}
 #wtDialog .wt-options label:first-child{flex:0 1 126px}
@@ -25104,13 +25128,44 @@ const wallTypesUI = (function createWallTypesUI(model,accents) {
       ${focus&&!focus.spec?'<div>Vérifier le type, les dimensions et les murs.</div>':''}</div>`;
   }
 
+  const inches=new Intl.NumberFormat('fr-CA',{maximumFractionDigits:4});
+  function widths(pan){
+    const row=pan.tiles.filter(r=>r.y===pan.tiles[0].y);
+    if(row.length<2||row.length>8)return '';
+    const sizes=row.sort((a,b)=>a.x-b.x).map(r=>inches.format(r.w));
+    return `<div class="wt-widths">${sizes.join(' + ')} po</div>`;
+  }
+  function cutPlan(stock){
+    if(!stock?.length)return '';
+    // Une ligne par schéma de coupe. Les pièces et les chutes sont celles
+    // d'une seule tuile, même si ce schéma se répète sur les deux côtés.
+    function sizes(rects){
+      const groups=new Map();
+      for(const r of rects){
+        const size=inches.format(r.w)+' × '+inches.format(r.h);
+        groups.set(size,(groups.get(size)||0)+1);
+      }
+      return [...groups].map(([size,n])=>(n>1?n+' de ':'')+size).join('<br>')||'Aucune';
+    }
+    const rows=new Map();
+    for(const sheet of stock){
+      const cells=`<td>${sizes(sheet.pieces)}</td><td>${sizes(sheet.offcuts)}</td>`;
+      rows.set(cells,(rows.get(cells)||0)+1);
+    }
+    return `<details class="wt-cut-plan wt-pro"${rows.size<=3?' open':''}><summary>Découpe par tuile (po)</summary>
+      <table><thead><tr><th>Tuiles</th><th>Pièces par tuile</th><th>Chutes par tuile</th></tr></thead>
+      <tbody>${[...rows].map(([cells,n])=>`<tr><td><b>${n}</b></td>${cells}</tr>`).join('')}</tbody></table></details>`;
+  }
+  function stockTotal(pan){
+    return `<div class="wt-stock wt-pro">${pan.whole} intacte${pan.whole===1?'':'s'} + ${pan.consumed-pan.whole} à couper = <b>${pan.consumed} tuile${pan.consumed===1?'':'s'}</b></div>`;
+  }
   function image(face,start,anchor) {
     const {width:w,height:h,tiles}=face;
     if(tiles.length>2500)return 'Grille très dense · décompte ci-dessous';
     const paths=['',''];
     for(const r of tiles)paths[+r.cut]+='M'+r.x+' '+r.y+'h'+r.w+'v'+r.h+'h-'+r.w+'Z';
     const origin=anchor?tiles.find(r=>r.x-1e-7<=anchor.x&&anchor.x<=r.x+r.w+1e-7&&r.y-1e-7<=h-anchor.bottom&&h-anchor.bottom<=r.y+r.h+1e-7)||tiles[0]:tiles.find(r=>Math.abs(start[0]==='b'?r.y+r.h-h:r.y)<1e-6&&Math.abs(start[1]==='l'?r.x:r.x+r.w-w)<1e-6)||tiles[0];
-    return `<svg viewBox="-0.5 -0.5 ${w+1} ${h+1}" role="img" aria-label="${face.label}, ${face.whole} entières, ${face.cuts} coupes">
+    return `<svg viewBox="-0.5 -0.5 ${w+1} ${h+1}" role="img" aria-label="${face.label}, ${face.whole} intactes, ${face.cuts} morceaux coupés, ${face.consumed} tuiles consommées">
       <path fill="#cce8f4" stroke="#6295ae" stroke-width=".8" vector-effect="non-scaling-stroke" d="${paths[0]}"/>
       <path fill="#ffe7bf" stroke="#ae854b" stroke-width=".8" vector-effect="non-scaling-stroke" d="${paths[1]}"/>
       <rect x="${origin.x}" y="${origin.y}" width="${origin.w}" height="${origin.h}" fill="none" stroke="#00549a" stroke-width="2.3" vector-effect="non-scaling-stroke"/>
@@ -25181,7 +25236,7 @@ const wallTypesUI = (function createWallTypesUI(model,accents) {
           <div class="wt-line"><strong class="wt-grow" id="wtTitle"></strong><small>${t.secondary?'Teinte claire • coupe de tuile':'Bleu • entière &nbsp; Sable • coupe &nbsp; Cadre bleu • départ'}</small></div>
           <div class="wt-pans" id="wtPans"></div><div id="wtZones" class="wt-zones"></div>
           <div id="wtSimpleTotals" aria-live="polite"></div>
-          <div class="wt-muted wt-gap wt-pro">Pose droite, sans joints ni ouvertures. Avec un coin de départ, X et Y indiquent les retraits sur la première tuile. Avec un point choisi, ils indiquent sa position depuis la gauche et le bas du mur carrelé. Les chutes restent sur le même mur et le même fini, sans rotation.${t.secondary?' Une coupe complexe réserve une tuile.':''}</div>
+          <div class="wt-muted wt-gap wt-pro">Pose droite, sans joints, ouvertures ni épaisseur de lame. Avec un coin de départ, X et Y indiquent les retraits sur la première tuile. Avec un point choisi, ils indiquent sa position depuis la gauche et le bas du mur carrelé. Les chutes restent sur le même mur et le même fini, sans rotation.${t.secondary?' Une coupe complexe réserve une tuile.':''}</div>
           </div>`:'<div class="wt-box">Sélectionne une douche ou un bain-douche sur le plan, puis précise son format et ses 2 ou 3 murs.</div>'}
       </div>
       <div class="wt-foot"><div class="wt-grow"><strong id="wtStatus"></strong> <span id="wtError" role="alert"></span><div class="wt-muted">Simulation par type · hors commande</div></div>
@@ -25264,8 +25319,11 @@ const wallTypesUI = (function createWallTypesUI(model,accents) {
         };
         if(t){
           const {totals:a,count,covered}=calc;
-          const metric=(title,id,v,suffix='')=>`<span>${title}<b id="${id}">${covered?fmt(v)+suffix:'—'}</b></span>`;
-          $('Totals').innerHTML=metric('Net','wtNet',a.net,' pi²')+metric('Entières','wtWhole',a.whole)+metric('Morceaux','wtCuts',a.cuts)+metric('Tuiles consommées','wtConsumed',a.consumed)+metric('Perte','wtLoss',a.loss,' %')+metric('Avec perte','wtNeed',a.withWaste,' pi²');
+          const metric=(title,id,v,suffix='',note='')=>`<span>${title}<b id="${id}">${covered?fmt(v)+suffix:'—'}</b>${note}</span>`;
+          const pieces=`<small id="wtCuts">${covered?'pour '+fmt(a.cuts)+(a.cuts===1?' morceau':' morceaux'):''}</small>`;
+          $('Totals').innerHTML=metric('Net','wtNet',a.net,' pi²')+metric('Posées intactes','wtWhole',a.whole)+
+            metric('Tuiles à couper','wtToCut',a.consumed-a.whole,'',pieces)+metric('Tuiles consommées','wtConsumed',a.consumed)+
+            metric('Perte sur le brut','wtLoss',a.loss,' %')+metric('Avec perte','wtNeed',a.withWaste,' pi²');
           $('Parts').innerHTML=decor.summary(t,a,covered);
           $('SimpleTotals').innerHTML=t.secondary?`<strong>${covered} ${covered===1?'appareil':'appareils'} · ${covered?fmt(a.net)+' pi² à couvrir':'hauteur requise'}</strong>
             <span><i class="wt-swatch"></i> A · ${covered?fmt(a.primary.consumed):'—'} tuiles</span>
@@ -25278,9 +25336,10 @@ const wallTypesUI = (function createWallTypesUI(model,accents) {
           $('Pans').innerHTML=t.faces.map((face,i)=>{
             const pan=layout?.faces[i],width=i===1?t.length:t.width;
             return `<div data-wt-pan="${i}"><b>${pan?.label||(i===1?'Fond':i===0?'Retour gauche':'Retour droit')} · ${width} po × ${fmt(display(r?.height))} ${unit}</b>
+            ${pan&&!t.secondary?widths(pan):''}
             <div class="wt-pan-image">${pan?(t.secondary?decor.image(pan,i,t):image(pan,face.start,face.anchor)):esc(r?.issue||'Hauteur à préciser')}</div>
-            ${pan?`<div class="wt-pro"><strong>${fmt(pan.net)} → ${fmt(pan.withWaste)} pi²</strong><br><small>${pan.whole} entières · ${pan.cuts} coupes · ${pan.consumed} tuiles</small></div>`:''}
-            ${origins(face,i,'')}${t.secondary?origins(t.secondary.faces[i],i,'2')+decor.pick(t,i):''}</div>`;
+            ${pan?`<div class="wt-pro wt-area"><strong>${fmt(pan.net)} → ${fmt(pan.withWaste)} pi²</strong></div>${stockTotal(pan)}`:''}
+            ${origins(face,i,'')}${t.secondary?origins(t.secondary.faces[i],i,'2')+decor.pick(t,i):cutPlan(pan?.primary.stock)}</div>`;
           }).join('');
           function origins(f,i,suffix){
             const anchor=f.anchor;
@@ -25328,7 +25387,10 @@ const wallTypesUI = (function createWallTypesUI(model,accents) {
         if(t?.secondary){detailed=true;$('Detail').textContent='Vue simple';$('Detail').setAttribute('aria-expanded','true');}
         $('Type').disabled=true;
         $('HeightUnit').disabled=true;
-        if(t)for(const el of root.querySelectorAll('.wt-pan-image'))el.textContent='À corriger';
+        if(t){
+          for(const el of root.querySelectorAll('.wt-pan-image'))el.textContent='À corriger';
+          for(const el of root.querySelectorAll('.wt-widths,.wt-area,.wt-stock,.wt-cut-plan'))el.remove();
+        }
       }
     }
     async function commit(excel){
